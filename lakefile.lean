@@ -1,0 +1,14 @@
+import Lake
+open Lake DSL
+
+package nsforge_lean4_bridge where
+  leanOptions := #[
+    ⟨`autoImplicit, false⟩
+  ]
+
+@[default_target]
+lean_lib NsforgeLean4Bridge where
+  srcDir := "lean"
+
+require mathlib from git
+  "https://github.com/leanprover-community/mathlib4" @ "v4.28.0"
