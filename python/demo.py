@@ -71,7 +71,7 @@ def main():
     # ========================================
     print("\n" + "=" * 60)
     print("✨ All scenarios complete.")
-    print("Formal proofs: 46 Lean4 theorems (2 sorry)")
+    print("Formal proofs: 49 Lean4 theorems (0 sorry)")
     print("Computational: 4 clinical scenarios verified")
     print("=" * 60)
 
