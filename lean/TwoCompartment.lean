@@ -185,3 +185,145 @@ theorem central_concentration_ode (p : TwoCompParams) (s : TwoCompState) :
   have hV₁ : p.V₁ ≠ 0 := ne_of_gt p.hV₁
   have hV₂ : p.V₂ ≠ 0 := ne_of_gt p.hV₂
   field_simp
+
+-- ============================================================
+-- STEP 2: Effect-Site Compartment
+-- ============================================================
+-- Clinical context: The effect-site (biophase) is a virtual compartment
+-- representing drug concentration at the site of action (brain for propofol).
+-- Ce correlates with clinical effect (BIS, consciousness level).
+--
+-- Key property: Ce LAGS behind C₁ (plasma), creating hysteresis.
+-- This lag explains why peak clinical effect occurs AFTER peak plasma concentration.
+--
+-- dCe/dt = ke0 × (C₁ - Ce)
+-- where C₁ = A₁/V₁ (plasma concentration)
+-- Ce has NO associated volume (virtual compartment)
+-- ke0 = 1.21 min⁻¹ for Marsh model
+
+/-- Extended parameters including effect-site -/
+structure EffectSiteParams extends TwoCompParams where
+  ke0 : ℝ  -- effect-site equilibration rate constant
+  hke0 : ke0 > 0
+
+/-- Full state including effect-site concentration -/
+structure FullState extends TwoCompState where
+  Ce : ℝ  -- effect-site concentration (virtual, no volume)
+
+/-- Rate of change of effect-site concentration
+    dCe/dt = ke0 × (C₁ - Ce) where C₁ = A₁/V₁ -/
+noncomputable def effectSiteODE (p : EffectSiteParams) (s : FullState) : ℝ :=
+  p.ke0 * (s.A₁ / p.V₁ - s.Ce)
+
+/-- Full system ODE: two-compartment amounts + effect-site concentration -/
+noncomputable def fullODE (p : EffectSiteParams) (s : FullState) : FullState where
+  A₁ := -(p.k₁₀ + p.k₁₂) * s.A₁ + p.k₂₁ * s.A₂
+  A₂ := p.k₁₂ * s.A₁ - p.k₂₁ * s.A₂
+  Ce := p.ke0 * (s.A₁ / p.V₁ - s.Ce)
+
+/-- Initial state after IV bolus: all drug in central, no effect yet -/
+noncomputable def bolusFullInitialState (D : ℝ) : FullState where
+  A₁ := D
+  A₂ := 0
+  Ce := 0
+
+-- ============================================================
+-- Theorem 8: Effect-site initial condition
+-- ============================================================
+
+/-- At t=0, effect-site concentration is zero (no drug at site of action yet)
+    Clinical meaning: patient not yet anesthetized at moment of injection -/
+theorem effectsite_initial_zero (D : ℝ) :
+    (bolusFullInitialState D).Ce = 0 := by
+  rfl
+
+-- ============================================================
+-- Theorem 9: Effect-site ODE at t=0 is positive (Ce starts increasing)
+-- ============================================================
+
+/-- Immediately after bolus, dCe/dt > 0 (effect-site concentration rises)
+    Clinical meaning: anesthetic effect begins to develop after injection -/
+theorem effectsite_initially_increasing (p : EffectSiteParams) (D : ℝ)
+    (hD : D > 0) :
+    effectSiteODE p (bolusFullInitialState D) > 0 := by
+  simp [effectSiteODE, bolusFullInitialState]
+  apply mul_pos p.hke0
+  exact div_pos hD p.hV₁
+
+-- ============================================================
+-- Theorem 10: At equilibrium, Ce = C₁ (= A₁/V₁)
+-- ============================================================
+
+/-- When effect-site is at equilibrium (dCe/dt = 0), Ce equals plasma concentration.
+    Clinical meaning: at steady state, brain concentration matches blood concentration -/
+theorem effectsite_equilibrium (p : EffectSiteParams) (s : FullState)
+    (heq : effectSiteODE p s = 0) :
+    s.Ce = s.A₁ / p.V₁ := by
+  unfold effectSiteODE at heq
+  have hke0_ne : p.ke0 ≠ 0 := ne_of_gt p.hke0
+  have h : s.A₁ / p.V₁ - s.Ce = 0 := by
+    by_contra hne
+    exact absurd (mul_ne_zero hke0_ne hne) (not_not.mpr heq)
+  linarith [h]
+
+-- ============================================================
+-- Theorem 11: Effect-site does not affect PK mass balance
+-- ============================================================
+
+/-- Adding effect-site does not change the PK mass balance.
+    dA_total/dt is still -k₁₀ × A₁ (Ce is virtual, no mass transfer)
+    Clinical meaning: monitoring the brain doesn't remove drug from the body -/
+theorem effectsite_no_mass_effect (p : EffectSiteParams) (s : FullState) :
+    let ds := fullODE p s
+    ds.A₁ + ds.A₂ = -p.k₁₀ * s.A₁ := by
+  simp [fullODE]
+  ring
+
+-- ============================================================
+-- Theorem 12: Ce peak lag (hysteresis property)
+-- When C₁ is at its peak (dC₁/dt = 0, C₁ > Ce), dCe/dt > 0
+-- meaning Ce is still RISING when plasma starts falling.
+-- ============================================================
+
+/-- When plasma concentration is at its peak and higher than effect-site,
+    effect-site is still rising. This is the hysteresis property.
+    Clinical meaning: maximum anesthetic effect occurs AFTER peak blood level -/
+theorem effectsite_hysteresis (p : EffectSiteParams) (s : FullState)
+    (hC₁_gt_Ce : s.A₁ / p.V₁ > s.Ce) :
+    effectSiteODE p s > 0 := by
+  simp [effectSiteODE]
+  exact mul_pos p.hke0 (sub_pos.mpr hC₁_gt_Ce)
+
+-- ============================================================
+-- Theorem 13: At full system equilibrium, Ce = 0
+-- ============================================================
+
+/-- At full system equilibrium (all derivatives zero), Ce = 0.
+    Clinical meaning: after drug is fully eliminated, patient wakes up -/
+theorem effectsite_terminal_zero (p : EffectSiteParams) (s : FullState)
+    (hA₁_eq : (fullODE p s).A₁ = 0)
+    (hA₂_eq : (fullODE p s).A₂ = 0)
+    (hCe_eq : (fullODE p s).Ce = 0) :
+    s.Ce = 0 := by
+  -- From A₂ ODE: k₁₂ * A₁ - k₂₁ * A₂ = 0
+  have h2 : p.k₁₂ * s.A₁ - p.k₂₁ * s.A₂ = 0 := by
+    simp [fullODE] at hA₂_eq; linarith
+  -- From A₁ ODE: -(k₁₀+k₁₂)*A₁ + k₂₁*A₂ = 0
+  have h1 : -(p.k₁₀ + p.k₁₂) * s.A₁ + p.k₂₁ * s.A₂ = 0 := by
+    simp [fullODE] at hA₁_eq; linarith
+  -- Combine: -k₁₀*A₁ = 0 → A₁ = 0
+  have hA₁_zero : s.A₁ = 0 := by
+    have : p.k₁₀ * s.A₁ = 0 := by nlinarith
+    exact (mul_eq_zero.mp this).resolve_left (ne_of_gt p.hk₁₀)
+  -- From Ce ODE: ke0 * (A₁/V₁ - Ce) = 0, with A₁ = 0: Ce = 0
+  have hCe_ode_raw : (fullODE p s).Ce = 0 := hCe_eq
+  simp only [fullODE] at hCe_ode_raw
+  -- hCe_ode_raw : p.ke0 * (s.A₁ / p.V₁ - s.Ce) = 0 (or simplified form)
+  have hke0_ne : p.ke0 ≠ 0 := ne_of_gt p.hke0
+  have hsub : s.A₁ / p.V₁ - s.Ce = 0 := by
+    rcases mul_eq_zero.mp hCe_ode_raw with h | h
+    · exact absurd h hke0_ne
+    · exact h
+  rw [hA₁_zero] at hsub
+  simp at hsub
+  linarith
