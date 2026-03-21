@@ -62,6 +62,9 @@ def twoCompODE (p : TwoCompParams) (s : TwoCompState) : TwoCompState where
 /-- Total drug amount in the system -/
 def totalAmount (s : TwoCompState) : ℝ := s.A₁ + s.A₂
 
+/-- Concentration in a compartment = Amount / Volume -/
+noncomputable def concentration (amount volume : ℝ) : ℝ := amount / volume
+
 -- ============================================================
 -- Theorem 1: Initial state after IV bolus
 -- ============================================================
@@ -119,7 +122,6 @@ theorem equilibrium_ratio (p : TwoCompParams) (s : TwoCompState)
 theorem eigenvalue_sum_product (p : TwoCompParams) (α β : ℝ)
     (hsum : α + β = p.k₁₀ + p.k₁₂ + p.k₂₁)
     (hprod : α * β = p.k₁₀ * p.k₂₁) :
-    -- α and β satisfy the characteristic polynomial: λ² - (trace)λ + det = 0
     ∀ μ ∈ ({α, β} : Set ℝ),
       μ ^ 2 - (p.k₁₀ + p.k₁₂ + p.k₂₁) * μ + p.k₁₀ * p.k₂₁ = 0 := by
   intro μ hμ
@@ -127,30 +129,59 @@ theorem eigenvalue_sum_product (p : TwoCompParams) (α β : ℝ)
   rcases hμ with rfl | rfl <;> {rw [← hsum, ← hprod]; ring}
 
 -- ============================================================
--- Theorem 5: Both eigenvalues are positive (ensuring decay)
+-- Theorem 5: Both eigenvalues are positive (no bootstrap needed)
+-- Improvement per project team review: derive from sum > 0 and product > 0
 -- ============================================================
 
-/-- Both eigenvalues are positive, guaranteeing exponential decay -/
+/-- Both eigenvalues are positive, derived purely from sum > 0 and product > 0.
+    No bootstrap hypothesis needed — if αβ > 0, they have same sign;
+    if α + β > 0, that sign must be positive. -/
 theorem eigenvalues_positive (p : TwoCompParams) (α β : ℝ)
-    (_hsum : α + β = p.k₁₀ + p.k₁₂ + p.k₂₁)
-    (hprod : α * β = p.k₁₀ * p.k₂₁)
-    (_hα_ne_β : α ≠ β)
-    (hα_pos_or : α > 0 ∨ β > 0) :  -- bootstrap: at least one is positive
+    (hsum : α + β = p.k₁₀ + p.k₁₂ + p.k₂₁)
+    (hprod : α * β = p.k₁₀ * p.k₂₁) :
     α > 0 ∧ β > 0 := by
-  constructor
-  · -- α > 0: product is positive, so same sign; sum is positive, so both positive
-    by_contra h
-    push_neg at h
-    have : α * β ≤ 0 := by
-      rcases hα_pos_or with hβ | hβ
-      · exact absurd hβ (not_lt.mpr (le_of_lt (lt_of_le_of_lt h (by linarith))))
-      · exact mul_nonpos_of_nonpos_of_nonneg h (le_of_lt hβ)
-    linarith [mul_pos p.hk₁₀ p.hk₂₁]
-  · -- β > 0: symmetric argument
-    by_contra h
-    push_neg at h
-    have : α * β ≤ 0 := by
-      rcases hα_pos_or with hα | hα
-      · exact mul_nonpos_of_nonneg_of_nonpos (le_of_lt hα) h
-      · exact absurd hα (not_lt.mpr (le_of_lt (lt_of_le_of_lt h (by linarith))))
-    linarith [mul_pos p.hk₁₀ p.hk₂₁]
+  have hprod_pos : α * β > 0 := hprod ▸ mul_pos p.hk₁₀ p.hk₂₁
+  have hsum_pos : α + β > 0 := by linarith [p.hk₁₀, p.hk₁₂, p.hk₂₁]
+  -- From αβ > 0: same sign. From α + β > 0: both positive.
+  -- Proof by contradiction: if α ≤ 0, then β > 0 (from sum), but then αβ ≤ 0, contradiction.
+  refine ⟨?_, ?_⟩ <;> by_contra h <;> push_neg at h <;> nlinarith [sq_nonneg α, sq_nonneg β]
+
+-- ============================================================
+-- Theorem 6: Amount ↔ Concentration bridge
+-- (project team review: needed for Step 2 effect-site)
+-- ============================================================
+
+/-- Total drug in system equals V₁×C₁ + V₂×C₂ when expressed as concentrations -/
+theorem amount_concentration_bridge (p : TwoCompParams) (s : TwoCompState) :
+    totalAmount s =
+      p.V₁ * concentration s.A₁ p.V₁ + p.V₂ * concentration s.A₂ p.V₂ := by
+  simp only [totalAmount, concentration]
+  have hV₁ : p.V₁ ≠ 0 := ne_of_gt p.hV₁
+  have hV₂ : p.V₂ ≠ 0 := ne_of_gt p.hV₂
+  rw [mul_div_cancel₀ _ hV₁, mul_div_cancel₀ _ hV₂]
+
+/-- Central concentration after bolus equals D/V₁ -/
+theorem initial_central_concentration (p : TwoCompParams) (D : ℝ) :
+    concentration (bolusInitialState D).A₁ p.V₁ = D / p.V₁ := by
+  simp [concentration, bolusInitialState]
+
+/-- Peripheral concentration after bolus is zero -/
+theorem initial_peripheral_concentration (p : TwoCompParams) (D : ℝ) :
+    concentration (bolusInitialState D).A₂ p.V₂ = 0 := by
+  simp [concentration, bolusInitialState, zero_div]
+
+-- ============================================================
+-- Theorem 7: ODE expressed in concentration terms
+-- (bridge for effect-site: dCe/dt = ke0 × (C₁ - Ce))
+-- ============================================================
+
+/-- Rate of change of central concentration from the ODE -/
+theorem central_concentration_ode (p : TwoCompParams) (s : TwoCompState) :
+    let ds := twoCompODE p s
+    let C₁ := concentration s.A₁ p.V₁
+    let C₂ := concentration s.A₂ p.V₂
+    concentration ds.A₁ p.V₁ = -(p.k₁₀ + p.k₁₂) * C₁ + p.k₂₁ * (p.V₂ / p.V₁) * C₂ := by
+  simp only [twoCompODE, concentration]
+  have hV₁ : p.V₁ ≠ 0 := ne_of_gt p.hV₁
+  have hV₂ : p.V₂ ≠ 0 := ne_of_gt p.hV₂
+  field_simp
