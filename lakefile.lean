@@ -9,7 +9,7 @@ package nsforge_lean4_bridge where
 @[default_target]
 lean_lib NsforgeLean4Bridge where
   srcDir := "lean"
-  roots := #[`NsforgeLean4Bridge, `TwoCompartment, `ThreeCompartment, `ContinuousInfusion, `EffectSiteBoundedness, `SafetyEnvelope, `CSHT, `DrugInteraction, `Schnider, `CovariateValidity, `Layer1Index, `Eleveld, `TIVAPipeline, `Hemodynamics, `BISPrediction]
+  roots := #[`NsforgeLean4Bridge, `TwoCompartment, `ThreeCompartment, `ContinuousInfusion, `EffectSiteBoundedness, `SafetyEnvelope, `CSHT, `DrugInteraction, `Schnider, `CovariateValidity, `Layer1Index, `Eleveld, `TIVAPipeline, `Hemodynamics, `BISPrediction, `NMB]
 
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4" @ "v4.28.0"
