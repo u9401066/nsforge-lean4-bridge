@@ -9,9 +9,27 @@ Formal verification of MH crisis pathophysiology and dantrolene treatment.
 - MH: pharmacogenetic crisis triggered by volatile anesthetics / succinylcholine
 - RyR1 mutation → uncontrolled Ca²⁺ release from sarcoplasmic reticulum
 - Hypermetabolism: O₂ consumption ↑, CO₂ production ↑, temperature ↑↑
-- Dantrolene: blocks RyR1 → reduces Ca²⁺ release → terminates crisis
+- Dantrolene: directly blocks RyR1 → reduces Ca²⁺ release → terminates crisis
 - Dose: 2.5 mg/kg bolus, repeat until crisis resolves (no max dose)
 - Temperature rise rate correlates with severity
+
+## ⚠️ Clinical Review (2026-03-22, project team review)
+### Corrections from previous version:
+1. Dantrolene model: Changed from exponential decay to threshold-based
+   RyR1 blocking model. Dantrolene binds RyR1 channels in a dose-response
+   manner; at sufficient concentration, Ca²⁺ release returns to baseline.
+   The key property is that a THRESHOLD dose exists, not geometric decay.
+2. CGS: Changed from continuous additive to categorical scoring system.
+   The real Clinical Grading Scale (Larach et al.) uses weighted categorical
+   grades, not continuous variable addition. We now model it as a
+   categorical enum with ordering rather than a sum.
+3. Added baseline Ca²⁺ concept — dantrolene goal is return to baseline,
+   not reduction to zero.
+
+## References
+- Rosenberg H et al. Orphanet J Rare Dis 2015;10:93.
+- Larach MG et al. Anesthesiology 1994;80:771-779. (CGS)
+- Paul-Pletzer K et al. Biochem J 2002;367:423-431. (Dantrolene-RyR1 binding)
 -/
 
 -- ============================================================
@@ -26,13 +44,30 @@ noncomputable def caReleaseRate (baseline triggerExcess : ℝ) (triggered : Bool
 noncomputable def tempRiseRate (metabolicExcess heatDissipation : ℝ) : ℝ :=
   metabolicExcess - heatDissipation
 
-/-- Dantrolene effect: reduces Ca²⁺ release by fraction f per dose -/
-noncomputable def caAfterDantrolene (caRelease reductionPerDose : ℝ) (doses : ℕ) : ℝ :=
-  caRelease * reductionPerDose ^ doses
+/-- Dantrolene effect on Ca²⁺ release: dose-response with threshold.
+    At dantrolene concentration ≥ threshold, Ca²⁺ returns near baseline.
+    Model: effective_release = baseline + excess × max(0, 1 - dant/threshold)
+    This captures:
+    - Sub-threshold: partial reduction proportional to dose
+    - At/above threshold: excess Ca²⁺ release eliminated
+    - Baseline Ca²⁺ is preserved (physiologically necessary) -/
+noncomputable def caWithDantrolene (baseline excess dantConc threshold : ℝ) : ℝ :=
+  baseline + excess * max 0 (1 - dantConc / threshold)
 
-/-- Clinical grading score (CGS): severity indicator based on signs -/
-noncomputable def cgsScore (tempRise co2Rise ckLevel : ℝ) : ℝ :=
-  tempRise + co2Rise + ckLevel
+/-- CGS severity levels (categorical, not continuous) -/
+inductive CGSRank : Type where
+  | unlikely    : CGSRank  -- MH rank 1
+  | somewhat    : CGSRank  -- MH rank 2-3
+  | veryLikely  : CGSRank  -- MH rank 4-5
+  | almostCertain : CGSRank  -- MH rank 6
+  deriving DecidableEq
+
+/-- CGS rank ordering (more severe = higher) -/
+def cgsRankOrd : CGSRank → ℕ
+  | CGSRank.unlikely => 0
+  | CGSRank.somewhat => 1
+  | CGSRank.veryLikely => 2
+  | CGSRank.almostCertain => 3
 
 -- ============================================================
 -- Theorem 1: Trigger increases Ca²⁺ release
@@ -59,59 +94,84 @@ theorem excess_heat_causes_rise (metabolic dissipation : ℝ) (h : metabolic > d
   unfold tempRiseRate; linarith
 
 -- ============================================================
--- Theorem 4: Dantrolene reduces Ca²⁺ (single dose)
+-- Theorem 4: Dantrolene at threshold → returns to baseline
+-- Key clinical property: sufficient dantrolene eliminates crisis
 -- ============================================================
 
-theorem dantrolene_single_dose (ca r : ℝ) (hca : ca > 0) (hr : 0 < r) (hr1 : r < 1) :
-    caAfterDantrolene ca r 1 < ca := by
-  unfold caAfterDantrolene
-  simp [pow_one]
-  exact mul_lt_of_lt_one_right hca hr1
+theorem dantrolene_at_threshold (baseline excess threshold : ℝ)
+    (ht : threshold > 0) :
+    caWithDantrolene baseline excess threshold threshold = baseline := by
+  unfold caWithDantrolene
+  simp [div_self (ne_of_gt ht)]
 
 -- ============================================================
--- Theorem 5: Each additional dantrolene dose further reduces Ca²⁺
+-- Theorem 5: Above threshold → still baseline (no overcorrection)
+-- Dantrolene has no paradoxical effect on baseline Ca²⁺
 -- ============================================================
 
-theorem more_dantrolene_less_ca (ca r : ℝ) (n : ℕ) (hca : ca > 0) (hr : 0 < r) (hr1 : r < 1) :
-    caAfterDantrolene ca r (n + 1) < caAfterDantrolene ca r n := by
-  unfold caAfterDantrolene
-  have hpow : r ^ n > 0 := pow_pos hr n
-  have hcr : ca * r ^ n > 0 := mul_pos hca hpow
-  calc ca * r ^ (n + 1) = (ca * r ^ n) * r := by ring
-    _ < ca * r ^ n := mul_lt_of_lt_one_right hcr hr1
+theorem dantrolene_above_threshold (baseline excess dant threshold : ℝ)
+    (ht : threshold > 0) (hd : dant ≥ threshold) (_hexcess : excess ≥ 0) :
+    caWithDantrolene baseline excess dant threshold = baseline := by
+  unfold caWithDantrolene
+  have h1 : dant / threshold ≥ 1 := le_div_iff₀ ht |>.mpr (by linarith)
+  have h2 : 1 - dant / threshold ≤ 0 := by linarith
+  simp [max_eq_left h2, mul_zero, add_zero]
 
 -- ============================================================
--- Theorem 6: Ca²⁺ after treatment is always positive (never zero)
+-- Theorem 6: Zero dantrolene → full crisis Ca²⁺
 -- ============================================================
 
-theorem ca_always_positive (ca r : ℝ) (n : ℕ) (hca : ca > 0) (hr : r > 0) :
-    caAfterDantrolene ca r n > 0 := by
-  unfold caAfterDantrolene
-  exact mul_pos hca (pow_pos hr n)
+theorem no_dantrolene_full_crisis (baseline excess threshold : ℝ)
+    (_ht : threshold > 0) (_hexcess : excess > 0) :
+    caWithDantrolene baseline excess 0 threshold = baseline + excess := by
+  unfold caWithDantrolene
+  simp
 
 -- ============================================================
--- Theorem 7: Zero dantrolene → unchanged
+-- Theorem 7: Dantrolene always preserves baseline Ca²⁺
+-- Biologically essential: cells need baseline Ca²⁺ to function
 -- ============================================================
 
-theorem zero_dantrolene_unchanged (ca r : ℝ) :
-    caAfterDantrolene ca r 0 = ca := by
-  unfold caAfterDantrolene; simp
+theorem baseline_preserved (baseline excess dant threshold : ℝ)
+    (_hb : baseline > 0) (hexcess : excess ≥ 0) (_ht : threshold > 0) :
+    caWithDantrolene baseline excess dant threshold ≥ baseline := by
+  unfold caWithDantrolene
+  linarith [mul_nonneg hexcess (le_max_left (0 : ℝ) (1 - dant / threshold))]
 
 -- ============================================================
--- Theorem 8: CGS increases with temperature rise
+-- Theorem 8: More dantrolene → less Ca²⁺ (monotone decrease)
 -- ============================================================
 
-theorem higher_temp_higher_cgs (t₁ t₂ co2 ck : ℝ) (h : t₁ < t₂) :
-    cgsScore t₁ co2 ck < cgsScore t₂ co2 ck := by
-  unfold cgsScore; linarith
+theorem more_dantrolene_less_ca (baseline excess d₁ d₂ threshold : ℝ)
+    (ht : threshold > 0) (hexcess : excess > 0)
+    (hd : d₁ < d₂) (hd₁_sub : d₁ < threshold) (hd₂_sub : d₂ ≤ threshold) :
+    caWithDantrolene baseline excess d₂ threshold <
+    caWithDantrolene baseline excess d₁ threshold := by
+  unfold caWithDantrolene
+  have ht_ne : threshold ≠ 0 := ne_of_gt ht
+  have h1 : (0 : ℝ) < 1 - d₁ / threshold := by
+    have : d₁ / threshold < 1 := (div_lt_one ht).mpr (by linarith)
+    linarith
+  have h2 : (0 : ℝ) ≤ 1 - d₂ / threshold := by
+    have : d₂ / threshold ≤ 1 := (div_le_one ht).mpr (by linarith)
+    linarith
+  have hmax1 : max (0 : ℝ) (1 - d₁ / threshold) = 1 - d₁ / threshold :=
+    max_eq_right (le_of_lt h1)
+  have hmax2 : max (0 : ℝ) (1 - d₂ / threshold) = 1 - d₂ / threshold :=
+    max_eq_right h2
+  simp only [hmax1, hmax2]
+  have : d₁ / threshold < d₂ / threshold := div_lt_div_of_pos_right hd ht
+  nlinarith
 
 -- ============================================================
--- Theorem 9: CGS is monotone in each component
+-- Theorem 9: CGS rank ordering is well-defined (monotone)
 -- ============================================================
 
-theorem cgs_monotone_co2 (temp c₁ c₂ ck : ℝ) (h : c₁ < c₂) :
-    cgsScore temp c₁ ck < cgsScore temp c₂ ck := by
-  unfold cgsScore; linarith
+theorem cgs_rank_monotone :
+    cgsRankOrd CGSRank.unlikely < cgsRankOrd CGSRank.somewhat ∧
+    cgsRankOrd CGSRank.somewhat < cgsRankOrd CGSRank.veryLikely ∧
+    cgsRankOrd CGSRank.veryLikely < cgsRankOrd CGSRank.almostCertain := by
+  simp [cgsRankOrd]
 
 -- ============================================================
 -- Theorem 10: Cooling reduces net heat production
