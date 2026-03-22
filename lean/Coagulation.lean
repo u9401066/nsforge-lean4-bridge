@@ -3,7 +3,18 @@ import Mathlib.Tactic
 /-!
 # Experiment 038: Coagulation & Anticoagulation Model
 
+**Status: ANCILLARY / OUT-OF-SCOPE for World Model core**
+
 Formal verification of anticoagulant pharmacokinetics and coagulation cascade thresholds.
+
+## Scope Note (project team review 2026-03-22)
+This module covers simplified coagulation/anticoagulation relationships.
+The full Hockin-Mann coagulation cascade model requires 34+ coupled ODEs
+(thrombin generation, factor activation, inhibitor dynamics) — investment vs
+payoff is poor for our World Model's primary focus (PK/PD of anesthetics +
+hemodynamic simulation). These simplified algebraic relationships remain
+valid as **guard conditions** (e.g., "ACT must be > 400 for CPB") but do
+NOT constitute a mechanistic coagulation model.
 
 ## Clinical Context
 - Heparin: anti-Xa activity, monitored by ACT (Activated Clotting Time)

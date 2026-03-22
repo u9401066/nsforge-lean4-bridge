@@ -15,6 +15,11 @@ Formal verification of local anesthetic nerve blockade and toxicity thresholds.
 - pKa determines onset speed (more un-ionized → faster onset)
 -/
 
+/- NOTE (all Hill equation experiments): γ is modeled as ℕ for proof convenience.
+   Clinical γ values are often non-integer (e.g., BIS γ=1.47, NMB γ=3-4).
+   Qualitative properties (monotonicity, boundedness, synergy) are preserved.
+   Quantitative sigmoid shape may differ slightly. See Exp 008 caveat. -/
+
 -- ============================================================
 -- Core Definitions
 -- ============================================================

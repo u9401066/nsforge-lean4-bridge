@@ -41,6 +41,11 @@ the third pillar of anesthesia (paralysis/muscle relaxation).
 7. Recovery threshold: TOF ≥ 0.9 ↔ bounded Ce
 -/
 
+/- NOTE (all Hill equation experiments): γ is modeled as ℕ for proof convenience.
+   Clinical γ values are often non-integer (e.g., BIS γ=1.47, NMB γ=3-4).
+   Qualitative properties (monotonicity, boundedness, synergy) are preserved.
+   Quantitative sigmoid shape may differ slightly. See Exp 008 caveat. -/
+
 -- ============================================================
 -- Structures
 -- ============================================================
