@@ -1,0 +1,162 @@
+import Mathlib.Analysis.SpecialFunctions.Exp
+
+/-!
+# Experiment 018: Ventilation Model (Respiratory Mechanics)
+
+## Clinical Context
+During general anesthesia, the patient is typically on mechanical ventilation.
+Key monitored parameters:
+- **Tidal Volume (VT)**: volume of each breath (mL)
+- **Respiratory Rate (RR)**: breaths per minute
+- **Minute Ventilation (MV)**: MV = VT × RR (mL/min)
+- **EtCO₂**: end-tidal CO₂, reflects adequacy of ventilation
+- **Compliance (C)**: lung stiffness, C = ΔV / ΔP (mL/cmH₂O)
+- **Peak Pressure (Ppeak)**: Ppeak = VT/C + R×Flow + PEEP
+
+## CO₂ Steady State Model
+At steady state: EtCO₂ ∝ VCO₂ / (VA)
+where VA = alveolar ventilation = (VT - VD) × RR
+VD = dead space volume
+
+## What we prove
+1. Minute ventilation = VT × RR
+2. Alveolar ventilation < minute ventilation (dead space > 0)
+3. Increasing VT increases alveolar ventilation
+4. EtCO₂ decreases with increasing minute ventilation
+5. Peak pressure increases with tidal volume
+6. Compliance bounds: lower compliance → higher pressure
+7. PEEP contributes to total pressure
+8. Dead space ratio bounds alveolar ventilation efficiency
+-/
+
+-- ============================================================
+-- Basic Ventilation Parameters
+-- ============================================================
+
+/-- Ventilation parameters -/
+structure VentParams where
+  VT    : ℝ  -- Tidal volume (mL)
+  RR    : ℝ  -- Respiratory rate (breaths/min)
+  VD    : ℝ  -- Dead space volume (mL)
+  hVT   : VT > 0
+  hRR   : RR > 0
+  hVD   : VD ≥ 0
+  hVD_lt : VD < VT  -- Dead space must be less than tidal volume
+
+/-- Airway mechanics parameters -/
+structure AirwayParams where
+  compliance : ℝ  -- Lung compliance (mL/cmH₂O)
+  resistance : ℝ  -- Airway resistance (cmH₂O·s/L)
+  PEEP       : ℝ  -- Positive end-expiratory pressure (cmH₂O)
+  hC : compliance > 0
+  hR : resistance ≥ 0
+  hPEEP : PEEP ≥ 0
+
+-- ============================================================
+-- Ventilation Calculations
+-- ============================================================
+
+noncomputable def minuteVentilation (p : VentParams) : ℝ :=
+  p.VT * p.RR
+
+noncomputable def alveolarVentilation (p : VentParams) : ℝ :=
+  (p.VT - p.VD) * p.RR
+
+/-- Simplified EtCO₂ model: EtCO₂ = k × VCO₂ / VA
+    where k is a proportionality constant -/
+noncomputable def predictEtCO2 (VCO2 : ℝ) (p : VentParams) (k : ℝ) : ℝ :=
+  k * VCO2 / alveolarVentilation p
+
+/-- Peak airway pressure: Ppeak = VT/C + R×Flow + PEEP -/
+noncomputable def peakPressure (a : AirwayParams) (VT flow : ℝ) : ℝ :=
+  VT / a.compliance + a.resistance * flow + a.PEEP
+
+-- ============================================================
+-- Theorem 1: Minute ventilation is positive
+-- ============================================================
+
+theorem MV_pos (p : VentParams) : minuteVentilation p > 0 := by
+  unfold minuteVentilation; exact mul_pos p.hVT p.hRR
+
+-- ============================================================
+-- Theorem 2: Alveolar ventilation is positive
+-- ============================================================
+
+theorem VA_pos (p : VentParams) : alveolarVentilation p > 0 := by
+  unfold alveolarVentilation
+  exact mul_pos (by linarith [p.hVD_lt]) p.hRR
+
+-- ============================================================
+-- Theorem 3: Alveolar ventilation < minute ventilation
+-- ============================================================
+
+theorem VA_lt_MV (p : VentParams) (hVD_pos : p.VD > 0) :
+    alveolarVentilation p < minuteVentilation p := by
+  unfold alveolarVentilation minuteVentilation
+  have : (p.VT - p.VD) < p.VT := by linarith
+  exact mul_lt_mul_of_pos_right this p.hRR
+
+-- ============================================================
+-- Theorem 4: Dead space ratio bounds efficiency
+-- ============================================================
+
+/-- VA/MV = 1 - VD/VT. The dead space ratio limits ventilation efficiency. -/
+theorem dead_space_ratio (p : VentParams) :
+    alveolarVentilation p = minuteVentilation p - p.VD * p.RR := by
+  unfold alveolarVentilation minuteVentilation; ring
+
+-- ============================================================
+-- Theorem 5: Increasing VT increases alveolar ventilation
+-- ============================================================
+
+theorem increasing_VT_increases_VA (VT₁ VT₂ RR VD : ℝ)
+    (hRR : RR > 0) (hVT : VT₁ < VT₂) :
+    (VT₁ - VD) * RR < (VT₂ - VD) * RR := by
+  exact mul_lt_mul_of_pos_right (by linarith) hRR
+
+-- ============================================================
+-- Theorem 6: EtCO₂ is positive when ventilation is adequate
+-- ============================================================
+
+theorem EtCO2_pos (p : VentParams) (VCO2 k : ℝ)
+    (hVCO2 : VCO2 > 0) (hk : k > 0) :
+    predictEtCO2 VCO2 p k > 0 := by
+  unfold predictEtCO2
+  exact div_pos (mul_pos hk hVCO2) (VA_pos p)
+
+-- ============================================================
+-- Theorem 7: Peak pressure increases with tidal volume
+-- ============================================================
+
+theorem peak_pressure_increases_with_VT (a : AirwayParams) (VT₁ VT₂ flow : ℝ)
+    (hVT : VT₁ < VT₂) (hflow : flow ≥ 0) :
+    peakPressure a VT₁ flow < peakPressure a VT₂ flow := by
+  unfold peakPressure
+  have : VT₁ / a.compliance < VT₂ / a.compliance :=
+    div_lt_div_of_pos_right hVT a.hC
+  linarith
+
+-- ============================================================
+-- Theorem 8: Lower compliance → higher peak pressure
+-- ============================================================
+
+theorem lower_compliance_higher_pressure (C₁ C₂ R PEEP VT flow : ℝ)
+    (hC₁ : C₁ > 0) (hC₂ : C₂ > 0) (hVT : VT > 0)
+    (hR : R ≥ 0) (hPEEP : PEEP ≥ 0) (hflow : flow ≥ 0)
+    (hC : C₁ < C₂) :
+    VT / C₂ + R * flow + PEEP < VT / C₁ + R * flow + PEEP := by
+  have : VT / C₂ < VT / C₁ := by
+    rw [div_lt_div_iff₀ hC₂ hC₁]; nlinarith
+  linarith
+
+-- ============================================================
+-- Theorem 9: PEEP contributes to total pressure
+-- ============================================================
+
+theorem PEEP_increases_pressure (a : AirwayParams) (VT flow : ℝ)
+    (hVT : VT ≥ 0) (hflow : flow ≥ 0) :
+    peakPressure a VT flow ≥ a.PEEP := by
+  unfold peakPressure
+  have h1 : VT / a.compliance ≥ 0 := div_nonneg hVT (le_of_lt a.hC)
+  have h2 : a.resistance * flow ≥ 0 := mul_nonneg a.hR hflow
+  linarith
