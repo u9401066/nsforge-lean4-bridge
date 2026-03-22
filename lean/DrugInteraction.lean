@@ -16,6 +16,15 @@ and remifentanil using the Minto-Vuyk response surface model.
   anesthetic drug interactions. Anesthesiology 2000;92:1603-16.
 - Clinical validation: Bouillon TW, et al. Anesthesiology 2004;100:1373-81.
 
+## ⚠️ Clinical Caveats (project team review 2026-03-22)
+1. Hill coefficient γ is modeled as ℕ (natural number) due to Lean4 proof
+   convenience. Clinical γ values are often non-integer (e.g., 1.47).
+   This does not affect qualitative conclusions (synergy, monotonicity)
+   but affects quantitative precision of the sigmoid shape.
+2. Model assumes steady-state Ce for both drugs. During induction, both
+   propofol and remifentanil are in rapid non-steady-state transition.
+   Interaction model behavior during non-steady-state is not formalized.
+
 ## The Minto Response Surface
 
 The normalized drug concentrations (relative to EC50 of each drug alone):

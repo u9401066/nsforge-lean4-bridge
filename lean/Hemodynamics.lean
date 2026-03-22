@@ -15,6 +15,19 @@ Propofol causes dose-dependent:
 
 This is the #1 reason for hemodynamic instability during induction.
 
+## ⚠️ Clinical Caveats (project team review 2026-03-22)
+1. This model only captures MAP sigmoid response. Propofol's hemodynamic effect
+   is actually multi-dimensional: SVR↓ + cardiac contractility↓ + preload↓ +
+   baroreceptor reflex blunting. Different mechanisms dominate at different Ce ranges.
+2. `predicted_MAP_pos` depends on Emax < 1. This is a population average assumption.
+   In extreme cases (overdose, hypovolemia), MAP can approach zero. The Emax < 1
+   bound represents typical clinical use, not pathological extremes.
+3. HR compensatory response not modeled here. Clinical MAP = CO × SVR = HR × SV × SVR.
+   Propofol-induced SVR↓ is partially compensated by HR↑. This single-variable model
+   is useful for population-level prediction but not individual patient simulation.
+   For the World Model, see HemoConservation.lean for multi-variable hemodynamic laws.
+Reference: Kazama T et al. Anesthesiology 1999;91:1170. (EC50 for MAP ≈ 3.3 μg/mL)
+
 ## Model: Emax-style MAP Depression
   MAP(Ce) = MAP₀ × (1 - Emax × Ce^γ / (Ce^γ + EC50^γ))
 

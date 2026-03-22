@@ -11,6 +11,15 @@ Formal verification of age effects on pharmacokinetics.
 - Elderly: reduced cardiac output, hepatic blood flow, lean mass
 - Age affects: clearance, volumes, sensitivity (pharmacodynamics)
 
+## ⚠️ Clinical Caveat (project team review 2026-03-22)
+The `neonatal_zero_cl` theorem (age=0 → CL=0) is a mathematical artifact
+of the linear ramp maturation function, NOT biological reality. Neonatal
+clearance is very low but never zero — newborns DO metabolize drugs.
+A sigmoid maturation function (as used in Eleveld, Exp 011) is more accurate:
+  maturation(PMA) = PMA^Hill / (PMA^Hill + TM50^Hill)
+This gives maturation(0) = 0 mathematically but maturation(term neonate) ≈ 0.3-0.5.
+The linear ramp here is a teaching simplification.
+
 ## Model
   CL(age) = CL_adult × maturation(age) × aging(age)
   maturation = sigmoid (neonatal enzyme development)

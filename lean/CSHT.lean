@@ -16,6 +16,16 @@ Key properties:
 3. For propofol: CSHT increases significantly with T
 4. This difference is WHY remifentanil is preferred for short procedures
 
+## ⚠️ Clinical Caveat (project team review 2026-03-22)
+The `elimination_dominates_redistribution` theorems provide a **sufficient
+condition** for CSHT to be short/bounded — namely k₁₀ > k₁₂ + k₁₃.
+This is NOT an exact CSHT computation (which requires solving the full
+tri-exponential equation). The sufficient condition holds for remifentanil
+(k₁₀ = 0.510 >> k₁₂ + k₁₃), confirming its near-constant CSHT.
+For propofol (k₁₀ < k₁₂ + k₁₃), the condition fails, consistent with
+propofol's CSHT increasing with infusion duration.
+Reference: Hughes MA et al. Anesthesiology 1992;76:334-341.
+
 ## Mathematical Setup
 After infusion of rate R for duration T, the system reaches state s(T).
 At t=T, infusion stops (R→0). We want the time τ such that:
