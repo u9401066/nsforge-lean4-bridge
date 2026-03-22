@@ -1,148 +1,133 @@
 import Mathlib.Tactic
 
 /-!
-# Experiment 020: Fluid Kinetics (Volume Kinetics)
+# Experiment 039: Fluid Kinetics & Volume Kinetics
 
-Formal verification of perioperative fluid management.
-Based on Svensén & Hahn's volume kinetics model — the "pharmacokinetics of fluids."
+Formal verification of IV fluid distribution and elimination (Hahn's volume kinetics).
 
 ## Clinical Context
-- IV fluids expand plasma volume → dilute drug concentrations
-- Crystalloid (Ringer's) distributes to interstitial space (t½ ~ 20-30 min)
-- Colloid (albumin) stays intravascular longer (t½ ~ 3-5 hours)
-- Goal: maintain adequate circulating volume without overload
-
-## Key Model (2-volume fluid kinetics)
-  dV₁/dt = R_inf - CL₀ - CL₁₀×(V₁ - V₁₀)/V₁₀ - k₁₂×(V₁ - V₁₀) + k₂₁×(V₂ - V₂₀)
-  dV₂/dt = k₁₂×(V₁ - V₁₀) - k₂₁×(V₂ - V₂₀)
-
-  where V₁₀, V₂₀ = baseline volumes; expansion = V - V₀
-
-## Drug Interaction
-  C_diluted = Drug_amount / V₁  (hemodilution)
-  As V₁ ↑, drug concentration ↓ → reduced effect
+- IV fluids distribute between central (plasma) and peripheral (interstitial) compartments
+- Crystalloid vs colloid: different volume expansion ratios
+- Elimination via kidneys: proportional to plasma volume expansion
+- Starling equation: fluid flux across capillary depends on hydrostatic/oncotic pressure
+- Goal: predict plasma volume at any time during resuscitation
 -/
 
 -- ============================================================
 -- Core Definitions
 -- ============================================================
 
-/-- Parameters for 2-volume fluid kinetics -/
-structure FluidParams where
-  V₁₀ : ℝ      -- Baseline central volume (mL), ~ 3500
-  V₂₀ : ℝ      -- Baseline peripheral volume (mL), ~ 6500
-  CL₀ : ℝ      -- Basal fluid loss (mL/min), urine + insensible
-  CL₁₀ : ℝ     -- Volume-dependent elimination rate
-  k₁₂ : ℝ      -- Central → peripheral distribution
-  k₂₁ : ℝ      -- Peripheral → central redistribution
-  hV₁₀ : V₁₀ > 0
-  hV₂₀ : V₂₀ > 0
-  hCL₀ : CL₀ ≥ 0
-  hCL₁₀ : CL₁₀ ≥ 0
-  hk₁₂ : k₁₂ > 0
-  hk₂₁ : k₂₁ > 0
+/-- Plasma volume expansion from crystalloid (distributes ~25% stays intravascular) -/
+noncomputable def crystalloidExpansion (volume : ℝ) (ratio : ℝ) : ℝ :=
+  volume * ratio
 
-/-- Volume expansion of central compartment -/
-noncomputable def centralExpansion (V₁ V₁₀ : ℝ) : ℝ := (V₁ - V₁₀) / V₁₀
+/-- Colloid expansion (stays mostly intravascular) -/
+noncomputable def colloidExpansion (volume : ℝ) (ratio : ℝ) : ℝ :=
+  volume * ratio
 
-/-- Hemodilution factor: how much drug concentration is reduced -/
-noncomputable def dilutionFactor (V₁ V₁₀ : ℝ) : ℝ := V₁₀ / V₁
+/-- Renal elimination rate: proportional to plasma expansion above baseline -/
+noncomputable def renalElimRate (kr expansion : ℝ) : ℝ :=
+  kr * expansion
 
-/-- Drug concentration after hemodilution -/
-noncomputable def dilutedConc (amount V₁ : ℝ) : ℝ := amount / V₁
+/-- Starling flux: net fluid movement = Kf × ((Pc - Pi) - σ(πp - πi)) -/
+noncomputable def starlingFlux (Kf Pc Pi σ πp πi : ℝ) : ℝ :=
+  Kf * ((Pc - Pi) - σ * (πp - πi))
+
+/-- Effective plasma volume after infusion and distribution -/
+noncomputable def effectivePlasmaVol (V₀ infused ratio eliminated : ℝ) : ℝ :=
+  V₀ + infused * ratio - eliminated
 
 -- ============================================================
--- Theorem 1: No expansion at baseline
+-- Theorem 1: More fluid → more expansion (monotonicity)
 -- ============================================================
 
-theorem no_expansion_at_baseline (V₁₀ : ℝ) (hV : V₁₀ > 0) :
-    centralExpansion V₁₀ V₁₀ = 0 := by
-  unfold centralExpansion
-  simp [sub_self, zero_div]
+theorem more_fluid_more_expansion (r v₁ v₂ : ℝ)
+    (hr : r > 0) (h : v₁ < v₂) :
+    crystalloidExpansion v₁ r < crystalloidExpansion v₂ r := by
+  unfold crystalloidExpansion
+  exact mul_lt_mul_of_pos_right h hr
 
 -- ============================================================
--- Theorem 2: Expansion is positive when volume above baseline
+-- Theorem 2: Colloid expands more than crystalloid (same volume)
 -- ============================================================
 
-theorem expansion_positive (V₁ V₁₀ : ℝ) (hV₁₀ : V₁₀ > 0) (hV₁ : V₁ > V₁₀) :
-    centralExpansion V₁ V₁₀ > 0 := by
-  unfold centralExpansion
-  exact div_pos (by linarith) hV₁₀
+theorem colloid_better_expansion (vol rCryst rColl : ℝ)
+    (hV : vol > 0) (hr : rCryst < rColl) :
+    crystalloidExpansion vol rCryst < colloidExpansion vol rColl := by
+  unfold crystalloidExpansion colloidExpansion
+  exact mul_lt_mul_of_pos_left hr hV
 
 -- ============================================================
--- Theorem 3: Dilution factor ≤ 1 when volume expanded
+-- Theorem 3: Zero infusion → no expansion
 -- ============================================================
 
-theorem dilution_factor_le_one (V₁ V₁₀ : ℝ) (hV₁₀ : V₁₀ > 0) (hV₁ : V₁ ≥ V₁₀) :
-    dilutionFactor V₁ V₁₀ ≤ 1 := by
-  unfold dilutionFactor
-  rw [div_le_one (by linarith : V₁ > 0)]
-  linarith
+theorem zero_infusion_no_expansion (r : ℝ) :
+    crystalloidExpansion 0 r = 0 := by
+  unfold crystalloidExpansion; ring
 
 -- ============================================================
--- Theorem 4: Dilution factor = 1 at baseline
+-- Theorem 4: Higher expansion → faster elimination
 -- ============================================================
 
-theorem dilution_at_baseline (V₁₀ : ℝ) (hV : V₁₀ > 0) :
-    dilutionFactor V₁₀ V₁₀ = 1 := by
-  unfold dilutionFactor
-  exact div_self (ne_of_gt hV)
+theorem more_expansion_faster_elim (kr e₁ e₂ : ℝ)
+    (hkr : kr > 0) (h : e₁ < e₂) :
+    renalElimRate kr e₁ < renalElimRate kr e₂ := by
+  unfold renalElimRate
+  exact mul_lt_mul_of_pos_left h hkr
 
 -- ============================================================
--- Theorem 5: Hemodilution reduces drug concentration
+-- Theorem 5: No expansion → no elimination
 -- ============================================================
 
-theorem hemodilution_reduces_conc (amount V₁_old V₁_new : ℝ)
-    (hA : amount > 0) (hV_old : V₁_old > 0) (hV_new : V₁_new > V₁_old) :
-    dilutedConc amount V₁_new < dilutedConc amount V₁_old := by
-  unfold dilutedConc
-  exact div_lt_div_of_pos_left hA (by linarith) hV_new
+theorem no_expansion_no_elim (kr : ℝ) :
+    renalElimRate kr 0 = 0 := by
+  unfold renalElimRate; ring
 
 -- ============================================================
--- Theorem 6: Diluted concentration is always positive
+-- Theorem 6: Starling equilibrium (no net flux when pressures balance)
 -- ============================================================
 
-theorem diluted_conc_pos (amount V₁ : ℝ) (hA : amount > 0) (hV : V₁ > 0) :
-    dilutedConc amount V₁ > 0 := by
-  unfold dilutedConc
-  exact div_pos hA hV
+theorem starling_equilibrium (Kf Pc Pi σ πp πi : ℝ)
+    (heq : (Pc - Pi) = σ * (πp - πi)) :
+    starlingFlux Kf Pc Pi σ πp πi = 0 := by
+  unfold starlingFlux
+  rw [heq, sub_self, mul_zero]
 
 -- ============================================================
--- Theorem 7: Conservation — dilution × expansion preserves mass
+-- Theorem 7: Higher hydrostatic pressure → more filtration
 -- ============================================================
 
-theorem dilution_expansion_identity (amount V₁ : ℝ) (hV : V₁ > 0) :
-    dilutedConc amount V₁ * V₁ = amount := by
-  unfold dilutedConc
-  exact div_mul_cancel₀ amount (ne_of_gt hV)
+theorem higher_Pc_more_filtration (Kf Pc₁ Pc₂ Pi σ πp πi : ℝ)
+    (hKf : Kf > 0) (h : Pc₁ < Pc₂) :
+    starlingFlux Kf Pc₁ Pi σ πp πi < starlingFlux Kf Pc₂ Pi σ πp πi := by
+  unfold starlingFlux
+  have : (Pc₁ - Pi) - σ * (πp - πi) < (Pc₂ - Pi) - σ * (πp - πi) := by linarith
+  exact mul_lt_mul_of_pos_left this hKf
 
 -- ============================================================
--- Theorem 8: More fluid → more dilution (monotonicity)
+-- Theorem 8: Effective volume after no infusion = baseline
 -- ============================================================
 
-theorem more_fluid_more_dilution (V₁ V₂ V₁₀ : ℝ)
-    (hV₁₀ : V₁₀ > 0) (hV₁ : V₁ > V₁₀) (hV₂ : V₂ > V₁) :
-    dilutionFactor V₂ V₁₀ < dilutionFactor V₁ V₁₀ := by
-  unfold dilutionFactor
-  exact div_lt_div_of_pos_left hV₁₀ (by linarith) hV₂
+theorem no_infusion_baseline_vol (V₀ ratio elim : ℝ) :
+    effectivePlasmaVol V₀ 0 ratio elim = V₀ - elim := by
+  unfold effectivePlasmaVol; ring
 
 -- ============================================================
--- Theorem 9: Volume expansion is additive with sequential boluses
+-- Theorem 9: Volume is linear in infusion amount
 -- ============================================================
 
-theorem expansion_additive (V₁₀ bolus₁ bolus₂ : ℝ) (hV : V₁₀ > 0)
-    (hb₁ : bolus₁ ≥ 0) (hb₂ : bolus₂ ≥ 0) :
-    centralExpansion (V₁₀ + bolus₁ + bolus₂) V₁₀ =
-    centralExpansion (V₁₀ + bolus₁) V₁₀ + centralExpansion (V₁₀ + bolus₂) V₁₀ := by
-  unfold centralExpansion
-  field_simp
-  ring
+theorem volume_linear_in_infusion (V₀ v₁ v₂ ratio elim : ℝ) :
+    effectivePlasmaVol V₀ (v₁ + v₂) ratio elim =
+    effectivePlasmaVol V₀ v₁ ratio elim + v₂ * ratio := by
+  unfold effectivePlasmaVol; ring
 
 -- ============================================================
--- Theorem 10: Dilution factor is always positive (volume > 0)
+-- Theorem 10: Higher oncotic pressure → fluid reabsorption
 -- ============================================================
 
-theorem dilution_factor_pos (V₁ V₁₀ : ℝ) (hV₁₀ : V₁₀ > 0) (hV₁ : V₁ > 0) :
-    dilutionFactor V₁ V₁₀ > 0 := by
-  unfold dilutionFactor
-  exact div_pos hV₁₀ hV₁
+theorem higher_oncotic_reabsorption (Kf Pc Pi σ πp₁ πp₂ πi : ℝ)
+    (hKf : Kf > 0) (hσ : σ > 0) (h : πp₁ < πp₂) :
+    starlingFlux Kf Pc Pi σ πp₂ πi < starlingFlux Kf Pc Pi σ πp₁ πi := by
+  unfold starlingFlux
+  have : σ * (πp₁ - πi) < σ * (πp₂ - πi) := by nlinarith
+  nlinarith
