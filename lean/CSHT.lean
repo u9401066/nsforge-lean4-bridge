@@ -196,7 +196,7 @@ theorem faster_elimination_faster_decay (k₁₀_fast k₁₀_slow A₁ : ℝ)
 /-- At steady state (infinite infusion duration T→∞), peripheral loading
     reaches maximum: A₂/A₁ = k₁₂/k₂₁.
     This determines the MAXIMUM CSHT for a given drug. -/
-theorem max_peripheral_loading_2 (p : PostInfusionParams2) (_A₁ A₂ : ℝ)
+theorem max_peripheral_loading_2 (p : PostInfusionParams2) (A₁ A₂ : ℝ)
     (hA₁ : A₁ > 0)
     (heq : p.k₁₂ * A₁ - p.k₂₁ * A₂ = 0) :
     A₂ = p.k₁₂ / p.k₂₁ * A₁ := by
