@@ -34,7 +34,7 @@ for the Anesthesia World Model Layer 1 safety system.
 | 010 | Covariate validity predicates | 8 |
 | 012 | Full TIVA pipeline composition | 10 |
 
-### Total: 328 theorems/lemmas, 0 sorry, 30 modules
+### Total: 353 theorems/lemmas, 0 sorry, 31 modules
 
 ## Key Safety Invariants (World Model Layer 1)
 
