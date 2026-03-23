@@ -1,160 +1,152 @@
+/-
+  EnzymeKinetics.lean — Michaelis-Menten & Saturation Pharmacokinetics
+
+  Pure mathematics: properties of Michaelis-Menten kinetics that govern
+  nonlinear drug metabolism (e.g. phenytoin, ethanol, aspirin at high doses).
+
+  v = Vmax × C / (Km + C)
+
+  This is the foundation of capacity-limited (saturable) clearance.
+-/
+import Mathlib.Data.Real.Basic
 import Mathlib.Tactic
 
-/-!
-# Experiment 032: Enzyme Inhibition & Induction
-
-Formal verification of enzyme-mediated drug metabolism changes.
-
-## Clinical Context
-- CYP enzymes metabolize most anesthetic drugs
-- Inhibitors (e.g., fluconazole, erythromycin) decrease CL_int → drug accumulation
-- Inducers (e.g., rifampin, phenytoin) increase CL_int → subtherapeutic levels
-- Competitive inhibition: CL_int_eff = CL_int / (1 + [I]/Ki)
-- Time-dependent: induction takes days (protein synthesis), inhibition is rapid
-
-## Model
-  Competitive inhibition: CL_eff = CL / (1 + I/Ki)
-  Fold induction: CL_eff = CL × fold
-  Combined effect on well-stirred model
--/
-
 -- ============================================================
--- Core Definitions
+-- Definitions
 -- ============================================================
 
-/-- Competitive inhibition: effective intrinsic clearance -/
-noncomputable def inhibitedCL (CL_int I Ki : ℝ) : ℝ :=
-  CL_int / (1 + I / Ki)
+/-- Michaelis-Menten rate: v = Vmax × C / (Km + C). -/
+noncomputable def mmRate (Vmax Km C : ℝ) : ℝ :=
+  Vmax * C / (Km + C)
 
-/-- Enzyme induction: fold increase in clearance -/
-noncomputable def inducedCL (CL_int fold : ℝ) : ℝ := CL_int * fold
+/-- Intrinsic clearance at a given concentration: CLint = Vmax / (Km + C). -/
+noncomputable def intrinsicCL (Vmax Km C : ℝ) : ℝ :=
+  Vmax / (Km + C)
 
-/-- Inhibition factor (the denominator) -/
-noncomputable def inhibFactor (I Ki : ℝ) : ℝ := 1 + I / Ki
-
--- ============================================================
--- Theorem 1: Inhibition factor ≥ 1 (always slows metabolism)
--- ============================================================
-
-theorem inhib_factor_ge_one (I Ki : ℝ) (hI : I ≥ 0) (hKi : Ki > 0) :
-    inhibFactor I Ki ≥ 1 := by
-  unfold inhibFactor
-  have : I / Ki ≥ 0 := div_nonneg hI (le_of_lt hKi)
-  linarith
+/-- At low concentration (C ≪ Km), rate ≈ (Vmax/Km) × C (first-order). -/
+noncomputable def firstOrderRate (Vmax Km C : ℝ) : ℝ :=
+  (Vmax / Km) * C
 
 -- ============================================================
--- Theorem 2: Inhibited CL ≤ original CL
+-- Theorem 1: At C = 0, rate = 0 (no substrate → no reaction)
 -- ============================================================
 
-theorem inhibited_le_original (CL_int I Ki : ℝ)
-    (hCL : CL_int > 0) (hI : I ≥ 0) (hKi : Ki > 0) :
-    inhibitedCL CL_int I Ki ≤ CL_int := by
-  unfold inhibitedCL
-  have hf : 1 + I / Ki ≥ 1 := by
-    have : I / Ki ≥ 0 := div_nonneg hI (le_of_lt hKi)
-    linarith
-  have hf_pos : 1 + I / Ki > 0 := by linarith
-  rw [div_le_iff₀ hf_pos]
+theorem mm_zero_conc (Vmax Km : ℝ) (hKm : Km > 0) :
+    mmRate Vmax Km 0 = 0 := by
+  unfold mmRate
+  simp [ne_of_gt hKm]
+
+-- ============================================================
+-- Theorem 2: At C = Km, rate = Vmax/2 (definition of Km)
+-- ============================================================
+
+theorem mm_half_at_Km (Vmax Km : ℝ) (hKm : Km > 0) :
+    mmRate Vmax Km Km = Vmax / 2 := by
+  unfold mmRate
+  have hne : Km + Km ≠ 0 := by linarith
+  field_simp
+  ring
+
+-- ============================================================
+-- Theorem 3: Rate is always < Vmax (saturation bound)
+-- ============================================================
+
+theorem mm_lt_Vmax (Vmax Km C : ℝ) (hVmax : Vmax > 0) (hKm : Km > 0) (hC : C > 0) :
+    mmRate Vmax Km C < Vmax := by
+  unfold mmRate
+  rw [div_lt_iff₀ (by linarith : Km + C > 0)]
   nlinarith
 
 -- ============================================================
--- Theorem 3: Inhibited CL is positive
+-- Theorem 4: Rate is positive for positive inputs
 -- ============================================================
 
-theorem inhibited_pos (CL_int I Ki : ℝ)
-    (hCL : CL_int > 0) (hI : I ≥ 0) (hKi : Ki > 0) :
-    inhibitedCL CL_int I Ki > 0 := by
-  unfold inhibitedCL
-  apply div_pos hCL
-  have : I / Ki ≥ 0 := div_nonneg hI (le_of_lt hKi)
-  linarith
+theorem mm_pos (Vmax Km C : ℝ) (hVmax : Vmax > 0) (hKm : Km > 0) (hC : C > 0) :
+    mmRate Vmax Km C > 0 := by
+  unfold mmRate
+  exact div_pos (mul_pos hVmax hC) (by linarith)
 
 -- ============================================================
--- Theorem 4: More inhibitor → less clearance
+-- Theorem 5: Higher concentration → higher rate (monotonicity)
 -- ============================================================
 
-theorem more_inhibitor_less_CL (CL_int I₁ I₂ Ki : ℝ)
-    (hCL : CL_int > 0) (hI₁ : I₁ ≥ 0) (hKi : Ki > 0)
-    (h : I₁ < I₂) :
-    inhibitedCL CL_int I₂ Ki < inhibitedCL CL_int I₁ Ki := by
-  unfold inhibitedCL
-  have hd₁ : I₁ / Ki ≥ 0 := div_nonneg hI₁ (le_of_lt hKi)
-  have hd₂ : I₂ / Ki > I₁ / Ki := by
-    exact div_lt_div_of_pos_right h hKi
-  have hf₁ : 1 + I₁ / Ki > 0 := by linarith
-  have hf₂ : 1 + I₂ / Ki > 0 := by linarith
-  exact div_lt_div_of_pos_left hCL hf₁ (by linarith)
+theorem mm_monotone (Vmax Km C₁ C₂ : ℝ) (hVmax : Vmax > 0) (hKm : Km > 0)
+    (hC₁ : C₁ > 0) (hC₂ : C₂ > 0) (hlt : C₁ < C₂) :
+    mmRate Vmax Km C₁ < mmRate Vmax Km C₂ := by
+  unfold mmRate
+  rw [div_lt_div_iff₀ (by linarith : Km + C₁ > 0) (by linarith : Km + C₂ > 0)]
+  nlinarith [mul_pos hVmax hKm, mul_pos hVmax (sub_pos.mpr hlt)]
 
 -- ============================================================
--- Theorem 5: No inhibitor → full clearance
+-- Theorem 6: Intrinsic clearance decreases with concentration
+-- (saturation reduces effective clearance)
 -- ============================================================
 
-theorem no_inhibitor_full_CL (CL_int Ki : ℝ) (hKi : Ki > 0) :
-    inhibitedCL CL_int 0 Ki = CL_int := by
-  unfold inhibitedCL
-  simp [ne_of_gt hKi]
-
--- ============================================================
--- Theorem 6: Induction increases clearance
--- ============================================================
-
-theorem induction_increases_CL (CL_int fold : ℝ)
-    (hCL : CL_int > 0) (hfold : fold > 1) :
-    inducedCL CL_int fold > CL_int := by
-  unfold inducedCL
+theorem cl_decreases_with_conc (Vmax Km C₁ C₂ : ℝ) (hVmax : Vmax > 0) (hKm : Km > 0)
+    (hC₁ : C₁ > 0) (hC₂ : C₂ > 0) (hlt : C₁ < C₂) :
+    intrinsicCL Vmax Km C₂ < intrinsicCL Vmax Km C₁ := by
+  unfold intrinsicCL
+  rw [div_lt_div_iff₀ (by linarith : Km + C₂ > 0) (by linarith : Km + C₁ > 0)]
   nlinarith
 
 -- ============================================================
--- Theorem 7: Induced CL is positive
+-- Theorem 7: Rate = CLint × C (relationship between rate and clearance)
 -- ============================================================
 
-theorem induced_pos (CL_int fold : ℝ)
-    (hCL : CL_int > 0) (hfold : fold > 0) :
-    inducedCL CL_int fold > 0 := by
-  unfold inducedCL
-  exact mul_pos hCL hfold
+theorem mm_eq_cl_times_c (Vmax Km C : ℝ) (hKm : Km > 0) (hC : C > 0) :
+    mmRate Vmax Km C = intrinsicCL Vmax Km C * C := by
+  unfold mmRate intrinsicCL
+  have hne : Km + C ≠ 0 := by linarith
+  field_simp
 
 -- ============================================================
--- Theorem 8: Fold=1 → no change
+-- Theorem 8: Double Vmax → double rate (linearity in Vmax)
 -- ============================================================
 
-theorem fold_one_no_change (CL_int : ℝ) :
-    inducedCL CL_int 1 = CL_int := by
-  unfold inducedCL; ring
+theorem mm_linear_Vmax (Vmax Km C : ℝ) :
+    mmRate (2 * Vmax) Km C = 2 * mmRate Vmax Km C := by
+  unfold mmRate; ring
 
 -- ============================================================
--- Theorem 9: Inhibition and induction are opposing
--- If fold > 1 + I/Ki, induction wins
+-- Theorem 9: Rate scales with Vmax
 -- ============================================================
 
-theorem induction_overcomes_inhibition (CL_int I Ki fold : ℝ)
-    (hCL : CL_int > 0) (hI : I ≥ 0) (hKi : Ki > 0)
-    (hfold : fold > 1 + I / Ki) :
-    inducedCL (inhibitedCL CL_int I Ki) fold > CL_int := by
-  simp only [inducedCL, inhibitedCL]
-  have hd : I / Ki ≥ 0 := div_nonneg hI (le_of_lt hKi)
-  have hf : 1 + I / Ki > 0 := by linarith
-  rw [gt_iff_lt, ← sub_pos]
-  have : CL_int / (1 + I / Ki) * fold - CL_int =
-    CL_int * (fold / (1 + I / Ki) - 1) := by ring
+theorem mm_scale_Vmax (c Vmax Km C : ℝ) :
+    mmRate (c * Vmax) Km C = c * mmRate Vmax Km C := by
+  unfold mmRate; ring
+
+-- ============================================================
+-- Theorem 10: First-order approximation overestimates MM rate
+-- (when C > 0, Vmax*C/Km > Vmax*C/(Km+C))
+-- ============================================================
+
+theorem first_order_overestimates (Vmax Km C : ℝ) (hVmax : Vmax > 0) (hKm : Km > 0) (hC : C > 0) :
+    mmRate Vmax Km C < firstOrderRate Vmax Km C := by
+  unfold mmRate firstOrderRate
+  have hKmC_pos : Km + C > 0 := by linarith
+  have hKm_ne : (Km : ℝ) ≠ 0 := ne_of_gt hKm
+  have hKmC_ne : Km + C ≠ 0 := ne_of_gt hKmC_pos
+  -- Vmax * C / (Km + C) < Vmax / Km * C
+  -- Rewrite RHS as Vmax * C / Km
+  have : Vmax / Km * C = Vmax * C / Km := by ring
   rw [this]
-  apply mul_pos hCL
-  rw [sub_pos, lt_div_iff₀ hf]
-  linarith
+  exact div_lt_div_of_pos_left (mul_pos hVmax hC) hKm (by linarith)
 
 -- ============================================================
--- Theorem 10: Higher Ki → less inhibition (lower affinity inhibitor)
+-- Theorem 11: Two enzymes with same Km are additive in Vmax
 -- ============================================================
 
-theorem higher_Ki_less_inhibition (CL_int I Ki₁ Ki₂ : ℝ)
-    (hCL : CL_int > 0) (hI : I > 0) (hKi₁ : Ki₁ > 0) (hKi₂ : Ki₂ > 0)
-    (h : Ki₁ < Ki₂) :
-    inhibitedCL CL_int I Ki₁ < inhibitedCL CL_int I Ki₂ := by
-  unfold inhibitedCL
-  have hIKi₁ : I / Ki₁ > I / Ki₂ := by
-    exact div_lt_div_of_pos_left hI hKi₁ h
-  have hd₁ : 1 + I / Ki₁ > 1 + I / Ki₂ := by linarith
-  have hd₂_pos : 1 + I / Ki₂ > 0 := by
-    have : I / Ki₂ > 0 := div_pos hI hKi₂
-    linarith
-  exact div_lt_div_of_pos_left hCL hd₂_pos hd₁
+theorem two_enzymes_additive (V₁ V₂ Km C : ℝ) :
+    mmRate V₁ Km C + mmRate V₂ Km C = mmRate (V₁ + V₂) Km C := by
+  unfold mmRate; ring
+
+-- ============================================================
+-- Theorem 12: Higher Km → lower rate (lower affinity)
+-- ============================================================
+
+theorem higher_Km_lower_rate (Vmax Km₁ Km₂ C : ℝ) (hVmax : Vmax > 0)
+    (hKm₁ : Km₁ > 0) (hKm₂ : Km₂ > 0) (hC : C > 0) (hlt : Km₁ < Km₂) :
+    mmRate Vmax Km₂ C < mmRate Vmax Km₁ C := by
+  unfold mmRate
+  rw [div_lt_div_iff₀ (by linarith : Km₂ + C > 0) (by linarith : Km₁ + C > 0)]
+  nlinarith [mul_pos hVmax hC]
