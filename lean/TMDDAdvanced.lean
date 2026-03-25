@@ -126,7 +126,7 @@ theorem freeReceptor_at_zero (R₀ Kss : ℝ) (hKss : Kss > 0) :
     freeReceptor R₀ 0 Kss = R₀ := by
   unfold freeReceptor
   simp
-  rw [div_self (ne_of_gt hKss)]
+  rw [mul_div_cancel_right₀ R₀ (ne_of_gt hKss)]
 
 -- ============================================================
 -- Theorem 5: Free receptor is nonneg for positive parameters
@@ -176,7 +176,7 @@ theorem boundComplex_monotone (R₀ L₁ L₂ Kss : ℝ)
   have h1 : Kss + L₁ > 0 := by linarith
   have h2 : Kss + L₂ > 0 := by linarith
   rw [div_lt_div_iff₀ h1 h2]
-  nlinarith
+  nlinarith [mul_pos hR₀ hKss]
 
 -- ============================================================
 -- Theorem 9: Bound complex is bounded above by R₀
