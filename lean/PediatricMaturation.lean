@@ -46,11 +46,10 @@ def isHalfPoint (TM50 γ : ℝ) : Prop :=
 -- Theorem 1: Maturation at PMA = 0 is zero
 -- ============================================================
 
-theorem maturation_zero (TM50 γ : ℝ) (hγ : γ > 0) (hTM : TM50 > 0) :
+theorem maturation_zero (TM50 γ : ℝ) (hγ : γ > 0) (_hTM : TM50 > 0) :
     maturationFn 0 TM50 γ = 0 := by
   unfold maturationFn
   simp [Real.zero_rpow (ne_of_gt hγ)]
-  exact ne_of_gt (rpow_pos_of_pos hTM γ)
 
 -- ============================================================
 -- Theorem 2: Maturation denominator is positive
@@ -67,7 +66,7 @@ theorem maturation_denom_pos (PMA TM50 γ : ℝ) (hP : PMA > 0) (hTM : TM50 > 0)
 -- ============================================================
 
 theorem maturation_nonneg (PMA TM50 γ : ℝ) (hP : PMA ≥ 0) (hTM : TM50 > 0)
-    (hγ : γ > 0) :
+    (_hγ : γ > 0) :
     maturationFn PMA TM50 γ ≥ 0 := by
   unfold maturationFn
   apply div_nonneg
@@ -89,7 +88,7 @@ theorem maturation_le_one (PMA TM50 γ : ℝ) (hP : PMA > 0) (hTM : TM50 > 0) :
 -- Theorem 5: At TM50, maturation = 1/2
 -- ============================================================
 
-theorem maturation_at_TM50 (TM50 γ : ℝ) (hTM : TM50 > 0) (hγ : γ > 0) :
+theorem maturation_at_TM50 (TM50 γ : ℝ) (hTM : TM50 > 0) (_hγ : γ > 0) :
     maturationFn TM50 TM50 γ = 1 / 2 := by
   unfold maturationFn
   have hd : TM50 ^ γ > 0 := rpow_pos_of_pos hTM γ
@@ -140,7 +139,7 @@ theorem pedClearance_nonneg (CL_std WT PMA TM50 γ : ℝ)
 -- Theorem 10: At 70 kg adult with full maturation, CL = CL_std × MF
 -- ============================================================
 
-theorem pedCL_at_70 (CL_std PMA TM50 γ : ℝ) (hP : PMA > 0) (hTM : TM50 > 0) :
+theorem pedCL_at_70 (CL_std PMA TM50 γ : ℝ) (_hP : PMA > 0) (_hTM : TM50 > 0) :
     pedClearance CL_std 70 PMA TM50 γ = CL_std * maturationFn PMA TM50 γ := by
   unfold pedClearance
   rw [wtScale_at_70]
@@ -152,11 +151,11 @@ theorem pedCL_at_70 (CL_std PMA TM50 γ : ℝ) (hP : PMA > 0) (hTM : TM50 > 0) :
 
 theorem pedCL_bounded (CL_std WT PMA TM50 γ : ℝ)
     (hCL : CL_std > 0) (hW : WT > 0) (hP : PMA > 0) (hTM : TM50 > 0)
-    (hWT_le : WT ≤ 70) :
+    (hγ : γ > 0) (hWT_le : WT ≤ 70) :
     pedClearance CL_std WT PMA TM50 γ ≤ CL_std := by
   unfold pedClearance
   have hm : maturationFn PMA TM50 γ ≤ 1 := maturation_le_one PMA TM50 γ hP hTM
-  have hm0 : maturationFn PMA TM50 γ ≥ 0 := maturation_nonneg PMA TM50 γ (le_of_lt hP) hTM (by linarith [maturation_denom_pos PMA TM50 γ hP hTM])
+  have hm0 : maturationFn PMA TM50 γ ≥ 0 := maturation_nonneg PMA TM50 γ (le_of_lt hP) hTM hγ
   have hws : wtScale WT ≤ 1 := by
     unfold wtScale
     apply rpow_le_one
