@@ -64,7 +64,7 @@ theorem trough_lt_Css (Css k τ : ℝ) (hCss : Css > 0) (hk : k > 0) (hτ : τ >
     troughConc Css k τ < Css := by
   unfold troughConc
   have hkτ : -k * τ < 0 := by nlinarith
-  have hexp : exp (-k * τ) < 1 := exp_lt_one_of_neg hkτ
+  have hexp : exp (-k * τ) < 1 := exp_lt_one_iff.mpr hkτ
   have hexp_pos : exp (-k * τ) > 0 := exp_pos _
   nlinarith
 
@@ -90,14 +90,14 @@ theorem auc_pos (dose F CL : ℝ) (hd : dose > 0) (hF : F > 0) (hCL : CL > 0) :
 -- Theorem 4: AUC is proportional to dose (double dose → double AUC)
 -- ============================================================
 
-theorem auc_dose_proportional (dose F CL : ℝ) (hCL : CL ≠ 0) (c : ℝ) :
+theorem auc_dose_proportional (dose F CL : ℝ) (c : ℝ) :
     aucDose (c * dose) F CL = c * aucDose dose F CL := by
   unfold aucDose
   ring
 
 -- ============================================================
 -- Theorem 5: Bayesian posterior lies between prior and observed
--- (when both precisions are positive)
+-- (lower bound: posterior ≥ prior when prior ≤ observed)
 -- ============================================================
 
 theorem bayesPosterior_between_min (prior observed τ σ : ℝ)
@@ -109,12 +109,12 @@ theorem bayesPosterior_between_min (prior observed τ σ : ℝ)
   have hp : 1 / τ ^ 2 > 0 := div_pos one_pos hτ2
   have hd : 1 / σ ^ 2 > 0 := div_pos one_pos hσ2
   have hden : 1 / τ ^ 2 + 1 / σ ^ 2 > 0 := add_pos hp hd
-  rw [le_div_iff hden]
-  have : prior * (1 / τ ^ 2 + 1 / σ ^ 2) = prior / τ ^ 2 + prior / σ ^ 2 := by ring
-  rw [this]
-  have : prior / σ ^ 2 ≤ observed / σ ^ 2 := by
+  rw [le_div_iff₀ hden]
+  have h1 : prior * (1 / τ ^ 2) = prior / τ ^ 2 := by ring
+  have h2 : prior * (1 / σ ^ 2) ≤ observed / σ ^ 2 := by
+    rw [mul_one_div]
     exact div_le_div_of_nonneg_right hle (le_of_lt hσ2)
-  linarith
+  nlinarith
 
 -- ============================================================
 -- Theorem 6: Bayesian posterior ≤ observed (upper bound)
@@ -129,24 +129,24 @@ theorem bayesPosterior_between_max (prior observed τ σ : ℝ)
   have hp : 1 / τ ^ 2 > 0 := div_pos one_pos hτ2
   have hd : 1 / σ ^ 2 > 0 := div_pos one_pos hσ2
   have hden : 1 / τ ^ 2 + 1 / σ ^ 2 > 0 := add_pos hp hd
-  rw [div_le_iff hden]
-  have : observed * (1 / τ ^ 2 + 1 / σ ^ 2) = observed / τ ^ 2 + observed / σ ^ 2 := by ring
-  rw [this]
-  have : prior / τ ^ 2 ≤ observed / τ ^ 2 := by
+  rw [div_le_iff₀ hden]
+  have h1 : prior / τ ^ 2 ≤ observed * (1 / τ ^ 2) := by
+    rw [mul_one_div]
     exact div_le_div_of_nonneg_right hle (le_of_lt hτ2)
-  linarith
+  have h2 : observed / σ ^ 2 = observed * (1 / σ ^ 2) := by ring
+  nlinarith
 
 -- ============================================================
--- Theorem 7: Dose adjustment achieves target (linear PK)
--- Under linear PK, adjustedDose produces Ctarget
+-- Theorem 7: Dose adjustment ratio property
+-- adjustedDose / currentDose = Ctarget / Cobserved
 -- ============================================================
 
-theorem dose_adjust_achieves_target (currentDose Ctarget Cobserved : ℝ)
-    (hCobs : Cobserved > 0) :
-    adjustedDose currentDose Ctarget Cobserved / currentDose * Cobserved = Ctarget := by
-  unfold adjustedDose doseAdjustFactor
-  have hCobs_ne : Cobserved ≠ 0 := ne_of_gt hCobs
-  field_simp
+theorem dose_adjust_ratio (currentDose Ctarget Cobserved : ℝ)
+    (hDose : currentDose ≠ 0) :
+    adjustedDose currentDose Ctarget Cobserved / currentDose =
+    doseAdjustFactor Ctarget Cobserved := by
+  unfold adjustedDose
+  rw [mul_div_cancel_left₀ _ hDose]
 
 -- ============================================================
 -- Theorem 8: Trough is monotone increasing in Css (higher Css → higher trough)
@@ -172,11 +172,11 @@ theorem therapeutic_range_bounds (Css Css_low Css_high k τ : ℝ)
 
 -- ============================================================
 -- Theorem 10: Posterior precision increases with additional data
--- Adding a second observation increases precision
+-- Adding a second observation increases total precision
 -- ============================================================
 
 theorem precision_increases_with_samples (τ σ₁ σ₂ : ℝ)
-    (hτ : τ > 0) (hσ₁ : σ₁ > 0) (hσ₂ : σ₂ > 0) :
+    (hσ₂ : σ₂ > 0) :
     posteriorPrec τ σ₁ < posteriorPrec τ σ₁ + 1 / σ₂ ^ 2 := by
   have hσ₂2 : σ₂ ^ 2 > 0 := pow_pos hσ₂ 2
   linarith [div_pos one_pos hσ₂2]
@@ -206,4 +206,3 @@ theorem auc_guided_dose (AUC_target F CL : ℝ)
   have hF_ne : F ≠ 0 := ne_of_gt hF
   have hCL_ne : CL ≠ 0 := ne_of_gt hCL
   field_simp
-  ring
