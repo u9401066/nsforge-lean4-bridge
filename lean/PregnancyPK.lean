@@ -158,8 +158,7 @@ theorem dose_adj_preserves_conc (Dose Vd_base α CL_base β : ℝ)
   have hCLne : CL_base ≠ 0 := ne_of_gt hCL
   have h1α : (1 + α) ≠ 0 := by linarith
   rw [mul_div_cancel_left₀ _ hVne, mul_div_cancel_left₀ _ hCLne]
-  rw [mul_comm Dose ((1 + α) * (1 + β)),
-      mul_div_mul_right _ _ h1α]
+  field_simp
 
 -- ============================================================
 -- Theorem 11: Flux reversal when fetal > maternal (Cf > Cm)
@@ -184,7 +183,10 @@ theorem log_conc_ratio (Dose Vd_base α : ℝ)
   have h1α : (1 + α) > 0 := by linarith
   have h1αne : (1 + α) ≠ 0 := ne_of_gt h1α
   have hVne : Vd_base ≠ 0 := ne_of_gt hV
-  rw [mul_comm Vd_base (1 + α), div_mul_eq_div_div]
-  rw [Real.log_div (ne_of_gt (div_pos hD hV)) h1αne]
+  have hVα : Vd_base * (1 + α) > 0 := mul_pos hV h1α
+  rw [Real.log_div (ne_of_gt hD) (ne_of_gt hVα),
+      Real.log_mul hVne h1αne,
+      Real.log_div (ne_of_gt hD) hVne]
+  ring
 
 end
