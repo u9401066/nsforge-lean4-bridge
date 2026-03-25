@@ -161,12 +161,20 @@ theorem extraction_increases_with_fu (Q fu₁ fu₂ CL_int : ℝ)
     let p₂ : HepaticParams := ⟨Q, fu₂, CL_int, hQ, hfu₂, hfu₂_le, hCLint⟩
     extractionRatio p₁ < extractionRatio p₂ := by
   simp only [extractionRatio, hepaticCL]
-  rw [div_div, div_div, div_lt_div_iff₀]
-  · -- Q * fu₁ * CL_int * (Q * (Q + fu₂ * CL_int)) < Q * fu₂ * CL_int * (Q * (Q + fu₁ * CL_int))
-    have hQ2 : Q ^ 2 > 0 := sq_pos_of_pos hQ
-    nlinarith [mul_pos hfu₁ hCLint, mul_pos hfu₂ hCLint]
-  · exact mul_pos hQ (add_pos hQ (mul_pos hfu₁ hCLint))
-  · exact mul_pos hQ (add_pos hQ (mul_pos hfu₂ hCLint))
+  have hfuCL₁ : fu₁ * CL_int > 0 := mul_pos hfu₁ hCLint
+  have hfuCL₂ : fu₂ * CL_int > 0 := mul_pos hfu₂ hCLint
+  have hd₁ : Q + fu₁ * CL_int > 0 := add_pos hQ hfuCL₁
+  have hd₂ : Q + fu₂ * CL_int > 0 := add_pos hQ hfuCL₂
+  rw [div_div, div_div, div_lt_div_iff₀ (mul_pos hd₁ hQ) (mul_pos hd₂ hQ)]
+  -- Goal: Q * fu₁ * CL_int * ((Q + fu₂ * CL_int) * Q) < Q * fu₂ * CL_int * ((Q + fu₁ * CL_int) * Q)
+  have expand₁ : Q * fu₁ * CL_int * ((Q + fu₂ * CL_int) * Q) =
+    Q ^ 2 * CL_int * (fu₁ * Q + fu₁ * fu₂ * CL_int) := by ring
+  have expand₂ : Q * fu₂ * CL_int * ((Q + fu₁ * CL_int) * Q) =
+    Q ^ 2 * CL_int * (fu₂ * Q + fu₁ * fu₂ * CL_int) := by ring
+  rw [expand₁, expand₂]
+  apply mul_lt_mul_of_pos_left _ (mul_pos (sq_pos_of_pos hQ) hCLint)
+  have : fu₁ * Q < fu₂ * Q := mul_lt_mul_of_pos_right h hQ
+  linarith
 
 -- ============================================================
 -- Theorem 12: Extraction ratio decreases with Q (↑ blood flow → ↓ E)
@@ -183,5 +191,12 @@ theorem extraction_decreases_with_flow (Q₁ Q₂ fu CL_int : ℝ)
   have hd₁ : Q₁ + fu * CL_int > 0 := add_pos hQ₁ hfuCL
   have hd₂ : Q₂ + fu * CL_int > 0 := add_pos hQ₂ hfuCL
   rw [div_div, div_div, div_lt_div_iff₀ (mul_pos hd₂ hQ₂) (mul_pos hd₁ hQ₁)]
-  nlinarith [sq_nonneg (Q₂ - Q₁), mul_pos hQ₁ hQ₂, mul_pos hQ₁ hfuCL, mul_pos hQ₂ hfuCL,
-             sq_nonneg Q₁, sq_nonneg Q₂]
+  have key : Q₂ * fu * CL_int * ((Q₁ + fu * CL_int) * Q₁) =
+    fu * CL_int * (Q₁ ^ 2 * Q₂ + fu * CL_int * Q₁ * Q₂) := by ring
+  have key2 : Q₁ * fu * CL_int * ((Q₂ + fu * CL_int) * Q₂) =
+    fu * CL_int * (Q₁ * Q₂ ^ 2 + fu * CL_int * Q₁ * Q₂) := by ring
+  rw [key2, key]
+  have hfc : fu * CL_int > 0 := hfuCL
+  apply mul_lt_mul_of_pos_left _ hfc
+  have hQ₁Q₂ : Q₁ * Q₂ > 0 := mul_pos hQ₁ hQ₂
+  nlinarith [mul_pos hQ₁ hQ₂]
