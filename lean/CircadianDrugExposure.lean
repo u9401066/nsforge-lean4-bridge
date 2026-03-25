@@ -133,8 +133,7 @@ theorem concDecay_mono_rate (C₀ k₁ k₂ Δt : ℝ)
     concDecay C₀ k₂ Δt < concDecay C₀ k₁ Δt := by
   unfold concDecay
   apply mul_lt_mul_of_pos_left _ hC
-  apply exp_lt_exp_of_lt
-  nlinarith
+  exact exp_strictMono (by nlinarith)
 
 -- ============================================================
 -- Theorem 7: AUC is dose-proportional (linearity of PK)
@@ -143,7 +142,7 @@ theorem concDecay_mono_rate (C₀ k₁ k₂ Δt : ℝ)
 /-- Doubling the dose exactly doubles the AUC — the defining property
     of linear pharmacokinetics. This holds regardless of circadian variation
     as long as the system remains linear. -/
-theorem aucLinearPK_proportional (Dose CL α : ℝ) (hCL : CL ≠ 0) :
+theorem aucLinearPK_proportional (Dose CL α : ℝ) (_hCL : CL ≠ 0) :
     aucLinearPK (α * Dose) CL = α * aucLinearPK Dose CL := by
   unfold aucLinearPK
   rw [mul_div_assoc]
@@ -173,6 +172,7 @@ theorem aucLinearPK_decreasing (Dose CL₁ CL₂ : ℝ)
 theorem troughConc_eq_peak_decay (Dose V k τ : ℝ) :
     troughConc Dose V k τ = peakConc Dose V * exp (-k * τ) := by
   unfold troughConc peakConc
+  ring
 
 -- ============================================================
 -- Theorem 10: Trough is strictly below peak
@@ -186,7 +186,8 @@ theorem troughConc_lt_peak (Dose V k τ : ℝ)
   rw [troughConc_eq_peak_decay]
   have hpeak : peakConc Dose V > 0 := peakConc_pos Dose V hD hV
   have harg : -k * τ < 0 := by nlinarith
-  have hexp : exp (-k * τ) < 1 := exp_lt_one_of_neg harg
+  have hexp_lt : exp (-k * τ) < exp 0 := exp_strictMono harg
+  rw [exp_zero] at hexp_lt
   nlinarith [exp_pos (-k * τ)]
 
 -- ============================================================
@@ -203,13 +204,18 @@ theorem auc_circadian_bounds (Dose CL_mean A : ℝ)
     aucLinearPK Dose (CL_mean * (1 + A)) ≤ aucLinearPK Dose CL_mean ∧
     aucLinearPK Dose CL_mean ≤ aucLinearPK Dose (CL_mean * (1 - A)) := by
   unfold aucLinearPK
+  have hCL1A : CL_mean * (1 + A) > 0 := by positivity
+  have hCL1mA : CL_mean * (1 - A) > 0 := by nlinarith
   constructor
   · -- Dose / (CL_mean * (1 + A)) ≤ Dose / CL_mean
-    rw [div_le_div_iff₀ (by positivity) hCL]
-    nlinarith
+    -- div_le_div_of_nonneg_left: 0 ≤ a → 0 < c → c ≤ b → a / b ≤ a / c
+    -- here a=Dose, b=CL_mean*(1+A), c=CL_mean
+    apply div_le_div_of_nonneg_left (le_of_lt hD) hCL
+    exact le_mul_of_one_le_right (le_of_lt hCL) (by linarith)
   · -- Dose / CL_mean ≤ Dose / (CL_mean * (1 - A))
-    rw [div_le_div_iff₀ hCL (by nlinarith)]
-    nlinarith
+    -- here a=Dose, b=CL_mean, c=CL_mean*(1-A)
+    apply div_le_div_of_nonneg_left (le_of_lt hD) hCL1mA
+    exact mul_le_of_le_one_right (le_of_lt hCL) (by linarith)
 
 -- ============================================================
 -- Theorem 12: Exposure ratio is the reciprocal of clearance ratio
