@@ -129,7 +129,7 @@ theorem parallelTubeE_pos (Q fu CLint : ℝ)
 -- ============================================================
 
 theorem parallelTubeE_lt_one (Q fu CLint : ℝ)
-    (hQ : 0 < Q) (hfu : 0 < fu) (hCL : 0 < CLint) :
+    (_hQ : 0 < Q) (_hfu : 0 < fu) (_hCL : 0 < CLint) :
     parallelTubeE Q fu CLint < 1 := by
   unfold parallelTubeE
   linarith [exp_pos (-fu * CLint / Q)]
