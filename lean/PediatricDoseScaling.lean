@@ -88,7 +88,7 @@ theorem full_maturation_cl (CLadult : ℝ) :
     CLadult * (1 : ℝ) = CLadult := by ring
 
 /-- When maturation is complete (MF = 1), pediatric CL = adult CL. -/
-theorem pediatricCL_at_full_maturation (CLadult T50 γ : ℝ)
+theorem pediatricCL_at_full_maturation (CLadult PMA T50 γ : ℝ)
     (h : clMaturation PMA T50 γ = 1) :
     pediatricCL CLadult PMA T50 γ = CLadult := by
   unfold pediatricCL
@@ -115,10 +115,11 @@ theorem neonatal_cl_lt_adult (CLadult PMA T50 γ : ℝ) (hCL : CLadult > 0)
 -- ============================================================
 
 theorem bsa_dose_lt_adult (doseAdult bsaChild : ℝ) (hD : doseAdult > 0)
-    (hB : 0 < bsaChild) (hBlt : bsaChild < 1.73) :
+    (_hB : 0 < bsaChild) (hBlt : bsaChild < 1.73) :
     bsaDose doseAdult bsaChild < doseAdult := by
   unfold bsaDose
-  rw [div_lt_iff (by norm_num : (1.73 : ℝ) > 0)]
+  have h173 : (1.73 : ℝ) > 0 := by norm_num
+  rw [div_lt_iff₀ h173]
   nlinarith
 
 -- ============================================================
@@ -153,7 +154,7 @@ theorem dose_per_kg_decreasing (k W₁ W₂ α : ℝ) (hk : k > 0)
     dosePerKg k W₂ α < dosePerKg k W₁ α := by
   unfold dosePerKg
   apply mul_lt_mul_of_pos_left _ hk
-  apply rpow_lt_rpow_of_exponent_neg (by linarith)
+  apply rpow_lt_rpow_of_neg (by linarith)
   · exact hlt
   · linarith
 
@@ -164,7 +165,7 @@ theorem dose_per_kg_decreasing (k W₁ W₂ α : ℝ) (hk : k > 0)
 theorem youngs_rule_lt_adult (doseAdult age : ℝ) (hD : doseAdult > 0) (hA : age > 0) :
     youngsRule doseAdult age < doseAdult := by
   unfold youngsRule
-  rw [div_lt_iff (by linarith : age + 12 > 0)]
+  rw [div_lt_iff₀ (by linarith : age + 12 > 0)]
   nlinarith
 
 -- ============================================================
@@ -175,7 +176,7 @@ theorem youngs_rule_lt_adult (doseAdult age : ℝ) (hD : doseAdult > 0) (hA : ag
 theorem youngs_rule_gt_half_iff (doseAdult age : ℝ) (hD : doseAdult > 0) (hA : age > 0) :
     youngsRule doseAdult age > doseAdult / 2 ↔ age > 12 := by
   unfold youngsRule
-  rw [gt_iff_lt, div_lt_div_iff (by norm_num : (0:ℝ) < 2) (by linarith : age + 12 > 0)]
+  rw [gt_iff_lt, lt_div_iff₀ (by linarith : age + 12 > 0)]
   constructor
   · intro h; nlinarith
   · intro h; nlinarith
