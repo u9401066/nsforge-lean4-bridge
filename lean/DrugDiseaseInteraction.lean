@@ -115,7 +115,7 @@ theorem ascites_Vd_gt_baseline (p : HepaticImpairmentParams)
 -- ============================================================
 
 theorem halfLife_increases_with_lower_CL (Vd CL₁ CL₂ : ℝ)
-    (hVd : Vd > 0) (hCL₁ : CL₁ > 0) (hCL₂ : CL₂ > 0)
+    (hVd : Vd > 0) (hCL₁ : CL₁ > 0) (_hCL₂ : CL₂ > 0)
     (h : CL₁ < CL₂) :
     halfLife Vd CL₁ > halfLife Vd CL₂ := by
   unfold halfLife
@@ -136,7 +136,7 @@ theorem halfLife_increases_with_higher_Vd (Vd₁ Vd₂ CL : ℝ)
 -- ============================================================
 
 theorem auc_increases_with_lower_CL (dose CL₁ CL₂ : ℝ)
-    (hdose : dose > 0) (hCL₁ : CL₁ > 0) (hCL₂ : CL₂ > 0)
+    (hdose : dose > 0) (hCL₁ : CL₁ > 0) (_hCL₂ : CL₂ > 0)
     (h : CL₁ < CL₂) :
     auc dose CL₁ > auc dose CL₂ := by
   unfold auc
@@ -166,21 +166,22 @@ theorem combined_impairment_halflife (p : HepaticImpairmentParams)
     have : p.CL_normal * f.factor < p.CL_normal * 1 :=
       mul_lt_mul_of_pos_left hf p.hCL
     linarith
-  have hVd_imp : p.Vd_baseline + ascites_vol > p.Vd_baseline := by linarith
-  -- Vd↑/CL↓ > Vd/CL
-  rw [gt_iff_lt, div_lt_div_iff p.hCL hCL_imp]
-  nlinarith
+  -- Need: Vd_baseline / CL_normal < (Vd_baseline + ascites_vol) / (CL_normal * factor)
+  rw [gt_iff_lt]
+  apply div_lt_div_of_pos_left p.hVd hCL_imp hCL_imp_lt |>.trans_le
+  apply div_le_div_of_nonneg_right _ (le_of_lt hCL_imp)
+  linarith
 
 -- ============================================================
 -- Theorem 11: AUC doubles when CL halves
 -- ============================================================
 
 theorem auc_doubles_when_CL_halves (dose CL : ℝ)
-    (hdose : dose > 0) (hCL : CL > 0) :
+    (_hdose : dose > 0) (hCL : CL > 0) :
     auc dose (CL / 2) = 2 * auc dose CL := by
   unfold auc
-  rw [div_div]
-  ring
+  have hCL_ne : CL ≠ 0 := ne_of_gt hCL
+  field_simp
 
 -- ============================================================
 -- Theorem 12: Dose adjustment is the impairment factor
