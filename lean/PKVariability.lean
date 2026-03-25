@@ -193,12 +193,9 @@ theorem am_gm_two (a b : ℝ) (ha : a ≥ 0) (hb : b ≥ 0) :
       Real.sqrt a ^ 2 - 2 * (Real.sqrt a * Real.sqrt b) + Real.sqrt b ^ 2 := by ring
   rw [expand] at key
   rw [Real.sq_sqrt ha, Real.sq_sqrt hb] at key
-  have hab : a * b ≥ 0 := mul_nonneg ha hb
-  rw [Real.sqrt_le_left]
-  constructor
-  · exact Real.sqrt_nonneg _
-  · calc Real.sqrt (a * b)
-        = Real.sqrt a * Real.sqrt b := by rw [Real.sqrt_mul ha b]
-      _ ≤ (a + b) / 2 := by linarith
+  -- key : a - 2 * (√a * √b) + b ≥ 0
+  -- need: √(a*b) ≤ (a+b)/2
+  rw [Real.sqrt_mul ha b]
+  linarith
 
 end
