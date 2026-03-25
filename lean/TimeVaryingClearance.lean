@@ -49,8 +49,7 @@ noncomputable def steadyStateCL (CL_max : ℝ) : ℝ :=
 theorem autoinduction_at_zero (CL₀ CL_max k_ind : ℝ) :
     autoinductionCL CL₀ CL_max k_ind 0 = CL₀ := by
   unfold autoinductionCL
-  simp [mul_zero, neg_zero, Real.exp_zero]
-  ring
+  simp [mul_zero, Real.exp_zero]
 
 -- ============================================================
 -- Theorem 2: Autoinduction CL is monotonically increasing
@@ -62,7 +61,7 @@ theorem autoinduction_monotone (CL₀ CL_max k_ind t₁ t₂ : ℝ)
   unfold autoinductionCL
   have hdiff : CL_max - CL₀ > 0 := by linarith
   have hexp : Real.exp (-k_ind * t₂) < Real.exp (-k_ind * t₁) := by
-    apply Real.exp_lt_exp_of_lt; nlinarith
+    exact Real.exp_strictMono (by nlinarith)
   have h1 : 1 - Real.exp (-k_ind * t₂) > 1 - Real.exp (-k_ind * t₁) := by linarith
   linarith [mul_lt_mul_of_pos_left h1 hdiff]
 
@@ -74,15 +73,16 @@ theorem initial_lt_induced (CL₀ CL_max k_ind t : ℝ)
     (hcl : CL_max > CL₀) (hk : k_ind > 0) (ht : t > 0) :
     CL₀ < autoinductionCL CL₀ CL_max k_ind t := by
   have h0 := autoinduction_at_zero CL₀ CL_max k_ind
-  rw [← h0]
-  exact autoinduction_monotone CL₀ CL_max k_ind 0 t hcl hk ht
+  calc CL₀ = autoinductionCL CL₀ CL_max k_ind 0 := h0.symm
+    _ < autoinductionCL CL₀ CL_max k_ind t :=
+        autoinduction_monotone CL₀ CL_max k_ind 0 t hcl hk ht
 
 -- ============================================================
 -- Theorem 4: Autoinduction CL is always bounded above by CL_max
 -- ============================================================
 
 theorem autoinduction_le_max (CL₀ CL_max k_ind t : ℝ)
-    (hcl : CL_max ≥ CL₀) (hk : k_ind > 0) :
+    (hcl : CL_max ≥ CL₀) (_hk : k_ind > 0) :
     autoinductionCL CL₀ CL_max k_ind t ≤ CL_max := by
   unfold autoinductionCL
   have hdiff : CL_max - CL₀ ≥ 0 := by linarith
@@ -116,13 +116,13 @@ theorem arc_exceeds_baseline (CL_base factor : ℝ)
 -- ============================================================
 
 theorem halflife_decreases_with_cl (Vd CL₁ CL₂ : ℝ)
-    (hVd : Vd > 0) (hCL₁ : CL₁ > 0) (hCL₂ : CL₂ > 0)
+    (hVd : Vd > 0) (hCL₁ : CL₁ > 0) (_hCL₂ : CL₂ > 0)
     (hcl : CL₁ < CL₂) :
     timeVaryingHalfLife Vd CL₂ < timeVaryingHalfLife Vd CL₁ := by
   unfold timeVaryingHalfLife
   have hln2 : Real.log 2 > 0 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
   have hnum : Real.log 2 * Vd > 0 := mul_pos hln2 hVd
-  exact div_lt_div_of_pos_left hnum hCL₂ hcl
+  exact div_lt_div_of_pos_left hnum hCL₁ hcl
 
 -- ============================================================
 -- Theorem 8: Dose adjustment proportionality —
@@ -130,7 +130,7 @@ theorem halflife_decreases_with_cl (Vd CL₁ CL₂ : ℝ)
 -- ============================================================
 
 theorem dose_adjustment_proportionality (CL₁ CL₂ Css : ℝ)
-    (hCL₁ : CL₁ > 0) (hCss : Css > 0) :
+    (_hCL₁ : CL₁ > 0) (hCss : Css > 0) :
     (CL₂ * Css) / (CL₁ * Css) = CL₂ / CL₁ := by
   rw [mul_div_mul_right _ _ (ne_of_gt hCss)]
 
@@ -172,8 +172,8 @@ theorem halflife_positive (Vd CL_t : ℝ)
 -- ============================================================
 
 theorem autoinduction_positive (CL₀ CL_max k_ind t : ℝ)
-    (hCL₀ : CL₀ > 0) (hcl : CL_max ≥ CL₀) (hk : k_ind > 0) (ht : t ≥ 0) :
+    (hCL₀ : CL₀ > 0) (hcl : CL_max > CL₀) (hk : k_ind > 0) (ht : t ≥ 0) :
     autoinductionCL CL₀ CL_max k_ind t > 0 := by
   rcases eq_or_lt_of_le ht with rfl | htpos
   · rw [autoinduction_at_zero]; exact hCL₀
-  · linarith [initial_lt_induced CL₀ CL_max k_ind t (lt_of_lt_of_le hCL₀ hcl) hk htpos]
+  · linarith [initial_lt_induced CL₀ CL_max k_ind t hcl hk htpos]
