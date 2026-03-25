@@ -32,22 +32,17 @@ noncomputable def fisherInfoSingle (σ : ℝ) : ℝ := 1 / σ ^ 2
 /-- Total Fisher information from n i.i.d. observations: I_total = n / σ². -/
 noncomputable def fisherInfoTotal (n : ℕ) (σ : ℝ) : ℝ := n / σ ^ 2
 
-/-- FIM from a design with k observations at variances σ₁², ..., σₖ².
-    Modeled as sum of individual informations: I = Σ 1/σᵢ².
-    Here we use a two-point design: n₁ obs at σ₁, n₂ obs at σ₂. -/
+/-- FIM from a two-point design: n₁ obs at σ₁, n₂ obs at σ₂. -/
 noncomputable def fisherInfoTwoPoint (n₁ n₂ : ℕ) (σ₁ σ₂ : ℝ) : ℝ :=
   n₁ / σ₁ ^ 2 + n₂ / σ₂ ^ 2
 
-/-- D-optimal criterion (scalar case): maximize det(FIM) = FIM itself.
-    D-efficiency of design with info I relative to optimal I* is (I/I*)^(1/p)
-    where p = number of parameters. For p=1: D_eff = I / I*. -/
+/-- D-optimal criterion (scalar case): D-efficiency = I / I*. -/
 noncomputable def dEfficiency (info infoOpt : ℝ) : ℝ := info / infoOpt
 
-/-- A-optimal criterion (scalar case): minimize tr(FIM⁻¹) = 1/FIM.
-    A-efficiency = tr(FIM⁻¹_opt) / tr(FIM⁻¹) = I / I*. -/
+/-- A-optimal criterion (scalar case): minimize tr(FIM⁻¹) = 1/FIM. -/
 noncomputable def aOptCriterion (info : ℝ) : ℝ := 1 / info
 
-/-- Posterior variance under Gaussian model: Var_post = 1 / (I_prior + I_data). -/
+/-- Posterior variance: Var_post = 1 / (I_prior + I_data). -/
 noncomputable def posteriorVar (iPrior iData : ℝ) : ℝ := 1 / (iPrior + iData)
 
 -- ============================================================
@@ -89,14 +84,16 @@ theorem fim_mono_variance (σ₁ σ₂ : ℝ) (hσ₁ : σ₁ > 0) (hσ₂ : σ�
     (hle : σ₁ ≤ σ₂) :
     fisherInfoSingle σ₁ ≥ fisherInfoSingle σ₂ := by
   unfold fisherInfoSingle
-  apply div_le_div_of_nonneg_left one_pos (pow_pos hσ₁ 2) (pow_pos hσ₂ 2)
-  exact pow_le_pow_left (le_of_lt hσ₁) hle 2
+  have h1 : σ₁ ^ 2 > 0 := pow_pos hσ₁ 2
+  have h2 : σ₂ ^ 2 > 0 := pow_pos hσ₂ 2
+  rw [ge_iff_le, div_le_div_iff₀ h2 h1]
+  nlinarith [sq_nonneg (σ₂ - σ₁)]
 
 -- ============================================================
 -- Theorem 5: D-efficiency is in (0, 1] when info ≤ infoOpt
 -- ============================================================
 
-theorem d_efficiency_le_one (info infoOpt : ℝ) (hI : info > 0)
+theorem d_efficiency_le_one (info infoOpt : ℝ)
     (hOpt : infoOpt > 0) (hle : info ≤ infoOpt) :
     dEfficiency info infoOpt ≤ 1 := by
   unfold dEfficiency
@@ -115,20 +112,21 @@ theorem d_efficiency_pos (info infoOpt : ℝ) (hI : info > 0) (hOpt : infoOpt > 
 theorem a_opt_mono (I₁ I₂ : ℝ) (h₁ : I₁ > 0) (h₂ : I₂ > 0) (hle : I₁ ≤ I₂) :
     aOptCriterion I₂ ≤ aOptCriterion I₁ := by
   unfold aOptCriterion
-  exact div_le_div_of_nonneg_left one_pos h₁ h₂ hle
+  rw [div_le_div_iff₀ h₂ h₁]
+  linarith
 
 -- ============================================================
 -- Theorem 7: Two-point design FIM ≥ either component
 -- ============================================================
 
 theorem two_point_ge_first (n₁ n₂ : ℕ) (σ₁ σ₂ : ℝ)
-    (hσ₁ : σ₁ > 0) (hσ₂ : σ₂ > 0) :
+    (_hσ₁ : σ₁ > 0) (hσ₂ : σ₂ > 0) :
     fisherInfoTwoPoint n₁ n₂ σ₁ σ₂ ≥ n₁ / σ₁ ^ 2 := by
   unfold fisherInfoTwoPoint
   linarith [div_nonneg (Nat.cast_nonneg' n₂) (le_of_lt (pow_pos hσ₂ 2))]
 
 theorem two_point_ge_second (n₁ n₂ : ℕ) (σ₁ σ₂ : ℝ)
-    (hσ₁ : σ₁ > 0) (hσ₂ : σ₂ > 0) :
+    (hσ₁ : σ₁ > 0) (_hσ₂ : σ₂ > 0) :
     fisherInfoTwoPoint n₁ n₂ σ₁ σ₂ ≥ n₂ / σ₂ ^ 2 := by
   unfold fisherInfoTwoPoint
   linarith [div_nonneg (Nat.cast_nonneg' n₁) (le_of_lt (pow_pos hσ₁ 2))]
@@ -140,7 +138,8 @@ theorem two_point_ge_second (n₁ n₂ : ℕ) (σ₁ σ₂ : ℝ)
 theorem posterior_var_shrinks (iPrior iData : ℝ) (hp : iPrior > 0) (hd : iData > 0) :
     posteriorVar iPrior iData < 1 / iPrior := by
   unfold posteriorVar
-  apply div_lt_div_of_pos_left one_pos hp (by linarith)
+  have hsum_pos : iPrior + iData > 0 := by linarith
+  rw [div_lt_div_iff₀ hsum_pos hp]
   linarith
 
 -- ============================================================
@@ -148,17 +147,19 @@ theorem posterior_var_shrinks (iPrior iData : ℝ) (hp : iPrior > 0) (hd : iData
 -- ============================================================
 
 theorem posterior_var_mono (iPrior d₁ d₂ : ℝ) (hp : iPrior > 0) (hd₁ : d₁ > 0)
-    (hd₂ : d₂ > 0) (hle : d₁ ≤ d₂) :
+    (_hd₂ : d₂ > 0) (hle : d₁ ≤ d₂) :
     posteriorVar iPrior d₂ ≤ posteriorVar iPrior d₁ := by
   unfold posteriorVar
-  apply div_le_div_of_nonneg_left one_pos (by linarith) (by linarith)
+  have hs₁ : iPrior + d₁ > 0 := by linarith
+  have hs₂ : iPrior + d₂ > 0 := by linarith
+  rw [div_le_div_iff₀ hs₂ hs₁]
   linarith
 
 -- ============================================================
 -- Theorem 10: FIM scaling — n observations give n times single info
 -- ============================================================
 
-theorem fim_scaling (n : ℕ) (σ : ℝ) (hσ : σ > 0) :
+theorem fim_scaling (n : ℕ) (σ : ℝ) (_hσ : σ > 0) :
     fisherInfoTotal n σ = n * fisherInfoSingle σ := by
   unfold fisherInfoTotal fisherInfoSingle
   ring
@@ -168,7 +169,7 @@ theorem fim_scaling (n : ℕ) (σ : ℝ) (hσ : σ > 0) :
 -- ============================================================
 
 theorem d_efficiency_composition (I₁ I₂ Iopt₁ Iopt₂ : ℝ)
-    (h₁ : Iopt₁ > 0) (h₂ : Iopt₂ > 0) :
+    (_h₁ : Iopt₁ > 0) (_h₂ : Iopt₂ > 0) :
     dEfficiency I₁ Iopt₁ * dEfficiency I₂ Iopt₂ =
     (I₁ * I₂) / (Iopt₁ * Iopt₂) := by
   unfold dEfficiency
@@ -176,8 +177,7 @@ theorem d_efficiency_composition (I₁ I₂ Iopt₁ Iopt₂ : ℝ)
 
 -- ============================================================
 -- Theorem 12: Sparse design efficiency — using k of n possible
---   time points gives at most k/n of the total information,
---   provided each point contributes equally.
+--   time points gives at most the information of the full design.
 -- ============================================================
 
 theorem sparse_info_bound (k n : ℕ) (σ : ℝ) (hσ : σ > 0) (hkn : k ≤ n) :
