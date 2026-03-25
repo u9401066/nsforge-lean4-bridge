@@ -160,9 +160,9 @@ theorem wn_incremental_fabs (ke C1 C2 AUC1 AUC2 AUCinf : ℝ) :
     wnFabs ke C2 AUC2 AUCinf - wnFabs ke C1 AUC1 AUCinf =
     ((C2 - C1) + ke * (AUC2 - AUC1)) / (ke * AUCinf) := by
   unfold wnFabs wnAbsorbed wnTotal
-  rw [div_sub_div_eq_sub_div]
-  congr 1
-  ring
+  rw [show (C2 - C1 + ke * (AUC2 - AUC1)) / (ke * AUCinf) =
+      ((C2 + ke * AUC2) - (C1 + ke * AUC1)) / (ke * AUCinf) from by ring_nf]
+  rw [sub_div]
 
 -- ============================================================
 -- Theorem 10: Elimination Contribution to F_abs
@@ -198,6 +198,8 @@ theorem wn_fabs_decomposition (ke Ct AUCt AUCinf : ℝ) :
 theorem wn_fabs_vd_invariant (ke Ct AUCt AUCinf α : ℝ) (hα : α ≠ 0) :
     wnFabs ke (α * Ct) (α * AUCt) (α * AUCinf) = wnFabs ke Ct AUCt AUCinf := by
   unfold wnFabs wnAbsorbed wnTotal
-  rw [mul_left_comm ke α AUCt, mul_left_comm ke α AUCinf,
-      ← mul_add α Ct (ke * AUCt), ← mul_assoc α ke AUCinf]
+  have : α * Ct + ke * (α * AUCt) = α * (Ct + ke * AUCt) := by ring
+  have : ke * (α * AUCinf) = α * (ke * AUCinf) := by ring
+  rw [show α * Ct + ke * (α * AUCt) = α * (Ct + ke * AUCt) from by ring,
+      show ke * (α * AUCinf) = α * (ke * AUCinf) from by ring]
   exact mul_div_mul_left _ _ hα
