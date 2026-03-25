@@ -95,7 +95,8 @@ theorem circadianCL_ge_min (CL_mean A ω φ t : ℝ)
 theorem clMax_attained (CL_mean A ω φ : ℝ) (hω : ω ≠ 0) :
     circadianCL CL_mean A ω φ (φ / ω) = clMax CL_mean A := by
   unfold circadianCL clMax
-  have h : ω * (φ / ω) - φ = 0 := by field_simp
+  have h : ω * (φ / ω) - φ = 0 := by
+    rw [mul_div_cancel₀ _ hω, sub_self]
   rw [h, cos_zero]
   ring
 
@@ -106,7 +107,9 @@ theorem clMax_attained (CL_mean A ω φ : ℝ) (hω : ω ≠ 0) :
 theorem clMin_attained (CL_mean A ω φ : ℝ) (hω : ω ≠ 0) :
     circadianCL CL_mean A ω φ ((π + φ) / ω) = clMin CL_mean A := by
   unfold circadianCL clMin
-  have h : ω * ((π + φ) / ω) - φ = π := by field_simp; ring
+  have h : ω * ((π + φ) / ω) - φ = π := by
+    rw [mul_div_cancel₀ _ hω]
+    ring
   rw [h, cos_pi]
   ring
 
@@ -123,12 +126,11 @@ theorem zero_amplitude_constant (CL_mean ω φ t : ℝ) :
 -- Theorem 7: CL_max / CL_min = (1+A)/(1-A)
 -- ============================================================
 
-theorem cl_ratio_eq (CL_mean A : ℝ) (hCL : CL_mean > 0) (hA : A < 1) :
+theorem cl_ratio_eq (CL_mean A : ℝ) (hCL : CL_mean > 0) (_hA : A < 1) :
     clMax CL_mean A / clMin CL_mean A = clRatio A := by
   unfold clMax clMin clRatio
-  have h1 : CL_mean ≠ 0 := ne_of_gt hCL
-  have h2 : (1 : ℝ) - A ≠ 0 := by linarith
-  rw [mul_div_mul_left₀ _ _ h1]
+  have hne : CL_mean ≠ 0 := ne_of_gt hCL
+  field_simp
 
 -- ============================================================
 -- Theorem 8: CL_max > CL_min when amplitude is positive
@@ -148,7 +150,7 @@ theorem clMax_gt_clMin (CL_mean A : ℝ)
 theorem cl_ratio_ge_one (A : ℝ) (hA_nn : 0 ≤ A) (hA_lt : A < 1) :
     1 ≤ clRatio A := by
   unfold clRatio
-  rw [le_div_iff (by linarith : (1 : ℝ) - A > 0)]
+  rw [le_div_iff₀ (by linarith : (1 : ℝ) - A > 0)]
   linarith
 
 -- ============================================================
@@ -156,19 +158,19 @@ theorem cl_ratio_ge_one (A : ℝ) (hA_nn : 0 ≤ A) (hA_lt : A < 1) :
 -- ============================================================
 
 theorem cl_ratio_monotone (A₁ A₂ : ℝ)
-    (hA₁_nn : 0 ≤ A₁) (hlt : A₁ < A₂) (hA₂_lt : A₂ < 1) :
+    (_hA₁_nn : 0 ≤ A₁) (hlt : A₁ < A₂) (hA₂_lt : A₂ < 1) :
     clRatio A₁ < clRatio A₂ := by
   unfold clRatio
   have hd1 : (1 : ℝ) - A₁ > 0 := by linarith
   have hd2 : (1 : ℝ) - A₂ > 0 := by linarith
-  rw [div_lt_div_iff hd2 hd1]
+  rw [div_lt_div_iff₀ hd1 hd2]
   nlinarith
 
 -- ============================================================
 -- Theorem 11: CPI = 0 when no morning-evening difference
 -- ============================================================
 
-theorem chronoPK_zero_when_equal (C C_avg : ℝ) (hC : C_avg ≠ 0) :
+theorem chronoPK_zero_when_equal (C C_avg : ℝ) :
     chronoPKIndex C C C_avg = 0 := by
   unfold chronoPKIndex
   simp [sub_self]
