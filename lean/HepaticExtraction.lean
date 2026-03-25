@@ -148,3 +148,40 @@ theorem hepaticCL_increases_with_flow (Q₁ Q₂ fu CL_int : ℝ)
   rw [div_lt_div_iff₀ hd₁ hd₂]
   have hfcl2 : (fu * CL_int) ^ 2 > 0 := sq_pos_of_pos hfuCL
   nlinarith
+
+-- ============================================================
+-- Theorem 11: Extraction ratio increases with fu (↑ free fraction → ↑ E)
+-- ============================================================
+
+theorem extraction_increases_with_fu (Q fu₁ fu₂ CL_int : ℝ)
+    (hQ : Q > 0) (hfu₁ : fu₁ > 0) (hfu₂ : fu₂ > 0)
+    (hfu₁_le : fu₁ ≤ 1) (hfu₂_le : fu₂ ≤ 1)
+    (hCLint : CL_int > 0) (h : fu₁ < fu₂) :
+    let p₁ : HepaticParams := ⟨Q, fu₁, CL_int, hQ, hfu₁, hfu₁_le, hCLint⟩
+    let p₂ : HepaticParams := ⟨Q, fu₂, CL_int, hQ, hfu₂, hfu₂_le, hCLint⟩
+    extractionRatio p₁ < extractionRatio p₂ := by
+  simp only [extractionRatio, hepaticCL]
+  rw [div_div, div_div, div_lt_div_iff₀]
+  · -- Q * fu₁ * CL_int * (Q * (Q + fu₂ * CL_int)) < Q * fu₂ * CL_int * (Q * (Q + fu₁ * CL_int))
+    have hQ2 : Q ^ 2 > 0 := sq_pos_of_pos hQ
+    nlinarith [mul_pos hfu₁ hCLint, mul_pos hfu₂ hCLint]
+  · exact mul_pos hQ (add_pos hQ (mul_pos hfu₁ hCLint))
+  · exact mul_pos hQ (add_pos hQ (mul_pos hfu₂ hCLint))
+
+-- ============================================================
+-- Theorem 12: Extraction ratio decreases with Q (↑ blood flow → ↓ E)
+-- ============================================================
+
+theorem extraction_decreases_with_flow (Q₁ Q₂ fu CL_int : ℝ)
+    (hQ₁ : Q₁ > 0) (hQ₂ : Q₂ > 0) (hfu : fu > 0) (hfu1 : fu ≤ 1)
+    (hCLint : CL_int > 0) (h : Q₁ < Q₂) :
+    let p₁ : HepaticParams := ⟨Q₁, fu, CL_int, hQ₁, hfu, hfu1, hCLint⟩
+    let p₂ : HepaticParams := ⟨Q₂, fu, CL_int, hQ₂, hfu, hfu1, hCLint⟩
+    extractionRatio p₂ < extractionRatio p₁ := by
+  simp only [extractionRatio, hepaticCL]
+  have hfuCL : fu * CL_int > 0 := mul_pos hfu hCLint
+  have hd₁ : Q₁ + fu * CL_int > 0 := add_pos hQ₁ hfuCL
+  have hd₂ : Q₂ + fu * CL_int > 0 := add_pos hQ₂ hfuCL
+  rw [div_div, div_div, div_lt_div_iff₀ (mul_pos hd₂ hQ₂) (mul_pos hd₁ hQ₁)]
+  nlinarith [sq_nonneg (Q₂ - Q₁), mul_pos hQ₁ hQ₂, mul_pos hQ₁ hfuCL, mul_pos hQ₂ hfuCL,
+             sq_nonneg Q₁, sq_nonneg Q₂]
