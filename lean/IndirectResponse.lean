@@ -89,16 +89,16 @@ theorem drugEffect_lt_Emax (Emax EC50 C : ℝ)
     (hEmax : Emax > 0) (hEC50 : EC50 > 0) (hC : C ≥ 0) :
     drugEffect Emax EC50 C < Emax := by
   unfold drugEffect
-  rw [div_lt_iff (by linarith : EC50 + C > 0)]
-  have : Emax * (EC50 + C) = Emax * C + Emax * EC50 := by ring
-  rw [this]
-  linarith [mul_pos hEmax hEC50]
+  have hden : EC50 + C > 0 := by linarith
+  have hne : (EC50 + C) ≠ 0 := ne_of_gt hden
+  rw [div_lt_iff₀ hden]
+  nlinarith
 
 -- ============================================================
 -- Theorem 4: No drug → no effect (C = 0 gives E = 0)
 -- ============================================================
 
-theorem drugEffect_zero_conc (Emax EC50 : ℝ) (hEC50 : EC50 > 0) :
+theorem drugEffect_zero_conc (Emax EC50 : ℝ) (_hEC50 : EC50 > 0) :
     drugEffect Emax EC50 0 = 0 := by
   unfold drugEffect
   simp [mul_zero, zero_div]
@@ -119,13 +119,13 @@ theorem typeII_baseline (kin kout Imax IC50 : ℝ) (hIC50 : IC50 > 0) :
   rw [drugEffect_zero_conc _ _ hIC50]
   ring
 
-theorem typeIII_baseline (kin kout Smax SC50 : ℝ) (hkout : kout ≠ 0) (hSC50 : SC50 > 0) :
+theorem typeIII_baseline (kin kout Smax SC50 : ℝ) (hSC50 : SC50 > 0) :
     typeIII_ss kin kout Smax SC50 0 = baselineResponse kin kout := by
   unfold typeIII_ss baselineResponse
   rw [drugEffect_zero_conc _ _ hSC50]
   simp
 
-theorem typeIV_baseline (kin kout Imax IC50 : ℝ) (hkout : kout ≠ 0) (hIC50 : IC50 > 0) :
+theorem typeIV_baseline (kin kout Imax IC50 : ℝ) (hIC50 : IC50 > 0) :
     typeIV_ss kin kout Imax IC50 0 = baselineResponse kin kout := by
   unfold typeIV_ss baselineResponse
   rw [drugEffect_zero_conc _ _ hIC50]
@@ -140,7 +140,7 @@ theorem typeI_ge_baseline (kin kout Smax SC50 C : ℝ)
     typeI_ss kin kout Smax SC50 C ≥ baselineResponse kin kout := by
   unfold typeI_ss baselineResponse
   have hR0 : kin / kout > 0 := div_pos hkin hkout
-  have hE : drugEffect Smax SC50 C ≥ 0 := drugEffect_nonneg Smax SC50 C (le_of_lt (lt_of_le_of_lt (le_refl 0) (by linarith : (0 : ℝ) < Smax ∨ Smax = 0 → Smax ≥ 0 := by intro; exact hSmax) ▸ hSmax) |>.elim (fun h => le_of_lt h) fun h => le_of_eq h) hSC50 hC
+  have hE : drugEffect Smax SC50 C ≥ 0 := drugEffect_nonneg Smax SC50 C hSmax hSC50 hC
   nlinarith
 
 -- ============================================================
@@ -165,9 +165,9 @@ theorem typeIII_le_baseline (kin kout Smax SC50 C : ℝ)
     typeIII_ss kin kout Smax SC50 C ≤ baselineResponse kin kout := by
   unfold typeIII_ss baselineResponse
   have hE : drugEffect Smax SC50 C ≥ 0 := drugEffect_nonneg Smax SC50 C hSmax hSC50 hC
-  have h1 : 1 + drugEffect Smax SC50 C ≥ 1 := by linarith
-  rw [div_le_div_iff (by linarith : 1 + drugEffect Smax SC50 C > 0) (by linarith : kout > 0)]
-  nlinarith
+  have hden : 1 + drugEffect Smax SC50 C > 0 := by linarith
+  rw [div_le_div_iff₀ hden hkout]
+  nlinarith [div_mul_cancel₀ kin (ne_of_gt hkout)]
 
 -- ============================================================
 -- Theorem 9: Type IV Rss ≥ R₀ (inhibition of elimination increases response)
@@ -180,9 +180,9 @@ theorem typeIV_ge_baseline (kin kout Imax IC50 C : ℝ)
     typeIV_ss kin kout Imax IC50 C ≥ baselineResponse kin kout := by
   unfold typeIV_ss baselineResponse
   have hE : drugEffect Imax IC50 C ≥ 0 := drugEffect_nonneg Imax IC50 C hImax hIC50 hC
-  have hd : 1 - drugEffect Imax IC50 C > 0 := by linarith
-  rw [le_div_iff hd]
-  nlinarith
+  have hden : 1 - drugEffect Imax IC50 C > 0 := by linarith
+  rw [ge_iff_le, div_le_div_iff₀ hkout hden]
+  nlinarith [div_mul_cancel₀ kin (ne_of_gt hkout)]
 
 -- ============================================================
 -- Theorem 10: Turnover half-life is positive
@@ -200,11 +200,13 @@ theorem turnover_halflife_pos (kout : ℝ) (hkout : kout > 0) :
 -- ============================================================
 
 theorem drugEffect_mono (Emax EC50 C₁ C₂ : ℝ)
-    (hEmax : Emax > 0) (hEC50 : EC50 > 0) (hC₁ : C₁ ≥ 0) (hC₂ : C₂ ≥ 0)
+    (hEmax : Emax > 0) (hEC50 : EC50 > 0) (hC₁ : C₁ ≥ 0) (_hC₂ : C₂ ≥ 0)
     (hlt : C₁ < C₂) :
     drugEffect Emax EC50 C₁ < drugEffect Emax EC50 C₂ := by
   unfold drugEffect
-  rw [div_lt_div_iff (by linarith : EC50 + C₁ > 0) (by linarith : EC50 + C₂ > 0)]
+  have hd1 : EC50 + C₁ > 0 := by linarith
+  have hd2 : EC50 + C₂ > 0 := by linarith
+  rw [div_lt_div_iff₀ hd1 hd2]
   nlinarith [mul_pos hEmax hEC50]
 
 -- ============================================================
@@ -219,4 +221,6 @@ theorem typeI_mono (kin kout Smax SC50 C₁ C₂ : ℝ)
   have hR0 : kin / kout > 0 := div_pos hkin hkout
   have hE : drugEffect Smax SC50 C₁ < drugEffect Smax SC50 C₂ :=
     drugEffect_mono Smax SC50 C₁ C₂ hSmax hSC50 hC₁ hC₂ hlt
-  nlinarith [drugEffect_nonneg Smax SC50 C₁ (le_of_lt hSmax) hSC50 hC₁]
+  have hE1 : drugEffect Smax SC50 C₁ ≥ 0 :=
+    drugEffect_nonneg Smax SC50 C₁ (le_of_lt hSmax) hSC50 hC₁
+  nlinarith
