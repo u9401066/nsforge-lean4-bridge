@@ -112,7 +112,7 @@ theorem logLik_max_at_obs (Cobs Cpred σ : ℝ) (hσ : σ > 0) :
 -- Theorem 6: Posterior precision exceeds prior precision (data is informative)
 -- ============================================================
 
-theorem post_precision_gt_prior (ω σ : ℝ) (hω : ω > 0) (hσ : σ > 0) :
+theorem post_precision_gt_prior (ω σ : ℝ) (_ : ω > 0) (hσ : σ > 0) :
     postPrecision ω σ > precision ω := by
   unfold postPrecision precision
   have hσ2 : σ ^ 2 > 0 := pow_pos hσ 2
@@ -122,7 +122,7 @@ theorem post_precision_gt_prior (ω σ : ℝ) (hω : ω > 0) (hσ : σ > 0) :
 -- Theorem 7: Posterior precision exceeds data precision
 -- ============================================================
 
-theorem post_precision_gt_data (ω σ : ℝ) (hω : ω > 0) (hσ : σ > 0) :
+theorem post_precision_gt_data (ω σ : ℝ) (hω : ω > 0) (_ : σ > 0) :
     postPrecision ω σ > precision σ := by
   unfold postPrecision precision
   have hω2 : ω ^ 2 > 0 := pow_pos hω 2
@@ -170,7 +170,7 @@ theorem dose_conc_roundtrip (Ctarget CL : ℝ) (hCL : CL > 0) :
 -- ============================================================
 
 theorem two_obs_more_precise (ω σ₁ σ₂ : ℝ)
-    (hω : ω > 0) (hσ₁ : σ₁ > 0) (hσ₂ : σ₂ > 0) :
+    (_ : ω > 0) (_ : σ₁ > 0) (hσ₂ : σ₂ > 0) :
     precision ω + precision σ₁ + precision σ₂ > postPrecision ω σ₁ := by
   unfold postPrecision precision
   have hσ₂2 : σ₂ ^ 2 > 0 := pow_pos hσ₂ 2
@@ -182,7 +182,7 @@ theorem two_obs_more_precise (ω σ₁ σ₂ : ℝ)
 -- ============================================================
 
 theorem larger_iiv_less_prior_influence (σ ω₁ ω₂ : ℝ)
-    (hσ : σ > 0) (hω₁ : ω₁ > 0) (hω₂ : ω₂ > ω₁) :
+    (_ : σ > 0) (hω₁ : ω₁ > 0) (hω₂ : ω₂ > ω₁) :
     postPrecision ω₂ σ < postPrecision ω₁ σ := by
   unfold postPrecision precision
   have hω₁2 : ω₁ ^ 2 > 0 := pow_pos hω₁ 2
