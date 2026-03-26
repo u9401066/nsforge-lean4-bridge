@@ -134,15 +134,15 @@ theorem tikhonov_cost_nonneg (y α ktt lam : ℝ)
   linarith
 
 -- ============================================================
--- Theorem 8: Tikhonov gradient vanishes at optimum
---   gradient = −2·(y − α·ktt)·ktt + 2·lam·α·ktt
---   At α* = y·ktt/(ktt²+lam), gradient = 0.
+-- Theorem 8: Tikhonov first-order optimality
+--   dJ/dα = 2·(α·ktt − y)·ktt + 2·lam·α·ktt
+--   At α* = y/(ktt + lam), this equals 0.
 -- ============================================================
 
 theorem tikhonov_optimality_condition (y ktt lam : ℝ)
-    (hd : ktt ^ 2 + lam ≠ 0) :
-    let aopt := y * ktt / (ktt ^ 2 + lam)
-    -2 * (y - aopt * ktt) * ktt + 2 * lam * aopt * ktt = 0 := by
+    (hd : ktt + lam ≠ 0) :
+    let aopt := y / (ktt + lam)
+    2 * (aopt * ktt - y) * ktt + 2 * lam * aopt * ktt = 0 := by
   simp only
   field_simp
   ring
