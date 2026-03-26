@@ -113,7 +113,6 @@ theorem equal_components_equal_resp (n : ℕ) (v : ℝ)
   rw [hfx]
   have hne : (↑n : ℝ) * (wt * v) ≠ 0 := by rwa [hfx] at hfx_ne
   field_simp at hne ⊢
-  ring
 
 -- ============================================================
 -- Theorem 5: Gaussian kernel is always positive
