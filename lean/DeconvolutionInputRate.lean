@@ -141,7 +141,9 @@ theorem deconv_injective (C prior₁ prior₂ h₀ Δt : ℝ)
     (heq : recoveredInput C prior₁ h₀ Δt = recoveredInput C prior₂ h₀ Δt) :
     prior₁ = prior₂ := by
   unfold recoveredInput at heq
-  have := div_left_inj₀ hh |>.mp heq
+  have h : C - prior₁ = C - prior₂ := by
+    have h1 := (div_eq_div_iff hh hh).mp heq
+    nlinarith [mul_right_cancel₀ hh h1]
   linarith
 
 -- ============================================================
@@ -152,10 +154,8 @@ theorem deconv_injective (C prior₁ prior₂ h₀ Δt : ℝ)
 theorem tikhonov_no_reg (C h : ℝ) (hh : h ≠ 0) :
     tikhonovMin C h 0 = C / h := by
   unfold tikhonovMin
-  simp
-  rw [mul_div_assoc, mul_comm h C, mul_div_cancel_of_imp]
-  intro hh2
-  exact absurd (pow_eq_zero_iff (n := 2) (by norm_num) |>.mp hh2) hh
+  field_simp
+  ring
 
 -- ============================================================
 -- Theorem 8: Tikhonov minimiser is zero when C = 0
@@ -180,8 +180,6 @@ theorem tikhonov_shrinkage (C h lam : ℝ)
     tikhonovMin C h lam < C / h := by
   unfold tikhonovMin
   rw [div_lt_div_iff₀ (by positivity) hh]
-  rw [mul_comm (h * C) h, mul_comm (C / h) (h ^ 2 + lam)]
-  rw [div_mul_cancel₀ C (ne_of_gt hh)]
   nlinarith [sq_nonneg h]
 
 -- ============================================================
@@ -191,7 +189,7 @@ theorem tikhonov_shrinkage (C h lam : ℝ)
 -- ============================================================
 
 theorem error_amplification_monotone (h₀ Δt₁ Δt₂ : ℝ)
-    (hh : 0 < h₀) (hΔ₁ : 0 < Δt₁) (hΔ₂ : 0 < Δt₂)
+    (hh : 0 < h₀) (_hΔ₁ : 0 < Δt₁) (hΔ₂ : 0 < Δt₂)
     (hlt : Δt₂ < Δt₁) :
     errorAmplification h₀ Δt₁ < errorAmplification h₀ Δt₂ := by
   unfold errorAmplification
