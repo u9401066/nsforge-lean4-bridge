@@ -86,8 +86,8 @@ for the Anesthesia World Model Layer 1 safety system.
 2. **monotone_control** (SafetyEnvelope)
    - Increasing C₁ → increasing Ce (eventually)
 
-3. **Ce_no_overshoot** (EffectSiteBoundedness)
-   - Ce never exceeds sup(C₁) — no paradoxical peak
+3. **effectsite_no_overshoot** (EffectSiteBoundedness)
+   - Ce > C₁ implies a negative derivative. Trajectory bounds remain open.
 
 4. **mass_conservation** (TwoCompartment, ThreeCompartment, Eleveld)
    - Total drug only decreases by elimination

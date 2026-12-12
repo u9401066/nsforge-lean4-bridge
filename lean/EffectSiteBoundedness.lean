@@ -4,24 +4,10 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Experiment 005: Effect-Site Boundedness
 
-Formal verification that the effect-site concentration Ce(t) can never
-exceed the plasma concentration C₁(t). This is the safety-critical
-companion to the hysteresis theorem.
-
-## Clinical Significance
-- Guarantees that the drug effect (which follows Ce) can never overshoot
-  the plasma concentration — a key safety property for TCI systems.
-- Combined with hysteresis: Ce always "chases" C₁ but never overtakes it.
-- This means: if you control C₁, you control the upper bound of Ce.
-
-## Proof Strategy (project team insight)
-The comparison principle on dCe/dt = ke0 × (C₁ - Ce):
-- When Ce < C₁: dCe/dt > 0 (Ce rises toward C₁) — already proved as hysteresis
-- When Ce = C₁: dCe/dt = 0 (equilibrium) — already proved as effectsite_equilibrium
-- When Ce > C₁: dCe/dt < 0 (Ce falls back toward C₁) — NEW: overshoot impossible
-
-These three together form the complete comparison principle:
-Ce is always driven toward C₁, and can never sustainably exceed it.
+Pointwise signs of the effect-site derivative and bounds under explicit
+assumptions. A negative derivative above plasma does not imply that Ce is
+below the current plasma concentration. A bound over an entire trajectory
+requires initial conditions and control of the plasma history.
 
 ## Reference
 - Shafer SL, Gregg KM. Algorithms to rapidly achieve and maintain stable
@@ -45,13 +31,13 @@ noncomputable def effectSiteRate (p : EffectSiteParams) (A₁ Ce : ℝ) : ℝ :=
   p.ke0 * (A₁ / p.V₁ - Ce)
 
 -- ============================================================
--- Theorem 1: Overshoot impossible (Ce > C₁ → dCe/dt < 0)
+-- Theorem 1: Restoring derivative (Ce > C₁ → dCe/dt < 0)
 -- The KEY new result. Dual of hysteresis.
 -- ============================================================
 
 /-- If effect-site concentration exceeds plasma concentration,
     the effect-site is actively decreasing.
-    Clinical: Ce can never sustainably overshoot C₁.
+    This is a local statement about the derivative.
     This is the safety-critical dual of the hysteresis theorem. -/
 theorem effectsite_no_overshoot (p : EffectSiteParams) (A₁ Ce : ℝ)
     (h_overshoot : Ce > A₁ / p.V₁) :
@@ -85,7 +71,7 @@ theorem effectsite_trichotomy (p : EffectSiteParams) (A₁ Ce : ℝ) :
     exact mul_pos p.hke0 (sub_pos.mpr h)
   · -- Ce = C₁ → stationary
     exact effectsite_stationary p A₁ Ce h
-  · -- Ce > C₁ → falling (no overshoot)
+  · -- Ce > C₁ → falling
     exact effectsite_no_overshoot p A₁ Ce h
 
 -- ============================================================
@@ -180,3 +166,27 @@ theorem effectsite_rate_neg_iff (p : EffectSiteParams) (A₁ Ce : ℝ) :
     linarith
   · intro h
     exact mul_neg_of_pos_of_neg p.hke0 (sub_neg.mpr h)
+
+namespace EffectLag
+
+/-- A normalized RK4 step for one constant plasma level. z = step × ke0. -/
+noncomputable def step (ce cp z : ℝ) : ℝ :=
+  let k1 := z * (cp - ce)
+  let k2 := z * (cp - (ce + k1/2))
+  let k3 := z * (cp - (ce + k2/2))
+  let k4 := z * (cp - (ce + k3))
+  ce + (k1 + 2*k2 + 2*k3 + k4)/6
+
+theorem rk4_gap (ce cp z : ℝ) :
+    step ce cp z - cp = (ce - cp) * (1 - z + z^2/2 - z^3/6 + z^4/24) := by
+  unfold step
+  ring
+
+/-- After a drop to zero plasma the effect site may still be above it.
+A negative instantaneous rate and a positive remaining gap coexist. -/
+theorem falling_plasma_witness (p : EffectSiteParams) :
+    effectSiteRate p 0 1 < 0 ∧ 0 < step 1 0 (1/10) ∧ step 1 0 (1/10) < 1 := by
+  refine ⟨effectsite_no_overshoot p 0 1 (by simp), ?_⟩
+  norm_num [step]
+
+end EffectLag

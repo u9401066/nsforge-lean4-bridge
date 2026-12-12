@@ -143,3 +143,17 @@ theorem higher_lambda_slower_washin (l₁ l₂ Q VA : ℝ)
   calc l₁ * Q / VA = l₁ * (Q / VA) := by ring
     _ < l₂ * (Q / VA) := by nlinarith
     _ = l₂ * Q / VA := by ring
+
+namespace PressureIndex
+
+/-- Changing all pressure units by one positive scale leaves the additive index
+unchanged. This does not assert that two agents have additive clinical effects. -/
+theorem common_units (a b p m n refA refB : ℝ) {k : ℝ} (hk : 0 < k) :
+    macFraction (a * (k * p)) (m * (k * refA)) +
+      macFraction (b * (k * p)) (n * (k * refB)) =
+    macFraction (a * p) (m * refA) + macFraction (b * p) (n * refB) := by
+  rw [mac_additive, mac_additive, mul_left_comm a k, mul_left_comm m k,
+    mul_left_comm b k, mul_left_comm n k, mul_div_mul_left _ _ hk.ne',
+    mul_div_mul_left _ _ hk.ne']
+
+end PressureIndex

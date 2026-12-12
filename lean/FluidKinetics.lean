@@ -131,3 +131,49 @@ theorem higher_oncotic_reabsorption (Kf Pc Pi σ πp₁ πp₂ πi : ℝ)
   unfold starlingFlux
   have : σ * (πp₁ - πi) < σ * (πp₂ - πi) := by nlinarith
   nlinarith
+
+namespace MixingReservoir
+
+/-- A line or indicator reservoir with positive hold-up cannot discharge more
+than its available amount. The result concerns the exact reciprocal. -/
+theorem output_bounds {available volume displacement : ℝ}
+    (ha : 0 ≤ available) (hv : 0 < volume) (hd : 0 ≤ displacement) :
+    displacement * (available / (volume + displacement)) ∈ Set.Icc 0 available := by
+  have hp : 0 < volume + displacement := by positivity
+  refine ⟨by positivity, ?_⟩
+  rw [← mul_div_assoc, div_le_iff₀ hp]
+  nlinarith [mul_nonneg ha hv.le]
+
+/-- The actual capped output preserves both the stock floor and the cumulative
+accounting residual, even when the electronic estimate is inexact. -/
+theorem capped_step (stock supplied delivered input estimate : ℝ) :
+    let out := min (stock + input) estimate
+    0 ≤ stock + input - out ∧
+      (stock + input - out) + (delivered + out) - (supplied + input) =
+        stock + delivered - supplied := by
+  exact ⟨sub_nonneg.mpr (min_le_left _ _), by ring⟩
+
+/-- Each sensor step contributes an endpoint correction to a finite-window area.
+Dropping the final tail generally changes the inferred flow. -/
+theorem sensor_area (old signal : ℝ) {dt tau : ℝ} (hd : 0 < dt) (ht : 0 < tau) :
+    let measured := old + dt / (dt + tau) * (signal - old)
+    dt * signal = dt * measured + tau * (measured - old) := by
+  dsimp
+  have hp : 0 < dt + tau := by positivity
+  field_simp
+  ring
+
+/-- For a constant time constant, the sensor correction telescopes. Only the
+samples in this finite window are constrained. This does not assume washout. -/
+theorem window_area (n : ℕ) (signal sensor : ℕ → ℝ) {dt tau : ℝ}
+    (hd : 0 < dt) (ht : 0 < tau)
+    (step : ∀ i < n, sensor (i+1) = sensor i + dt / (dt+tau) * (signal i - sensor i)) :
+    (∑ i ∈ Finset.range n, dt * signal i) =
+    (∑ i ∈ Finset.range n, dt * sensor (i+1)) + tau * (sensor n - sensor 0) := by
+  rw [← Finset.sum_range_sub sensor n, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl ?_
+  intro i hi
+  rw [step i (Finset.mem_range.mp hi)]
+  exact sensor_area (sensor i) (signal i) hd ht
+
+end MixingReservoir

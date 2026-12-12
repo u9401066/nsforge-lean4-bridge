@@ -141,3 +141,19 @@ theorem cl_at_normal_co (CL_n CO_n : ℝ) (hN : CO_n > 0) :
     coAdjustedCL CL_n CO_n CO_n = CL_n := by
   unfold coAdjustedCL
   rw [div_self (ne_of_gt hN), mul_one]
+
+namespace FlowAllocation
+
+/-- Expose the effect of using an approximate reciprocal before any rounding
+in the multiplications. This holds even if a bed has zero conductance. -/
+theorem split_residual {n : ℕ} (g : Fin n → ℝ) (flow inv : ℝ) :
+    (∑ i, (g i * inv) * flow) - flow = ((∑ i, g i) * inv - 1) * flow := by
+  rw [← Finset.sum_mul, ← Finset.sum_mul]
+  ring
+
+theorem exact_split {n : ℕ} (g : Fin n → ℝ) (flow : ℝ) (h : 0 < ∑ i, g i) :
+    (∑ i, (g i * (∑ j, g j)⁻¹) * flow) = flow := by
+  apply sub_eq_zero.mp
+  rw [split_residual, mul_inv_cancel₀ h.ne', sub_self, zero_mul]
+
+end FlowAllocation

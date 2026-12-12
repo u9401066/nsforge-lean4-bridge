@@ -135,3 +135,25 @@ theorem zero_extraction_eq (CaO₂ CvO₂ : ℝ) (hCa : CaO₂ > 0)
   have hne : CaO₂ ≠ 0 := ne_of_gt hCa
   have := (div_eq_zero_iff.mp h).resolve_right hne
   linarith
+
+namespace GasLedger
+
+/-- One real-valued step. Internal edges must post the very same amount at both ends. -/
+theorem oxygen_four_stores (lung arterial venous central inspired expired uptake
+    pumped drained consumed returned lost : ℝ) :
+    (lung + inspired - expired - uptake) + (arterial + uptake + pumped - drained) +
+      (venous + drained - consumed - returned - lost) + (central + returned - pumped) =
+    lung + arterial + venous + central + inspired - expired - consumed - lost := by
+  ring
+
+/-- External uptake stops exactly at a nonpositive gradient when gain and duration
+are positive. A zero gain would invalidate the reverse implication. -/
+theorem absorption_zero_iff {contact stored capacity gain seconds : ℝ}
+    (hc : 0 < capacity) (hg : 0 < gain) (ht : 0 < seconds) :
+    gain * max (contact - stored / capacity) 0 * (seconds / 60) = 0 ↔
+      contact * capacity ≤ stored := by
+  have hd : 0 < seconds / 60 := by positivity
+  rw [mul_eq_zero, or_iff_left hd.ne', mul_eq_zero, or_iff_right hg.ne',
+    max_eq_right_iff, sub_nonpos, le_div_iff₀ hc]
+
+end GasLedger

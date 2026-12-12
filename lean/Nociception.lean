@@ -142,3 +142,32 @@ theorem balance_antisymmetric (N A : ℝ) :
 theorem equal_stimulus_analgesia (N : ℝ) :
     nociBalance N N = 0 := by
   unfold nociBalance; ring
+
+namespace StressDrive
+
+/-- Bounds for the afferent drive before either temporal filter. -/
+theorem attenuated {stimulus block attenuation : ℝ} (hs : 0 ≤ stimulus)
+    (hb : block ∈ Set.Icc (0 : ℝ) 1) (ha : 1 ≤ attenuation) :
+    stimulus * ((1 - block) / attenuation) ∈ Set.Icc 0 stimulus := by
+  have hp : 0 < attenuation := by linarith
+  exact ⟨mul_nonneg hs (div_nonneg (sub_nonneg.mpr hb.2) hp.le),
+    mul_le_of_le_one_right hs ((div_le_one hp).mpr (by linarith [hb.1]))⟩
+
+/-- A lag step stays inside a unit interval. Its residual after removal is
+strictly positive for positive prior drive, despite zero current stimulus. -/
+theorem lag_bounds {x y dt tau : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1)
+    (hy : y ∈ Set.Icc (0 : ℝ) 1) (hd : 0 < dt) (ht : 0 < tau) :
+    let z := x + dt / (tau + dt) * (y - x)
+    z ∈ Set.Icc (0 : ℝ) 1 ∧ (0 < x → 0 < z) := by
+  have hp : 0 < tau + dt := by positivity
+  dsimp
+  rw [show x + dt / (tau + dt) * (y - x) = (tau*x + dt*y)/(tau+dt) by
+    field_simp
+    ring]
+  have hn := mul_nonneg hd.le hy.1
+  refine ⟨⟨div_nonneg (add_nonneg (mul_nonneg ht.le hx.1) hn) hp.le, (div_le_one hp).mpr ?_⟩, ?_⟩
+  · exact add_le_add (mul_le_of_le_one_right ht.le hx.2) (mul_le_of_le_one_right hd.le hy.2)
+  · intro h
+    exact div_pos (add_pos_of_pos_of_nonneg (mul_pos ht h) hn) hp
+
+end StressDrive

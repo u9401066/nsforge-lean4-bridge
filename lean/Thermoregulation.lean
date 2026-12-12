@@ -126,3 +126,27 @@ theorem range_nonneg (vT sT : ℝ) (h : vT ≥ sT) :
 theorem excess_loss_cooling (prod loss : ℝ) (h : loss > prod) :
     heatBalance prod loss < 0 := by
   unfold heatBalance; linarith
+
+namespace HeatLedger
+
+/-- Both internal transfers disappear from the two-store energy total. -/
+theorem balance (core skin coreIn skinIn exchange muscle : ℝ) :
+    (core + (coreIn - muscle - exchange)) + (skin + (skinIn + muscle + exchange)) =
+    core + skin + (coreIn + skinIn) := by
+  ring
+
+/-- Total heat alone cannot recover the core-to-skin transfer. -/
+theorem hidden_exchange (core skin : ℝ) {shift : ℝ} (h : shift ≠ 0) :
+    (core - shift) + (skin + shift) = core + skin ∧ core - shift ≠ core := by
+  constructor
+  · ring
+  · exact fun eq => h (by linarith)
+
+/-- Clamped shivering cannot subtract from baseline demand or exceed its increment. -/
+theorem shiver_bounds (base drive : ℝ) {extra : ℝ} (h : 0 ≤ extra) :
+    base + extra * min 1 (max 0 drive) ∈ Set.Icc base (base + extra) := by
+  have lo : 0 ≤ min 1 (max 0 drive) := le_min zero_le_one (le_max_left _ _)
+  exact ⟨le_add_of_nonneg_right (mul_nonneg h lo),
+    add_le_add_right (mul_le_of_le_one_right h (min_le_left _ _)) _⟩
+
+end HeatLedger

@@ -160,3 +160,37 @@ theorem PEEP_increases_pressure (a : AirwayParams) (VT flow : ℝ)
   have h1 : VT / a.compliance ≥ 0 := div_nonneg hVT (le_of_lt a.hC)
   have h2 : a.resistance * flow ≥ 0 := mul_nonneg a.hR hflow
   linarith
+
+namespace BreathTiming
+
+/-- At least one ordinary expiration tick is left on the prescribed grid,
+before any optional end-expiratory hold. -/
+theorem expiration_exists {delivery hold period : ℕ} (h : delivery + hold < period) :
+    ∃ t < period, ¬ t < delivery ∧ ¬ t < delivery + hold := by
+  exact ⟨delivery + hold, h, by omega, by omega⟩
+
+/-- The regular clock advances or resets at the cycle boundary even when the
+pressure port disconnects. This only specifies the clock, not the port physics. -/
+theorem phase_next {tick period extra : ℕ} (h : tick < period + extra) :
+    let next := if tick + 1 = period + extra then 0 else tick + 1
+    next < period + extra ∧ (next = 0 ↔ tick + 1 = period + extra) := by
+  dsimp
+  split <;> omega
+
+/-- A constant flow command integrates to the target on an aligned grid.
+Pressure limiting and actual port delivery are outside this identity. -/
+theorem target_volume {ticks : ℕ} {dt duration : ℝ} (v : ℝ)
+    (grid : ticks * dt = duration) (ht : 0 < duration) :
+    (ticks : ℝ) * (dt * (v / duration)) = v := by
+  rw [← mul_assoc, grid, mul_div_cancel₀ _ ht.ne']
+
+/-- During a single end-expiratory hold a disconnected or blocked sample
+invalidates continuity for the remaining window. A new breath resets the flag. -/
+theorem hold_continuity (ports : List Bool) (initial : Bool) :
+    ports.foldl (fun ok connected => ok && connected) initial = true ↔
+      initial = true ∧ ∀ port ∈ ports, port = true := by
+  induction ports generalizing initial with
+  | nil => simp
+  | cons a rest ih => simp [ih, and_assoc]
+
+end BreathTiming
