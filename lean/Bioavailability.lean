@@ -67,15 +67,8 @@ theorem bioavailability_le_one (fa fg fh : ℝ)
     (hfg : 0 ≤ fg) (hfg1 : fg ≤ 1)
     (hfh : 0 ≤ fh) (hfh1 : fh ≤ 1) :
     bioavailability fa fg fh ≤ 1 := by
-  unfold bioavailability
-  have h1 : fa * fg ≤ 1 := by
-    have := mul_le_mul_of_nonneg_left hfg1 hfa
-    linarith [mul_le_of_le_one_right hfg hfa1]
-  have h2 : fa * fg * fh ≤ 1 := by
-    have hfgfa : 0 ≤ fa * fg := mul_nonneg hfa hfg
-    have := mul_le_mul_of_nonneg_left hfh1 hfgfa
-    linarith [mul_le_of_le_one_right hfh h1]
-  exact h2
+  have hfgut := unitInterval.mul_mem (x := fa) (y := fg) ⟨hfa, hfa1⟩ ⟨hfg, hfg1⟩
+  exact (unitInterval.mul_mem (y := fh) hfgut ⟨hfh, hfh1⟩).2
 
 -- ============================================================
 -- Theorem 4: F ≥ 0 when fractions ≥ 0
@@ -154,3 +147,30 @@ theorem lower_fa_lower_f (fa₁ fa₂ fg fh : ℝ) (hfg : fg ≥ 0) (hfh : fh �
     (hlt : fa₁ < fa₂) :
     bioavailability fa₁ fg fh ≤ bioavailability fa₂ fg fh := by
   unfold bioavailability; nlinarith [mul_nonneg hfg hfh]
+
+namespace OralIdentifiability
+
+/-- Observing both apparent quantities still admits a second positive triple
+with a different admissible bioavailability and different true clearance. -/
+theorem apparent_pair_ambiguous {cl vd f : ℝ}
+    (hc : 0 < cl) (hv : 0 < vd) (hf : 0 < f) (hmax : f ≤ 1) :
+    ∃ c' v' f' : ℝ, 0 < c' ∧ 0 < v' ∧ 0 < f' ∧ f' ≤ 1 ∧ f' ≠ f ∧ c' ≠ cl ∧
+      apparentCL c' f' = apparentCL cl f ∧ apparentVd v' f' = apparentVd vd f := by
+  refine ⟨(1/2)*cl, (1/2)*vd, (1/2)*f, by positivity, by positivity, by positivity,
+    by linarith, by linarith, by linarith, ?_, ?_⟩
+  · exact mul_div_mul_left cl f (by norm_num : (1/2 : ℝ) ≠ 0)
+  · exact mul_div_mul_left vd f (by norm_num : (1/2 : ℝ) ≠ 0)
+
+/-- Under the common dose-normalized IV reference assumption of oralAUC,
+matching oral exposure and both apparent quantities fixes the whole triple. -/
+theorem identified_with_reference {iv c₁ c₂ v₁ v₂ f₁ f₂ : ℝ}
+    (hi : 0 < iv) (hf : 0 < f₁)
+    (ha : oralAUC iv f₁ = oralAUC iv f₂)
+    (hc : apparentCL c₁ f₁ = apparentCL c₂ f₂)
+    (hv : apparentVd v₁ f₁ = apparentVd v₂ f₂) :
+    f₁ = f₂ ∧ c₁ = c₂ ∧ v₁ = v₂ := by
+  have eq : f₁ = f₂ := mul_left_cancel₀ hi.ne' ha
+  subst f₂
+  exact ⟨rfl, (div_left_inj' hf.ne').mp hc, (div_left_inj' hf.ne').mp hv⟩
+
+end OralIdentifiability
