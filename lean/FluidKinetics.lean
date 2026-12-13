@@ -4447,3 +4447,100 @@ theorem stored_only {A e n P x : ℝ} (hp : 0 ≤ P) (ha : 0 < A)
     simp [value]
 
 end IntermediateHydrolysis
+
+/-! R10. One positive-volume pulse with a finite post-filtration donor.
+Only the final urinary amount leaves the two-pool system. -/
+namespace TubularExchange
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 x6 : ℝ) : ℝ := ((x6 * ((((x0 * x3) + (x2 * x3)) + (x2 * x4)) + (x4 * x5))) / (((x1 * x4) + (x3 * x6)) + (x4 * x6)))
+def admissible (x0 x1 x2 x3 x4 x5 x6 : ℝ) : Prop := (x4 > (0 : ℝ)) ∧ (x6 > (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x5 ≥ (0 : ℝ)) ∧ (x5 ≤ x0) ∧ ((((x1 * x4) + (x3 * x6)) + (x4 * x6)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 x6 : ℝ) : Prop := (((value x0 x1 x2 x3 x4 x5 x6) * (((x4 * x6) + (x4 * x1)) + (x6 * x3))) = (x6 * ((x4 * (x2 + x5)) + (x3 * (x2 + x0)))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The secreted amount is debited before computing a signed two-way transfer. -/
+theorem balance {B u H p P J W : ℝ} (h : admissible B u H p P J W) :
+    let a := u / W
+    let b := p / P
+    let U := value B u H p P J W
+    let δ := PhaseTransfer.NSForgeExport.value (B - J) b (H + J) a
+    satisfies B u H p P J W ∧
+    U = (H + J + b * (H + B)) / (1 + a + b) ∧
+    PhaseTransfer.NSForgeExport.admissible (B - J) b (H + J) a ∧
+    δ ∈ Set.Icc (-(H + J)) (B - J) ∧
+    U = H + J + δ ∧ U ∈ Set.Icc 0 (H + B) ∧
+    0 ≤ B - J - δ ∧ B - J - δ + U = H + B := by
+  obtain ⟨hp, hw, hu, hf, hh, hb, hj, hcap, hn⟩ := h
+  intro a b U δ
+  have ha : 0 ≤ a := div_nonneg hu hw.le
+  have hfor : 0 ≤ b := div_nonneg hf hp.le
+  have hden : 0 < 1 + a + b := by positivity
+  have phase : PhaseTransfer.NSForgeExport.admissible (B - J) b (H + J) a :=
+    ⟨sub_nonneg.mpr hcap, add_nonneg hh hj, hfor, ha, by positivity⟩
+  obtain ⟨_, hd, hleft, hout, _⟩ := PhaseTransfer.donor_bounds phase
+  change 0 ≤ B - J - δ at hleft
+  change 0 ≤ H + J + δ at hout
+  have scaled : U = (H + J + b * (H + B)) / (1 + a + b) := by
+    unfold U value
+    rw [div_eq_div_iff hn hden.ne']
+    unfold a b
+    field_simp <;> ring
+  have joined : U = H + J + δ := by
+    rw [scaled]
+    unfold δ PhaseTransfer.NSForgeExport.value
+    rw [show b + a + 1 = 1 + a + b by ring]
+    field_simp <;> ring
+  have total : B - J - δ + U = H + B := by
+    rw [joined]
+    ring
+  refine ⟨?_, scaled, phase, hd, joined, ⟨by rw [joined]; exact hout, ?_⟩, hleft, total⟩
+  · unfold satisfies value
+    rw [show P * W + P * u + W * p = u * P + p * W + P * W by ring,
+      div_mul_cancel₀ _ hn]
+    ring
+  · linarith only [hleft, total]
+
+/-- Compare the same two pulses with and without secretion. -/
+theorem secretion_gain {B u H p P J W : ℝ} (h : admissible B u H p P J W) :
+    let Δ := value B u H p P J W - value B u H p P 0 W
+    admissible B u H p P 0 W ∧
+    Δ = J / (1 + u / W + p / P) ∧ Δ ∈ Set.Icc 0 J ∧ (Δ = 0 ↔ J = 0) := by
+  intro Δ
+  have eq := (balance h).2.1
+  obtain ⟨hp, hw, hu, hf, hh, hb, hj, _, hn⟩ := h
+  have hz : admissible B u H p P 0 W := ⟨hp, hw, hu, hf, hh, hb, le_rfl, hb, hn⟩
+  have he : Δ = J / (1 + u / W + p / P) := by
+    unfold Δ
+    rw [eq, (balance hz).2.1, ← sub_div]
+    ring
+  have hd : 1 ≤ 1 + u / W + p / P := by
+    linarith [div_nonneg hu hw.le, div_nonneg hf hp.le]
+  have hd' := lt_of_lt_of_le zero_lt_one hd
+  refine ⟨hz, he, ?_, ?_⟩
+  · rw [he]
+    exact ⟨div_nonneg hj hd'.le, div_le_self hj hd⟩
+  · simp [he, div_eq_zero_iff, hd'.ne']
+
+theorem reverse_antitone {B u v H p P J W : ℝ} (h : admissible B u H p P J W)
+    (huv : u ≤ v) : value B v H p P J W ≤ value B u H p P J W := by
+  have eq := (balance h).2.1
+  obtain ⟨hp, hw, hu, hf, hh, hb, hj, hcap, _⟩ := h
+  have hv := hu.trans huv
+  have hv' : admissible B v H p P J W :=
+    ⟨hp, hw, hv, hf, hh, hb, hj, hcap, by positivity⟩
+  rw [eq, (balance hv').2.1]
+  exact div_le_div_of_nonneg_left (by positivity) (by positivity)
+    (by linarith [div_le_div_of_nonneg_right huv hw.le])
+
+/-- Positive secretion can be exactly offset by reverse transfer. -/
+theorem masked_secretion :
+    admissible 1 (1/2) 1 (1/2) 1 (1/2) (1/2) ∧
+    value 1 (1/2) 1 (1/2) 1 (1/2) (1/2) = 1 ∧
+    PhaseTransfer.NSForgeExport.value (1 - 1/2) ((1/2)/1) (1 + 1/2) ((1/2)/(1/2)) =
+      -(1/2) ∧
+    value 1 (1/2) 1 (1/2) 1 0 (1/2) = 4/5 := by
+  norm_num [admissible, value, PhaseTransfer.NSForgeExport.value]
+
+end TubularExchange

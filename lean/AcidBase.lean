@@ -4,26 +4,13 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Experiment 037: Acid-Base & pH Pharmacokinetics
 
-Formal verification of pH effects on drug ionization and distribution.
+Ideal monoprotic acid and base fractions at specified pH and pKa.
 
-## Clinical Context
-- Henderson-Hasselbalch: pH = pKa + log₁₀(A⁻/HA) for weak acids
-- Ionized fraction depends on pH relative to pKa
-- Only un-ionized drug crosses membranes (ion trapping)
-
-## ⚠️ Connection to Local Anesthetic Pharmacology (Exp 042)
-Local anesthetics are **weak bases** (pKa 7.6-8.9). Key clinical chain:
-  tissue pH < pKa → ionized fraction > 50% → reduced nerve membrane penetration
-  → slower onset / reduced efficacy
-This is why LA works poorly in **infected/acidotic tissue**:
-  inflammation → tissue acidosis → pH drops → more ionized → less drug crosses
-The Henderson-Hasselbalch formulas here directly feed into Exp 042's onset model.
-
-## Stewart Strong Ion Difference (Advanced Reference)
-Stewart's physicochemical approach to acid-base is more mechanistic than
-Henderson-Hasselbalch (independent variables: SID, Atot, pCO₂).
-Status: **ancillary/advanced reference** — not formalized beyond basic pH effects.
-Reference: Stewart PA. Can J Physiol Pharmacol 1983;61:1444-61.
+The symbol fu in this file denotes the fraction of the species in its
+uncharged form. Protein binding requires a separate fraction and its own
+assumptions. The linear permeability law considers only the uncharged
+component. These algebraic properties establish neither a physiological
+contact volume nor a tissue response.
 
 ## Model
   ionRatio(pH, pKa) = 10^(pH - pKa)
@@ -87,8 +74,7 @@ theorem fu_acid_le_one (pH pKa : ℝ) :
 theorem fu_acid_half_at_pKa (pKa : ℝ) :
     fractionUnionizedAcid pKa pKa = 1 / 2 := by
   unfold fractionUnionizedAcid ionRatioAcid
-  simp [sub_self, Real.rpow_zero]
-  norm_num
+  norm_num [Real.rpow_zero]
 
 -- ============================================================
 -- Theorem 5: At pH = pKa, exactly 50% un-ionized (weak base)
@@ -96,9 +82,8 @@ theorem fu_acid_half_at_pKa (pKa : ℝ) :
 
 theorem fu_base_half_at_pKa (pKa : ℝ) :
     fractionUnionizedBase pKa pKa = 1 / 2 := by
-  unfold fractionUnionizedBase ionRatioBase
-  simp [sub_self, Real.rpow_zero]
-  norm_num
+  -- At equality both exponents reduce to the same pKa - pKa.
+  exact fu_acid_half_at_pKa pKa
 
 -- ============================================================
 -- Theorem 6: Acid and base ion ratios multiply to 1
@@ -108,7 +93,7 @@ theorem acid_base_complementary (pH pKa : ℝ) :
     ionRatioAcid pH pKa * ionRatioBase pH pKa = 1 := by
   unfold ionRatioAcid ionRatioBase
   rw [← Real.rpow_add (by norm_num : (10:ℝ) > 0)]
-  simp [sub_add_cancel]
+  rw [show pH - pKa + (pKa - pH) = 0 by ring, Real.rpow_zero]
 
 -- ============================================================
 -- Theorem 7: Higher un-ionized → higher permeability
@@ -149,14 +134,11 @@ theorem perm_linear_in_P0 (P₁ P₂ fu : ℝ)
 
 -- ============================================================
 -- Theorem 11: Acidotic tissue reduces un-ionized base fraction
--- (Bridge to Exp 042: LA efficacy in infected tissue)
--- Clinical: pH↓ → ionRatioBase↑ → fu_base↓ → slower onset
 -- ============================================================
 
 /-- Lower pH means more ionized for weak bases.
     ionRatioBase = 10^(pKa - pH), so lower pH → larger exponent → larger ratio.
-    Since fu = 1/(1 + ratio), larger ratio → smaller fu.
-    This is why LA has reduced efficacy in acidotic/infected tissue. -/
+    Since fu = 1/(1 + ratio), a larger ratio gives a smaller fu. -/
 theorem acidosis_reduces_base_fu (pH₁ pH₂ pKa : ℝ) (h : pH₁ < pH₂) :
     fractionUnionizedBase pH₁ pKa < fractionUnionizedBase pH₂ pKa := by
   unfold fractionUnionizedBase ionRatioBase

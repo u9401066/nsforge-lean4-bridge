@@ -1,6 +1,6 @@
 # Lean 證明清冊
 
-Lean 4.36.0。16 / 166 個模組有當前報告，361 項已驗，1815 項待驗。
+Lean 4.36.0。17 / 166 個模組有當前報告，376 項已驗，1804 項待驗。
 
 pending 僅列原始碼短名，未取得當前工具鏈的證明報告。重名分析只包含已有報告的模組。
 
@@ -149,13 +149,13 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 
 | Module | Checked / declared | Source SHA-256 |
 |---|---:|---|
-| [AcidBase](../lean/AcidBase.lean) | pending / 11 | `c9e4274bc76786f06d93e181331add9235857fba9d667bc92bbc63eec13cc9bc` |
+| [AcidBase](../lean/AcidBase.lean) | 11 / 11 | `00db524bc64ff143209c8da41badaad51c611c5f2ce54bf77f1a37e8d6539663` |
 | [BloodGas](../lean/BloodGas.lean) | 19 / 19 | `a7ffae13da3d8016403f0a21d6afe9fb0460fd70dc1be9e45fe3e8cdf3dffdf4` |
 | [CardiacOutput](../lean/CardiacOutput.lean) | 18 / 18 | `b36f99ca6d7ce2dab7cf14d4145369ca9c90d970f821647c48b276d4e1878499` |
 | [Coagulation](../lean/Coagulation.lean) | pending / 10 | `2f61d0bea46f3e2ef762b3467554a0aff79d988667cb9c860fc5bbd035e876e4` |
 | [FluidCompartment](../lean/FluidCompartment.lean) | pending / 12 | `ad489d8fe0ba1f04d3ce690a50c7f0c5377c22122df5e342f86b4dc19508abe9` |
 | [FluidElectrolyte](../lean/FluidElectrolyte.lean) | pending / 10 | `5ab38be7b614b8301a138a786192d9b061a540c176b148060bd2e1efbbaae054` |
-| [FluidKinetics](../lean/FluidKinetics.lean) | 164 / 164 | `152a61b75c9f66ae0487d75225342c6efff895de5488922309f12ed02d4c799a` |
+| [FluidKinetics](../lean/FluidKinetics.lean) | 168 / 168 | `64259f390d0cb38f10da020f8b004ebe8cf6975803402a23067d31791f47bd3b` |
 | [HemoConservation](../lean/HemoConservation.lean) | pending / 25 | `51114aaabc38e2a146a47b9ebc0aba2a8a4a62ebe0096a4187c556c507e0d851` |
 | [Hemodynamics](../lean/Hemodynamics.lean) | pending / 10 | `906b60bcf56a06114fbcc5ea3b9634941be163ae5e01614c01819b22d475bfb3` |
 | [Temperature](../lean/Temperature.lean) | pending / 10 | `1d5b698080428576c3a878b6e91af04cb3a77b965d21041201611effb38dabfd` |

@@ -1,39 +1,43 @@
 {
-  "base": "a5534c2442f5b63de864033f2f7d5dbb468ada45",
-  "source_sha256": "152a61b75c9f66ae0487d75225342c6efff895de5488922309f12ed02d4c799a",
+  "base": "e41fc94d0cc0387cd64ec1ad054e546cf78c9b7d",
+  "source_sha256": "64259f390d0cb38f10da020f8b004ebe8cf6975803402a23067d31791f47bd3b",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "competing_exits",
-      "MixedLevel",
-      "sequential_degradation",
-      "arrhenius_ratio",
-      "formation_rate",
-      "hydrolysis",
-      "div_pos_iff_of_pos_right",
-      "div_mul_cancel",
+      "PhaseTransfer",
+      "CarrierShare",
+      "RenalParent",
+      "RenalCapacity",
+      "tubular",
+      "acid_half",
+      "base_half",
+      "acidosis_reduces_base_fu",
+      "fu_acid",
+      "div_le_div",
       "mass_balance_twoComp",
-      "total_exposure_additive"
+      "sub_div"
     ],
     "limit": 50
   },
-  "input_digest": "0bfba600ada9654388a93445db2d4fc4ff7b50917ccfc84faaf51b66153f31f2",
+  "input_digest": "f4e9c4503e2462dff75d90f3a8047930e580bbff3bc14a4eeac42bac6ea9f083",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "81d642f5953bdc411a189c4aa6ebf04192a6ecd33beba5f3b0b4a6fc5e410cbb",
+      "coverage_sha256": "4085a2fe5d33a2fcdba8dfc2909b6abaeb5fdf7cf19fd2327cf217429eebc8f7",
       "skipped": 0,
       "hits": [
-        "130 formation_rate_proportional",
-        "135 sequential_degradation",
-        "147 arrhenius_ratio",
-        "169 total_exposure_additive",
-        "104 formation_rate_at_zero",
-        "113 formation_rate_nonneg",
-        "729 MixedLevel.balance",
-        "740 MixedLevel.source_bounds",
-        "761 MixedLevel.stock_bounds",
-        "1069 MixedLevel.shared_plasma",
-        "1185 MixedLevel.competing_exits"
+        "67 fu_acid_pos",
+        "77 fu_acid_le_one",
+        "87 fu_acid_half_at_pKa",
+        "97 fu_base_half_at_pKa",
+        "160 acidosis_reduces_base_fu",
+        "1129 PhaseTransfer.donor_bounds",
+        "1162 PhaseTransfer.scaled",
+        "2075 CarrierShare.withdrawal",
+        "2799 RenalCapacity.plasma_bounds",
+        "2825 RenalCapacity.filtration_balance",
+        "3146 RenalParent.mass_balance",
+        "3170 RenalParent.concentration_change",
+        "3195 RenalParent.direction"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -43,44 +47,57 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
-      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "154 div_pos_iff_of_pos_right"
+        "1160 div_le_div_iff_of_pos_right",
+        "1210 div_le_div_of_nonneg_right",
+        "1277 div_le_div_iff_of_pos_left",
+        "1286 div_le_div_of_nonneg_left",
+        "1295 div_le_div₀",
+        "1440 div_le_div_iff₀"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
-      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
-      "skipped": 2,
+    ".lake/packages/mathlib/Mathlib/Algebra/Field/Basic.lean": {
+      "coverage_sha256": "340fa224a3b60a3b3f4f30222639cfec22ac1d4cf8e4c846b2533b29a2af4410",
+      "skipped": 0,
       "hits": [
-        "339 div_mul_cancel₀",
-        "343 one_div_mul_cancel",
-        "365 div_mul_cancel_right₀",
-        "380 div_mul_cancel_of_imp",
-        "453 div_mul_cancel_left₀"
+        "93 div_sub_div_same",
+        "96 same_sub_div",
+        "99 one_sub_div",
+        "108 sub_div",
+        "134 Commute.div_sub_div",
+        "182 div_sub_div",
+        "189 sub_div'"
       ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 兩個單檔共 18 個文字候選，Units/Basic 有兩個未解析標頭。上游兩室守恆未計同一母物質所含的兩個指定單元。DrugStability 為連續單物種衰減，仍待核。第四十五批審查保存在 75e94421f7917f09fd778beb66d416121b1cf292。",
+  "limitations": "固定雙索引及 Mathlib 兩個單檔共 27 個文字候選，GroupWithZero/Basic 有 12 個未解析標頭。上游兩室守恆未處理先分泌、再雙向交換的有限供體。AcidBase 在本次基準待驗，分開核對。第四十六批審查保存在 17e687bb1c87d484b8ee6cc5467845cb21ff8e48。",
   "decisions": {
-    "IntermediateHydrolysis.transfer": {
+    "TubularExchange.balance": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#1185 MixedLevel.competing_exits",
-      "comparison": "既有兩出口均以同一步末留存量計算。新匯出展開了串接兩組分母後的乘積。",
-      "gap": "在非負暴露下核對原方程，還原母物質的留存量與輸入第一中間體的增量，再識別水解流出。"
+      "candidate": "docs/proofs.tsv#1129 PhaseTransfer.donor_bounds",
+      "comparison": "兩相轉移已有供體界。RenalCapacity.filtration_balance 限制過濾體積，CarrierShare.withdrawal 和 RenalParent.mass_balance 限制已濾過量，尚未處理剩餘供體的分泌及回流。",
+      "gap": "先從同批血側可用量扣除分泌，再用雙向交換界將尿排量與體積式連接，只把末端尿排量記為離開。"
     },
-    "IntermediateHydrolysis.unit_balance": {
+    "TubularExchange.secretion_gain": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Field/Basic.lean#108 sub_div",
+      "comparison": "同分母兩商可合併，但須確定固定接觸比例且關閉分泌後輸入仍合法。",
+      "gap": "核對分泌增量經正分母衰減的差額，建立界及為零的充要條件。"
+    },
+    "TubularExchange.reverse_antitone": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1286 div_le_div_of_nonneg_left",
+      "comparison": "同分子而分母增加使非負商非增，須固定雙方的正體積及正向接觸。",
+      "gap": "先在更新的逆向體積下核對合法性，再比較兩個已正規化的分母。"
+    },
+    "TubularExchange.masked_secretion": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#1185 MixedLevel.competing_exits",
-      "comparison": "既有單池結算可用在三個來源，但未分辨母物質與中間體的結構單元數。",
-      "gap": "將第三池的另一出口設為零。串接三次單池結果，逐一保留流量界與局部帳，再以係數二加總母物質帳。"
-    },
-    "IntermediateHydrolysis.stored_only": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean#154 div_pos_iff_of_pos_right",
-      "comparison": "正分母時正庫存可給出正中間體留存量，單看本步母物質流出不足以判斷水解。",
-      "gap": "固定同一個沒有新流入的母物質步，舊中間體為正時比較正暴露與零暴露，驗證兩種輸入皆可行並且水解量不同。"
+      "candidate": "docs/proofs.tsv#3195 RenalParent.direction",
+      "comparison": "既有定理比較母物質濃度變化方向，未處理淨排出量等於濾過量時能否排除分泌。",
+      "gap": "用正分泌與等量負轉移的有理數例核對供體、淨排出量和關閉分泌對照量。"
     }
   }
 }

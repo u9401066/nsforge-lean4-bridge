@@ -96,6 +96,7 @@
 | E.11 | 單一水性探針的管路固化與流出 | 以超額套用 M2，再以扣除固相後的量套用混合槽界 | [門檻分支、唯一性、排液單調性及反解條件](../lean/FluidKinetics.lean#L4157)已驗，溶解度和實際製劑相容性另驗 |
 | E4 | 競爭抑制下單步移除量的對照差 | 沿用 M2 的移除界與產物帳，獨立核對 CYP 的表觀 Km 及 Vmax | [差額、額外負荷單調性與尺度反例](../lean/FluidKinetics.lean#L4283)已驗，跨步效應與人體交互作用另驗 |
 | E5 | 分叉轉移中第一中間體的水解 | 重用 S3 三次，區分母物質與中間體的結構單元數 | [單步水解量、兩單元收支及既存量反例](../lean/FluidKinetics.lean#L4378)已驗，溫度與生物參數另驗 |
+| R10 | 有限血側供體的腎小管雙向交換 | 以扣除分泌後的供體沿用 L4，另核對未電離比例 | [尿排量界、分泌增量、逆向接觸單調性與反例](../lean/FluidKinetics.lean#L4464)已驗，實際接觸體積另驗 |
 
 ## W1 的交付契約
 
@@ -1374,7 +1375,7 @@ E.5 `intermediate-hydrolysis` 已預檢。對照有限反應池的一步順序�
 
 ### 第四十六批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 18 個候選。[DrugStability](../lean/DrugStability.lean#L135) 的 `sequential_degradation` 合併對同一物種先後作用的指數因子，`arrhenius_ratio` 處理溫度下的速率比。兩者仍待驗，這次沿用已核對的離散競爭出口。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/17e687bb1c87d484b8ee6cc5467845cb21ff8e48/reviews/FluidKinetics.json)比對 18 個候選。[DrugStability](../lean/DrugStability.lean#L135) 的 `sequential_degradation` 合併對同一物種先後作用的指數因子，`arrhenius_ratio` 處理溫度下的速率比。兩者仍待驗，這次沿用已核對的離散競爭出口。
 
 - `IntermediateHydrolysis.transfer` 將展開的分母因式分解為 (1+e+x)(1+h+n)，核對原式及 J = e(A+hP′)/(1+e+x)。`parentPool` 的輸入只有 P、h、n。固定三者時，改變 e 不會改變 P′ 或 H = hP′。
 - `unit_balance` 三度引用 `MixedLevel.competing_exits`，第三池另一出口取零。母物質為 P′+H+N=P。第一中間體為 A′+J+X=A+H，第二中間體為 B′+Y=B+J。各池的留存量和流出量均非負且不超過各自可用量，尤其 J ≤ A+H。累計產物增加 H+X+Y，所以 2P+A+B+L=2(P′+N)+A′+B′+L′。
@@ -1389,3 +1390,21 @@ I.1 `tubular-exchange` 已預檢。單一時間步追蹤微量母藥。H 為已�
 - 直接用 `PhaseTransfer.donor_bounds`，以 donor=B−J、forward=b、receiver=H+J、backward=a 得有號轉移 δ。核對 U=H+J+δ，0≤U≤H+B。只有 U 離開系統。查重 `CarrierShare.withdrawal`、`RenalParent.mass_balance` 與 `RenalCapacity.filtration_balance` 的供體前提。
 - 核對 U(J)−U(0)=J/(1+a+b) 及其界。固定 H、B、J、b 時提高 a 不增加 U。可取 H=B=P=1、W=p=u=J=1/2，得到 a=1、b=1/2、U=H、δ=−1/2。淨排出等於過濾不代表分泌為零。
 - 核對 `AcidBase.lean` 的未電離比例定理與審查狀態，勿把未電離比例與蛋白游離分率混用。此式只驗已給的接觸體積與單步收支。無尿、缺少血側載體、尿液酸鹼檢驗、離子配對、人體清除與長期調節另列，不將零體積代入分母。
+
+### 第四十七批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/17a0ecdfd54f1127e2f44976dfa6c8d018c14d38/examples/formal/tubular-exchange.json) 交給同版 `nsforge derive`，核對兩個摘要與 `formal.lean` 的 NSForgeExport。依序輸入 B、u、H、p、P、J、W。B、H、J 與輸出 U 以 μmol 計，u、p、P、W 以 mL 計，P 和 W 必須嚴格為正。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `tubular-exchange.json` · TubularExchange (available, backward, filtered, forward, peritubular, secreted, urine) | `3eefeddbfe05c04468bed0aa366e96cf4e4dc06e7e332176c592a2183a5beeb4` | `73065eb9e0789062b80c4e3da502b6131a43e95a222cd118d4c7a749bbe975e4` |
+
+### 第四十七批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 27 個候選。`RenalCapacity.filtration_balance` 限制過濾體積。`RenalParent.mass_balance` 已透過 `CarrierShare.withdrawal` 限制同批母物質的濾過量。這次從已給的 H、B 開始，必須先確保 B 已扣除先前濾過的份額。
+
+- `TubularExchange.balance` 先將 J 從 B 轉到 H，再套用 `PhaseTransfer.donor_bounds`。兩向淨轉移滿足 −(H+J) ≤ δ ≤ B−J。核對原式及無因次比值形式，得到 U = H+J+δ，0 ≤ U ≤ H+B。血側餘量 B−J−δ 與 U 合計 H+B。只有 U 離開系統。
+- `secretion_gain` 固定其餘所有輸入，核對 U(J)−U(0) = J/(1+a+b)。增量介於零與 J 之間，恰在 J = 0 時為零。`reverse_antitone` 固定 W 及其餘條件，提高逆向接觸體積 u 時，U 非增。
+- `masked_secretion` 的合成例取 H=B=P=1、W=p=u=J=1/2，得到 δ = −1/2，U = H = 1。同樣的接觸條件下若關閉分泌，尿排量為 4/5。只比較 U 與 H 會漏掉這個差別。
+
+另以同工具鏈分檔核對 [AcidBase](../lean/AcidBase.lean#L74)。弱酸和弱鹼在 pH=pKa 時的未電離比例皆為 1/2。兩個公式在此點的指數均為零，弱鹼的等式直接引用弱酸的證明。固定 pKa 時，弱鹼的未電離比例隨 pH 增加。這些結果只描述單質子模型的電離狀態。蛋白游離比例須另給，兩者不得混用。分檔驗證未共同匯入，也未證明 pH 決定實際接觸體積或人體尿排量。
