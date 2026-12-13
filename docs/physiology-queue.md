@@ -2280,3 +2280,13 @@ example (A S M C d : ℝ) (ha : 0 < A) (hs : 0 ≤ S) (hm : 0 ≤ M)
 
 - [HeatLedger.shiver_bounds](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/Thermoregulation.lean#L146) 只對非負寒顫上限與截在 [0,1] 的驅動給出增量界。[HeatLedger.balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/Thermoregulation.lean#L133) 只核對兩熱庫間的內部轉移相消。有氧產熱另依實耗計算。合成例在 1/4 秒內以每分鐘 150 的速率只用 5/8 mL STPD O₂，未滿足的需求不能另計成有氧熱。
 - [PerioperativePK 的 Q10 公式](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/PerioperativePK.lean#L43-L45) 使用 37 °C 清除率基準。該模組三項相關命題在[原清冊](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/docs/proofs.tsv) 仍待核證，本例不依賴該模組，也不借用其參數。上述匿名例沒有核證溫度與麻醉深度的臨床估計方式、分床總供應、數值積分或完整熱反應。
+
+
+## 第七十九批預作清單
+
+並聯灌流床縮約與局部供氧。各床共享入口與出口，沒有新增儲血空間或額外分支。以下為合成對照。
+
+- 權重 fᵢ>0 且總和 1，張力 tᵢ 初值 1，調節增益為零。當步倍率 rᵢ>0，有效導度 gᵢ=fᵢtᵢ/rᵢ，G=Σgᵢ，等效阻力 R*=R₀/G，分率 sᵢ=gᵢ/G。查 FlowAllocation.split_residual、exact_split，以流量參數 1、Q、1000QCa 分別核對分率、血流與供氧閉合。Q 用當步動脈實際流出量換算 L/min，Ca 用步初動脈 mL O₂/mL 血。供氧是分配診斷，不能重複扣氧。
+- 腦、冠脈、其餘床 f=(1/8,1/4,5/8)。同質 r=(1,1,1) 應還原單床母循環。改 r=(1/2,2,1) 仍有 G=1，腦與冠脈流量互換。全取 r=2 時分率不變，等效阻力卻加倍。核對正流反例與零流極限，不以除以流量定義分率。
+- NSForge 預檢摘要 `a97470c74cd4031f7b57d521d0474dacff178596099870190659338c29f9052c`。固定 Q=6、Ca=1/5，總供氧 1200 mL/min。由獨立等阻條件得 G=1。記 (b,k,o)=8g，o=5、b+k=3、1/2≤b≤2、1≤k≤4，則腦流 q=3b/4、腦供氧 d=200q。命題 d=150 未決。另知 k=2、1、3 分別為支持、反駁、前提矛盾。
+- 直接重用既有實數定理。數值反例若需形式核對使用匿名例。未證浮點倒數與乘加誤差、逐拍歷程、調節回饋及人體灌流。
