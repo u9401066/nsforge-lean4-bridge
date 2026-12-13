@@ -1214,6 +1214,9 @@ topic	module	line	name	status	axioms
 藥效與麻醉模型	Nociception	440	EndplateShift.slow_attenuation	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	Nociception	460	EndplateShift.availability	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	Nociception	491	EndplateShift.washout	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	535	HemeRedoxShare.normalized_step	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	580	HemeRedoxShare.reaction_ledger	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	615	HemeRedoxShare.denominator_bias	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	PONV	45	risk_0_lt_1	pending	""
 藥效與麻醉模型	PONV	52	risk_1_lt_2	pending	""
 藥效與麻醉模型	PONV	59	risk_2_lt_3	pending	""

@@ -120,6 +120,7 @@
 | 腎臟 · Citrate speciation | 從總枸櫞酸及其專屬配鈉量，能否分別推得尿中配鈣與配鎂量？ | [`CitrateSpeciation.paired_total`](../lean/FluidKinetics.lean#L3430) · [`CitrateSpeciation.filtration_balance`](../lean/FluidKinetics.lean#L3444) · [`CitrateSpeciation.split_iff`](../lean/FluidKinetics.lean#L3491) · [`CitrateSpeciation.identifiable`](../lean/FluidKinetics.lean#L3522) | 三路回收率可獨立變動。合計配對量唯一，兩種金屬的拆分須在可行區間退化為單點時才唯一。不能直接使用整份尿鈉。 |
 | 電解質 · Divalent transfer | 鈣鎂的蛋白結合部分與小分子分路移動，如何核對載體用量與回流？ | [`DivalentTransfer.edge_bounds`](../lean/FluidKinetics.lean#L3566) · [`DivalentTransfer.shared_sites`](../lean/FluidKinetics.lean#L3607) · [`DivalentTransfer.regional_balance`](../lean/FluidKinetics.lean#L3645) | 兩金屬共用各路實際分率。淋巴及回吸須在同一供體內合計。部分電荷不含蛋白或其他離子，未驗生理篩分。 |
 | 氣體 · Heme weight | COHb 與 MetHb 的非氧結合權重能直接當作氧合分率嗎？ | [`HemeWeight.mix_bounds`](../lean/FluidKinetics.lean#L3697) · [`HemeWeight.saturation_change`](../lean/FluidKinetics.lean#L3724) · [`HemeWeight.site_balance`](../lean/FluidKinetics.lean#L3741) · [`HemeWeight.identify_weights`](../lean/FluidKinetics.lean#L3775) · [`HemeWeight.singular_ambiguity`](../lean/FluidKinetics.lean#L3798) | 只有可用位點計入結合氧。非氧插值與氧合分率的差會隨異常位點及端點權重而變。兩樣本反解需分率向量線性獨立。 |
+| 氣體 · Heme redox share | 有 COHb 時，非 COHb 內的 MetHb 分率如何換回總量基準？ | [`HemeRedoxShare.normalized_step`](../lean/Nociception.lean#L535) · [`HemeRedoxShare.reaction_ledger`](../lean/Nociception.lean#L580) · [`HemeRedoxShare.denominator_bias`](../lean/Nociception.lean#L615) | 反應期間總 Hb 與 COHb 固定。全 COHb 時直接取零，不計算內部分率。未驗輸運時序、人體反應速率或氣相競爭。 |
 
 ## 尚未採用的外部來源
 

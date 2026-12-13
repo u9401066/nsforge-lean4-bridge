@@ -89,6 +89,7 @@
 | R9 | 尿枸櫞酸的鈣鎂配對態 | 沿用 R5 三路回收、C4 配對電荷與 R7 尿鈉帳 | [配對總量及可辨認區間](../lean/FluidKinetics.lean#L3430)已驗，管腔再平衡及專屬鈉量另驗 |
 | C11 | 鈣鎂分流與共用位點 | 沿用 C10 位點界、P4 抽取與 W2 分區總帳 | [雙路供體、部分電荷與回流守恆](../lean/FluidKinetics.lean#L3566)已驗，篩分與蛋白電荷另驗 |
 | M6 | 異常 heme 位點的非氧結合權重 | 沿用 H3 雙端混合與二階行列式 | [位點分帳、飽和度增量與權重辨認](../lean/FluidKinetics.lean#L3697)已驗，實際權重及臨床效度另驗 |
+| M7 | 同池 COHb 與 MetHb 分率換算 | 沿用 M1 隱式步與 M6 位點基準 | [分母換算、兩向轉移與讀值偏差](../lean/Nociception.lean#L535)已驗，跨池輸運及速率另驗 |
 
 ## W1 的交付契約
 
@@ -1070,7 +1071,7 @@ N5 `endplate-shift` 已預檢。核對 [Jonsson 等，PMID 16571968](https://pub
 
 ### 第三十五批判讀
 
-[查重審查](../reviews/Nociception.json)比對 22 個候選。取權重 1、w 及兩端值 0、span，`MixedLevel.source_bounds` 的平均可寫為 span·w/(1+w)。同一模組已有 `ChemoReserve.recruitment` 提供此界與零點，直接引用即可，無須跨檔載入另一個混合定理。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/326f64eb13a5aff4136d36eb62887705850c98c9/reviews/Nociception.json)比對 22 個候選。取權重 1、w 及兩端值 0、span，`MixedLevel.source_bounds` 的平均可寫為 span·w/(1+w)。同一模組已有 `ChemoReserve.recruitment` 提供此界與零點，直接引用即可，無須跨檔載入另一個混合定理。
 
 - `EndplateShift.current_balance` 證匯出分母等於 −(1+w) 且非零。套上述曲線得 ΔV = w(span−ΔV)，且 0 ≤ ΔV ≤ span。當且僅當 span、g、o 任一為零或 s = 1 時位移為零。
 - `slow_attenuation` 比較相同 g、o、span 的兩個慢態。慢不可用率較高時，位移不會增加。未限制其他參數同時改變的情形。
@@ -1195,3 +1196,21 @@ M7 `heme-redox-share` 已預檢。同一血池先完成輸運，取反應前的�
 - M1 在非 COHb 內以 `JunctionState.implicit_step` 計算分率。令 a、b 為氧化和還原速率（1/s），t 為秒，均非負。驗證以全部 heme 為分母的 m′=(m+t·a(1−c))/(1+t(a+b)) 在 [0,1−c]。c<1 時重用 M1，令 prior=m/(1−c)，核對 m′=(1−c)·slow。c=1 時單獨核對 m=m′=0，禁止構造無意義的 prior。
 - 驗算氧化與還原的兩個實際轉移分別由原功能位點與原 MetHb 支付，變化量相消並保留 C。核對誤將 m′ 當成非 COHb 內的分率、或在全部 H 上套用 M1 會出現的偏差。M6 的 `HemeWeight.site_balance` 用反應後 c、m′，不可把 prior 直接當 m。
 - 分開各血池與各 Hb 形態的有向轉移。沿用 `GasLedger.oxygen_four_stores` 的實數收支恆等式及 `RouteResidual.cancellation` 的局部反例。重用時各項一律取相同單位的 Hb 當量，肺庫與氣體特有項為零。無須再證血流守恆。上述條件不保證任意時間步的非負性、浮點求解、人體反應速率或氣相 CO 的競爭。
+
+### 第四十批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/833ee5bdc88a4021e73cfd1dc354ee7222d60fe4/examples/formal/heme-redox-share.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。參數依序為 c、t、a、m、b。t 以秒計，a、b 以每秒計。c 和 m 以反應前的同一血池總量 H 為分母。[第八批 M1](#第八批推導與重播) 的 `met-redox.json` 使用非 COHb 為分母。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `heme-redox-share.json` · HemeRedoxShare (carboxy, dt, entry, met, recovery) | `88a4ea6a7aa8bac63566ebf77a51ff8a4b0a1c5db5f285a9e1b1699a39860cab` | `821f5cb55266822ae0045745834e7ae1fe0d10169c7bfc1d147a1e4525846f8c` |
+
+### 第四十批判讀
+
+[查重審查](../reviews/Nociception.json)比對 21 個候選。上游兩室總量守恆沒有決定反應分率的分母。M1、M6 必須使用同一批輸運完成後的 Hb 當量。
+
+- `HemeRedoxShare.normalized_step` 令 D = 1+t(a+b)。只在 c < 1 時以 prior = m/(1−c) 套用 `JunctionState.implicit_step`。M1 回傳的 slow 在 [0,1]，而 M7 匯出 m′ = (1−c)slow 在 [0,1−c]。當 c = 1，直接得 m = m′ = 0，無須求 prior。M6 的 `HemeWeight.site_balance` 採 c 與 m′。
+- `reaction_ledger` 令反應前功能位點量 F = H(1−c−m)，原 MetHb 量 M = Hm。這個隱式步等價於由 F 支付氧化量 Fta/D，由 M 支付還原量 Mtb/D。每筆皆非負且不超支，兩筆移出在對側等額入帳，末量分別為 H(1−c−m′) 和 Hm′，COHb 仍為 Hc。這給出一組實現同一淨變化的轉移量，未識別真實微觀通量。
+- `denominator_bias` 核對三個差值。若誤把 m 當作整池 M1 的 prior，結果比 m′ 多 cta/D。若把 m′ 當成非 COHb 分率再乘 1−c，結果比 m′ 少 cm′。若 c < 1 且直接把 slow 當作全部位點分率，結果比 m′ 多 c·slow。這些偏差可為零，所以只檢查輸出落在 [0,1] 仍可能漏掉分母錯誤。
+
+輸運和反應分開記帳。對每一種 Hb 形態，`GasLedger.oxygen_four_stores` 的各項改以相同 Hb 當量計，肺庫及專屬氣體項取零，內部有向邊只入帳一次。`RouteResidual.cancellation` 已示範兩側等量反向誤差在總帳中抵消的情形，仍須核對各池。未證明跨池輸運的非負性、人體反應速率、氣相 CO 競爭或浮點精度。

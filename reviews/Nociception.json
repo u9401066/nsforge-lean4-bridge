@@ -1,46 +1,46 @@
 {
-  "base": "16008942854ef535c0617932db1090a7490fd1d8",
-  "source_sha256": "4fff0b38c9b8fd81b56b618dbee9e7a32eada61db56824afb554256323ca5c9d",
+  "base": "71463191fb38d5c665c6b1d0b7479d39da7332c9",
+  "source_sha256": "b3513bba27aa41be998b15ae5acdbc8c7adfa568302c0b76c3af2d577aaa0ba5",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
       "JunctionState",
-      "MixedLevel",
-      "ChemoReserve",
-      "LungRecruitment",
-      "StressDrive",
+      "HemeWeight",
+      "GasLedger",
+      "RouteResidual",
       "mass_balance_twoComp",
-      "endplate",
-      "exp_le_exp_of_le",
-      "exp_pos",
-      "div_le_div_of_nonneg_left",
+      "EndplateShift",
+      "oxidation",
+      "reduction",
+      "redox",
       "div_le_one",
-      "voltage"
+      "mul_le_of_le_one_right",
+      "div_mul_cancel₀"
     ],
     "limit": 50
   },
-  "input_digest": "ad99e883cab4e8c7bc1738d8852f87697010d0a189a99cc5709c08eb93e29576",
+  "input_digest": "b2fb331814bbb4fdf4e2fa9d02b1d5edf0468971bd187152198e1a503eb25ecc",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "e9ab27be2c051f319fd87efe97935b071ae96fef8847aebe17f3ed78d69aeef8",
+      "coverage_sha256": "727aeb96b9989a9e27c1ae3d362969a3fc8101f06c988c6d96c35fde786b68e3",
       "skipped": 0,
       "hits": [
-        "410 triexp_positive",
-        "149 StressDrive.attenuated",
-        "158 StressDrive.lag_bounds",
-        "187 ChemoReserve.as_hill",
-        "193 ChemoReserve.recruitment",
-        "209 ChemoReserve.saturation",
         "244 JunctionState.implicit_step",
         "277 JunctionState.recovery_only",
         "289 JunctionState.fast_product",
-        "311 LungRecruitment.implicit_step",
-        "331 LungRecruitment.no_overshoot",
-        "729 MixedLevel.balance",
-        "740 MixedLevel.source_bounds",
-        "761 MixedLevel.stock_bounds",
-        "1069 MixedLevel.shared_plasma",
-        "1185 MixedLevel.competing_exits"
+        "410 EndplateShift.current_balance",
+        "440 EndplateShift.slow_attenuation",
+        "460 EndplateShift.availability",
+        "491 EndplateShift.washout",
+        "142 GasLedger.oxygen_four_stores",
+        "151 GasLedger.absorption_zero_iff",
+        "176 RouteResidual.worst",
+        "212 RouteResidual.cancellation",
+        "3697 HemeWeight.mix_bounds",
+        "3724 HemeWeight.saturation_change",
+        "3741 HemeWeight.site_balance",
+        "3775 HemeWeight.identify_weights",
+        "3798 HemeWeight.singular_ambiguity"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -50,49 +50,42 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Complex/Exponential.lean": {
-      "coverage_sha256": "e6f38902d3e3b7400aad1554c714c2257a139336eb67a32f85864768296289a3",
-      "skipped": 1,
-      "hits": [
-        "279 exp_pos",
-        "305 exp_le_exp_of_le"
-      ]
-    },
     ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
       "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
       "skipped": 12,
       "hits": [
+        "370 mul_le_of_le_one_right",
         "1176 div_le_one₀",
-        "1206 div_le_one_of_le₀",
-        "1286 div_le_div_of_nonneg_left"
+        "1206 div_le_one_of_le₀"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
+      "hits": [
+        "339 div_mul_cancel₀"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 兩個單檔共 22 個文字候選，Complex/Exponential 與 Order/GroupWithZero/Basic 分別有一、十二個未解析標頭。上游兩室守恆不給出電壓門控。第四批審查保存在 cdf474eb73ecc45d93f3cc837b40729f134ef93f。",
+  "limitations": "固定雙索引與 Mathlib 兩個單檔共 21 個文字候選，Order/GroupWithZero/Basic 與 Units/Basic 分別有十二、兩個未解析標頭。上游兩室質量守恆未涉及 COHb 與 MetHb 分率基準。第三十五批審查保存在 326f64eb13a5aff4136d36eb62887705850c98c9。",
   "decisions": {
-    "EndplateShift.current_balance": {
+    "HemeRedoxShare.normalized_step": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#193 ChemoReserve.recruitment",
-      "comparison": "既有曲線以非負上限及刺激量為參數，和本題電壓範圍及有效電導比同型。",
-      "gap": "先核對帶負號的匯出分母，再對位刺激量為電導比，直接沿用界與零點並還原電流平衡。"
+      "candidate": "docs/proofs.tsv#244 JunctionState.implicit_step",
+      "comparison": "舊氧化還原步使用非 COHb 為分母，無法直接作為 M6 的總量分率。",
+      "gap": "非 COHb 為正時映入原步並轉回總量基準，當 COHb 占全部時獨立核對初末值皆零。"
     },
-    "EndplateShift.slow_attenuation": {
+    "HemeRedoxShare.reaction_ledger": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#149 StressDrive.attenuated",
-      "comparison": "舊定理給定阻斷率下的衰減界，未比較兩個慢態下自洽的電流平衡。",
-      "gap": "以較大慢態對應的電壓上界限制剩餘驅力，結合兩個已驗電流平衡得到位移不增。"
+      "candidate": "docs/proofs.tsv#3741 HemeWeight.site_balance",
+      "comparison": "舊命題依已知分率拆分總位點，沒有追蹤反應前後的兩個有向轉移。",
+      "gap": "以共同正分母界定兩個期初供體的移出量，核對氧化與還原後的總位點及固定 COHb。"
     },
-    "EndplateShift.availability": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#289 JunctionState.fast_product",
-      "comparison": "原快速與慢速分率乘積要求快速分率已在單位區間。",
-      "gap": "將 k 乘開放比例代入慢態，再以 Real.exp_le_exp_of_le 與嚴格正的靜息值約束相對快速可用率，直接沿用原乘積界。"
-    },
-    "EndplateShift.washout": {
+    "HemeRedoxShare.denominator_bias": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#277 JunctionState.recovery_only",
-      "comparison": "原恢復式只處理零進入率的慢態，未聯繫恢復基線電壓時的可用率。",
-      "gap": "以正的先前慢態及零開放比例，連接恢復、電流平衡及快速門控，核對快速比值為一而兩者乘積仍小於一。"
+      "candidate": "docs/proofs.tsv#244 JunctionState.implicit_step",
+      "comparison": "原比例範圍和恆等式無法檢出分母誤用，兩種讀值可能同時位於單位區間。",
+      "gap": "對誤用全池、重複縮放及遺漏縮放，分別核對差值與方向，僅在非 COHb 為正時使用其內部分率。"
     }
   }
 }

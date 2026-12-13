@@ -1,6 +1,6 @@
 # Lean 證明清冊
 
-Lean 4.36.0。15 / 166 個模組有當前報告，326 項已驗，1827 項待驗。
+Lean 4.36.0。15 / 166 個模組有當前報告，329 項已驗，1827 項待驗。
 
 pending 僅列原始碼短名，未取得當前工具鏈的證明報告。重名分析只包含已有報告的模組。
 
@@ -135,7 +135,7 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 | [LocalAnesthetic](../lean/LocalAnesthetic.lean) | pending / 11 | `7e196929d1d6295d1c073cf70dcafdecb1d19268788ed32233a1b2336393a530` |
 | [MH](../lean/MH.lean) | pending / 10 | `0c4a45069e13bfb2ea2eca487e97579fc5c6aa8ed1f4c3b915b637d323b03e13` |
 | [NMB](../lean/NMB.lean) | pending / 12 | `0e5d3e87f65ea9268eb849b9c3b8b19e47c4672356ebb129ef8287387469d5f7` |
-| [Nociception](../lean/Nociception.lean) | 26 / 26 | `4fff0b38c9b8fd81b56b618dbee9e7a32eada61db56824afb554256323ca5c9d` |
+| [Nociception](../lean/Nociception.lean) | 29 / 29 | `b3513bba27aa41be998b15ae5acdbc8c7adfa568302c0b76c3af2d577aaa0ba5` |
 | [PONV](../lean/PONV.lean) | pending / 10 | `917da9ce96dc776ff09b49e37e8a8b3615963968ce22f0d9adbc3f4d4943be78` |
 | [ReceptorBinding](../lean/ReceptorBinding.lean) | pending / 12 | `20d56c0e73447d8c5d94d523d1362d39aa7cc115ac949609d1c0187eba9b2566` |
 | [RemifentanilPK](../lean/RemifentanilPK.lean) | pending / 10 | `8aad7d901c47e3327b82861259d5a8a46e50252d0caf4e0bd0a519575230ef24` |

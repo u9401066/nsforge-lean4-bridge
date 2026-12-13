@@ -514,3 +514,126 @@ theorem washout (hg : 0 ≤ gain) (hv : 0 ≤ span) (hd : 0 ≤ dt)
   exact ⟨sub_nonneg.mpr h1, sub_lt_self _ hs⟩
 
 end EndplateShift
+
+/-! ## M7. Methemoglobin fraction after a local redox interval.
+Hold the total heme and CO-bound amount fixed during this interval.
+M1 uses only non-CO sites. M7 reports against all sites. -/
+namespace HemeRedoxShare
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := (((((((0 : ℝ) - x0) * x1) * x2) + (x1 * x2)) + x3) / (((x1 * x2) + (x1 * x4)) + (1 : ℝ)))
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ ((x0 + x3) ≤ (1 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ ((((x1 * x2) + (x1 * x4)) + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := ((value x0 x1 x2 x3 x4) = (x3 + (x1 * ((x2 * (((1 : ℝ) - x0) - (value x0 x1 x2 x3 x4))) - (x4 * (value x0 x1 x2 x3 x4))))))
+end NSForgeExport
+
+open NSForgeExport
+
+variable {c t a m b : ℝ}
+
+/-- Evaluate M1 only on a nonempty non-CO pool. At complete CO
+occupancy the total-basis methemoglobin fraction is zero throughout. -/
+theorem normalized_step (h : admissible c t a m b) :
+    let final := value c t a m b
+    satisfies c t a m b ∧ final ∈ Set.Icc 0 (1 - c) ∧
+    (c = 1 → m = 0 ∧ final = 0) ∧
+    (c < 1 →
+      let prior := m / (1 - c)
+      let slow := JunctionState.NSForgeExport.value t a prior b
+      JunctionState.NSForgeExport.admissible t a prior b ∧
+      JunctionState.NSForgeExport.satisfies t a prior b ∧
+      slow ∈ Set.Icc 0 1 ∧ final = (1 - c) * slow) := by
+  intro final
+  obtain ⟨hc, hm, hs, ht, ha, hb, hd⟩ := h
+  have he : satisfies c t a m b := by
+    unfold satisfies value
+    field_simp
+    <;> ring
+  have full (hz : c = 1) : m = 0 ∧ final = 0 := by
+    have hm0 : m = 0 := by linarith
+    exact ⟨hm0, by simp [final, value, hz, hm0]⟩
+  have step (hlt : c < 1) :
+      let prior := m / (1 - c)
+      let slow := JunctionState.NSForgeExport.value t a prior b
+      JunctionState.NSForgeExport.admissible t a prior b ∧
+      JunctionState.NSForgeExport.satisfies t a prior b ∧
+      slow ∈ Set.Icc 0 1 ∧ final = (1 - c) * slow := by
+    intro prior slow
+    have hp := sub_pos.mpr hlt
+    have hj : JunctionState.NSForgeExport.admissible t a prior b :=
+      ⟨div_nonneg hm hp.le, (div_le_one hp).mpr (by linarith), ht, ha, hb, hd⟩
+    obtain ⟨eq, bound, _⟩ := JunctionState.implicit_step hj
+    refine ⟨hj, eq, bound, ?_⟩
+    unfold final value slow JunctionState.NSForgeExport.value prior
+    field_simp
+    <;> ring
+  refine ⟨he, ?_, full, step⟩
+  rcases (show c ≤ 1 by linarith).eq_or_lt with hz | hlt
+  · rw [(full hz).2, hz, sub_self]
+    exact ⟨le_rfl, le_rfl⟩
+  · obtain ⟨_, _, bounds, eq⟩ := step hlt
+    rw [eq]
+    exact ⟨mul_nonneg (sub_nonneg.mpr hlt.le) bounds.1,
+      mul_le_of_le_one_right (sub_nonneg.mpr hlt.le) bounds.2⟩
+
+/-- Use opening inventories to describe the net redistribution by two
+bounded transfers. Neither can spend a same-step incoming amount. -/
+theorem reaction_ledger (h : admissible c t a m b) {H : ℝ} (hh : 0 < H) :
+    let D := t * a + t * b + 1
+    let C := H * c
+    let M := H * m
+    let F := H * (1 - c - m)
+    let oxidized := F * (t * a / D)
+    let reduced := M * (t * b / D)
+    let final := value c t a m b
+    oxidized ∈ Set.Icc 0 F ∧ reduced ∈ Set.Icc 0 M ∧
+    M - reduced + oxidized = H * final ∧ F - oxidized + reduced = H * (1 - c - final) ∧
+    (M - reduced + oxidized) + (F - oxidized + reduced) + C = H ∧
+    H - (M - reduced + oxidized) - (F - oxidized + reduced) = C := by
+  intro D C M F oxidized reduced final
+  obtain ⟨hc, hm, hs, ht, ha, hb, hd⟩ := h
+  have hx := mul_nonneg ht ha
+  have hy := mul_nonneg ht hb
+  have hp : 0 < D := by unfold D; positivity
+  have hf : 0 ≤ F := mul_nonneg hh.le (by linarith)
+  have hm' : 0 ≤ M := mul_nonneg hh.le hm
+  have ox := (div_le_one hp).mpr (show t * a ≤ D by unfold D; linarith)
+  have red := (div_le_one hp).mpr (show t * b ≤ D by unfold D; linarith)
+  have eq : M - reduced + oxidized = H * final := by
+    unfold reduced oxidized F M final value D
+    field_simp
+    <;> ring
+  have sum : M + F + C = H := by unfold M F C; ring
+  refine ⟨⟨mul_nonneg hf (div_nonneg hx hp.le), mul_le_of_le_one_right hf ox⟩,
+    ⟨mul_nonneg hm' (div_nonneg hy hp.le), mul_le_of_le_one_right hm' red⟩,
+    eq, ?_, by linarith only [sum], by linarith only [sum]⟩
+  unfold C at sum
+  linarith only [sum, eq]
+
+/-- Using m as a prior over the entire population admits oxidation of
+CO-bound sites. Multiplying the total-basis result by 1-c a second time
+instead loses methemoglobin. A raw M1 output can also overstate it. -/
+theorem denominator_bias (h : admissible c t a m b) :
+    let final := value c t a m b
+    let wrong := JunctionState.NSForgeExport.value t a m b
+    wrong - final = c * t * a / (t * a + t * b + 1) ∧
+    final - (1 - c) * final = c * final ∧
+    (1 - c) * final ≤ final ∧ final ≤ wrong ∧
+    (c < 1 →
+      let slow := JunctionState.NSForgeExport.value t a (m / (1 - c)) b
+      slow - final = c * slow ∧ final ≤ slow) := by
+  intro final wrong
+  obtain ⟨_, bounds, _, step⟩ := normalized_step h
+  obtain ⟨hc, _, _, ht, ha, hb, hd⟩ := h
+  have eq : wrong - final = c * t * a / (t * a + t * b + 1) := by
+    unfold wrong final JunctionState.NSForgeExport.value value
+    rw [← sub_div]
+    ring
+  refine ⟨eq, by ring, mul_le_of_le_one_left bounds.1 (sub_le_self _ hc),
+    sub_nonneg.mp (by rw [eq]; positivity), ?_⟩
+  intro hlt slow
+  obtain ⟨_, _, hslow, he⟩ := step hlt
+  change final = (1 - c) * slow at he
+  rw [he]
+  exact ⟨by unfold slow; ring, mul_le_of_le_one_left hslow.1 (sub_le_self _ hc)⟩
+
+end HemeRedoxShare
