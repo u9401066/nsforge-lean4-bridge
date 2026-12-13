@@ -1206,6 +1206,10 @@ topic	module	line	name	status	axioms
 藥效與麻醉模型	Nociception	244	JunctionState.implicit_step	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	Nociception	277	JunctionState.recovery_only	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	Nociception	289	JunctionState.fast_product	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	311	LungRecruitment.implicit_step	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	331	LungRecruitment.no_overshoot	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	362	LungPatency.bounds	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	384	LungPatency.endpoints	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	PONV	45	risk_0_lt_1	pending	""
 藥效與麻醉模型	PONV	52	risk_1_lt_2	pending	""
 藥效與麻醉模型	PONV	59	risk_2_lt_3	pending	""
@@ -1412,6 +1416,8 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	401	OxygenBalance.step	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	410	OxygenBalance.capped_credit	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	418	OxygenBalance.repayment_iff	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	443	RenalBalance.two_stage	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	464	RenalBalance.outage	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

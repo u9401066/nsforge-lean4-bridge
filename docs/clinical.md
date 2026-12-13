@@ -42,6 +42,9 @@
 | 通氣 · Breath rate | 自主呼吸指令在限頻後何時仍能達到分鐘通氣目標？ | [`BreathRate.command`](../lean/Ventilation.lean#L210) · [`BreathRate.capped`](../lean/Ventilation.lean#L217) · [`BreathRate.dead_space`](../lean/Ventilation.lean#L233) | 正潮氣量、非負目標及上限。死腔損失只套用於正頻率的 VentParams。未驗肌力或實際送氣。 |
 | 心率 · Chronotropic reserve | 給定化學刺激後心率增量有多大？ | [`ChemoReserve.as_hill`](../lean/Nociception.lean#L187) · [`ChemoReserve.recruitment`](../lean/Nociception.lean#L193) · [`ChemoReserve.saturation`](../lean/Nociception.lean#L209) | 非負儲備與刺激。正儲備時有限刺激只能接近上界。未驗刺激來源、時間演化或心律。 |
 | 神經肌肉 · Junction state | 隱式單步能否保留慢態比例及快慢乘積的界？ | [`JunctionState.implicit_step`](../lean/Nociception.lean#L244) · [`JunctionState.recovery_only`](../lean/Nociception.lean#L277) · [`JunctionState.fast_product`](../lean/Nociception.lean#L289) | 前值與快速可用比例在 [0,1]，步長與兩轉移率非負。未驗特定藥物或分期阻斷。 |
+| 肺區 · Recruitment | 一次鬆弛會越過當期目標嗎？ | [`LungRecruitment.implicit_step`](../lean/Nociception.lean#L311) · [`LungRecruitment.no_overshoot`](../lean/Nociception.lean#L331) | 前值與目標在 [0,1]，步長非負且時間常數正。只驗證隱式步進，機械目標與時間常數另驗。 |
+| 肺區 · Patency | 完全塌陷與上游阻斷如何影響有效通暢度？ | [`LungPatency.bounds`](../lean/Nociception.lean#L362) · [`LungPatency.endpoints`](../lean/Nociception.lean#L384) | 三個比例都在 [0,1]。塌陷時可留殘餘傳導，上游阻斷時為零。灌流與氧合另驗。 |
+| 呼吸器 · Supply split | 未供流量和逸散流量如何分帳？ | [`RenalBalance.two_stage`](../lean/FluidKinetics.lean#L443) · [`RenalBalance.outage`](../lean/FluidKinetics.lean#L464) | 沿用 R1 實數分流式。指令流量非負，兩比例在 [0,1]。只就已供量計算逸散。限壓和病人端送達另驗。 |
 
 ## 尚未採用的外部來源
 

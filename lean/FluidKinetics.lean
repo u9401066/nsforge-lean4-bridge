@@ -432,3 +432,39 @@ theorem repayment_iff {prior deficit surplus efficiency : ℝ}
     linarith
 
 end OxygenBalance
+
+/-! ## D1. The flow split has the identical dimensionless fraction and
+retained-amount export as R1. Here all amounts are inspiratory rates (L/s).
+The first shortfall is never supplied, so only the second loss can leak. -/
+namespace RenalBalance
+
+open NSForgeExport
+
+theorem two_stage {command missing leak : ℝ}
+    (h : admissible command missing) (hl : leak ∈ Set.Icc 0 1) :
+    let supplied := value command missing
+    let retained := value supplied leak
+    let unsupplied := missing * command
+    let escaped := leak * supplied
+    admissible supplied leak ∧
+    supplied ∈ Set.Icc 0 command ∧ retained ∈ Set.Icc 0 supplied ∧
+    unsupplied ∈ Set.Icc 0 command ∧ escaped ∈ Set.Icc 0 supplied ∧
+    retained + escaped = supplied ∧ retained + escaped + unsupplied = command := by
+  obtain ⟨first, hsupplied, _⟩ := step h le_rfl
+  have hs : admissible (value command missing) leak := ⟨hsupplied.1, hl.1, hl.2⟩
+  obtain ⟨second, hretained, _⟩ := step hs le_rfl
+  unfold satisfies at first second
+  exact ⟨hs, hsupplied, hretained,
+    ⟨mul_nonneg h.2.1 h.1, mul_le_of_le_one_left h.1 h.2.2⟩,
+    ⟨mul_nonneg hl.1 hsupplied.1, mul_le_of_le_one_left hsupplied.1 hl.2⟩,
+    second, by rw [second, first]⟩
+
+/-- Outage and complete leak both give zero retained flow. Their escaped
+flows differ whenever the command is positive. -/
+theorem outage (command leak : ℝ) :
+    value (value command 1) leak = 0 ∧ leak * value command 1 = 0 ∧
+    value (value command 0) 1 = 0 ∧ 1 * value command 0 = command := by
+  rw [(endpoints command).1, (endpoints command).2]
+  simp [value]
+
+end RenalBalance

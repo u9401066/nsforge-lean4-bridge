@@ -1,55 +1,35 @@
 {
-  "base": "dd4726d6887490cec7e0a4d9bcd79124322ecffe",
-  "source_sha256": "fc15278ef5b38b842bc3654f056694201a4ebd5cc1d46905c2d66749a94a656c",
+  "base": "dff0a0b7ce9b387d9d19aec6c0fbc82528d3601a",
+  "source_sha256": "27aa0700a351fe87d931c83f1990b2943981d13fc3621b8f18f5e3b043bd8ac7",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "renal",
-      "thermodilution",
-      "bias",
-      "oxygen",
-      "fick",
-      "window_area",
+      "RenalBalance",
+      "FlowAllocation",
+      "split_residual",
+      "two_stage",
+      "supply_split",
+      "leakage",
       "mass_balance_twoComp",
-      "capped_step",
+      "mul_le_of_le_one_left",
       "output_bounds",
-      "div_le_div₀",
-      "min_le_left",
-      "min_le_right"
+      "capped_step"
     ],
     "limit": 50
   },
-  "input_digest": "1153ec1a14346b4f365832c1be3328cee1cfd2f86a6581818674134ce3ec6f40",
+  "input_digest": "a1e0e433f3f209707b124bb94deda6d3b81f71d7d48949a2f16c73bd9a589ba0",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "5497cdab4026555df405eb80718142ba2836c13a3f663e4cdef09e8bf1927968",
+      "coverage_sha256": "7b37d1f835d1333c23d99c91de00daf9d1515deb56dec56528850da4b172b612",
       "skipped": 0,
       "hits": [
-        "57 cltotal_ge_renal",
-        "73 renal_fraction_nonneg",
-        "79 renal_fraction_le_one",
-        "99 renal_failure",
-        "115 cltotal_mono_renal",
-        "168 double_failure_renal_only",
-        "118 renal_cl_scales_gfr",
-        "134 higher_fu_higher_renal_cl",
-        "96 renalAdj_normal",
-        "105 renalAdj_le_one",
-        "112 purely_renal_proportional",
-        "122 renal_fraction_le_one",
-        "128 renal_fraction_pos",
-        "62 fick_principle",
-        "142 GasLedger.oxygen_four_stores",
+        "149 FlowAllocation.split_residual",
+        "154 FlowAllocation.exact_split",
         "139 MixingReservoir.output_bounds",
         "149 MixingReservoir.capped_step",
-        "168 MixingReservoir.window_area",
-        "80 vpc_bias_zero_of_equal_medians",
-        "108 rel_bias_zero_when_equal",
-        "127 bootstrap_bias_zero",
-        "172 bootstrap_bias_neg_sym",
-        "148 noise_bias_ratio_zero_noise",
-        "158 lognormal_mean_eq_median_times_bias",
-        "186 gm_am_times_bias"
+        "311 RenalBalance.step",
+        "328 RenalBalance.endpoints",
+        "333 RenalBalance.filtration_ambiguous"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -59,77 +39,27 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Order/Defs/LinearOrder.lean": {
-      "coverage_sha256": "49419d55150ff1716179e240190b98b4b95621272cf78a3491b8a40ae228a84b",
-      "skipped": 0,
-      "hits": [
-        "162 min_le_left",
-        "165 min_le_right"
-      ]
-    },
     ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
       "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
       "skipped": 12,
       "hits": [
-        "1295 div_le_div₀"
+        "364 mul_le_of_le_one_left"
       ]
     }
   },
-  "limitations": "查詢前一版清冊、外部索引及兩個固定 Mathlib 單檔，GroupWithZero/Basic 有 12 個未解析標頭。未窮舉所有領域關鍵詞或型別同構，外部候選只比較陳述，未匯入程式。第一批 W1 審查留存於 7294f06eeb00e9d2f07d095804139ac49a295a52。",
+  "limitations": "比對兩個索引及 Mathlib 單檔，GroupWithZero/Basic 有 12 個標頭未解析。上游兩室藥物收支僅為文字候選。未窮舉氣路模型。舊版第二批審查可由 c35eefc9822cb1f374b0d47abb70d4982a800c17 取得。",
   "decisions": {
-    "RenalBalance.step": {
-      "action": "adapt",
-      "candidate": "docs/proofs.tsv#139 MixingReservoir.output_bounds",
-      "comparison": "混合槽以位移和倒數算輸出。腎排出節點以過濾量和重吸收比例決定輸出。水與溶質匯出的實數式一致。",
-      "gap": "沿用有序域乘法及差非負定理，驗收排出上界、可用量扣帳與先扣濾過再回補的等價式。"
-    },
-    "RenalBalance.endpoints": {
+    "RenalBalance.two_stage": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#79 renal_fraction_le_one",
-      "comparison": "舊陳述的腎清除占比是清除率比值。新輸入是每步濾過量中重吸收的比例。",
-      "gap": "在同一個匯出式代入零與一，涵蓋水和溶質的兩個端點。"
+      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
+      "comparison": "D1 與 R1 的 NSForge 匯出逐字相同。R1 的單步輸出可直接作為 D1 第二次分流的輸入。FlowAllocation.exact_split 處理並聯占比，沒有區分上游未供和下游逸散。",
+      "gap": "兩次引用 step，由下游可供流量限制逸散，證明三筆分帳非負、各自有界並加回原始指令。"
     },
-    "RenalBalance.filtration_ambiguous": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#118 renal_cl_scales_gfr",
-      "comparison": "固定游離比例的濾過清除率隨 GFR 增加。新問題固定正濾過量，重吸收比例未知。",
-      "gap": "重用兩個端點，構造符合輸入域且輸出不同的見證。"
-    },
-    "ThermalBias.relative_bias": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#108 rel_bias_zero_when_equal",
-      "comparison": "既有結果在兩觀測相等時給出零偏差。新比較的兩個量是同分子除以截窗及完整面積。",
-      "gap": "核對相對偏差匯出式和遺漏面積為零的充要條件，正分子及正面積避免零參考值。"
-    },
-    "ThermalBias.bias_bounds": {
+    "RenalBalance.outage": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1295 div_le_div₀",
-      "comparison": "直接重用除法單調性。輸入還包含非負尾積分、正面積下界及匯出值的條件。",
-      "gap": "由可給定的兩個界推出 admissible 與非負相對偏差上界。"
-    },
-    "ThermalBias.corrected_window": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#168 MixingReservoir.window_area",
-      "comparison": "固定時間常數與正步長的端點等式僅處理窗內。尾面積獨立給出。",
-      "gap": "將既有端點修正直接代入帶上下界的相對誤差定理。"
-    },
-    "OxygenBalance.step": {
-      "action": "adapt",
-      "candidate": "docs/proofs.tsv#142 GasLedger.oxygen_four_stores",
-      "comparison": "氧庫收支記錄實體轉移。此處記錄供需差額和抵銷，抵銷額不得超過前一步欠量。",
-      "gap": "核對欠量原式與本步欠量上下界，最低保留本步新增的缺額。"
-    },
-    "OxygenBalance.capped_credit": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Order/Defs/LinearOrder.lean#162 min_le_left",
-      "comparison": "直接重用 min_le_left 和 min_le_right。舊槽體的封頂式含本步入流，此處只封頂於期初欠量。",
-      "gap": "核對可選效率規則滿足匯出前提，抵銷額同時不大於供應盈餘。"
-    },
-    "OxygenBalance.repayment_iff": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#149 MixingReservoir.capped_step",
-      "comparison": "封頂扣帳只保證餘額非負。氧欠量有新的缺額和只適用於原欠量的折減抵銷規則。",
-      "gap": "結合 credit 前提與匯出收支，核對清零恰好要求沒有新缺額且折減後盈餘足夠。"
+      "candidate": "docs/proofs.tsv#328 RenalBalance.endpoints",
+      "comparison": "原命題僅涵蓋單步比例為零或一。兩階段在上游完全斷供或下游完全逸散時都沒有剩餘。",
+      "gap": "重用端點辨別相同零剩餘時兩種不同的環境逸散量。"
     }
   }
 }

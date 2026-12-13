@@ -11,6 +11,9 @@
 | V1 | 自主呼吸型態 | 重用分鐘通氣量與死腔扣除 | [指令與限頻](../lean/Ventilation.lean#L200)已驗，仍缺肌力及實際送氣對照 |
 | S1 | 化學性心率儲備 | 重用 Hill 曲線與正儲備上界 | [增量範圍及飽和極限](../lean/Nociception.lean#L177)已驗，刺激、交感增益與節律另驗 |
 | N1 | 接合處不可用比例 | 重用有界鬆弛及衰減量 | [隱式步進與快慢比例](../lean/Nociception.lean#L232)已驗，動力學與阻斷表型仍需實證 |
+| L1 | 肺區單步開放比例 | 沿用歸一化鬆弛界 | [隱式原式與不越界](../lean/Nociception.lean#L301)已驗，機械目標與時間常數另驗 |
+| L2 | 肺區有效通暢度 | 沿用衰減量界 | [殘餘通路與端點](../lean/Nociception.lean#L352)已驗，實際灌流與氧合另驗 |
+| D1 | 吸氣流量兩階分帳 | 連用兩次 R1 的單步比例式 | [未供與逸散](../lean/FluidKinetics.lean#L439)已驗，限壓、送達及呼出另驗 |
 
 ## W1 的交付契約
 
@@ -64,7 +67,7 @@
 
 ### 第二批判讀
 
-[查重紀錄](../reviews/FluidKinetics.json)比對 29 筆候選。既有的腎清除占比與重吸收比例定義不同，兩室藥物收支及四庫氧量守恆也無法確定單步排出或氧欠量償還。Mathlib 的有序域、最小值與除法界限可直接引用。此搜尋範圍未涵蓋全部外部專案。
+[查重紀錄](https://github.com/u9401066/nsforge-lean4-bridge/blob/c35eefc9822cb1f374b0d47abb70d4982a800c17/reviews/FluidKinetics.json)比對 29 筆候選。既有的腎清除占比與重吸收比例定義不同，兩室藥物收支及四庫氧量守恆也無法確定單步排出或氧欠量償還。Mathlib 的有序域、最小值與除法界限可直接引用。此搜尋範圍未涵蓋全部外部專案。
 
 - R1。以 `RenalBalance.step` 驗證先移出濾過量再回補等於只扣淨排出量。實作擇一記帳。對正濾過量，重吸收比例 0、1 造成不同排出，見 `filtration_ambiguous`。未涵蓋額外分泌、跨步延遲及膀胱排空。
 - T1。先用 `MixingReservoir.window_area` 修正窗內面積，再用 `ThermalBias.corrected_window` 約束相對偏差。固定同一正分子，以完整反算值為參考。尾積分為窗外遺漏的信號面積，應獨立提供上界。感測端點差已計入窗內，不得重複計帳。
@@ -92,7 +95,7 @@
 
 ### 第三批判讀
 
-[通氣查重](../reviews/Ventilation.json)與[反應曲線及鬆弛查重](../reviews/Nociception.json)分別比對 11、25 筆候選。可重用範圍由變數映射決定。相同反應曲線無法證明相同生理機制。
+[通氣查重](../reviews/Ventilation.json)與[反應曲線及鬆弛查重](https://github.com/u9401066/nsforge-lean4-bridge/blob/45171ca8eeee334e9c8b539cedfed84bbff4de4a/reviews/Nociception.json)分別比對 11、25 筆候選。可重用範圍由變數映射決定。相同反應曲線無法證明相同生理機制。
 
 - V1。先算未限頻的 rate，再取 min(rate, cap)。當 cap ≥ 0，達標條件為 target ≤ cap × volume。若目標為零，指令呼吸率為零，不能代入要求正頻率的 VentParams。正頻率且未限頻時，沿用 `dead_space_ratio` 和 `VA_lt_MV`，正死腔使肺泡通氣量嚴格低於指令目標。肌力及壓力造成的損失另計。
 - S1。令 Hill 指數與半飽和常數皆為 1，接回 `nri_le_emax`。零刺激或零儲備時增量為零。正儲備時，任意有限非負刺激下增量嚴格低於儲備，刺激趨於正無窮時才趨近儲備。此為輸入極限，沒有時間演化或心律預測。
@@ -102,8 +105,24 @@
 
 | 順序 | 固定問題與單位 | 查重與預作義務 | 不作推論 |
 |---|---|---|---|
-| L1 | 肺區狀態 x 朝當期目標 y 鬆弛，τ(x′−x)=dt(y−x)，dt ≥ 0、τ > 0 秒，x 和 y 在 [0,1] | 查 StressDrive.lag_bounds、JunctionState.implicit_step，核對零步與不越過目標 | 目標、時間常數、表面張力與開放壓關係均未校準 |
+| L1 | 肺區狀態 x 朝當期目標 y 鬆弛，τ(x′−x)=dt(y−x′)，dt ≥ 0、τ > 0 秒，x 和 y 在 [0,1] | 查 StressDrive.lag_bounds、JunctionState.implicit_step，核對零步與不越過目標 | 目標、時間常數、表面張力與開放壓關係均未校準 |
 | L2 | 開放比例 f、剩餘傳導 r、原通暢度 p 都在 [0,1]，有效通暢度 p(r+(1−r)f) | 查既有衰減與插值，驗上下界、完全阻斷及兩端點 | 通暢度不是實測流量，不能推出氧合改善 |
 | D1 | 容控正向指令流量 Q ≥ 0 L/s，先扣未供比例，再從可供流量扣逸散比例，各在 [0,1] | 若匯出與 RenalBalance 相同，直接重用 step、endpoints，僅補兩階段分帳。未供量不可記作環境逸散 | 分流在限壓前，未解病人端送達、呼出與氣體組分 |
 
-NSForge 已能分別解出隱式步進、仿射通暢度和單次分流，仍須重播實數式並核對變數順序與定理。
+### 第四批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/fcf6266bc9ad295f3af7af6ae294df12471035c0/examples/formal) 的各檔交給同版 `nsforge derive`，核對 `input_digest`、`formal.model_sha256` 和 `formal.lean` 內的 NSForgeExport 區塊。D1 共用 R1 的匯出定義與單步定理。兩者的來源、單位和模型摘要分開留存。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `lung-recruitment.json` · LungRecruitment (dt, prior, target, tau) | `81c1c1a7280e40a4a8eea097e62a0ee7def7e4544bbdc53671de0553590bb7d5` | `92223a7de3e9aa1528a60675d028f1f573d23b7b79d023c0d2bd0b3aba365fed` |
+| `lung-patency.json` · LungPatency (fraction, patency, residual) | `f6eb7b9a050b3af147db312be3e7ab3720ea8996708042300d05a2015398a97c` | `a31dacd3627d5cbeb9c951ce5975f5b389fedb5a5cfdd2f51844f97f739457ee` |
+| `supply-split.json` · RenalBalance (available, fraction) | `bcbdea768582a84d55d19c3d1e8d78792ac4e314cb7c7d9a7dabb6122828eb4f` | `cdf6c3bc5e78de5372f11d238234d21c2c30f89372e1830f47d26432702b6a46` |
+
+### 第四批判讀
+
+[鬆弛與通暢度查重](../reviews/Nociception.json)和[分流查重](../reviews/FluidKinetics.json)分別比對 17 和 9 筆候選。等式與單位轉換須分別核對。Lean 模型使用實數，未推論數值電路誤差或組織生理效度。
+
+- L1。原式右側取更新後的 x′。由 `implicit_step`，正步長可沿用 `StressDrive.lag_bounds`，零步時保持前值。由 `no_overshoot`，不論上升或下降，更新值介於 x 和 y 之間。剩餘差額 y − x′ = τ / (dt + τ) × (y − x)。若右側誤用 x，步長大於時間常數時就可能越過目標。
+- L2。把 1 − r 按開放比例 f 衰減，利用 `StressDrive.attenuated` 核對附加傳導，再加回 r 並乘 p。由 `bounds` 和 `endpoints`，完全塌陷留下 p × r，完全開放回到 p，上游完全阻斷時為零。
+- D1。將 `RenalBalance.step` 中 filtered 的位置改綁當次可分配流量。第一次從 Q 扣未供比例 m，第二次只從已供流量 Q × (1 − m) 扣逸散比例 ℓ。由 `two_stage`，保留量與逸散量加回已供量，再加未供量才回到 Q。由 `outage`，完全斷供和全量逸散的保留量都為零，但前者逸散零，後者逸散 Q。分帳止於限壓之前。

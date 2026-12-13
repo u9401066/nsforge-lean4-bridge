@@ -295,3 +295,97 @@ theorem fast_product {dt entry prior recovery fast : ℝ}
   exact ⟨hb, hb.2.trans hf.2⟩
 
 end JunctionState
+
+/-! ## L1. A normalized regional state follows a fixed target during
+one implicit step. Only the scalar lag is shared with StressDrive. -/
+namespace LungRecruitment
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((x0 * x2) + (x1 * x3)) / (x0 + x3))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (1 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ ((x0 + x3) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := ((x3 * ((value x0 x1 x2 x3) - x1)) = (x0 * (x2 - (value x0 x1 x2 x3))))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem implicit_step {dt prior target tau : ℝ}
+    (h : admissible dt prior target tau) :
+    satisfies dt prior target tau ∧ value dt prior target tau ∈ Set.Icc 0 1 ∧
+    (dt = 0 → value dt prior target tau = prior) := by
+  obtain ⟨hp, hp', hy, hy', hd, ht, hn⟩ := h
+  have hm : value dt prior target tau = prior + dt / (tau + dt) * (target - prior) := by
+    unfold value
+    rw [add_comm tau dt]
+    field_simp
+    ring
+  refine ⟨?_, ?_, by intro hz; rw [hm, hz]; simp⟩
+  · unfold satisfies value
+    field_simp
+    ring
+  · rw [hm]
+    rcases hd.eq_or_lt with hz | hpos
+    · simpa [← hz] using (show prior ∈ Set.Icc (0 : ℝ) 1 from ⟨hp, hp'⟩)
+    · exact (StressDrive.lag_bounds ⟨hp, hp'⟩ ⟨hy, hy'⟩ hpos ht).1
+
+/-- No reversal in either direction, even when dt exceeds tau. -/
+theorem no_overshoot {dt prior target tau : ℝ} (h : admissible dt prior target tau) :
+    let current := value dt prior target tau
+    current ∈ Set.Icc (min prior target) (max prior target) ∧
+    target - current = tau / (dt + tau) * (target - prior) := by
+  obtain ⟨_, _, _, _, hd, ht, _⟩ := h
+  have hden := add_pos_of_nonneg_of_pos hd ht
+  dsimp only [value]
+  refine ⟨⟨(le_div_iff₀ hden).mpr ?_, (div_le_iff₀ hden).mpr ?_⟩, ?_⟩
+  · rw [mul_add, mul_comm (min prior target) dt]
+    exact add_le_add (mul_le_mul_of_nonneg_left (min_le_right _ _) hd)
+      (mul_le_mul_of_nonneg_right (min_le_left _ _) ht.le)
+  · rw [mul_add (max prior target), mul_comm (max prior target) dt]
+    exact add_le_add (mul_le_mul_of_nonneg_left (le_max_right _ _) hd)
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) ht.le)
+  · field_simp
+    ring
+
+end LungRecruitment
+
+/-! ## L2. Interpolate between residual and full patency.
+The result is dimensionless. No flow or pressure law is assumed. -/
+namespace LungPatency
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := (x1 * (((((0 : ℝ) - x0) * x2) + x0) + x2))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (1 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ (1 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := ((value x0 x1 x2) = (x1 * (x2 + (((1 : ℝ) - x2) * x0))))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem bounds {fraction patency residual : ℝ} (h : admissible fraction patency residual) :
+    satisfies fraction patency residual ∧
+    value fraction patency residual ∈ Set.Icc (patency * residual) patency ∧
+    value fraction patency residual ∈ Set.Icc 0 1 := by
+  obtain ⟨hp, hp', hr, hr', hf, hf'⟩ := h
+  have eq : satisfies fraction patency residual := by
+    unfold satisfies value
+    ring
+  have hb := StressDrive.attenuated (sub_nonneg.mpr hr')
+    (show 1 - fraction ∈ Set.Icc (0 : ℝ) 1 from ⟨sub_nonneg.mpr hf', sub_le_self _ hf⟩)
+    (le_refl 1)
+  rw [div_one, sub_sub_cancel] at hb
+  have hlow : patency * residual ≤ value fraction patency residual := by
+    rw [show value fraction patency residual = _ from eq]
+    exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hb.1) hp
+  have hhigh : value fraction patency residual ≤ patency := by
+    rw [show value fraction patency residual = _ from eq]
+    exact mul_le_of_le_one_right hp (by linarith [hb.2])
+  exact ⟨eq, ⟨hlow, hhigh⟩, (mul_nonneg hp hr).trans hlow, hhigh.trans hp'⟩
+
+/-- Full regional collapse leaves the residual channel. Complete upstream
+occlusion removes even this residual channel. -/
+theorem endpoints (fraction patency residual : ℝ) :
+    value 0 patency residual = patency * residual ∧
+    value 1 patency residual = patency ∧ value fraction 0 residual = 0 ∧
+    value fraction patency 0 = patency * fraction := by
+  unfold value
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
+
+end LungPatency

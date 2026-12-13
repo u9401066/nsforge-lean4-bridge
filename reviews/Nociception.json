@@ -1,113 +1,87 @@
 {
-  "base": "cf5f4cbde09e8709fb86dfbf49c3269f633d64ef",
-  "source_sha256": "371360bdb13aae98ec2a84397140939f756b692576ae3dca63c3e7a472f96c14",
+  "base": "dff0a0b7ce9b387d9d19aec6c0fbc82528d3601a",
+  "source_sha256": "d248d4902945040b81ca14df27592fdbe4e1398477d663813005b5a7c402067f",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "occupancy_lt_one",
-      "nri_le_emax",
-      "dose_response_monotone",
       "lag_bounds",
       "attenuated",
-      "junction",
+      "lung_recruitment",
+      "patency",
+      "implicit_step",
       "relaxation_fraction",
-      "mass_balance_twoComp",
-      "div_le_one",
-      "const_div_atTop",
-      "two_state",
-      "recovery"
+      "positiveGradient",
+      "no_overshoot",
+      "mul_le_of_le_one_right",
+      "fast_product",
+      "div_nonneg",
+      "residual"
     ],
     "limit": 50
   },
-  "input_digest": "8bbc6a82e9305c97aeaac09d1fd7128f94e77228a20a86e5b78d384efb8ae2d1",
+  "input_digest": "b5eeac03000468d2be0304b52e4944732fc3ec88283a9ba41d08010aafacc89a",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "bdb468f77b660c0a8177c6695da63464c0c0f373410a49a9f767e76ece808d77",
+      "coverage_sha256": "7b37d1f835d1333c23d99c91de00daf9d1515deb56dec56528850da4b172b612",
       "skipped": 0,
       "hits": [
-        "52 cl_recovery",
-        "149 savic_mtt_recovery",
-        "95 targetOccupancy_lt_one",
-        "111 higher_BIS_better_recovery",
-        "71 nri_le_emax",
+        "120 deconv_full_residual",
+        "42 effectsite_no_overshoot",
         "149 StressDrive.attenuated",
         "158 StressDrive.lag_bounds",
-        "59 occupancy_lt_one",
+        "244 JunctionState.implicit_step",
+        "289 JunctionState.fast_product",
+        "132 residual_risk_pos",
+        "149 FlowAllocation.split_residual",
         "205 TissueWater.relaxation_fraction",
-        "69 extubation_requires_recovery",
-        "219 adjunction_unit_nonneg",
-        "162 cl_recovery_from_auc"
+        "276 TissueWater.residual",
+        "126 residual_TPR_pos",
+        "99 zero_residual_perfect_match",
+        "185 char_residual_nonneg"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "264 mass_balance_twoComp",
-        "822 dose_response_monotone"
+        "8 positiveGradient"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
-      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "43 div_le_one",
-        "69 one_div_le_one_div_of_le",
-        "75 le_of_one_div_le_one_div",
-        "93 one_div_le_one_div",
-        "377 div_le_one_of_ge",
-        "470 div_le_one_of_neg",
-        "491 one_div_le_one_div_of_neg_of_le",
-        "497 le_of_neg_of_one_div_le_one_div",
-        "505 one_div_le_one_div_of_neg",
-        "606 div_le_one_iff"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean": {
-      "coverage_sha256": "7e03a18769d4741cd1860dffdedc910c21e038ed037337a3b42ff974d3ff2cbd",
-      "skipped": 0,
-      "hits": [
-        "251 Filter.Tendsto.const_div_atTop"
+        "370 mul_le_of_le_one_right",
+        "867 one_div_nonneg",
+        "894 div_nonneg"
       ]
     }
   },
-  "limitations": "比對固定版清冊、上游索引與兩個 Mathlib 檔案，未做所有外部專案的型別窮舉。上游劑量反應單調及兩室質量平衡均為文字候選，未據以推得心率儲備或接合處的生理機制。關鍵詞含有與本題無關的 recovery 命中。",
+  "limitations": "比對兩個索引及 Mathlib 單檔，GroupWithZero/Basic 有 12 個標頭未解析。外部正梯度僅為文字候選。殘差關鍵詞亦命中不相關領域。第三批原審查保留於 45171ca8eeee334e9c8b539cedfed84bbff4de4a。",
   "decisions": {
-    "ChemoReserve.as_hill": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#71 nri_le_emax",
-      "comparison": "既有 Hill 曲線含非正刺激分支與自然數指數。匯出以非負無量綱刺激代入，指數與半飽和常數皆為一。",
-      "gap": "驗證分段定義與匯出實數式在含零的刺激域相等。"
-    },
-    "ChemoReserve.recruitment": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#71 nri_le_emax",
-      "comparison": "既有上界需要正最大效應。此題允許零儲備和零刺激。",
-      "gap": "正儲備時引用既有上界，另外驗證原式、下界及增量為零的充要條件。"
-    },
-    "ChemoReserve.saturation": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean#251 Filter.Tendsto.const_div_atTop",
-      "comparison": "常數除以趨於正無窮的量可直接取零極限。匯出值是飽和曲線而非殘餘。",
-      "gap": "改寫為儲備減去殘餘，給出有限非負刺激下的嚴格界與無窮遠極限。"
-    },
-    "JunctionState.implicit_step": {
+    "LungRecruitment.implicit_step": {
       "action": "map",
       "candidate": "docs/proofs.tsv#158 StressDrive.lag_bounds",
-      "comparison": "既有鬆弛步驟需要正步長與給定的目標比例。新步驟由進入及恢復動力學共同決定，允許零暴露。",
-      "gap": "正總暴露時映射到單位時間常數與進入占比，再引用 lag_bounds。零暴露另處理，核對匯出原式及零步長。"
+      "comparison": "舊結果要求正步長。新節點可取零步長並用隱式右端的下一步狀態表示。JunctionState.implicit_step 另以兩種轉移率決定目標。",
+      "gap": "映射到 lag_bounds 以取得正步長下的單位區間界，另驗匯出原式與零步恆等。"
     },
-    "JunctionState.recovery_only": {
+    "LungRecruitment.no_overshoot": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#158 StressDrive.lag_bounds",
-      "comparison": "舊界只保證單步仍在範圍內，不能直接得出無進入時的恢復公式。",
-      "gap": "驗證零進入下的分母、不可用量不增加及正前值正步長正恢復率時嚴格下降。"
+      "candidate": "docs/proofs.tsv#42 effectsite_no_overshoot",
+      "comparison": "舊命題為高於輸入時的導數符號。此處是有限步更新且要同時考慮上升與下降。",
+      "gap": "在任意非負步長下，將更新後的值夾於目標與前值間，並計算剩餘差額的縮減倍數。"
     },
-    "JunctionState.fast_product": {
+    "LungPatency.bounds": {
       "action": "map",
       "candidate": "docs/proofs.tsv#149 StressDrive.attenuated",
-      "comparison": "既有衰減上界的分母至少為一。此處取一，乘以慢態仍可用比例。",
-      "gap": "由隱式步進取得區間前提，沿用 attenuated 得到結合後的範圍及快態上界。"
+      "comparison": "既有衰減定理取非負基量與歸一化阻斷比例。新節點允許完全塌陷時仍保留部分傳導。",
+      "gap": "以 1 減剩餘傳導為基量、1 減開放比例為阻斷、分母為 1，重用衰減界，核對原式與介於殘餘和完全開放之間的範圍。"
+    },
+    "LungPatency.endpoints": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#289 JunctionState.fast_product",
+      "comparison": "先前乘積只有快速可用比例和慢態不可用比例。新式多出殘餘通路，不能直接等同於完全阻斷。",
+      "gap": "分別核對完全塌陷、完全張開、原通暢度為零及無殘餘通路的結果。"
     }
   }
 }
