@@ -4785,3 +4785,149 @@ example :
 - NSForge infer 預檢摘要 `57b1a02d53cc97170d2c97e4675e4e95e41b1d81b50b9de2376cbd619030db7d`。若 P₀+D=12，其他起量為零，四個末量依序為 4、1、1、6，則 H=N=4、X=3−J、Y=J−1。查 X>Y 的嚴格界與補測 J 的可行域。固定四個末量及結構單元收支，仍能把次級出口的順序反轉。
 - 固定每窗長度、溫度、pH 與材料，五個無量綱負荷依序為 h、n、e、x、y，出口皆以供體末量乘負荷計算。取 h=n=1、e=3/2 或 5/2、x=3−e、y=e−1，次窗 D=0。核 B₂=7/12+1/e 與辨識限制。若已給定各負荷，另驗用五筆實際出口和末量逐式核對能否抓出錯置。供體末量為零時不能反推負荷。
 - 查重版 `3d2f7322e093ef35958bb167598f99c27f42e89a` 的 lean/FluidKinetics.lean 已有 IntermediateHydrolysis.transfer、unit_balance、stored_only 和 MixedLevel.competing_exits，NSForge 已有 intermediate-hydrolysis。直接重用這些單窗結果。只處理反應池及合成量的辨識，不推定完整元素、電荷、酵素動力學或人體清除。
+
+### 第一百零一批處置與重播
+
+**四個末庫加結構單元總帳，仍不足以判定哪個次級出口較大。** [NSForge 線性輸入](https://github.com/u9401066/nsforge-mcp/blob/cc10f5b5cbf102ed814d471b5858028afdd1f4ab/examples/infer/hydrolysis.json)的摘要與清單相符。執行 `nsforge infer`，X>Y 為 `underdetermined`。見證 (J,X,Y)=(1,2,0) 與 (2,1,1) 都滿足觀察值。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/cc10f5b5cbf102ed814d471b5858028afdd1f4ab/tests/test_hydrolysis_inference.py)另用既有 [J 的符號推導](https://github.com/u9401066/nsforge-mcp/blob/cc10f5b5cbf102ed814d471b5858028afdd1f4ab/examples/formal/intermediate-hydrolysis.json)核對第二個時窗。以下量以 µmol 記，負荷為無量綱。
+
+- **守恆能推回什麼？** 第一例的 P、A、B、L 代表四庫各自的變化量。已知同窗實送 D，則 H=(ΔA+ΔB+ΔL)/2，N=D−ΔP−H。要求 H、N 非負，水解量 J 可取 [max(0,ΔB), H−ΔA] 任意值，X=H−ΔA−J、Y=J−ΔB。區間為空便不相容。這是僅用四式與通量非負時的充要條件，仍須另查實際庫存與反應條件。
+- **補一條出口。** 第二例代入清單的合成量。H=N=4、X=3−J、Y=J−1。故量到 J、X、Y 任一項即決定其餘兩項。J 在 [1,2) 時支持 X>Y，J=2 時同量，J 在 (2,3] 時順序反轉，0 或 4 均不相容。2×12=2×(4+N)+1+1+6 對整段成立。N 攜出的兩個結構單元不可遺漏。
+- **可達性與第二窗。** 第三、四例用 [IntermediateHydrolysis.transfer、unit_balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/3d2f7322e093ef35958bb167598f99c27f42e89a/lean/FluidKinetics.lean#L4387-L4442)，沿用 `MixedLevel.competing_exits` 的隱式分帳。匯出的參數依序是 A₀、e、h、n、P₀+D、x。令 h=n=1、x=3−e、y=e−1，任意 e∈[1,3] 皆能達到相同的第一窗末庫 (4,1,1,6)，五路通量為 (4,4,e,3−e,e−1)。保持負荷不變，下一步不補母藥，則 P₂=4/3、A₂=7/12、B₂=7/12+1/e。第五例證明僅在 B₂∈[11/12,19/12] 時存在唯一可行 e=1/(B₂−7/12)。
+- **其他兩窗設計。** 第六例只借用 [HemeWeight.identify_weights](https://github.com/u9401066/nsforge-lean4-bridge/blob/3d2f7322e093ef35958bb167598f99c27f42e89a/lean/FluidKinetics.lean#L3775-L3793) 的實數線性式，兩列取 (A₁,−B₁)、(A₂,−B₂)。相同負荷時各步 ΔBᵢ=Aᵢe−Bᵢy，行列式 B₁A₂−A₁B₂ 非零便能反解 e、y。若只知兩個速率恆定，窗長各自為正，可改以 ΔBᵢ/Δtᵢ 反解速率。兩列成比例不保證識別，近奇異亦不保證穩定。這裡每窗恰為一個後向 Euler 步。多步窗若有共同速率，需改用各步末供體量乘步長後求和。
+- **零供體與上限。** 第七、八例核對出口 q=kM，M 為供體末量。若 M>0，則 k=q/M。若 M=0，q 必為零，不能由此辨識 k。給定 0≤k≤K，非負 M 的精確可行條件為 0≤q≤KM。第九例用 [stored_only](https://github.com/u9401066/nsforge-lean4-bridge/blob/3d2f7322e093ef35958bb167598f99c27f42e89a/lean/FluidKinetics.lean#L4446-L4456) 區分空母藥庫和空水解供體。即使母藥為零，A₀>0、e>0 仍有 J>0。
+- **固定負荷查錯置。** 第十例核對 e=3/2、5/2 時 B₂ 依次為 5/4、59/60。若負荷確定為第一組，卻報第二組第一步通量，以實報量減負荷乘供體末量，母藥兩項皆為零，J、X、Y 三項依序為 1、−1、1。這組讀值能通過四庫及單元收支，無法通過五路逐筆核對。
+
+已查臨床索引、清冊、外部候選及 Mathlib。將以下十例存成 `/tmp/hydrolysis.lean`，於上述固定版 Bridge 執行 `{ sed -n '1p;135,145p;179p;719,736p;761,773p;1180,1200p;3683,3691p;3775,3793p;3815p;4374,4458p' lean/FluidKinetics.lean; cat /tmp/hydrolysis.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。原 `transfer` 證明保留一處可簡化戰術串接的提示。
+
+```lean
+example (P A B L D H N J X Y : ℝ) :
+    (P = D-H-N ∧ A = H-J-X ∧ B = J-Y ∧ L = H+X+Y ∧
+      0 ≤ H ∧ 0 ≤ N ∧ 0 ≤ J ∧ 0 ≤ X ∧ 0 ≤ Y) ↔
+    (H = (A+B+L)/2 ∧ N = D-P-H ∧ 0 ≤ H ∧ 0 ≤ N ∧
+      J ∈ Set.Icc (max 0 B) (H-A) ∧ X = H-A-J ∧ Y = J-B) := by
+  rw [Set.mem_Icc, max_le_iff]
+  constructor
+  · rintro ⟨_, _, _, _, hh, hn, hj, _, _⟩
+    exact ⟨by linarith, by linarith, hh, hn, ⟨⟨hj, by linarith⟩, by linarith⟩,
+      by linarith, by linarith⟩
+  · rintro ⟨_, _, hh, hn, ⟨⟨hj, _⟩, _⟩, _, _⟩
+    exact ⟨by linarith, by linarith, by linarith, by linarith, hh, hn, hj,
+      by linarith, by linarith⟩
+
+example {H N J X Y : ℝ} (hp : 12-H-N = 4) (ha : H-J-X = 1) (hb : J-Y = 1)
+    (hl : H+X+Y = 6) (hx : 0 ≤ X) (hy : 0 ≤ Y) :
+    H = 4 ∧ N = 4 ∧ J ∈ Set.Icc 1 3 ∧ X = 3-J ∧ Y = J-1 ∧
+    (X > Y ↔ J < 2) ∧ (X = Y ↔ J = 2) ∧ 2*12 = 2*(4+N)+1+1+6 := by
+  refine ⟨by linarith, by linarith, ⟨by linarith, by linarith⟩, by linarith, by linarith,
+    ?_, ?_, by linarith⟩
+  all_goals constructor <;> intro <;> linarith
+
+open IntermediateHydrolysis
+
+example {e : ℝ} (he : e ∈ Set.Icc 1 3) :
+    let P := parentPool 12 1 1
+    let A := (0+1*P)/(1+(e+(3-e)))
+    let J := NSForgeExport.value 0 e 1 1 12 (3-e)
+    let B := (0+J)/(1+(e-1))
+    let L := 0+1*P+(3-e)*A+(e-1)*B
+    P = 4 ∧ A = 1 ∧ J = e ∧ B = 1 ∧ L = 6 ∧
+    (1*P, 1*P, J, (3-e)*A, (e-1)*B) = (4, 4, e, 3-e, e-1) := by
+  intro P A J B L
+  have ep := lt_of_lt_of_le zero_lt_one he.1
+  have hx := sub_nonneg.mpr he.2
+  have h : NSForgeExport.admissible 0 e 1 1 12 (3-e) :=
+    ⟨by norm_num, le_rfl, zero_le_one, zero_le_one, ep.le, hx, by positivity⟩
+  have hp : P = 4 := by norm_num [P, parentPool]
+  have ha : A = 1 := by unfold A; rw [hp]; ring
+  have hj : J = e := (transfer h).2.trans (by change e*A = e; rw [ha, mul_one])
+  have hb : B = 1 := by unfold B; rw [hj, zero_add, show 1+(e-1) = e by ring, div_self ep.ne']
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, hu⟩ :=
+    unit_balance h (B := 0) le_rfl (L := 0) le_rfl (sub_nonneg.mpr he.1)
+  change 2*12+0+0+0 = 2*(P+1*P)+A+B+L at hu
+  exact ⟨hp, ha, hj, hb, by linarith only [hu,hp,ha,hb], by simp [hp,ha,hj,hb]⟩
+
+example {e : ℝ} (he : e ∈ Set.Icc 1 3) :
+    let P := parentPool 4 1 1
+    let A := (1+1*P)/(1+(e+(3-e)))
+    let J := NSForgeExport.value 1 e 1 1 4 (3-e)
+    let B := (1+J)/(1+(e-1))
+    P = 4/3 ∧ A = 7/12 ∧ J = e*(7/12) ∧ B = 7/12+1/e ∧
+    A*e - B*(e-1) = B-1 ∧ e = 1/(B-7/12) := by
+  intro P A J B
+  have ep := lt_of_lt_of_le zero_lt_one he.1
+  have hx := sub_nonneg.mpr he.2
+  have h : NSForgeExport.admissible 1 e 1 1 4 (3-e) :=
+    ⟨by norm_num, zero_le_one, zero_le_one, zero_le_one, ep.le, hx, by positivity⟩
+  have hp : P = 4/3 := by norm_num [P, parentPool]
+  have ha : A = 7/12 := by unfold A; rw [hp]; ring
+  have hj : J = e*(7/12) :=
+    (transfer h).2.trans (by change e*A = _; rw [ha])
+  have hb : B = 7/12+1/e := by
+    unfold B
+    rw [hj, show 1+(e-1) = e by ring]
+    field_simp
+    ring
+  refine ⟨hp, ha, hj, hb, ?_, ?_⟩
+  · rw [ha, hb]
+    field_simp
+    ring
+  · rw [hb, add_sub_cancel_left, one_div, one_div, inv_inv]
+
+example (B : ℝ) :
+    (∃! e : ℝ, e ∈ Set.Icc 1 3 ∧ B = 7/12+1/e) ↔ B ∈ Set.Icc (11/12) (19/12) := by
+  have inv {e : ℝ} (he : 0 < e) (hb : B = 7/12+1/e) : e = 1/(B-7/12) := by
+    rw [hb, add_sub_cancel_left, one_div, one_div, inv_inv]
+  constructor
+  · rintro ⟨e, ⟨⟨h,h'⟩, eq⟩, _⟩
+    have hp := lt_of_lt_of_le zero_lt_one h
+    exact ⟨by linarith [one_div_le_one_div_of_le hp h'],
+      by linarith [one_div_le_one_div_of_le zero_lt_one h]⟩
+  · rintro ⟨h, h'⟩
+    have hp : 0 < B-7/12 := by linarith
+    refine ⟨1/(B-7/12), ⟨⟨(le_div_iff₀ hp).mpr ?_, (div_le_iff₀ hp).mpr ?_⟩, ?_⟩, ?_⟩
+    · linarith
+    · linarith
+    · rw [one_div, one_div, inv_inv]; ring
+    · exact fun _ he => inv (lt_of_lt_of_le zero_lt_one he.1.1) he.2
+
+example (A₁ B₁ A₂ B₂ s t e y : ℝ) (hd : B₁*A₂-A₁*B₂ ≠ 0) :
+    let d := B₁*A₂-A₁*B₂
+    (A₁*e-B₁*y = s ∧ A₂*e-B₂*y = t) ↔
+    e = (B₁*t-s*B₂)/d ∧ y = (A₁*t-s*A₂)/d := by
+  intro d
+  have eq : A₁*(-B₂)-(-B₁)*A₂ = d := by unfold d; ring
+  have h := HemeWeight.identify_weights (eq.symm ▸ hd : A₁*(-B₂)-(-B₁)*A₂ ≠ 0) 0 0 s t e y
+  simp only [HemeWeight.NSForgeExport.value, mul_zero, sub_zero, add_zero, eq,
+    show s*(-B₂)-(-B₁)*t = B₁*t-s*B₂ by ring] at h
+  simpa only [neg_mul, ← sub_eq_add_neg] using h
+
+example {M q k : ℝ} :
+    (M = 0 → (q = k*M ↔ q = 0)) ∧
+    (0 < M → (q = k*M ↔ k = q/M)) := by
+  refine ⟨fun h => by simp [h], fun h => ?_⟩
+  rw [eq_div_iff h.ne', eq_comm]
+
+example {M K : ℝ} (hm : 0 ≤ M) (hk : 0 ≤ K) (q : ℝ) :
+    (∃ k ∈ Set.Icc (0 : ℝ) K, q = k*M) ↔ q ∈ Set.Icc 0 (K*M) := by
+  constructor
+  · rintro ⟨k, ⟨hn, hu⟩, rfl⟩
+    exact ⟨mul_nonneg hn hm, mul_le_mul_of_nonneg_right hu hm⟩
+  · rintro ⟨hn, hu⟩
+    rcases hm.eq_or_lt with he | hp
+    · rw [← he, mul_zero] at hu
+      exact ⟨0, ⟨le_rfl, hk⟩, by rw [zero_mul]; exact le_antisymm hu hn⟩
+    · exact ⟨q/M, ⟨div_nonneg hn hm, (div_le_iff₀ hp).mpr hu⟩, (div_mul_cancel₀ _ hp.ne').symm⟩
+
+example {A e n x : ℝ} (ha : 0 < A) (he : 0 < e) (hn : 0 ≤ n) (hx : 0 ≤ x) :
+    0 < NSForgeExport.value A e 0 n 0 x ∧ NSForgeExport.value A 0 0 n 0 x = 0 := by
+  obtain ⟨_, _, pos, zero⟩ := stored_only (P := 0) le_rfl ha hn he hx
+  exact ⟨pos, zero A 0 n 0 x⟩
+
+example :
+    let r := fun J : ℝ => (J-(3/2)*1, (3-J)-(3/2)*1, (J-1)-(1/2)*1)
+    7/12+1/(3/2 : ℝ) = 5/4 ∧ 7/12+1/(5/2 : ℝ) = 59/60 ∧
+    r (3/2) = (0,0,0) ∧ r (5/2) = (1,-1,1) := by
+  norm_num
+```
+
+**適用邊界**　只核指定反應池與兩種計數單元。假如中間物或 L 有額外來源、分布或清除，須先重列收支。沒有從末庫推定身體條件、完整元素和電荷、實際酵素活性或臨床劑量。
