@@ -1,40 +1,39 @@
 {
-  "base": "d4db592afecf1cdf463b783aeea8229ee24b0f3e",
-  "source_sha256": "768fcf2d623081c7dd10efe3f1007b4f1c48d7ebe3f9e89d9e2b73998f435574",
+  "base": "b5893b8eaf531a8f58b22020d476827ffafa70eb",
+  "source_sha256": "79a393a3dcad9f71b41b74ef6949fbc3cd62b6291f4f5c8dd5a47b9935fcf0dc",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
       "BedUptake",
       "RenalBalance",
-      "renal_cl_scales_gfr",
+      "RenalCapacity",
       "mass_balance_twoComp",
-      "packed",
-      "hemoglobin",
-      "mul_left_inj",
-      "div_le_iff₀",
-      "mul_le_of_le_one_left",
-      "filtration",
-      "supply"
+      "CitrateCharge",
+      "potassium",
+      "sodium",
+      "chloride",
+      "secretion",
+      "min_eq_iff",
+      "mul_le_mul_of_nonneg_right"
     ],
     "limit": 50
   },
-  "input_digest": "30a330071419defad10738fb017781373e6712c73cbd585d46a9ed8741094b60",
+  "input_digest": "0b4ef40bc107345687598121b7586ffc58b5b0a2727c33de9b3d5b5e0b3355f5",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "3b27504ad3700b1eee63f6a8e36ab22b0ef79b946b07843752d0ff1d5bf83ca0",
+      "coverage_sha256": "a73d4e38ebfdde7c42bebacb044bb6a1675c9c2407a756996c0eac55c7f789d4",
       "skipped": 0,
       "hits": [
-        "118 renal_cl_scales_gfr",
-        "58 higher_Pc_more_filtration",
-        "68 higher_oncotic_less_filtration",
-        "122 low_albumin_more_filtration",
-        "100 higher_Pc_more_filtration",
         "311 RenalBalance.step",
         "328 RenalBalance.endpoints",
         "333 RenalBalance.filtration_ambiguous",
         "443 RenalBalance.two_stage",
         "464 RenalBalance.outage",
-        "1796 BedUptake.minimum"
+        "1537 CitrateCharge.pair_invariant",
+        "1553 CitrateCharge.neutral_removal",
+        "1796 BedUptake.minimum",
+        "2799 RenalCapacity.plasma_bounds",
+        "2825 RenalCapacity.filtration_balance"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -44,37 +43,40 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean": {
-      "coverage_sha256": "e53f6a3b1735ff6a065517e913003f5c07c1f3549025b944c79c2b0350a5895e",
+    ".lake/packages/mathlib/Mathlib/Order/MinMax.lean": {
+      "coverage_sha256": "b017fe022ddaaa805d13223357b2510dcbd9dc849b8adac3df48e07e4f4f45f5",
       "skipped": 0,
       "hits": [
-        "85 mul_left_injective₀",
-        "88 mul_left_inj'"
+        "96 min_eq_iff"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
-      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
-      "skipped": 12,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "15e02ed061b1edfee17a0bfacc425ce9d642b5f10cac4be5f64742219c1ef535",
+      "skipped": 0,
       "hits": [
-        "364 mul_le_of_le_one_left",
-        "1149 div_le_iff₀",
-        "1448 div_le_iff₀'"
+        "229 mul_le_mul_of_nonneg_right"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 兩個單檔共 17 個文字候選，Order/GroupWithZero/Basic 有十二個未解析標頭。既有腎清除隨 GFR 變化的命題假定 GFR 已知，未處理本步血漿供應。第三十批審查保存在 ed91a497decc37c2e198de6893d933ff96baae13。",
+  "limitations": "固定雙索引與 Mathlib 兩個單檔共 13 個文字候選，未見未解析標頭。上游兩室總量守恆未指定尿液共用的氯與遠端交換。第三十一批審查保存在 3541630093fbaf18b05a41996d1a6583758765b6。",
   "decisions": {
-    "RenalCapacity.plasma_bounds": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1149 div_le_iff₀",
-      "comparison": "已有正分母變換與比例界，但兩室質量守恆本身無法從同股總 Hb 算出可用血漿。",
-      "gap": "先由 Hb 及正的細胞內 Hb 濃度界定紅血球體積，再用乘數消去與比例界核對匯出值唯一、供應上限及歸零條件。"
+    "UrinaryPotassium.charge_balance": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#1553 CitrateCharge.neutral_removal",
+      "comparison": "舊式限定未配對與配鈣枸櫞酸的鈉當量，未指定氯與鉀。",
+      "gap": "對排出的枸櫞酸部分套原鈉當量界，另核對同一尿液含鉀、氯及碳酸氫根時的匯出關係、唯一解與非負性。"
     },
-    "RenalCapacity.filtration_balance": {
+    "UrinaryPotassium.filtered_split": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
+      "comparison": "單成分回收界不直接核對兩種鹽共用一份氯。",
+      "gap": "依濾過鉀先分配等量氯，分別引用回收定理，核對未回收量與回收量合計及未濾過血漿供應。"
+    },
+    "UrinaryPotassium.distal_exchange": {
       "action": "map",
       "candidate": "docs/proofs.tsv#1796 BedUptake.minimum",
-      "comparison": "現成的最小值定理可以把實際量限制於需求與供應，另有 RenalBalance.step 給定濾過量後的排出與回收界。",
-      "gap": "將濾過上限映為同一步腎血漿乘指定比例，接上兩個定理，補未滿足量、零供應及排出與回收的聯合收支。"
+      "comparison": "原式處理一個需求與一個容量。此處供體需同時滿足剩餘鈉位點、未濾過血漿與預留全部濾過鉀後的庫存。",
+      "gap": "將三種供應的最小值代回原定理，核對交換量界、歸零條件及一對一替換不重扣氯，再接上鈉與電荷收支。"
     }
   }
 }

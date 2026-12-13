@@ -1513,6 +1513,9 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	2761	PhosphateCharge.hydrogen_antitone	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2799	RenalCapacity.plasma_bounds	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2825	RenalCapacity.filtration_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2867	UrinaryPotassium.charge_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2890	UrinaryPotassium.filtered_split	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2918	UrinaryPotassium.distal_exchange	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

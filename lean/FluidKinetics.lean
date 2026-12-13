@@ -2849,3 +2849,118 @@ theorem filtration_balance (h : admissible B ρ H u s)
   exact ⟨zero, le_antisymm (hout.2.trans_eq zero) hout.1, by unfold unmet; rw [zero, sub_zero]⟩
 
 end RenalCapacity
+
+/-! ## R7. Potassium replaces sodium in one urinary chloride budget.
+All excreted amounts refer to the same interval and are in mmol. -/
+namespace UrinaryPotassium
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := ((((x0 + x1) + ((3 : ℝ) * x2)) + x3) - x4)
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x4 ≤ x1) ∧ (x0 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := ((((value x0 x1 x2 x3 x4) + x4) + ((2 : ℝ) * x3)) = ((x1 + x0) + ((3 : ℝ) * (x2 + x3))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The citrate part of the excreted parcel carries its own sodium
+equivalents. The shared chloride remainder is paired only once. -/
+theorem charge_balance {b L f p K : ℝ} (h : admissible b L f p K) :
+    let N := value b L f p K
+    satisfies b L f p K ∧
+    (∀ x : ℝ, x + K + 2 * p = L + b + 3 * (f + p) → x = N) ∧
+    N = L - K + b + (3 * f + p) ∧
+    0 ≤ N ∧ 3 * f + p ∈ Set.Icc 0 N ∧
+    (K = L → N = b + 3 * f + p) := by
+  obtain ⟨_, _, hk, hb, hf, hp⟩ := h
+  intro N
+  have eq : N = L - K + b + (3 * f + p) := by unfold N value; ring
+  have hna : 3 * f + p ≤ N := by linarith only [hk, hb, eq]
+  have hu : f ∈ Set.Icc 0 (CitratePair.NSForgeExport.value p (f + p)) :=
+    ⟨hf, by unfold CitratePair.NSForgeExport.value; linarith⟩
+  have bound := (CitrateCharge.neutral_removal
+    (show CitrateCharge.NSForgeExport.admissible p (f + p) 0
+      from ⟨hp, le_rfl, add_nonneg hf hp⟩)
+    le_rfl ⟨hp, le_add_of_nonneg_left hf⟩ hu ⟨hp, le_rfl⟩ hna).2.1
+  exact ⟨by unfold satisfies value; ring, fun x hx => by linarith only [eq, hx], eq,
+    bound.1.trans bound.2, bound, fun hz => by linarith only [eq, hz]⟩
+
+/-- Convert the R6 volumes F and Q to litres for concentrations k and l
+in mmol/L. Allocate filtered chloride to KCl first. The residual plasma
+budget excludes filtered potassium even if some is later returned. -/
+theorem filtered_split {F Q k l rk rs : ℝ} (hF : F ∈ Set.Icc 0 Q)
+    (hk : k ∈ Set.Icc 0 l) (hK : rk ∈ Set.Icc (0 : ℝ) 1)
+    (hS : rs ∈ Set.Icc (0 : ℝ) 1) :
+    let U := RenalBalance.NSForgeExport.value (F * k) rk
+    let S := RenalBalance.NSForgeExport.value (F * (l - k)) rs
+    let supply := (Q - F) * k
+    U ∈ Set.Icc 0 (F * k) ∧ S ∈ Set.Icc 0 (F * (l - k)) ∧
+    U + S ≤ F * l ∧ U + S + rk * (F * k) + rs * (F * (l - k)) = F * l ∧
+    0 ≤ supply ∧ U + supply ≤ Q * k := by
+  intro U S supply
+  obtain ⟨ek, uk, _⟩ := RenalBalance.step
+    (show RenalBalance.NSForgeExport.admissible (F * k) rk from
+      ⟨mul_nonneg hF.1 hk.1, hK.1, hK.2⟩) (mul_le_mul_of_nonneg_right hF.2 hk.1)
+  obtain ⟨es, us, _⟩ := RenalBalance.step
+    (show RenalBalance.NSForgeExport.admissible (F * (l - k)) rs from
+      ⟨mul_nonneg hF.1 (sub_nonneg.mpr hk.2), hS.1, hS.2⟩)
+    (mul_le_mul_of_nonneg_right hF.2 (sub_nonneg.mpr hk.2))
+  unfold RenalBalance.NSForgeExport.satisfies at ek es
+  refine ⟨uk, us, ?_, ?_, mul_nonneg (sub_nonneg.mpr hF.2) hk.1, ?_⟩
+  · unfold U S
+    linarith only [uk.2, us.2]
+  · unfold U S
+    linarith only [ek, es]
+  · unfold U supply
+    linarith only [uk.2]
+
+/-- Reserve all filtered potassium T before allowing exchange. J consumes
+one sodium slot per additional potassium without a second chloride debit. -/
+theorem distal_exchange {T U S request supply stock b f p : ℝ}
+    (hu : U ∈ Set.Icc 0 T) (ht : T ≤ stock) (hs : 0 ≤ S)
+    (hr : 0 ≤ request) (hd : 0 ≤ supply)
+    (hb : 0 ≤ b) (hf : 0 ≤ f) (hp : 0 ≤ p) :
+    let J := min request (min S (min supply (stock - T)))
+    let L := U + S
+    let K := U + J
+    let N := value b L f p K
+    J ∈ Set.Icc 0 request ∧ J ≤ S ∧ J ≤ supply ∧ T + J ≤ stock ∧ K ≤ stock ∧
+    (J = 0 ↔ request = 0 ∨ S = 0 ∨ supply = 0 ∨ stock = T) ∧
+    K + (S - J) = L ∧ admissible b L f p K ∧ satisfies b L f p K ∧
+    0 ≤ N ∧ N = S - J + b + 3 * f + p := by
+  intro J L K N
+  obtain ⟨_, _, eq, hj, hr', hc, _⟩ := BedUptake.minimum
+    (le_min hs (le_min hd (sub_nonneg.mpr ht))) hr rfl
+  rw [eq] at hj hr' hc
+  obtain ⟨js, rest⟩ := le_min_iff.mp hc
+  obtain ⟨jd, jp⟩ := le_min_iff.mp rest
+  have ha : admissible b L f p K :=
+    ⟨add_nonneg hu.1 hs, add_nonneg hu.1 hj, add_le_add_right js U, hb, hf, hp⟩
+  obtain ⟨he, _, hn, hn', _⟩ := charge_balance ha
+  refine ⟨⟨hj, hr'⟩, js, jd, ?_, ?_, ?_, ?_, ha, he, hn', ?_⟩
+  · unfold J
+    linarith only [jp]
+  · unfold K J
+    linarith only [jp, hu.2]
+  · constructor
+    · intro hz
+      by_contra! hnz
+      obtain ⟨hr0, hs0, hd0, hsU⟩ := hnz
+      have pos : 0 < J := lt_min (lt_of_le_of_ne hr (Ne.symm hr0))
+        (lt_min (lt_of_le_of_ne hs (Ne.symm hs0))
+          (lt_min (lt_of_le_of_ne hd (Ne.symm hd0))
+            (sub_pos.mpr (lt_of_le_of_ne ht (Ne.symm hsU)))))
+      exact pos.ne' hz
+    · intro hz
+      apply le_antisymm _ hj
+      rcases hz with rfl | rfl | rfl | rfl
+      · exact hr'
+      · exact js
+      · exact jd
+      · simpa using jp
+  · unfold K L
+    ring
+  · unfold N
+    unfold K L at hn ⊢
+    linarith only [hn]
+
+end UrinaryPotassium

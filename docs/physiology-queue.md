@@ -81,6 +81,7 @@
 | C8 | 全血及標準鹼剩餘 | 沿用正乘數消去及比例界 | [雙重稀釋、參考點和完全氧合修正](../lean/BloodGas.lean#L239)已驗，樣本重建及臨床效度另驗 |
 | P6 | 無機磷酸鹽的負電荷增量 | 重用 P2 總量及 D2 加權平均 | [四物種配分、增量方向及氫濃度反序](../lean/FluidKinetics.lean#L2684)已驗，活度及酸鹼求解另驗 |
 | R6 | 同一步腎血漿供應與濾過上限 | 沿用 O2 需求與供應取小值及 R1 排出與回收 | [血漿供應界、未滿足量及排出帳](../lean/FluidKinetics.lean#L2799)已驗，灌流與濾過參數另驗 |
+| R7 | 尿鉀、鈉與單份氯 | 沿用 R6 灌流界、R1 回收、O2 最小值與 C4 電荷帳 | [分鹽、遠端交換與鈉電荷收支](../lean/FluidKinetics.lean#L2867)已驗，轉運與調節另驗 |
 
 ## W1 的交付契約
 
@@ -956,7 +957,7 @@ R6 `renal-capacity` 已預檢。已有 `BedUptake.minimum` 可把非負需求與
 
 ### 第三十一批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 17 個候選。既有 `renal_cl_scales_gfr` 假定 GFR 已知。上游兩室質量守恆也未提供用總 Hb 求可用血漿的關係。R6 僅新增兩個銜接命題。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/3541630093fbaf18b05a41996d1a6583758765b6/reviews/FluidKinetics.json)比對 17 個候選。既有 `renal_cl_scales_gfr` 假定 GFR 已知。上游兩室質量守恆也未提供用總 Hb 求可用血漿的關係。R6 僅新增兩個銜接命題。
 
 - `RenalCapacity.plasma_bounds` 由 H ≤ Bρ 與 ρ > 0 得 0 ≤ H/ρ ≤ B。有效腎血漿供應 Q = s(B−H/ρ)，匯出值 A = uQ 是原方程的唯一解，且 0 ≤ A ≤ Q ≤ sB。A 恰在 u = 0、s = 0 或 H = Bρ 至少一項成立時歸零。
 - `filtration_balance` 將 `BedUptake.minimum` 的需求與上限分別取為 G、A，差值取 |G−A|，得到 F = min(G,A)。未滿足量 G−F 非負，與 F 相加即為 G。若來源 G 是體積速率，必須先按同一時段積分成要求量。
@@ -969,5 +970,24 @@ R6 `renal-capacity` 已預檢。已有 `BedUptake.minimum` 可把非負需求與
 R7 `urinary-potassium` 已預檢。先查 `RenalCapacity.filtration_balance`、`RenalBalance.step`、`BedUptake.minimum` 及 `CitrateCharge.neutral_removal`。此批聚焦同一份尿液的鈉、鉀與氯，不能為新增的鉀再扣一次氯。
 
 - 同一時段排出量均為非負 mmol。氯為 L，鉀為 K，碳酸氫根為 b，未配對枸櫞酸為 f，配鈣枸櫞酸為 p。假設 K≤L，求鈉量 N 使 N+K+2p=L+b+3(f+p)。核對匯出式、唯一解及非負性。
-- 濾過 KCl 與 NaCl 共用同一份氯。當鉀濃度不超過氯時，先分 KCl，剩餘氯才配鈉。未回收的 KCl 與 NaCl 分別為 U、S。另有遠端交換量 J，由非負請求、S、未濾過血漿能提供的 K 和可動用的鉀庫扣除 U 後的餘量共同限制。重用可用定理驗證 L=U+S、K=U+J、N=S−J+b+3f+p、供體界與交換不增加氯。無可用供給時 J 為零。
+- 濾過 KCl 與 NaCl 共用同一份氯。當鉀濃度不超過氯時，先分 KCl，剩餘氯才配鈉。未回收的 KCl 與 NaCl 分別為 U、S。另有遠端交換量 J，由非負請求、S、未濾過血漿能提供的 K 和可動用的鉀庫扣除全部濾過鉀 T 後的餘量共同限制。重用可用定理驗證 L=U+S、K=U+J、N=S−J+b+3f+p、供體界與交換不增加氯。無可用供給時 J 為零。
 - 這是假定一比一陽離子交換的收支模型。未證明具體轉運蛋白、激素、細胞內外轉移、尿液量、酸鹼代償或臨床效度。
+
+### 第三十二批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/6ad5b66c72afa51019fa3d9bad8a3c67fe8d6197/examples/formal/urinary-potassium.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。bicarbonate、chloride、free、paired、potassium 依序為 b、L、f、p、K，全部採用同一步實際排出的 mmol。NSForge 說明中 M−L 的 L 指全部濾過鉀，此處改記為 T，以便與氯量 L 區分。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `urinary-potassium.json` · UrinaryPotassium (bicarbonate, chloride, free, paired, potassium) | `81e1c85fb8a5ddd8dbb5424ac48eac46ff37de44c7533f7704def83288fd9ad6` | `affcf0f66e8a9fa0b41d2c5fc7f838638bb5434587cbde62e5305780a46eeec1` |
+
+### 第三十二批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 13 個候選。上游兩室總量守恆未限定離子配對與供體。本批只驗同一份尿液的電荷與物質收支。
+
+- `UrinaryPotassium.charge_balance` 得唯一的鈉量 N = L−K+b+3f+p。當 0 ≤ K ≤ L 且其他排出量非負，N 非負。對排出的枸櫞酸部分套用 `CitrateCharge.neutral_removal`，配鈣的 p 每 mmol 僅配 1 mmol 鈉。K = L 時 N 只剩 b+3f+p。
+- `filtered_split` 從 `RenalCapacity.filtration_balance` 取 0 ≤ F ≤ Q，將濾過量 F 及腎血漿量 Q 由 mL 換為 L。令鉀、氯濃度 k、l 以 mmol/L 計且 0 ≤ k ≤ l。全部濾過鉀 T = Fk，先配等量氯，僅餘 F(l−k) 可配鈉。以各自的回收分率套兩次 `RenalBalance.step`，得未回收的 U、S 非負。U+S 加兩路回收量恰為 Fl。未濾過血漿最多再供應 D = (Q−F)k。
+- `distal_exchange` 要求可動用的鉀庫 M ≥ T，保留全部 T，即使已有回收也不在同一步重用。以非負請求 R 和上述 D 代入 `BedUptake.minimum` 得 J = min(R,S,D,M−T)。因此 T+J ≤ M，實際排鉀 K = U+J ≤ M，且 K ≤ U+D ≤ Qk。當且僅當 R、S、D、M−T 至少一項為零時，J 為零。若 M < T，須先處理濾過量與庫存的不一致，這個證明不適用。
+- 一比一交換把 S 改為 S−J，且 K+(S−J) = U+S = L。鈉量因此為 S−J+b+3f+p。交換不增加排氯，供體界與離子配對也不保證所有來源庫的鈉、鈣或緩衝物質都足夠。
+
+未驗證具體轉運機制、調節反應、尿液體積、濃度校正或臨床效度。
