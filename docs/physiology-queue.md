@@ -6031,3 +6031,10 @@ example {u r q : ℝ} (hu : 0 ≤ u) (hr : 0 ≤ r) :
 ```
 
 **適用邊界**　以上為給定條件的隱式單步及特定兩拍製備。流量是受體分率，沒有扣減外給配體。未核定實驗速率、浮點誤差、量測雜訊、病人耐受、鎮痛或其他臨床效應。
+
+## 第一百零八批預作清單
+
+以肌肉的 ATP、ADP、無機磷酸三庫 A、D、P（mmol）核對實付水解 H、氧化合成 O 和糖解合成 G，令 n=O+G−H。檢查 H≤A、O+G≤min(A₀−A+H,D+H,P+H) 下三庫非負、腺苷酸與磷酸基團收支，區分計畫量、實付量和淨儲存量。另查鎂與兩個游離配體競爭時的兩筆個別殘差。
+
+- NSForge infer 預檢摘要 `8b350404576efff980b6cd81886d51797321f5507eba7828d26222aaedbba22c`。合成單步 H=1/4、n=0、1/16≤O≤3/16，指定每 mmol 氧化合成對應的呼吸熱恰等於每 mmol ATP 儲能 E，實測局部熱 Q 滿足 Q/E=O+G−n=1/4 mmol。O≤1/8 仍未定。另核熱係數不同且 H 已知或未知的情況，限定局部氧量與 O 的產率已知且未截斷。
+- 查重 NSForge 的 atp-recovery、divalent-sites、muscle-share 和 Bridge `54094db5acfb1c66a032f4376cb7d8b18ed7ae58` 的 AtpRecovery.storage、DivalentSites.sites。總鎂作共用池，ATP 與 ADP 以游離濃度代入。僅重用代數，不據此判定配位迭代、熱量測量精度或臨床病程。
