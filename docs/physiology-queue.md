@@ -2208,3 +2208,75 @@ D.1、D.3、G9。溫度與已指定的麻醉深度只調整未獨立建模的基
 - B 是基準全身需求。M₀ 是另行建模的休息肌肉成本，M 是本步肌肉需求，S 是寒顫增量。同用 mL STPD O₂/min。令 N=B−M₀≥0、θ=q^((T−Tref)/10)（q>0）、d∈(0,1] 為獨立給定的深度剩餘比例。待核 D=θdN+S+M，及先縮放 B 再置換肌肉成本的錯式與 D 相差 (θd−1)M₀。無獨立肌肉帳時兩個 M 項皆置零。查 HeatLedger.shiver_bounds、balance 及既有 Q10 純量結果的溫度基準，勿將清除率數據或肌肉速率移作基礎代謝參數。
 - NSForge 線性預檢摘要 `45959ffc48139e90a39667ed38a93e98ffcaffbe512c4412d1d7c82a381014ef`。令 B=250、M₀=50、S=20、M=80、q=2、T−Tref=−10 °C，得 D=100+100d。單庫供應上限及觀測實耗皆為 150，只得 D∈[150,200]，命題 D>150 未定。另有同需求且供應上限高於 200 的獨立窗，若實耗分別為 150、175、201，對應反駁、支持、矛盾。
 - 查 BedUptake.minimum。取實耗 Y=min(D,C)，C≥0。若 Nθ>0，待核 Y=C 等價於 d≥(C−S−M)/(Nθ)。Y<C 時可唯一反算 d，N=0 時不可相除。對接每秒式須將每分鐘需求與容量同除 60。分床或分階段時各自求最小值，不能假定全身聚合後仍有單一可達上限。驗證為條件代數，不涵蓋經驗係數、數值近似、人體氧耗或完整熱平衡的正確性。
+
+### 第七十八批處置與重播
+
+用同版 `nsforge infer` 讀取[固定合成輸入](https://github.com/u9401066/nsforge-mcp/blob/9b9ac3f36060d28c49efa45e6c06f8e7e19c2eff/examples/infer/basal-demand.json)。當實耗達 150 的供應上限，d=1/2 和 3/4 都符合條件，前者恰好滿足需求，後者尚缺 25 mL STPD O₂/min。D>150 的判定為 `underdetermined`。[補測案例](https://github.com/u9401066/nsforge-mcp/blob/9b9ac3f36060d28c49efa45e6c06f8e7e19c2eff/tests/test_basal_demand.py) 假設另一窗的需求完全相同、供應上限高於 200。此時實耗 150、175、200 分別給出 d=1/2、3/4、1。149 低於第一窗的需求下界，201 高於允許的需求上界。
+
+#### 置換次序與反推條件
+
+第一例以 [Mathlib 的實數冪正值](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Pow/Real.lean#L116) 處理一般 Tref。先從 B 扣掉 M₀，僅對 N=B−M₀ 作溫度及深度修正。若下游會扣掉 M₀ 再換成 M，則須先保留 M₀。以 d=3/4 的合成例，修正後 N 的需求為 75，保留休息肌肉後為 125，計入寒顫及置換後為 175。誤縮整個 B 再置換得到 575/4，少了 125/4。
+
+第二例取 A=Nθ>0，S、M、C 均非負，d∈(0,1]。[BedUptake.minimum](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L1796) 必須使用同一階段的需求、可提取容量及絕對差 |D−C|。容量達限時得 d 的下界。低於上限時，對任意觀測 y<C，候選 d 能重現該值若且唯若 d=(y−S−M)/A。若反算值不在允許範圍，該觀測不相容。
+
+以下兩段匿名範例已用 Lean 4.36.0 局部核對。合併存成 `/tmp/basal.lean`，於上述固定版 Bridge 執行 `{ echo 'import Mathlib.Analysis.SpecialFunctions.Pow.Real'; cat lean/FluidKinetics.lean /tmp/basal.lean; } | lake env lean -DautoImplicit=false --stdin` 可重播。
+
+```lean
+
+example (B M₀ S M q T Tref d : ℝ) (hB : M₀ ≤ B) (hq : 0 < q)
+    (hd : d ∈ Set.Ioc 0 1) :
+    let θ := q ^ ((T - Tref) / 10)
+    let N := B - M₀
+    let D := N * θ * d + S + M
+    0 < θ ∧ D ∈ Set.Icc (S + M) (N * θ + S + M) ∧
+    (N * θ * d + M₀) + S - M₀ + M = D ∧
+    (B * θ * d + S - M₀ + M) - D = (θ * d - 1) * M₀ ∧
+    (N = 0 → D = S + M) := by
+  intro θ N D
+  have ht : 0 < θ := Real.rpow_pos_of_pos hq _
+  have hn : 0 ≤ N * θ := mul_nonneg (sub_nonneg.mpr hB) ht.le
+  refine ⟨ht, ⟨?_, ?_⟩, ?_, ?_, ?_⟩
+  · unfold D
+    linarith only [mul_nonneg hn hd.1.le]
+  · unfold D
+    linarith only [mul_le_of_le_one_right hn hd.2]
+  · unfold D
+    ring
+  · unfold D N
+    ring
+  · intro h
+    simp [D, h]
+
+example (A S M C d : ℝ) (ha : 0 < A) (hs : 0 ≤ S) (hm : 0 ≤ M)
+    (hc : 0 ≤ C) (hd : d ∈ Set.Ioc 0 1) :
+    let D := A * d + S + M
+    let Y := BedUptake.NSForgeExport.value C D |D - C|
+    (Y = C ↔ (C - S - M) / A ≤ d) ∧
+    (∀ y : ℝ, y < C → (Y = y ↔ d = (y - S - M) / A)) := by
+  intro D Y
+  have hD : 0 ≤ D := add_nonneg (add_nonneg (mul_nonneg ha.le hd.1.le) hs) hm
+  have eq : Y = min D C := (BedUptake.minimum hc hD rfl).2.2.1
+  rw [eq]
+  constructor
+  · rw [min_eq_right_iff, div_le_iff₀ ha]
+    unfold D
+    constructor <;> intro h <;> linarith
+  · intro y hy
+    have below : min D C = y ↔ D = y := by
+      constructor
+      · intro h
+        rcases le_total D C with hle | hge
+        · rwa [min_eq_left hle] at h
+        · rw [min_eq_right hge] at h
+          exact (hy.ne h.symm).elim
+      · intro h
+        rw [h, min_eq_left hy.le]
+    rw [below, eq_div_iff ha.ne']
+    unfold D
+    constructor <;> intro h <;> linarith
+```
+
+**適用邊界**　Y=C 包含 D=C，不能據此斷定有缺氧。d 必須同時滿足 (0,1] 和推得的下界。下界大於 1 時無解，等於 1 時只剩 d=1。N=0 時 D=S+M，無從反推 d。q、Tref 或其他成本未知時也不能僅由耗氧觀測分離所有參數。
+
+- [HeatLedger.shiver_bounds](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/Thermoregulation.lean#L146) 只對非負寒顫上限與截在 [0,1] 的驅動給出增量界。[HeatLedger.balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/Thermoregulation.lean#L133) 只核對兩熱庫間的內部轉移相消。有氧產熱另依實耗計算。合成例在 1/4 秒內以每分鐘 150 的速率只用 5/8 mL STPD O₂，未滿足的需求不能另計成有氧熱。
+- [PerioperativePK 的 Q10 公式](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/PerioperativePK.lean#L43-L45) 使用 37 °C 清除率基準。該模組三項相關命題在[原清冊](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/docs/proofs.tsv) 仍待核證，本例不依賴該模組，也不借用其參數。上述匿名例沒有核證溫度與麻醉深度的臨床估計方式、分床總供應、數值積分或完整熱反應。
