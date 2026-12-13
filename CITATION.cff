@@ -4,6 +4,11 @@ title: "NSForge Lean Bridge"
 message: "Please cite this software with its exact Git commit and cite the original publications and datasets used."
 authors:
   - name: "NSForge Lean Bridge contributors"
+contact:
+  - family-names: "Gau"
+    given-names: "TZ Ping"
+    email: "u9401066@gap.kmu.edu.tw"
+    orcid: "https://orcid.org/0000-0001-9331-505X"
 repository-code: "https://github.com/u9401066/nsforge-lean4-bridge"
 license: Apache-2.0
 abstract: "NSForge Lean Bridge indexes reusable medical theorems and checks model assumptions, proof obligations and axioms with Lean 4 and Mathlib."
