@@ -2517,3 +2517,69 @@ example :
 - 已有 JunctionState、EndplateShift 處理上游狀態。第六十五批處理檢出界與比值。此處只核理想單拍投影，令 a∈[0,1] 為乘上肌力儲備前的有效活化。力 F=min(1,R a)，電壓 E=G min(1,max(0,(a−L)/(H−L)))。R>0、G>0、0≤L<H≤1。查 OpticalSpan.span_bounds 與 inverse_iff 的 0<r≤1 前提，在 L≤a≤H 時取 r=1，以 E/G 為比例。G 另以 mV 指定。界外截頂直接用 Mathlib，不重證整條神經肌肉路徑。
 - NSForge 線性預檢摘要 `3db4ca824f810c30e69b0e297e4ecee9ed426cf8a49b90884fc1c8c0628d81a2`。合成例 R=2、G=2 mV、L=1/4、H=3/4。力達 1 只得 2a≥1，另有限定線性區間的獨立條件才可寫 E=4a−1。命題 8a≥5 未決。分別增補 E<1.5、E≤1.5、E=1.5、E=0.5，依序反駁、未決、支持、矛盾。
 - 在完整截頂投影下 a=3/4 與 a=1 同得 F=1、E=2。即使有兩個通道仍不能普遍唯一反推。僅為固定校準下的代數界限，沒有驗證個體調參、實際檢出、儀器時鐘或可達性。
+
+### 第八十二批處置與重播
+
+[NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/929b302f7e4a1072d273e8242b1611a7538d4c2a/examples/infer/hand-activation.json) 以同版 `nsforge infer` 得 `underdetermined`。在力達上限且已知位於線性區的條件下，(a,E)=(5/8,3/2) 和 (9/16,5/4) 都可行。兩者都滿足 E≤1.5 mV，只有前者滿足 8a≥5。若讀值只知 E<1.5 mV，便排除了臨界點，此時必有 8a<5。若確知 E=1.5 mV，則 8a=5。若報 E=0.5 mV，與此區間的 E≥1 mV 矛盾。[合成對照](https://github.com/u9401066/nsforge-mcp/blob/929b302f7e4a1072d273e8242b1611a7538d4c2a/tests/test_hand_activation.py) 將這些條件分開加入。限下值保留原始不等號，不能當作精確讀值。
+
+#### 同拍校準與截頂
+
+[OpticalSpan](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L1393-L1419) 取 (y,r,s,z)=(a,1,H,L)。`span_bounds` 使線性區內的 f=(a−L)/(H−L) 落在 [0,1]，裁切不改變 f。`inverse_iff` 取比例 E/G，得到 a=L+(E/G)(H−L)。以 mV 表示的 G 可大於 1，直接代入 r 會破壞前提。若沒有獨立的線性區條件，a≤L 都給零電壓，a≥H 都給滿電壓，一般無法僅從讀值反推 a 恰等於端點。力達上限只能提供下界。
+
+將匿名例存為 `/tmp/hand.lean`，在上述固定版 Bridge 執行 `{ sed -n '1,5p;1393,1419p' lean/FluidKinetics.lean; cat /tmp/hand.lean; } | lake env lean -DautoImplicit=false --stdin`。Lean 4.36.0 局部核對原檔匯入、完整 OpticalSpan 命名空間與以下四例。
+
+```lean
+
+example (a L H G E : ℝ) (hl : 0 ≤ L) (hw : L < H) (hg : 0 < G)
+    (ha : a ∈ Set.Icc L H) :
+    let f := (a - L) / (H - L)
+    f ∈ Set.Icc 0 1 ∧
+    (E = G * min 1 (max 0 f) ↔ L + E / G * (H - L) = a) := by
+  intro f
+  have h : OpticalSpan.NSForgeExport.admissible a 1 H L :=
+    ⟨hl, hw, ha.1, ha.2, zero_lt_one, le_rfl, (sub_pos.mpr hw).ne'⟩
+  have hf : f ∈ Set.Icc 0 1 := by
+    simpa only [OpticalSpan.NSForgeExport.value, one_mul] using (OpticalSpan.span_bounds h).2.1
+  refine ⟨hf, ?_⟩
+  rw [max_eq_right hf.1, min_eq_right hf.2, mul_comm G f]
+  simpa only [div_one, OpticalSpan.NSForgeExport.value, one_mul, div_eq_iff hg.ne'] using
+    (OpticalSpan.inverse_iff h (E / G)).symm
+
+example (a L H G R : ℝ) (hw : L < H) :
+    let E := G * min 1 (max 0 ((a - L) / (H - L)))
+    (min 1 (R * a) = 1 ↔ 1 ≤ R * a) ∧
+    (a ≤ L → E = 0) ∧ (H ≤ a → E = G) := by
+  intro E
+  have hd := sub_pos.mpr hw
+  refine ⟨min_eq_left_iff, ?_, ?_⟩
+  · intro h
+    unfold E
+    rw [max_eq_left (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h) hd.le),
+      min_eq_right zero_le_one, mul_zero]
+  · intro h
+    have hu := (one_le_div hd).mpr (show H - L ≤ a - L by linarith)
+    unfold E
+    rw [min_eq_left (hu.trans (le_max_right _ _)), mul_one]
+
+example (a : ℝ) (ha : 1 ≤ 2 * a) (hs : a ∈ Set.Icc (1/4 : ℝ) (3/4)) :
+    let E := 2 * min 1 (max 0 ((a - 1/4) / (3/4 - 1/4)))
+    E = 4 * a - 1 ∧ (E < 1.5 ↔ 8 * a < 5) ∧
+    (E = 1.5 ↔ 8 * a = 5) ∧ 1 ≤ E := by
+  intro E
+  obtain ⟨lo, hi⟩ := hs
+  have eq : E = 4 * a - 1 := by
+    unfold E
+    rw [show (a - 1/4) / (3/4 - 1/4) = 2 * a - 1/2 by ring,
+      max_eq_right (by linarith), min_eq_right (by linarith)]
+    ring
+  exact ⟨eq, by constructor <;> intro h <;> linarith,
+    by constructor <;> intro h <;> linarith, by linarith⟩
+
+example :
+    let readout := fun a : ℝ => (min 1 (2 * a), 2 * min 1 (max 0 ((a - 1/4) / (3/4 - 1/4))))
+    readout (1/2) = (1, 1) ∧ readout (5/8) = (1, 1.5) ∧
+    readout (3/4) = (1, 2) ∧ readout 1 = (1, 2) := by
+  norm_num [min_def, max_def]
+```
+
+**適用邊界**　最後兩例固定預作清單的合成校準。a=3/4 與 a=1 產生完全相同的力與電壓。這只證明理想單拍投影未必可逆，不主張兩種活化都能由指定的上游狀態產生。四連刺激仍須逐拍比對手肌部位、原始時刻、來源與校準，保留未檢出和未測的區別。兩通道對應同一刺激，不能當成兩次獨立刺激。未以此驗證四拍同步、個人化參數或臨床恢復。
