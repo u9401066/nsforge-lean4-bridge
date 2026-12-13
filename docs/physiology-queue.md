@@ -991,3 +991,11 @@ R7 `urinary-potassium` 已預檢。先查 `RenalCapacity.filtration_balance`、`
 - 一比一交換把 S 改為 S−J，且 K+(S−J) = U+S = L。鈉量因此為 S−J+b+3f+p。交換不增加排氯，供體界與離子配對也不保證所有來源庫的鈉、鈣或緩衝物質都足夠。
 
 未驗證具體轉運機制、調節反應、尿液體積、濃度校正或臨床效度。
+
+## 第三十三批預作清單
+
+C9 `tissue-kcl` 已預檢。參考 [UniProt Q9UP95](https://www.uniprot.org/uniprotkb/Q9UP95/entry) 及 [RHEA:72427](https://www.rhea-db.org/rhea/72427) 的電中性 K⁺、Cl⁻ 同向轉運。以下速率律是指定的教學近似。先查 `PhaseTransfer.donor_bounds` 及 `TissueWater.relaxation_fraction`、`TissueWater.water_conserved`，沿用既有的供體及水量界限。
+
+- 細胞內 K、Cl 量 a、b，間質 K、Cl 量 c、d 皆為非負 mmol。令 N=a+b+c+d>0，r=Ve²/(Vi²+Ve²)，q=1−r，α=dt/(τ+dt)∈[0,1)。固定體積下 D=rab−qcd，J=αD/N。正值表示由細胞轉至間質，各搬一份 J。四個庫皆空時單獨定義為零轉移。
+- 核對匯出式、兩物種各自的供體界、物質守恆與每側 K−Cl 不變。細胞與間質的理想有效滲透粒子因本步改變 −2J、+2J。核對交換內外及相應體積時 J 反號。
+- 固定體積下證明驅力不跨過平衡，且絕對值不增。後續移水使用新粒子數，體積改變後須重新求驅力。此性質不保證跨水步單調。未驗證活度係數、組織轉運參數、主動泵、器官分布、浮點精度與人體效度。
