@@ -7293,3 +7293,150 @@ example :
 
 - NSForge infer 預檢 `a012f51654a7e423983aeab6ab1433aabbeb58ae4378d0ea2ddd48118f58baf8`。總量 100 mL、器官使用 80 mL、閉腔要求 20 mL。只知剩餘總額無法證明指名床可給 20。另核要求 30、零流、不同氣體的重複配額、反向釋出和同窗供體限制。
 - 重用 parallel-beds、bidirectional-gas、BedGrant.total_budget 與 bank_balance。把指名床切成閉腔和原量回流，另檢每一物種的當拍組織攝取與釋出，不用釋出補其他床的起始額度。血流與物質帳分開。僅合成配置，未推斷實際腔室來源或通透性。
+### 第一百一十四批處置與重播
+
+**總共剩 20 mL，指定的床仍可能只剩 19.5 mL。** [固定輸入](https://github.com/u9401066/nsforge-mcp/blob/928828975f0110da9cca759b1e3d09a32d0ae7d0/examples/infer/cavity-perfusion.json)與預檢逐字一致，查詢 `reserved ≥ request` 回傳 `underdetermined`。同窗總血量 100 mL 中，組織使用 80 mL，指定床和其他床若各有 (20,0) mL 可供應閉腔 20 mL，改成 (39/2,1/2) mL 即不足。要求 30 mL 則必定不足。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/928828975f0110da9cca759b1e3d09a32d0ae7d0/tests/test_cavity_perfusion.py)也區分「指定床測得 21 mL」的輸入不一致，以及「測得 0 mL、要求 20 mL」的可行輸入但供應不足。
+
+- **只分一次血量。** 第 1、2、9、11 例。血量 O 為所有組織使用床的聯集，共用同一床只計一次。指定床 B 在聯集之外，U 為其他血量，三者非負且相加等於當窗血量。閉腔要求 C≥0，恰能全額供應的條件是 C≤B。未交換血量為 B−C+U。用總流量 Q 和指定床流量 q（同單位）分配實際血量 D 時，Q,D>0 下，C=Df 與 B=Dq/Q 給出 fQ≤q。沿用[平行床](https://github.com/u9401066/nsforge-mcp/blob/928828975f0110da9cca759b1e3d09a32d0ae7d0/examples/infer/parallel-beds.json)，總流量 6 L/min 一秒有 100 mL，指定床佔 1/8 或 2/8 即可翻轉 20 mL 的決策。若 Q=D=0，所有非負局部額度及可接受要求皆為零，無須取比。兩者只有一個為零時，不採用上述比例映射。
+- **逐物種先核供體再合帳。** 第 3 至 5 例以同一份血量分配各氣體。假設動脈氣體含量均勻，每 mL 血含 c mL STPD。總氣量 A、各床非負份額 sᵢ 且 Σsᵢ≤1。取當窗交換 Jᵢ，正號表示從血進入組織或腔。若各自滿足 −原存量ᵢ≤Jᵢ≤Asᵢ，將正部作提款、負部絕對值作回款，重用 [BedGrant.total_budget 與 bank_balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/f9916b4c50c238de11b861fa0863c277ad9838af/lean/FluidKinetics.lean#L497-L528)，得到 Σmax(Jᵢ,0)≤A、回流量 A−ΣJᵢ 非負，各庫非負且合計守恆。當窗回款不增加授權額。這些界限仍須另加零灌流就零交換的條件，否則在零流量時負向轉移仍可能落在區間內。
+- **壓差與灌流分開。** 第 6、7、10 例重用 [PerfusedExchange.donor_bounds 與 no_flow](https://github.com/u9401066/nsforge-lean4-bridge/blob/f9916b4c50c238de11b861fa0863c277ad9838af/lean/FluidKinetics.lean#L948-L1015)。第 7 例代入過床血量 q 和所含氣量 cq。第 10 例改用同單位正容量 Kb,Kc（氣量除以壓力）和血、腔氣量 A,B。先取接觸係數 1 的平衡轉移，再按膜導通乘時長 G≥0 對應的進度因子縮放。轉移仍在 [−B,A]，為零恰在 G=0 或 A/Kb=B/Kc。零灌流時血中支路量和容量皆為零，依零流分支處理，不除以零容量。無通透或壓差為零都不能取消原先對血量的要求。
+
+第 8、11 例和上游對照。給 O=80、B=15、U=5、C=10 mL，尚有 10 mL 原樣回流。以下各列共用一次分配，氣量單位 mL STPD。組織、腔原量各 2、1。末列取[雙向氣量](https://github.com/u9401066/nsforge-mcp/blob/928828975f0110da9cca759b1e3d09a32d0ae7d0/examples/infer/bidirectional-gas.json)的量值 2 作合成對照。
+
+| c | 組織轉移 | 腔轉移 | 血中回量 | 組織、腔末量 |
+| --- | --- | --- | --- | --- |
+| 1/5 | 16 | −1 | 5 | 18、0 |
+| 1/10 | −2 | 1 | 11 | 0、2 |
+| 1/8 | 0 | 0 | 25/2 | 2、1 |
+| 1/5 | −2 | 2 | 20 | 0、3 |
+
+首列若改為 (+17,−1)，總量足夠但組織入口只有 16。第二列若改為 (−2,+2)，淨額為零但腔入口只有 1。改為 (+1,−2) 也會透支腔原量。逐筆檢查才能排除這些配置。
+
+查過清冊、臨床索引、外部候選及 Mathlib 的有限和。將以下十一例存成 `/tmp/cavity-perfusion.lean` 後，在上述固定版 Bridge 執行 `{ sed -n '1p;185,201p;215,217p;226,254p;295p;475,528p;936,1015p' lean/FluidKinetics.lean; cat /tmp/cavity-perfusion.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。
+
+```lean
+example {Q O B U C : ℝ} (h : O + B + U = Q) (hu : 0 ≤ U) (hc : 0 ≤ C) :
+    (C ≤ B ↔ ∃ bypass : ℝ, 0 ≤ bypass ∧
+      C + bypass = B ∧ O + C + bypass + U = Q) ∧
+    (C ≤ B → O + C ≤ Q) ∧ (B = 0 → C ≤ B → C = 0) := by
+  refine ⟨⟨fun hcb => ⟨B - C, sub_nonneg.mpr hcb, by ring, by linarith⟩, ?_⟩,
+    by intros; linarith, by intros; linarith⟩
+  rintro ⟨v, hv, hsum, _⟩
+  linarith
+
+example : (80 : ℝ) + 20 + 0 = 100 ∧ 20 ≤ (20 : ℝ) ∧
+    (80 : ℝ) + 39/2 + 1/2 = 100 ∧ (39 : ℝ)/2 < 20 ∧
+    (∀ B U : ℝ, 80 + B + U = 100 → 0 ≤ U → B < 30) ∧
+    (80 : ℝ) + 20 = 100 ∧ (80 : ℝ) + 20 + 20 > 100 := by
+  norm_num
+  intros
+  linarith
+
+example {n : ℕ} {Q c : ℝ} (q : Fin n → ℝ) (hQ : 0 < Q)
+    (hc : 0 ≤ c) (hq : ∀ i, 0 ≤ q i) (ht : ∑ i, q i ≤ Q) :
+    (∀ i, 0 ≤ q i / Q) ∧ (∑ i, q i / Q) ≤ 1 ∧
+    (∀ i, c * Q * (q i / Q) = c * q i) ∧ (∑ i, c * q i) ≤ c * Q := by
+  refine ⟨fun i => div_nonneg (hq i) hQ.le, ?_, fun i => ?_, ?_⟩
+  · rw [← Finset.sum_div, div_le_one hQ]
+    exact ht
+  · field_simp
+  · rw [← Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left ht hc
+
+example {n : ℕ} {A : ℝ} {share stock J : Fin n → ℝ} (ha : 0 ≤ A)
+    (hs : ∀ i, 0 ≤ share i) (ht : ∑ i, share i ≤ 1)
+    (hx : ∀ i, 0 ≤ stock i) (hj : ∀ i, J i ∈ Set.Icc (-stock i) (A * share i)) :
+    (∑ i, max (J i) 0) ≤ A ∧ 0 ≤ A - ∑ i, J i ∧
+    (∀ i, 0 ≤ stock i + J i) ∧
+    (A - ∑ i, J i) + (∑ i, (stock i + J i)) = A + ∑ i, stock i := by
+  have hp : ∀ i, max (J i) 0 ∈ Set.Icc 0 (BedGrant.NSForgeExport.value A (share i)) :=
+    fun i => ⟨le_max_right _ _, max_le (hj i).2 (mul_nonneg ha (hs i))⟩
+  have hr : ∀ i, max (-J i) 0 ∈ Set.Icc 0 (stock i) :=
+    fun i => ⟨le_max_right _ _, max_le (neg_le.mp (hj i).1) (hx i)⟩
+  have h := BedGrant.bank_balance ha le_rfl hs ht hp hr
+  have he : ∀ i, J i = max (J i) 0 - max (-J i) 0 := by
+    intro i
+    rcases le_total (J i) 0 with hi|hi
+    · rw [max_eq_right hi, max_eq_left (neg_nonneg.mpr hi)]; ring
+    · rw [max_eq_left hi, max_eq_right (neg_nonpos.mpr hi)]; ring
+  have ht' : (∑ i, J i) = (∑ i, max (J i) 0) - ∑ i, max (-J i) 0 := by
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun i _ => he i
+  have he' : (fun i => stock i + J i) =
+      (fun i => stock i - max (-J i) 0 + max (J i) 0) := by
+    funext i
+    linarith only [he i]
+  have hb : A - ∑ i, J i = A - (∑ i, max (J i) 0) + ∑ i, max (-J i) 0 := by
+    rw [ht']; ring
+  refine ⟨(BedGrant.total_budget ha hs ht hp).1.2, hb.symm ▸ h.1, ?_, ?_⟩
+  · intro i
+    linarith only [h.2.1 i, he i]
+  · rw [hb, he']
+    exact h.2.2
+
+example {Q O B U C c J K : ℝ} (h : O + B + U = Q)
+    (hu : 0 ≤ U) (hb : C ≤ B) (hc : 0 ≤ c) (hj : J ≤ c * O) (hk : K ≤ c * C) :
+    let unused := B - C + U
+    let out := (c * O - J) + (c * C - K) + c * unused
+    0 ≤ unused ∧ 0 ≤ out ∧ out + J + K = c * Q := by
+  have hn := add_nonneg (sub_nonneg.mpr hb) hu
+  exact ⟨hn, add_nonneg (add_nonneg (sub_nonneg.mpr hj) (sub_nonneg.mpr hk))
+    (mul_nonneg hc hn), by rw [← h]; ring⟩
+
+example {Q : ℝ} {q : ℕ → ℝ} (hQ : Q = 0)
+    (h : ∀ i, q i ∈ Set.Icc 0 Q) : ∀ i, q i = 0 := by
+  intro i
+  exact le_antisymm ((h i).2.trans_eq hQ) (h i).1
+
+open PerfusedExchange.NSForgeExport in
+example {q c v k t : ℝ} (h : admissible (c * q) v k q t) :
+    value (c * q) v k q t ∈ Set.Icc (-t) (c * q) ∧
+    (q = 0 → value (c * q) v k q t = 0) ∧
+    (k = 0 → value (c * q) v k q t = 0) ∧
+    (0 < q → 0 < k → (value (c * q) v k q t = 0 ↔ c * v = t)) := by
+  have hz := PerfusedExchange.no_flow h
+  refine ⟨(PerfusedExchange.donor_bounds h).2.1,
+    fun hq => hz.2 hq (by rw [hq, mul_zero]), fun hk => hz.1.mpr (.inl hk), ?_⟩
+  intro hq hk
+  rw [hz.1, or_iff_right hk.ne', mul_comm c q, mul_assoc, mul_right_inj' hq.ne']
+
+example : (80 : ℝ) + 15 + 5 = 100 ∧ (15 : ℝ) - 10 + 5 = 10 ∧
+    (80/5 - 16 : ℝ) + (10/5 - (-1)) + 10/5 = 5 ∧
+    (80/10 - (-2) : ℝ) + (10/10 - 1) + 10/10 = 11 ∧
+    (17 : ℝ) - 1 ≤ 100/5 ∧ (17 : ℝ) > 80/5 ∧
+    (2 : ℝ) - 2 = 0 ∧ (2 : ℝ) > 10/10 := by norm_num
+
+example {Q q D f : ℝ} (hq : 0 < Q) (hd : 0 < D) :
+    (D * f ≤ D * (q / Q) ↔ f * Q ≤ q) ∧
+    (D * f = 0 ↔ f = 0) := by
+  rw [mul_le_mul_iff_right₀ hd, le_div_iff₀ hq, mul_eq_zero, or_iff_right hd.ne']
+  exact ⟨Iff.rfl, Iff.rfl⟩
+
+open PerfusedExchange.NSForgeExport in
+example {A B Kb Kc G : ℝ} (ha : 0 ≤ A) (hb : 0 ≤ B)
+    (hp : 0 < Kb) (ht : 0 < Kc) (hg : 0 ≤ G) :
+    let δ := (A * Kc - B * Kb) / (Kb + Kc) * (G / (G + Kb * Kc / (Kb + Kc)))
+    δ ∈ Set.Icc (-B) A ∧ (δ = 0 ↔ G = 0 ∨ A / Kb = B / Kc) := by
+  have h : admissible A Kc 1 Kb B :=
+    ⟨ha, hb, hp.le, ht, zero_le_one, le_rfl, by positivity⟩
+  have hδ := (PerfusedExchange.donor_bounds h).2.1
+  simp only [value, one_mul, mul_comm Kb B, add_comm Kc Kb, Set.mem_Icc] at hδ
+  have hd : 0 < G + Kb * Kc / (Kb + Kc) := by positivity
+  have hr : G / (G + Kb * Kc / (Kb + Kc)) ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨div_nonneg hg hd.le, (div_le_one hd).mpr (le_add_of_nonneg_right (by positivity))⟩
+  constructor
+  · exact ⟨le_trans (by simpa only [mul_one] using
+        mul_le_mul_of_nonpos_left hr.2 (neg_nonpos.mpr hb))
+        (mul_le_mul_of_nonneg_right hδ.1 hr.1),
+      (mul_le_mul_of_nonneg_right hδ.2 hr.1).trans (mul_le_of_le_one_right ha hr.2)⟩
+  · simp only [mul_eq_zero, div_eq_zero_iff, hd.ne', (add_pos hp ht).ne',
+      or_false, sub_eq_zero, div_eq_div_iff hp.ne' ht.ne']
+    exact or_comm
+
+example : (100 : ℝ) * (1/8) < 20 ∧ (20 : ℝ) ≤ 100 * (2/8) ∧
+    (80 : ℝ) + 2 * 10 + 10 > 100 ∧ (80 : ℝ)/8 + 10/8 + 10/8 = 25/2 ∧
+    (80/5 - (-2) : ℝ) + (10/5 - 2) + 10/5 = 20 ∧
+    (3 : ℝ) + 1 - 2 ≥ 0 ∧ (1 : ℝ) - 2 < 0 := by norm_num
+```
+
+**適用邊界**　以分區互斥、同窗血量、同物種標準乾氣量及非負初值為前提。指定床身分及各物種使用床的聯集由外部提供。此處未驗解剖來源、實際膜參數、壓力與腔形演化、浮點捨入或跨步實作。
