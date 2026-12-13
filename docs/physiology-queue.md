@@ -4617,3 +4617,10 @@ example {x z a b c d y₀ y₁ y₂ y₃ y₄ N : ℝ} (hx : 0 ≤ x) (hz : 0 < 
 ```
 
 **適用邊界**　氧壓由外界持定，總氧量按固定體積及容量換算，沒有封閉外界氧庫的收支假設。五態只代表有效位點的四聚體當量，不識別實際單鏈排列、反應速率、混合材料比例、病人親和力或浮點誤差。以總位點替代仍有功能的位點會改變實量尺度。
+
+## 第一百批預作清單
+
+固定一個紅血球相的氫濃度 H 與溶解 CO₂ 濃度 D。兩個條件態分別為去氧態與氧合態。每態端胺的游離、質子化及氨基甲酸鹽分率 z、a、c 之和為 1，另有一個獨立質子位點占比 u。三式為 Ka·a=H·z、Kc·D·z=H·c、Kb·u=H·(1−u)。給定混合權重 W，觀察值為 (1−W)·去氧態值 + W·氧合態值。W 是端基混合權重，未假定等於血液氧飽和度。
+
+- NSForge infer 預檢摘要 `7f9ff9208a4413ab62408fb58c27e0f0fdb13fc8707feb394e33a014008f9e74`。合成例 H=40 nmol/L，D=1 mmol/L，W=1/2。兩態各 z=u=1/2、a,c≥1/8，混合後 a=c=1/4，無法識別哪一態 c 較大。兩態固定 Ka=80、Kc=20、Kb=40（Ka、Kb 用 nmol/L，Kc 用 nmol/mmol）時各 a=c=1/4。將 c 改為 3/8、1/8，兩個 a 對調，混合碳與質子電荷貢獻均不變。查同權重再量的限制、獨立純態讀值及不同權重下能否重建。變動權重時須保持純態條件，不能把不同溫度或 pH 當成同一組未知數。
+- 查重版 `574684b97053daa02ff1b679871ed2621ccca21b` 的 lean/FluidKinetics.lean 已有 ThermalCarbamate.site_constants、退化情形、counterexample 的等權交換性與 HemeWeight.mix_bounds、identify_weights、singular_ambiguity。兩權重取 (1−W,W) 可直接沿用線性辨識定理。NSForge 已有 thermal-carbamate、heme-weight。只補混合識別、反例、電荷與碳分項，分辨兩相每公升水與每公升全血。限條件平衡，未從此推出有限水合、交換速率、人體常數或全血酸鹼診斷。
