@@ -4295,3 +4295,104 @@ example :
 
 - NSForge infer 預檢摘要 `1a49d425dbc99a56a1be64f3dd44e1fe0583c0b6ba0e3063cb5819ab5a6b38bf`。T=3.89185435188，Q=6.56373305564，四態非負，h=100，第二式是否成立仍未定。取 K=(12200000,219,0.00166)。從 (0.00001,1.22,2.6718,0.00004435188) 加上 0.00001·(1,−1,−1,1)，核對同 T、Q 但三式各異的兩個內點。再核補測兩端時的支持、反駁與不相容。
 - 查重版 `97d95dc0fcb735204c085d20d1bfca6143f9ab66` 的 lean/FluidKinetics.lean 中 PhosphateCharge.speciation 已有四態總量、三階質量作用與電荷，unique_value 針對差額。沿用既有常數及正值條件，補任意實讀量同總磷同電荷的自由度、兩端補測及逐式回推的唯一性。僅在同一體積、固定 h 與固定表觀常數下推理，不涵蓋病人酸鹼判讀、活度或錯合反應。
+
+### 第九十八批處置與重播
+
+**總磷 T 和電荷大小 Q 都吻合，三個解離式仍可能全部不符。** [NSForge 線性輸入](https://github.com/u9401066/nsforge-mcp/blob/bee8c189aad10eaceb49951e3e9e0e97694efe18/examples/infer/phosphate.json)與上列摘要相同。`nsforge infer` 對 219x₁=100x₂ 回傳 `underdetermined`。其中支持見證 x₁=x₂=0 顯示中間一式可以成立，兩端卻均不符。以下用嚴格正的讀值檢查三式，並對照[同版分數測例](https://github.com/u9401066/nsforge-mcp/blob/bee8c189aad10eaceb49951e3e9e0e97694efe18/tests/test_phosphate_inference.py)。
+
+- **補測哪些量？** 第一至三例把同 T、Q 的兩組讀值相減，四態差必恰為 (u,−2u+v,u−2v,v)。在正內點可沿兩個方向小幅改變分配。若任兩種不同物種的讀值均相同，六種配對都迫使四態完全相同。因此，給定相容的 T、Q 與兩端 x₀、x₃，即可算出 x₁=2T−Q−2x₀+x₃、x₂=Q−T+x₀−2x₃。必須另外確認非負。此結論只談識別，不假定平衡。
+- **合成反例。** 第四、五例取清單的第一組四態為原點。當 u、v 均屬 (−0.00001,0.00001] 時，四態均正且 T、Q 固定。下表列 rᵢ=Kᵢxᵢ₋₁−h xᵢ，單位為 (nmol/L)(mmol/L)，數值同 (µmol/L)²。只補原點的 x₀ 或 x₃ 時，仍可分別令 v 或 u 增加 0.00001，使第二式失敗。取 (u,v)=(0.00000419,0.00000538) 則 r₂ 仍為零，另兩式失敗。
+
+| u、v（mmol/L） | r₁ | r₂ | r₃ | 同時補測該列兩端後的判斷 |
+|---|---:|---:|---:|---|
+| 0、0 | 0 | 0 | 0 | 逐式支持 |
+| 0.00001、0.00001 | 122.001 | −0.00119 | −0.0010000166 | 逐式反駁，再強制三式皆成立即不相容 |
+
+- **反過來給定平衡條件。** 第六例用 [PhosphateCharge.speciation](https://github.com/u9401066/nsforge-lean4-bridge/blob/97d95dc0fcb735204c085d20d1bfca6143f9ab66/lean/FluidKinetics.lean#L2706-L2732) 取得存在性及正向解。對任何總量等於 T 且三式成立的讀值，消元得 D x₀=h³T，D=h³+K₁h²+K₁K₂h+K₁K₂K₃>0。再以正 h 逐式消去，四態均與原解相同。這個方向無須測 Q。由 [unique_value](https://github.com/u9401066/nsforge-lean4-bridge/blob/97d95dc0fcb735204c085d20d1bfca6143f9ab66/lean/FluidKinetics.lean#L2684-L2702) 得同 h 下參照總量 B 的差額 ΔQ=Q−zB。數學順序 (a,b,c)=(K₁,K₂,K₃)，既有匯出呼叫尾端依序為 a,c,b。
+- **空庫。** 第七例即使不假設平衡，T=0 加上非負已足以令四態與 Q 全為零。此時不可用 Q/T 回算 z。若又有正 B，依既有 `charge_bounds`，ΔQ<0。
+
+已核對臨床索引、清冊、外部候選與 Mathlib。既有 `hydrogen_antitone` 限於固定常數的平衡平均電荷，無法直接用於任意四態的反應殘差。將以下七例存成 `/tmp/phosphate.lean`，於上述固定版 Bridge 執行 `{ sed -n '1p;719,736p;773p;2663,2732p;2779p' lean/FluidKinetics.lean; cat /tmp/phosphate.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。
+
+```lean
+example (x₀ x₁ x₂ x₃ T Q : ℝ) :
+    x₀ + x₁ + x₂ + x₃ = T ∧ x₁ + 2*x₂ + 3*x₃ = Q ↔
+    x₁ = 2*T - Q - 2*x₀ + x₃ ∧ x₂ = Q - T + x₀ - 2*x₃ := by
+  constructor <;> rintro ⟨_, _⟩ <;> constructor <;> linarith
+
+example (u s t v : ℝ) (ht : u+s+t+v = 0) (hq : s+2*t+3*v = 0) :
+    s = -2*u+v ∧ t = u-2*v ∧
+    ((u = 0 ∧ s = 0) ∨ (u = 0 ∧ t = 0) ∨ (u = 0 ∧ v = 0) ∨
+     (s = 0 ∧ t = 0) ∨ (s = 0 ∧ v = 0) ∨ (t = 0 ∧ v = 0) →
+      u = 0 ∧ s = 0 ∧ t = 0 ∧ v = 0) := by
+  refine ⟨by linarith, by linarith, ?_⟩
+  rintro (⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩) <;>
+    exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+
+example (a b c h u v : ℝ) :
+    let s := -2*u + v
+    let t := u - 2*v
+    u+s+t+v = 0 ∧ s+2*t+3*v = 0 ∧
+    a*u-h*s = (a+2*h)*u-h*v ∧
+    b*s-h*t = -(2*b+h)*u+(b+2*h)*v ∧
+    c*t-h*v = c*u-(2*c+h)*v := by
+  dsimp only
+  exact ⟨by ring, by ring, by ring, by ring, by ring⟩
+
+example {u v : ℝ} (hu : u ∈ Set.Ioc (-0.00001) 0.00001)
+    (hv : v ∈ Set.Ioc (-0.00001) 0.00001) :
+    let x₀ := 0.00001 + u
+    let x₁ := 1.22 - 2*u + v
+    let x₂ := 2.6718 + u - 2*v
+    let x₃ := 0.00004435188 + v
+    0 < x₀ ∧ 0 < x₁ ∧ 0 < x₂ ∧ 0 < x₃ ∧
+    x₀ + x₁ + x₂ + x₃ = 3.89185435188 ∧ x₁ + 2*x₂ + 3*x₃ = 6.56373305564 ∧
+    12200000*x₀ - 100*x₁ = 12200200*u - 100*v ∧
+    219*x₁ - 100*x₂ = -538*u + 419*v ∧
+    0.00166*x₂ - 100*x₃ = 0.00166*u - 100.00332*v := by
+  obtain ⟨_, _⟩ := hu
+  obtain ⟨_, _⟩ := hv
+  dsimp only
+  repeat' apply And.intro
+  all_goals (norm_num; linarith)
+
+example :
+    let r := fun u v : ℝ =>
+      (12200200*u - 100*v, -538*u + 419*v, 0.00166*u - 100.00332*v)
+    r 0 0 = (0, 0, 0) ∧
+    r 0.00001 0.00001 = (122.001, -0.00119, -0.0010000166) ∧
+    (r 0 0.00001).2.1 > 0 ∧ (r 0.00001 0).2.1 < 0 ∧
+    (r 0.00000419 0.00000538).2.1 = 0 ∧ (r 0.00000419 0.00000538).1 ≠ 0 ∧
+    (r 0.00000419 0.00000538).2.2 ≠ 0 := by
+  norm_num
+
+open PhosphateCharge in
+example {h a b c T B x₀ x₁ x₂ x₃ : ℝ} (hh : 0 < h) (ha : 0 < a) (hb : 0 < b)
+    (hc : 0 < c) (ht : 0 ≤ T) (hr : 0 ≤ B)
+    (hs : x₀+x₁+x₂+x₃ = T) (h₁ : h*x₁ = a*x₀) (h₂ : h*x₂ = b*x₁) (h₃ : h*x₃ = c*x₂) :
+    let k := T / den h a b c
+    x₀ = k*h^3 ∧ x₁ = k*(a*h^2) ∧ x₂ = k*(a*b*h) ∧ x₃ = k*(a*b*c) ∧
+    x₁+2*x₂+3*x₃ = z h a b c*T ∧
+    NSForgeExport.value B T h a c b = x₁+2*x₂+3*x₃ - z h a b c*B := by
+  intro k
+  obtain ⟨_, _, _, _, ps, p₁, p₂, p₃, pq⟩ := speciation hh ha hb hc ht
+  have hd : 0 < den h a b c := by unfold den; positivity
+  have elim {w x y t : ℝ} (s : w+x+y+t = T) (i : h*x = a*w)
+      (j : h*y = b*x) (l : h*t = c*y) : den h a b c*w = h^3*T := by
+    unfold den
+    linear_combination h^3*s - (h^2+b*h+b*c)*i - (h^2+c*h)*j - h^2*l
+  have e₀ : x₀ = k*h^3 :=
+    mul_left_cancel₀ hd.ne' ((elim hs h₁ h₂ h₃).trans (elim ps p₁ p₂ p₃).symm)
+  have e₁ : x₁ = k*(a*h^2) := mul_left_cancel₀ hh.ne' (by rw [h₁, e₀]; exact p₁.symm)
+  have e₂ : x₂ = k*(a*b*h) := mul_left_cancel₀ hh.ne' (by rw [h₂, e₁]; exact p₂.symm)
+  have e₃ : x₃ = k*(a*b*c) := mul_left_cancel₀ hh.ne' (by rw [h₃, e₂]; exact p₃.symm)
+  have eq : x₁+2*x₂+3*x₃ = z h a b c*T := by rw [e₁, e₂, e₃]; exact pq
+  refine ⟨e₀, e₁, e₂, e₃, eq, ?_⟩
+  rw [(unique_value hh ha hb hc ht hr).2.2.2, eq, mul_sub]
+
+example {x₀ x₁ x₂ x₃ : ℝ} (h₀ : 0 ≤ x₀) (h₁ : 0 ≤ x₁)
+    (h₂ : 0 ≤ x₂) (h₃ : 0 ≤ x₃) (hs : x₀+x₁+x₂+x₃ = 0) :
+    x₀ = 0 ∧ x₁ = 0 ∧ x₂ = 0 ∧ x₃ = 0 ∧ x₁+2*x₂+3*x₃ = 0 :=
+  ⟨by linarith, by linarith, by linarith, by linarith, by linarith⟩
+```
+
+**適用邊界**　限相同體積基準、固定正 h 與三個正表觀解離常數。用同一平衡模型算出的 Q、ΔQ 不能當作兩筆獨立補測。以上為精確實數關係，未驗證浮點容差、反應速率、活度校正、金屬錯合或臨床酸鹼判讀。
