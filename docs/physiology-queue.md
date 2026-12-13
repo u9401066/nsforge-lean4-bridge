@@ -3950,3 +3950,83 @@ end
 - NSForge design 預檢 `bb0d216be4713a1f65036f552e7417f64d332c1c79d4c645ed634c15bd73d5ed`。已知兩個 λ、f 仍有兩維自由度。只須知道壓力比就能重建 R，若兩筆 P 都已知也可以。同壓須有依據。固定其他數值而將 Pₐ 減半，R 加倍。重算 f 比不能補上分壓。
 - 查重 `c19ba9d3625dff39996aa268662416dd90dec0c3` 的 VolatileAnesthetic.lean。PressureIndex.common_units 核對的是相加指標，lower_mac_more_potent 比較同一給定濃度的比值。保留單位消去與正分母的通用規則，不能把血氣分配直接換成油氣分配。檢查 R 的共同換算不變性、對調取倒數、精確反比與方向相符的區別及分率排序可以被壓力顛倒的反例。
 - 合成 A、B、C 的油氣係數為 50、100、200，分率 0.04、0.02、0.0125，參照壓皆 760。分壓遞減但乘積依次為 1520、1520、1900 mmHg。若 A 改用 400 而 B 用 1000，兩者分壓改為 16、20 mmHg，分率大小仍然相反。沒有以此估計相關強度或臨床容許。
+
+### 第九十五批處置與重播
+
+**分壓隨油氣分配係數遞減，仍可能偏離精確反比。** 在清單的匹配前提下，以 A、B 記兩筆正油氣分配係數，f、g 為 MAC 分率，P、Q 為各自的正參照壓。令 p=fP、q=gQ、R=Bq/(Ap)。R 無量綱。所有壓力計算須採同一單位，分率 0.04 對應 4%。
+
+[選測設計](https://github.com/u9401066/nsforge-mcp/blob/3e301c010e62f091d628968589c6886445a9d3f9/examples/design/oil.json)以同版 `nsforge design` 得秩 6、未觀測維數 2。已知 A、B、f、g 後，獨立知道 Q/P 即可識別 R。若無此比值，列出的候選中須取兩筆參照壓。[精確分數對照](https://github.com/u9401066/nsforge-mcp/blob/3e301c010e62f091d628968589c6886445a9d3f9/tests/test_oil_design.py)另核單筆壓力與倒置分率比仍不足。
+
+- **壓力比與單位。** 第一例給出 R=(B/A)(g/f)(Q/P)。對調兩筆得 1/R。P 減半而 Q 固定時，R 加倍。以 [PressureIndex.common_units](https://github.com/u9401066/nsforge-lean4-bridge/blob/c19ba9d3625dff39996aa268662416dd90dec0c3/lean/VolatileAnesthetic.lean#L147-L159) 的第一項取 (Bg)Q/((Af)P)，第二項分子置零，兩壓同乘正 k 時比值不變。第二例固定係數與分率，兩次 R 相同當且僅當壓力比相同。這也說明絕對壓力仍可有共同倍數的不確定性。
+- **排序與效力指標。** 第三例核對 q<p 當且僅當 Q/P<f/g，等壓時才可直接按分率比較。第四例給出 R=1 當且僅當 q/p=A/B，而 q<p 只要求 R<B/A。取 B>A 時，精確反比推出 q<p。此時 [lower_mac_more_potent](https://github.com/u9401066/nsforge-lean4-bridge/blob/c19ba9d3625dff39996aa268662416dd90dec0c3/lean/VolatileAnesthetic.lean#L127-L132) 對共同正比較壓 c 給出 c/q>c/p。此處只用正實數比值。B=A 時，R=1 僅表示分壓相等。
+- **三筆及反例。** 第五例對三筆正乘積 x、y、z 核對相鄰比相乘為 z/x。第六例在共同參照壓 760 mmHg 下得到依序下降的分壓，油氣係數乘分壓依序為 1520、1520、1900 mmHg，兩個相鄰比為 1 與 5/4。第七例沿用前兩個分率 0.04、0.02，改用 400、1000 mmHg，分壓變成 16、20 mmHg，排序反轉。R=5/2，對調後為 2/5。若同換成 cmHg 仍為 5/2，若只把第二筆換算而直接相除，則誤得 1/4。
+
+查過臨床索引、清冊、上游候選與 Mathlib。`VolatileParams.lambda` 與吸收相關定理使用血氣分配係數，不能據此推出油氣關係。以下七例存成 `/tmp/oil.lean`，在上述固定版 Bridge 執行 `{ sed -n '1p;44p;90,93p;127,132p;147,159p' lean/VolatileAnesthetic.lean; cat /tmp/oil.lean; } | lake env lean -DautoImplicit=false --stdin`。Lean 4.36.0 局部核對通過，原宣告 `lower_mac_more_potent` 有一項未直接引用 `hMAC₂` 的提示。
+
+```lean
+
+example (A B f g P Q k : ℝ) (ha : 0 < A) (hb : 0 < B)
+    (hf : 0 < f) (hg : 0 < g) (hp : 0 < P) (hq : 0 < Q) (hk : 0 < k) :
+    let R := B*(g*Q)/(A*(f*P))
+    0 < R ∧ R = (B/A)*(g/f)*(Q/P) ∧ A*(f*P)/(B*(g*Q)) = R⁻¹ ∧
+    B*(g*(k*Q))/(A*(f*(k*P))) = R ∧ B*(g*Q)/(A*(f*(P/2))) = 2*R := by
+  intro R
+  have hu := PressureIndex.common_units (B*g) 0 Q (A*f) 1 P P hk
+  unfold R
+  refine ⟨by positivity, ?_, (inv_div _ _).symm, ?_, ?_⟩
+  · ring
+  · simpa only [macFraction, zero_mul, zero_div, add_zero, mul_assoc] using hu
+  · ring
+
+example (A B f g P Q P' Q' : ℝ) (ha : 0 < A) (hb : 0 < B)
+    (hf : 0 < f) (hg : 0 < g) (_hp : 0 < P) (_hp' : 0 < P') :
+    B*(g*Q)/(A*(f*P)) = B*(g*Q')/(A*(f*P')) ↔ Q/P = Q'/P' := by
+  have hm : B/A*(g/f) ≠ 0 := by positivity
+  rw [show B*(g*Q)/(A*(f*P)) = B/A*(g/f)*(Q/P) by ring,
+      show B*(g*Q')/(A*(f*P')) = B/A*(g/f)*(Q'/P') by ring]
+  exact mul_right_inj' hm
+
+example (f g P Q : ℝ) (hp : 0 < P) (hg : 0 < g) :
+    (g*Q < f*P ↔ Q/P < f/g) ∧ (g*P < f*P ↔ g < f) := by
+  rw [div_lt_div_iff₀ hp hg, mul_comm Q g]
+  exact ⟨Iff.rfl, mul_lt_mul_iff_left₀ hp⟩
+
+example (A B p q c : ℝ) (ha : 0 < A) (hb : 0 < B)
+    (hp : 0 < p) (hq : 0 < q) (hc : 0 < c) :
+    let R := B*q/(A*p)
+    (R = 1 ↔ q/p = A/B) ∧ (R < B/A ↔ q < p) ∧
+    (A < B → R = 1 → q < p ∧ c/q > c/p) := by
+  intro R
+  have hi : R = 1 ↔ q/p = A/B := by
+    unfold R
+    rw [div_eq_one_iff_eq (mul_pos ha hp).ne', div_eq_div_iff hp.ne' hb.ne', mul_comm q]
+  have hd : R < B/A ↔ q < p := by
+    unfold R
+    rw [div_lt_div_iff₀ (mul_pos ha hp) ha, show B*q*A = B*(A*q) by ring,
+        mul_lt_mul_iff_right₀ hb, mul_lt_mul_iff_right₀ ha]
+  refine ⟨hi, hd, ?_⟩
+  intro h he
+  have hqp := hd.mp (he.trans_lt ((one_lt_div ha).mpr h))
+  exact ⟨hqp, lower_mac_more_potent c q p hc hq hp hqp⟩
+
+example (x y z : ℝ) (hy : 0 < y) : y/x * (z/y) = z/x := by
+  rw [mul_comm, div_mul_div_cancel₀ hy.ne']
+
+example :
+    let p := (1/25:ℝ)*760
+    let q := (1/50:ℝ)*760
+    let r := (1/80:ℝ)*760
+    q < p ∧ r < q ∧ 50*p = 1520 ∧ 100*q = 1520 ∧ 200*r = 1900 ∧
+      100*q/(50*p) = 1 ∧ 200*r/(100*q) = 5/4 ∧ 100*q/(50*(p/2)) = 2 := by
+  norm_num
+
+example :
+    let f := (1/25:ℝ)
+    let g := (1/50:ℝ)
+    g < f ∧ f*400 = 16 ∧ g*1000 = 20 ∧ f*400 < g*1000 ∧
+      100*(g*1000)/(50*(f*400)) = 5/2 ∧ 50*(f*400)/(100*(g*1000)) = 2/5 ∧
+      100*(g*100)/(50*(f*40)) = 5/2 ∧ 100*(g*100)/(50*(f*400)) = 1/4 := by
+  norm_num
+```
+
+**適用邊界**　正值與匹配條件須由輸入來源確認。實數恆等式無法驗證油種、溫度、族群、刺激或端點可比性。這些合成值沒有提供相關強度、機轉、臨床閾值、用藥或混合氣體效應的證據。
