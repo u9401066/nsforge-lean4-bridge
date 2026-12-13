@@ -1,107 +1,83 @@
 {
-  "base": "31f34b61315abc0bb715b88bb5d1ca819e2087b0",
-  "source_sha256": "102fe918ba1f47962fc6466320315ad2c15c699fd483988fa21d49fade851b80",
+  "base": "07b17842283432ac6d9d6c1d38135a4a39b00ff1",
+  "source_sha256": "b678f55cd3090ccf42bc34df1792ffcedd6cead86b8f469ea785fc6c5f7eb545",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "SaturablePass",
-      "ThermalBias",
-      "window_area",
-      "BedGrant",
-      "FetalSaturation",
-      "dose_response_monotone",
-      "eq_div_iff",
-      "div_le_iff",
-      "div_le_div_of_nonneg_left",
-      "mul_sum",
-      "calibr",
-      "drift"
+      "RenalGlucose",
+      "RenalBalance",
+      "free_plus_bound",
+      "bound_complement",
+      "mass_balance_twoComp",
+      "calcium",
+      "citrate",
+      "charge",
+      "sub_nonneg",
+      "sub_le_sub",
+      "sub_add_cancel",
+      "mul_sub"
     ],
     "limit": 50
   },
-  "input_digest": "64a0e04be47d125ceda1064a1faeeacd35f662221fd934ed3ae084e9be5f1329",
+  "input_digest": "ada3ecc72e874e69f76bc9fd37384986772fbb7ace704f4876141dcacc7d4e64",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "cce18decaed6c7705c64d2eaa3350987b221ed2f5fe910678b6ded6ea8b4289c",
+      "coverage_sha256": "fa985fabd788f3e0437407961cea728baef71b05bdecbc4c248d490411ef56e2",
       "skipped": 0,
       "hits": [
-        "168 MixingReservoir.window_area",
-        "354 ThermalBias.relative_bias",
-        "368 ThermalBias.bias_bounds",
-        "376 ThermalBias.corrected_window",
-        "488 BedGrant.regional_cap",
-        "497 BedGrant.total_budget",
-        "514 BedGrant.bank_balance",
-        "1029 SaturablePass.removal_bounds",
-        "1043 SaturablePass.products",
-        "1359 FetalSaturation.mix_bounds",
-        "1376 FetalSaturation.strict_mono",
-        "90 ito_drift_deterministic",
-        "147 ito_drift_sigma_symmetric"
+        "45 free_plus_bound",
+        "83 bound_complement",
+        "311 RenalBalance.step",
+        "328 RenalBalance.endpoints",
+        "333 RenalBalance.filtration_ambiguous",
+        "443 RenalBalance.two_stage",
+        "464 RenalBalance.outage",
+        "583 RenalGlucose.donor_balance",
+        "599 RenalGlucose.threshold"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "822 dose_response_monotone"
+        "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
-      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
-      "skipped": 2,
-      "hits": [
-        "352 eq_div_iff",
-        "357 eq_div_iff_mul_eq",
-        "472 div_eq_div_iff",
-        "484 div_eq_div_iff_div_eq_div'"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
-      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
-      "skipped": 12,
-      "hits": [
-        "1149 div_le_iff₀",
-        "1286 div_le_div_of_nonneg_left",
-        "1448 div_le_iff₀'"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean": {
-      "coverage_sha256": "19156f9e80a8e96e95814e2c305bf3ee02bda3715ea923bfc259f45575248f7d",
+    ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean": {
+      "coverage_sha256": "72ed6571c95926da5a687c4c7a9113c29c4bd58a25e63fc8963cdbe1d74ad4eb",
       "skipped": 0,
       "hits": [
-        "62 mul_sum",
-        "65 sum_mul_sum",
-        "69 _root_.Fintype.sum_mul_sum",
-        "83 sum_range_succ_mul_sum_range_succ"
+        "345 mul_sub_left_distrib",
+        "350 mul_sub_right_distrib",
+        "363 mul_sub_one"
       ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 三單檔的文字檢索，Units/Basic 有兩個未解析標頭，Order/GroupWithZero/Basic 有十二個。上游劑量反應單調性無法提供光學二點校正。H4 與 K1 匯出及模型摘要相同。第十五批審查保存在 d3b0c967646f6d8c3526137bf4cc267208354c87。",
+  "limitations": "固定雙索引與 Mathlib Ring/Defs 單檔的文字檢索。上游兩室質量平衡沒有固定價態反應與配對的物種帳。只處理共同體積基準，不含鈉以外反離子。R5 重用 R1。第十六批審查保存於 24a34ef2f175a35beaf328cb8b8e904a97976a4e。",
   "decisions": {
-    "OpticalSpan.span_bounds": {
+    "CitratePair.unpaired_bounds": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1149 div_le_iff₀",
-      "comparison": "FetalSaturation.mix_bounds 處理已知權重的凸組合，光學式的權重則須由零點和跨度讀值還原。",
-      "gap": "核對跨度嚴格正，使用 div_le_iff₀ 將乾分率上界還原成觀測不超標準讀值，補原式與兩校正端點。"
+      "candidate": "docs/proofs.tsv#583 RenalGlucose.donor_balance",
+      "comparison": "R2 的濾出與回收量可改為總量和配對量，兩參數位置相反。ProteinBinding.free_plus_bound 僅以指定分率表示，且尚待驗。",
+      "gap": "證明輸出與 R2 互換參數後相同，直接引用原式、非負及上界，保留零總量與全配對。"
     },
-    "OpticalSpan.inverse_iff": {
+    "CitratePair.transfer": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#352 eq_div_iff",
-      "comparison": "上界未能保證分率反推觀測的一致性。線性反算另外需要正參考分率和正跨度。",
-      "gap": "利用雙向比例等價式證候選分率能還原觀測當且僅當等於匯出值。"
+      "candidate": "docs/proofs.tsv#583 RenalGlucose.donor_balance",
+      "comparison": "單一物種餘量界未限定複合物帶走同等量鈣及枸櫞酸。",
+      "gap": "沿用 unpaired_bounds 的未配對量和合計，分別限制兩路，核對移出後的兩個總量與未配對部分。"
     },
-    "BaselineDrift.sample_window": {
+    "CitrateCharge.pair_invariant": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean#62 mul_sum",
-      "comparison": "MixingReservoir.window_area 表示固定步長感測延遲端點校正，和線性基線偏移的有限矩不同。",
-      "gap": "使用 Finset.mul_sum 按樣本拆開漂移項，對非負時刻和寬度證時間矩非負並還原乾淨取樣面積。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean#345 mul_sub_left_distrib",
+      "comparison": "配對會使單獨計算的二價鈣與三價枸櫞酸項同時減少。以分配律拆出移除部分，另列一價陰離子複合物。",
+      "gap": "以既有差量界取得非負游離配體量，核對固定價態下成對前後的淨電荷及原式。"
     },
-    "BaselineDrift.inverse_bounds": {
+    "CitrateCharge.neutral_removal": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1286 div_le_div_of_nonneg_left",
-      "comparison": "ThermalBias 的窗外尾面積須非負。基線漂移率可正可負，扣除後的最小面積可能非正。",
-      "gap": "由時間矩非負證面積區間，限制下界嚴格正後用除法反序定理給定正分子的反比估計界。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean#345 mul_sub_left_distrib",
+      "comparison": "只核對鈣和配體餘額不足以保證鈉鹽移出為中性。需以兩路實際移出量共同決定鈉需求。",
+      "gap": "引用 transfer 核對剩餘供體，展開各價數乘差項，在鈉供給足夠時證電荷不變的鈉移出量充要條件。"
     }
   }
 }

@@ -1470,3 +1470,100 @@ theorem inverse_bounds {moment observed rate lower upper : ℝ}
   exact ⟨hc, div_le_div_of_nonneg_left hk.le hc hb.2, div_le_div_of_nonneg_left hk.le hl hb.1⟩
 
 end BaselineDrift
+
+/-! ## C5. Separate unpaired citrate and the 1:1 calcium complex.
+All terms in each identity have a common volume basis. -/
+namespace CitratePair
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := (((0 : ℝ) - x0) + x1)
+def admissible (x0 x1 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ x1)
+def satisfies (x0 x1 : ℝ) : Prop := (((value x0 x1) + x0) = x1)
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The unpaired pool is the existing bounded difference with arguments
+reversed. No division by total citrate is required for an empty pool. -/
+theorem unpaired_bounds {paired total : ℝ} (h : admissible paired total) :
+    value paired total = RenalGlucose.NSForgeExport.value total paired ∧
+    satisfies paired total ∧ value paired total ∈ Set.Icc 0 total ∧
+    (paired = total → value paired total = 0) := by
+  have eq : value paired total = RenalGlucose.NSForgeExport.value total paired := by
+    unfold value RenalGlucose.NSForgeExport.value
+    ring
+  obtain ⟨hs, hb, _⟩ := RenalGlucose.donor_balance
+    (show RenalGlucose.NSForgeExport.admissible total paired from h) le_rfl
+  unfold satisfies
+  rw [eq]
+  exact ⟨rfl, hs, hb, by intro he; simp [RenalGlucose.NSForgeExport.value, he]⟩
+
+/-- An actual transfer of p complexes debits p calcium and p citrate.
+Unpaired citrate can leave independently without using any paired stock. -/
+theorem transfer {paired total calcium u p : ℝ}
+    (h : admissible paired total) (hc : paired ≤ calcium)
+    (hu : u ∈ Set.Icc 0 (value paired total)) (hp : p ∈ Set.Icc 0 paired) :
+    let remaining := total - (u + p)
+    admissible (paired - p) remaining ∧ paired - p ≤ calcium - p ∧
+    value (paired - p) remaining = value paired total - u ∧
+    (calcium - p) - (paired - p) = calcium - paired ∧
+    remaining + u + p = total ∧ (calcium - p) + p = calcium := by
+  have eq := (unpaired_bounds h).2.1
+  unfold satisfies at eq
+  have hpair := sub_nonneg.mpr hp.2
+  have ht : paired - p ≤ total - (u + p) := by linarith only [hu.2, eq]
+  refine ⟨⟨hpair.trans ht, hpair, ht⟩, sub_le_sub_right hc p, ?_, ?_, ?_, sub_add_cancel _ _⟩
+  · unfold value
+    ring
+  · ring
+  · ring
+
+end CitratePair
+
+/-! ## C4. Fixed formal charges for calcium, magnesium and citrate.
+Other ions and the remaining charge of binding partners are separate. -/
+namespace CitrateCharge
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((((2 : ℝ) * x0) - ((3 : ℝ) * x1)) + ((2 : ℝ) * x2))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) + ((3 : ℝ) * x1)) = ((2 : ℝ) * (x0 + x2)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Removing one calcium and one citrate from the separate terms adds
+one complex of charge −1. The total charge contribution is unchanged. -/
+theorem pair_invariant {ca cit mg paired : ℝ} (h : admissible ca cit mg)
+    (hc : paired ≤ ca) (hp : paired ∈ Set.Icc 0 cit) :
+    let unpaired := CitratePair.NSForgeExport.value paired cit
+    satisfies ca cit mg ∧ admissible (ca - paired) unpaired mg ∧
+    value ca cit mg = value (ca - paired) unpaired mg - paired := by
+  obtain ⟨_, eq, hb, _⟩ := CitratePair.unpaired_bounds
+    (show CitratePair.NSForgeExport.admissible paired cit from ⟨h.2.2, hp⟩)
+  unfold CitratePair.NSForgeExport.satisfies at eq
+  refine ⟨by unfold satisfies value; ring, ⟨sub_nonneg.mpr hc, h.2.1, hb.1⟩, ?_⟩
+  unfold value
+  rw [mul_sub]
+  linarith only [eq]
+
+/-- Within the donor budgets, withdrawing unpaired citrate u and
+complexes p preserves the charge including sodium exactly for 3u+p
+sodium equivalents. The condition does not predict sodium availability. -/
+theorem neutral_removal {ca cit mg paired u p na : ℝ} (h : admissible ca cit mg)
+    (hc : paired ≤ ca) (hpair : paired ∈ Set.Icc 0 cit)
+    (hu : u ∈ Set.Icc 0 (CitratePair.NSForgeExport.value paired cit))
+    (hp : p ∈ Set.Icc 0 paired) (hna : 3 * u + p ≤ na) :
+    admissible (ca - p) (cit - (u + p)) mg ∧ 3 * u + p ∈ Set.Icc 0 na ∧
+    ∀ removed : ℝ, (na - removed) + value (ca - p) (cit - (u + p)) mg =
+      na + value ca cit mg ↔ removed = 3 * u + p := by
+  have hd := CitratePair.transfer
+    (show CitratePair.NSForgeExport.admissible paired cit from ⟨h.2.2, hpair⟩) hc hu hp
+  refine ⟨⟨hd.1.2.1.trans hd.2.1, h.2.1, hd.1.1⟩,
+    ⟨add_nonneg (mul_nonneg (by norm_num) hu.1) hp.1, hna⟩, ?_⟩
+  intro removed
+  unfold value
+  rw [mul_sub, mul_sub]
+  constructor <;> intro eq <;> linarith only [eq]
+
+end CitrateCharge

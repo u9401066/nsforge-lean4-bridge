@@ -55,6 +55,9 @@
 | H5 | 入口混合與浴槽熱交換 | 依序套用兩次 C2 的單步混合 | [各步溫度界](../lean/FluidKinetics.lean#L892)已驗，累積能量帳另驗 |
 | X1 | 固定游離鈣下的因子 X 活化 | 重用 M2 的單步移除 | [活化量界](../lean/FluidKinetics.lean#L1029)已驗，鈣消耗及抑制另驗 |
 | W3 | 傷口封閉與再開啟 | 重用 N1 的隱式兩態更新 | [比例範圍與零步長](../lean/Nociception.lean#L244)已驗，纖維蛋白量與失血另驗 |
+| C4 | 枸櫞酸與鈣鎂電荷 | 引用 C5 與 Mathlib 分配律 | [配對不變性及中性移出](../lean/FluidKinetics.lean#L1537)已驗，全液電中性另驗 |
+| C5 | 枸櫞酸鈣配對 | 映射 R2 的有界差量 | [未配對界及兩路轉移](../lean/FluidKinetics.lean#L1488)已驗，配對來源另驗 |
+| R5 | 枸櫞酸尿排泄 | 兩路分別套用 R1 | [排泄界和重吸收端點](../lean/FluidKinetics.lean#L311)已驗，共用鈉和水量另驗 |
 
 ## W1 的交付契約
 
@@ -515,7 +518,7 @@
 
 ### 第十六批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 25 個候選。混合界只接受已知配比。感測延遲的端點校正、窗外缺失面積、線性漂移分屬三項誤差，各自需要量測前提。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/24a34ef2f175a35beaf328cb8b8e904a97976a4e/reviews/FluidKinetics.json)比對 25 個候選。混合界只接受已知配比。感測延遲的端點校正、窗外缺失面積、線性漂移分屬三項誤差，各自需要量測前提。
 
 - I1。讀值 y 位於零點 z 和標準氣讀值 s 之間，z < s，標準氣乾分率 r 嚴格正且至多為一。`OpticalSpan.span_bounds` 給出 x = r(y−z)/(s−z) 在 [0,r]，兩個校正點分別回傳 0 和 r。`inverse_iff` 證明滿足 z + x(s−z)/r = y 的 x 唯一。未涵蓋外插、非線性、飽和或校準誤差。
 - H4。令額外蓄水 A 以 mg 計，驅動 d 為吸氣量除以正交換容積，負載為一。`SaturablePass.removal_bounds` 給出可釋量 R = Ad/(1+d) 位於 [0,A]，無吸氣或無額外蓄水時為零。若以實際需求決定份額 q ∈ [0,1]，`products` 可將 R 分為 qR 和 (1−q)R，加回 A−R 即為 A。未使用的釋量仍須記回存量。證明本身不推定需求、冷凝與熱量。
@@ -565,3 +568,23 @@ NSForge 已能解出下列三個子式。先查重，僅補現有定理未涵蓋
 | C4 `citrate-charge` | Ca、Mg、Cit 總量濃度非負，價態 +2、+2、−3。求額外電荷 2(Ca+Mg)−3Cit，以 mmol 基本電荷/L 計。證明一比一 CaCit⁻ 成對前後電荷相同，及中性鈉鹽移出時的收支 | 其餘離子、蛋白與基準電荷須另記，不含質子化、鎂結合、代謝及 pH 預測 |
 | C5 `citrate-pair` | 已知 CaCit 配對量介於零與總 Cit 之間。核對未配對量、上下界與合計。轉移同一份複合物須同時帶走等莫耳 Ca 與 Cit | 不推定游離鈣、結合常數、膜篩選係數或梯度來源 |
 | R5 `urinary-citrate` | 重用 RenalBalance.step、endpoints，對未配對 Cit 與 CaCit 各自套用非負濾過量及 [0,1] 重吸收比例 | 腎外清除獨立。只界定各成分排泄量，須另查共用鈉、水量及可用供體 |
+
+### 第十八批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/1cbdc18513790ea84cf11fbdac7f565bd5f7bd98/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要及 `formal.lean` 的 NSForgeExport。R5 和 R1 溶質項共用同一匯出與模型摘要，依輸入摘要辨別用途。C5 與 R2 的差量公式參數順序相反，保留兩者的原始匯出並驗證映射。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `citrate-charge.json` · CitrateCharge (calcium, citrate, magnesium) | `bd6dd06989eccb3ac20156fcd140c0d3e0b94eac9c808de25565f6ec94915444` | `1cdd17c24990bd8be8aed1d2572ed2d0dec3ad85fa1396c24e3a224afe816d82` |
+| `citrate-pair.json` · CitratePair (paired, total) | `5e0b9aee5cece99991cbcf3d47f125d50677f736f9ac88127284e2247f82259f` | `096ba2324a983412439a7fa9db37afc051c1fb37750e88ed4e7b2762aa8e5c0e` |
+| `urinary-citrate.json` · RenalBalance (filtered, fraction) | `8d540eaa6be93f07141796541b9a748f71769db0d9306eb10b6538c4ce76fc9d` | `7b2a127c000972d09af8d68d866ac5ff31548daee03e9cfed247400c28846650` |
+
+### 第十八批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 13 個候選。固定價態下先區分未配對的 Cit³⁻ 和複合物 CaCit⁻，再處理共同鈉需求。令 Ca、Mg、Cit 為各自的總濃度，P 為複合物濃度，0 ≤ P ≤ min(Ca,Cit)。本模型只計這些成分及指定的鈉量，未含其他配體、質子化或 pH 回算。
+
+- C5。`CitratePair.unpaired_bounds` 將總量與配對量分別對應到 `RenalGlucose.donor_balance` 的 filtered、recovered，得未配對濃度 U = Cit−P ∈ [0,Cit]，全配對時 U = 0。以同一體積為基準，若實際移出未配對 u ∈ [0,U] 和複合物 p ∈ [0,P]，`transfer` 得剩餘總枸櫞酸 Cit−u−p、配對 P−p、未配對 U−u。鈣總量扣 p，未與枸櫞酸配對的鈣量不變。這部分鈣仍可能與其他配體結合。
+- C4。`CitrateCharge.pair_invariant` 核對 2(Ca+Mg)−3Cit = 2(Ca−P+Mg)−3U−P，單位為 mmol 基本電荷/L。若鈉足夠，且只有鈉與上述兩種陰離子一同移出，`neutral_removal` 證明移出前後此局部電荷相同的充要條件為移出鈉 3u+p。全液的其餘離子、蛋白質與基準電荷仍須另外配平。
+- R5。對兩種成分分別以 mmol 計，每路濾過量 F 不超過其可用量，重吸收比例 r ∈ [0,1]。`RenalBalance.step` 和 `endpoints` 給出尿排 F(1−r) 及 r = 0、1 時全排和零排的端點。兩路須共用可用鈉與水量，若受限須先確定實際排出量，再用 C4、C5 核帳。腎外移除須獨立列計。
+
+C4、C5 匯出量使用 mmol/L。跨體積時先將各路濃度乘相應體積得到 mmol，以共同參照體積換算後才能套用濃度式。體積改變後的濃度應由剩餘量及新體積重算。這些實數命題沒有指定配對平衡、膜轉運或腎臟調節。

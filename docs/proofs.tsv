@@ -1463,6 +1463,10 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	1414	OpticalSpan.inverse_iff	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1435	BaselineDrift.sample_window	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1454	BaselineDrift.inverse_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1488	CitratePair.unpaired_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1503	CitratePair.transfer	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1537	CitrateCharge.pair_invariant	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1553	CitrateCharge.neutral_removal	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

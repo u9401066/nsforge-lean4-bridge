@@ -79,3 +79,6 @@ topic	question	theorems	boundary
 體溫 · Bath exchange	入口混合後再接觸浴槽，每一步都在當次兩個溫度之間嗎？	CapillaryHydration.mixed_step	溫度用 K，熱容比與導熱接觸量非負。兩次依序使用單步界，未驗整體能量守恆或回流。
 凝血 · Calcium activation	固定游離鈣時，單步轉成 Xa 的量會超過可用的因子 X 嗎？	SaturablePass.removal_bounds	可用量用 nmol，負載一，非負活化速率乘時間為驅動。未驗鈣消耗或抑制反應。
 凝血 · Wound seal	單步形成與再開啟同時發生時，封閉面積比例是否仍在零與一之間？	JunctionState.implicit_step	原比例在 [0,1]，速率和步長皆非負。只驗封閉比例，未驗纖維蛋白生成或實際失血。
+電解質 · Citrate charge	固定價態下，配對與排出枸櫞酸時如何維持局部電荷帳？	CitrateCharge.pair_invariant,CitrateCharge.neutral_removal	鈣鎂各為二價，枸櫞酸為三價陰離子。僅以鈉配平且鈉量足夠時，未配對 u、配對 p 的移出需同步移出 3u+p 的鈉。未驗全液電中性。
+電解質 · Citrate pair	同時移出未配對與鈣配對的枸櫞酸，如何不重複扣除鈣？	CitratePair.unpaired_bounds,CitratePair.transfer	每份複合物含等莫耳鈣和枸櫞酸，兩路分別受供體限制。以共同體積為基準，未驗結合常數。
+腎臟 · Urinary citrate	如何核對兩種枸櫞酸的尿中排出量？	RenalBalance.step,RenalBalance.endpoints	各成分的濾過量為非負且不大於可用量，重吸收比例在 [0,1]。需另外核對共同鈉、水與腎外清除。
