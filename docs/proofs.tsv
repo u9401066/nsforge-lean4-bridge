@@ -1352,6 +1352,12 @@ topic	module	line	name	status	axioms
 生理系統	CardiacOutput	140	cl_at_normal_co	checked	Classical.choice,Quot.sound,propext
 生理系統	CardiacOutput	149	FlowAllocation.split_residual	checked	Classical.choice,Quot.sound,propext
 生理系統	CardiacOutput	154	FlowAllocation.exact_split	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	174	SeptalShift.equilibrium	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	188	SeptalShift.direction	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	201	SeptalShift.bounded_pair	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	229	LowShear.multiplier	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	253	LowShear.antitone	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	264	LowShear.transition	checked	Classical.choice,Quot.sound,propext
 生理系統	Coagulation	57	more_heparin_higher_act	pending	""
 生理系統	Coagulation	67	no_heparin_baseline	pending	""
 生理系統	Coagulation	75	dilution_reduces_factor	pending	""

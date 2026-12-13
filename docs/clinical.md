@@ -52,6 +52,9 @@
 | 代謝 · Lactate recycling | 指定回收比例時產糖上限與碳當量為何？ | [`LactateRecycling.allocation`](../lean/FluidKinetics.lean#L628) · [`LactateRecycling.carbon_balance`](../lean/FluidKinetics.lean#L646) | 只分配已移除的乳酸，兩分子對一分子。未校準能量代價或其餘碳去向。 |
 | 肝臟 · Hepatic inlet | 只觀測混合糖濃度能判別門脈入流占比嗎？ | [`HepaticInlet.mixing`](../lean/FluidKinetics.lean#L673) · [`HepaticInlet.split_ambiguity`](../lean/FluidKinetics.lean#L700) | 兩路共用基準，門脈血漿量正，門脈另加一次吸收量。已知總量仍無法識別比例。未驗採樣同步。 |
 | 肝臟 · Insulin first pass | 門脈胰島素經首渡後最多保留多少？ | [`RenalBalance.step`](../lean/FluidKinetics.lean#L311) · [`RenalBalance.endpoints`](../lean/FluidKinetics.lean#L328) | 只套用於首渡前內源分泌量，沿用 R1 實數比例界。靜脈注入及全身淨值不得再扣除。 |
+| 靜脈 · Caval distribution | 上下腔區的應力容積如何保持非負與總額？ | [`LungRecruitment.implicit_step`](../lean/Nociception.lean#L311) · [`LungRecruitment.no_overshoot`](../lean/Nociception.lean#L331) · [`RenalBalance.step`](../lean/FluidKinetics.lean#L311) · [`RenalBalance.endpoints`](../lean/FluidKinetics.lean#L328) | 份額在 [0,1]，時間常數正，以同一時刻的非負總量分配。零總量時無法反推份額。未驗實際回流。 |
+| 心室 · Septal coupling | 右減左充盈壓差如何影響平衡容積？ | [`SeptalShift.equilibrium`](../lean/CardiacOutput.lean#L174) · [`SeptalShift.direction`](../lean/CardiacOutput.lean#L188) · [`SeptalShift.bounded_pair`](../lean/CardiacOutput.lean#L201) | 正順應性與 [0,1] 增益。位移以兩側非負參考容積限幅一次。沒有血液跨室隔流動。 |
+| 流變 · Low shear | 剪切增加時指定黏度倍率如何銜接參考值？ | [`LowShear.multiplier`](../lean/CardiacOutput.lean#L229) · [`LowShear.antitone`](../lean/CardiacOutput.lean#L253) · [`LowShear.transition`](../lean/CardiacOutput.lean#L264) | 血比容在 [0,1]，增益非負，交界剪切率正。高剪切側取一。僅證明指定曲線，未驗紅血球聚集參數。 |
 
 ## 尚未採用的外部來源
 

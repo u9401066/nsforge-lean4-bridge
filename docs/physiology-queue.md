@@ -21,6 +21,9 @@
 | G1 | 乳酸轉回葡萄糖 | 重用 W2 份額與 R1 剩餘量 | [分配界及碳當量](../lean/FluidKinetics.lean#L618)已驗，另驗代謝路徑與能量成本 |
 | H1 | 肝臟雙路入流 | 體積加權與比例歧義 | [混合與異比例同濃度反例](../lean/FluidKinetics.lean#L663)已驗，另核對採血位置、體積與時鐘 |
 | H2 | 內源胰島素首渡 | 完整重用 R1，無新增定理 | [比例界及兩端點](../lean/FluidKinetics.lean#L299)已驗，注入量和全身淨值另行入帳 |
+| V2 | 腔靜脈區應力容積 | 重用 L1 的比例步進及 R1 的互補份額 | [區間與端點](../lean/Nociception.lean#L301)已驗，未驗靜水壓目標及實際回流 |
+| V3 | 室隔耦合位移 | 正順應性、雙邊限幅 | [壓差方向與參考容積收支](../lean/CardiacOutput.lean#L164)已驗，未驗心室力學 |
+| V4 | 低剪切黏度倍率 | 有序域比例界及最小值連續性 | [倍率上界、方向與交界](../lean/CardiacOutput.lean#L219)已驗，需另驗流變參數 |
 
 ## W1 的交付契約
 
@@ -201,4 +204,23 @@
 | V3 | 右減左充盈壓差乘增益及兩個舒張順應性的串聯等效量，得到有號的室隔位移量。查既有有號轉移與容量界限 | 兩順應性正，增益介於零與一。位移以可用的左右平衡容積截斷，右加左減後保持非負且和不變。沒有血液跨越室隔 |
 | V4 | 在零至交界剪切率內，黏度倍率為 1 加增益乘血比容乘未達交界值的相對差距。查分率上界與端點 | 交界值正，增益非負，血比容在零與一之間。驗倍率界限、交界連續及剪切增加時不增。沒有驗證低剪切定律或紅血球聚集參數 |
 
-NSForge 已能求解四個算式。複用命題時保留不同的觀測定義、單位與模型摘要。上游代數命題未證明循環求解器、閥門事件或個人病程。
+### 第七批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/495691e2350fd79a55b4f07f14451c749ef75688/examples/formal) 的各檔交給同版 `nsforge derive`，比對輸入摘要、模型摘要及 `formal.lean` 的 NSForgeExport 區塊。V2 比例更新的模型摘要與 L1 也相同。各自的輸入摘要和物理定義可辨別兩種用途。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `caval-share.json` · LungRecruitment (dt, prior, target, tau) | `0834c1dd291f64399af5c6ab5cf49667a474722494f62d86eb9ed414fe020142` | `92223a7de3e9aa1528a60675d028f1f573d23b7b79d023c0d2bd0b3aba365fed` |
+| `caval-volume.json` · RenalBalance (available, fraction) | `a407e70f61f224cca30bf597acda8beb554661c34bc642f1c8d5b394a23d56a5` | `0bd62900f563d23c6a5435b9b6714e18a88082eb0f99e5a1f3f73a5a4858cac8` |
+| `septal-shift.json` · SeptalShift (gain, gradient, left, right) | `93ac134bba54dd37e4c72ff07c6c6ecea0393146ec56130270d39e6432c7cb53` | `654d866660e89d6279d6d0e42ee8e8e2fdb891308052f0ca35e7fa27b8d09a03` |
+| `low-shear.json` · LowShear (gain, hematocrit, shear, threshold) | `48f293bf153d8bf77d84e774691eeeeafaa69c4836990397c376024020ea1949` | `35a94480ebbe7b87fd9f430358ab0bc3c4d0a877f7bc74d7617a15e722ee441b` |
+
+### 第七批判讀
+
+[查重審查](../reviews/CardiacOutput.json)比對 15 筆候選。V2 直接使用既有定理。V3、V4 新增的命題僅涵蓋給定的實數式。
+
+- V2。用 `LungRecruitment.implicit_step` 及 `no_overshoot` 更新下腔區份額 f。以同一步應力總容積 V（mL）代入 `RenalBalance.step` 的 available 和 filtered。下腔區為 f × V，上腔區為 (1 − f) × V。`endpoints` 涵蓋 f 取 0 或 1。當 V = 0，任何份額都對應兩區零容積，不能由容積反推 f。
+- V3。gradient 取右減左充盈壓差（mmHg），左右順應性均正（mL/mmHg）。由 `equilibrium` 及 `direction`，零增益或零壓差得到零位移，正增益時原始位移與壓差同號。`bounded_pair` 取右、左參考容積 rv、lv（mL），先以 min(lv, max(−rv, raw)) 限幅一次，再右加左減同一值。兩者非負且和不變。此步只調整平衡參考容積，沒有轉移血液。
+- V4。剪切率 s 與正交界值 t 都用每秒，血比容 H 以 [0,1] 比例輸入。`multiplier` 與 `antitone` 保證在 0 ≤ s ≤ t 時倍率介於 1 與 1 + gain × H 間，剪切增加時倍率不增。`transition` 以 min(s,t) 取值，在 t 連續且自 t 起等於 1，沒有證明交界處可微。
+
+以上不涉及循環求解器、離散閥門事件、紅血球聚集校準或個人病程。

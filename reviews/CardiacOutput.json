@@ -1,0 +1,109 @@
+{
+  "base": "08971a9bbd719d58b05fd329652ebd7824640f0e",
+  "source_sha256": "b36f99ca6d7ce2dab7cf14d4145369ca9c90d970f821647c48b276d4e1878499",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "query": {
+    "terms": [
+      "LungRecruitment",
+      "RenalBalance",
+      "transfer_direction",
+      "clamped_bound",
+      "capped_step",
+      "septal",
+      "shear",
+      "positiveGradient",
+      "radiusRatioReverse",
+      "min_le_right",
+      "div_mul_cancel₀",
+      "continuous_inf"
+    ],
+    "limit": 45
+  },
+  "input_digest": "a0325154451225f4335b2c94a545720541862b98e3530abf909b27d0f22b434c",
+  "sources": {
+    "docs/proofs.tsv": {
+      "coverage_sha256": "9624d52f96b8a2255e78122bc4caccdbba28755ef803b8ed6a99baa12735f910",
+      "skipped": 0,
+      "hits": [
+        "311 LungRecruitment.implicit_step",
+        "331 LungRecruitment.no_overshoot",
+        "149 MixingReservoir.capped_step",
+        "257 TissueWater.transfer_direction",
+        "311 RenalBalance.step",
+        "328 RenalBalance.endpoints",
+        "333 RenalBalance.filtration_ambiguous",
+        "443 RenalBalance.two_stage",
+        "464 RenalBalance.outage",
+        "122 clamped_bound"
+      ]
+    },
+    "docs/external-proofs.tsv": {
+      "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
+      "skipped": 0,
+      "hits": [
+        "150 radiusRatioReverse",
+        "8 positiveGradient"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
+      "hits": [
+        "339 div_mul_cancel₀"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Order/Defs/LinearOrder.lean": {
+      "coverage_sha256": "49419d55150ff1716179e240190b98b4b95621272cf78a3491b8a40ae228a84b",
+      "skipped": 0,
+      "hits": [
+        "165 min_le_right"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Topology/Order/Lattice.lean": {
+      "coverage_sha256": "e846a8476452b760fcda03e79da2b8f800a330622c5b2c33f8cdd108c8ded888",
+      "skipped": 0,
+      "hits": [
+        "74 continuous_inf"
+      ]
+    }
+  },
+  "limitations": "只檢索固定雙清冊及三個 Mathlib 單檔，Units/Basic 有兩個未解析標頭。上游正壓差與半徑比例僅為文字候選。V2 兩段匯出已與 L1 和 R1 比對一致，僅引用既有命題。沒有窮舉所有低剪切模型。",
+  "decisions": {
+    "SeptalShift.equilibrium": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#339 div_mul_cancel₀",
+      "comparison": "沿用非零分母乘除消去，兩側正順應性另允許用倒數和表示。",
+      "gap": "核對右減左的匯出原式、串聯等效順應性乘積和零位移條件。"
+    },
+    "SeptalShift.direction": {
+      "action": "adapt",
+      "candidate": "docs/proofs.tsv#257 TissueWater.transfer_direction",
+      "comparison": "舊模型的有號水量以兩側濃度差為驅動。新量為平衡容積位移，正向取決於充盈壓差，沒有跨腔血液交換。",
+      "gap": "用正增益與正順應性，證明右減左壓差的兩種符號分別對應原始位移的符號。"
+    },
+    "SeptalShift.bounded_pair": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#149 MixingReservoir.capped_step",
+      "comparison": "既有庫存封頂只限制單側流出。此處容許雙向位移，每一側有各自的可用參考容積。",
+      "gap": "重用最小與最大值的次序界限，驗證一次限幅後兩側非負、和不變、範圍內位移不變。"
+    },
+    "LowShear.multiplier": {
+      "action": "adapt",
+      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
+      "comparison": "舊式有非負基數與折減比例。黏度倍率另有基準一，折減比例由剪切和正交界值組成。",
+      "gap": "核對比例匯出式、含血比容的精細上界及只含增益的上界。"
+    },
+    "LowShear.antitone": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
+      "comparison": "單一比例界不直接比較兩個剪切率。須在相同增益、血比容和交界值下討論方向。",
+      "gap": "使用倍率的分率表示，證明低剪切區間的剪切增加時倍率不增。"
+    },
+    "LowShear.transition": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Order/Lattice.lean#74 continuous_inf",
+      "comparison": "以最小值連續性處理截於交界值的剪切輸入。數學連續性不提供流變定律的實證。",
+      "gap": "驗低端零剪切值、兩段銜接、交界點連續與高剪切側倍率為一。"
+    }
+  }
+}

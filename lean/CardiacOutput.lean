@@ -157,3 +157,129 @@ theorem exact_split {n : ℕ} (g : Fin n → ℝ) (flow : ℝ) (h : 0 < ∑ i, g
   rw [split_residual, mul_inv_cancel₀ h.ne', sub_self, zero_mul]
 
 end FlowAllocation
+
+/-! ## V3. A signed shift of equilibrium volumes, not a transfer of blood.
+The driving pressure is right minus left. Positive displacement adds to
+the right reference and subtracts from the left reference. -/
+namespace SeptalShift
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := ((((x0 * x1) * x2) * x3) / (x2 + x3))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x3 > (0 : ℝ)) ∧ (x2 > (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ (1 : ℝ)) ∧ ((x2 + x3) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (((value x0 x1 x2 x3) * (x3 + x2)) = (((x0 * x1) * x3) * x2))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem equilibrium {gain gradient left right : ℝ} (h : admissible gain gradient left right) :
+    satisfies gain gradient left right ∧
+    value gain gradient left right = gain * gradient / (1 / right + 1 / left) ∧
+    (value gain gradient left right = 0 ↔ gain = 0 ∨ gradient = 0) := by
+  obtain ⟨hr, hl, _, _, hn⟩ := h
+  refine ⟨?_, ?_, ?_⟩
+  · unfold satisfies value
+    rw [add_comm right left, div_mul_cancel₀ _ hn]
+    ring
+  · unfold value
+    field_simp <;> ring
+  · simp [value, div_eq_zero_iff, hn, mul_eq_zero, hl.ne', hr.ne']
+
+/-- With a positive gain the raw displacement follows the pressure gradient. -/
+theorem direction {gain gradient left right : ℝ} (h : admissible gain gradient left right)
+    (hg : 0 < gain) :
+    (0 < value gain gradient left right ↔ 0 < gradient) ∧
+    (value gain gradient left right < 0 ↔ gradient < 0) := by
+  have hr := h.1
+  have hl := h.2.1
+  have hp : 0 < 1 / right + 1 / left := by positivity
+  rw [(equilibrium h).2.1, lt_div_iff₀ hp, div_lt_iff₀ hp, zero_mul,
+    ← mul_zero gain, mul_lt_mul_iff_right₀ hg, mul_lt_mul_iff_right₀ hg]
+  simp
+
+/-- Clamp the single displacement once, before applying opposite signs.
+The nonnegative volumes bound its two directions independently. -/
+theorem bounded_pair (gain gradient left right : ℝ) {rv lv : ℝ}
+    (hr : 0 ≤ rv) (hl : 0 ≤ lv) :
+    let raw := value gain gradient left right
+    let shift := min lv (max (-rv) raw)
+    shift ∈ Set.Icc (-rv) lv ∧
+    0 ≤ rv + shift ∧ 0 ≤ lv - shift ∧ (rv + shift) + (lv - shift) = rv + lv ∧
+    (raw ∈ Set.Icc (-rv) lv → shift = raw) := by
+  let raw := value gain gradient left right
+  have hlo : -rv ≤ min lv (max (-rv) raw) := le_min (by linarith) (le_max_left _ _)
+  have hhi : min lv (max (-rv) raw) ≤ lv := min_le_left _ _
+  refine ⟨⟨hlo, hhi⟩, by linarith only [hlo], sub_nonneg.mpr hhi, by ring, ?_⟩
+  intro h
+  rw [max_eq_right h.1, min_eq_right h.2]
+
+end SeptalShift
+
+/-! ## V4. A low-shear multiplier matched to a constant unit reference.
+Shear and threshold are rates in reciprocal seconds. -/
+namespace LowShear
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((((((0 : ℝ) - x0) * x1) * x2) / x3) + (x0 * x1)) + (1 : ℝ))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x3 > (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ x3) ∧ (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ)) ∧ (x3 ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := ((x3 * ((value x0 x1 x2 x3) - (1 : ℝ))) = ((x0 * x1) * (x3 - x2)))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem multiplier {gain hematocrit shear threshold : ℝ}
+    (h : admissible gain hematocrit shear threshold) :
+    satisfies gain hematocrit shear threshold ∧
+    value gain hematocrit shear threshold =
+      1 + gain * hematocrit * (1 - shear / threshold) ∧
+    value gain hematocrit shear threshold ∈ Set.Icc 1 (1 + gain * hematocrit) ∧
+    value gain hematocrit shear threshold ≤ 1 + gain := by
+  obtain ⟨ht, hs, hb, hg, hh, hu, _⟩ := h
+  have eq : value gain hematocrit shear threshold =
+      1 + gain * hematocrit * (1 - shear / threshold) := by
+    unfold value
+    ring
+  have hm := mul_nonneg hg hh
+  have hlo := mul_nonneg hm (sub_nonneg.mpr ((div_le_one ht).mpr hb))
+  have hhi := mul_le_of_le_one_right hm (sub_le_self 1 (div_nonneg hs ht.le))
+  refine ⟨?_, eq, ?_, ?_⟩
+  · unfold satisfies
+    rw [eq]
+    field_simp <;> ring
+  · rw [eq]
+    exact ⟨le_add_of_nonneg_right hlo, add_le_add_right hhi 1⟩
+  · rw [eq]
+    exact add_le_add_right (hhi.trans (mul_le_of_le_one_right hg hu)) 1
+
+theorem antitone {gain hematocrit a b threshold : ℝ}
+    (ha : admissible gain hematocrit a threshold)
+    (hb : admissible gain hematocrit b threshold) (hle : a ≤ b) :
+    value gain hematocrit b threshold ≤ value gain hematocrit a threshold := by
+  rw [(multiplier ha).2.1, (multiplier hb).2.1]
+  have hm := mul_nonneg ha.2.2.2.1 ha.2.2.2.2.1
+  exact add_le_add_right (mul_le_mul_of_nonneg_left
+    (sub_le_sub_left (div_le_div_of_nonneg_right hle ha.1.le) _) hm) 1
+
+/-- Evaluate the low-shear branch at the threshold for every higher rate.
+Continuity concerns this multiplier only. No differentiability is asserted. -/
+theorem transition {gain hematocrit threshold : ℝ} (ht : 0 < threshold) :
+    let ratio := fun s : ℝ => value gain hematocrit (min s threshold) threshold
+    ContinuousAt ratio threshold ∧
+    (∀ s ≤ threshold, ratio s = value gain hematocrit s threshold) ∧
+    (∀ s ≥ threshold, ratio s = 1) ∧
+    ratio 0 = 1 + gain * hematocrit := by
+  have hc : Continuous (fun s : ℝ => min s threshold) := continuous_id.inf continuous_const
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have hp := (continuous_const (y := (0 - gain) * hematocrit)).mul hc
+    exact (((hp.div_const threshold).add continuous_const).add continuous_const).continuousAt
+  · intro s hs
+    simp only [min_eq_left hs]
+  · intro s hs
+    simp only [min_eq_right hs]
+    unfold value
+    rw [mul_div_cancel_right₀ _ ht.ne']
+    ring
+  · simp only [min_eq_left ht.le]
+    unfold value
+    ring
+
+end LowShear
