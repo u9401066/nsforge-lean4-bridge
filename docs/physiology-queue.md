@@ -319,3 +319,12 @@
 - A2。總壓、標準壓與水汽壓用同一單位，溫度為 K，體積為 mL。`roundtrip` 先換算成濕氣體積，再乘乾氣壓及標準溫度，除以標準壓與當下溫度的乘積即回到原乾量。零乾量對應零濕體積。只有乾量嚴格為正時才能把濕體積當分母。若各非負乾氣分量之和等於總乾量，`partial_pressures` 驗證各分壓非負，合計後加一次水汽壓即得總壓。未指定飽和水汽壓或凝結機制。
 - C2。prior 和 target 均為非負濃度（mmol/L），接觸量 e 為每秒速率乘秒數。以 1 和 e 作權重，`mixed_step` 直接用 `MixedLevel.source_bounds`，更新濃度介於兩者之間，零接觸時不變。`residual` 給出 target − current = (target − prior) / (1 + e)。固定前值及目標，e 趨近正無窮時更新濃度趨近目標。在聯立血氣迭代內重算目標時，這個極限無法保證整體收斂。
 - R3。以 `RenalBalance.step` 及 `endpoints` 處理當步濾過量與回收比例。以 mmol 計的淨排出量 x 介於零和濾過量之間。若模型指定成對排出 NaHCO₃，帳上須同時移除 x mmol 的 Na⁺ 及 x mmol 的 HCO₃⁻，兩者電荷增減相抵。碳量只移除 x mmol。若另以標準乾氣體積記碳，依同一標準的每 mmol 體積換算這筆 x，避免重複扣帳。配對離子、換算常數、供體可用量與非零尿液載體屬於下游檢查。可滴定酸、尿銨及細胞緩衝未在此建模。
+
+## 第十一批預作清單
+
+先核對具名定理的假設與匯出內容。NSForge 試推的兩種分區交換有相同的實數表示，只維護一份。保留兩份帶單位的輸入，避免把氣量當成藥量。
+
+| 代號與匯出 | 先查與沿用 | 需要驗證的差異 | 留給電路和資料的問題 |
+|---|---|---|---|
+| G2 `organ-gas`、P3 `regional-pass` → PerfusedExchange | `TissueWater.water_conserved`、`positive_volumes` 及 FlowLimitedDist 的萃取率 | Δ=c(BK−VT)/(K+cV)。B、T 為通過及組織物質量，K 為正組織等效容量，V 是非負過床量。0≤c≤1。對照 TissueWater 的鬆弛係數 c(K+V)/(K+cV)。允許空庫及逆向回流，驗證 −T≤Δ≤B、分區合計守恆及 V=B=0 時不交換 | G2 使用 mL STPD 與等效血量 mL，c=1。P3 使用 mg 及 L，c=PS/(PS+Q)。需實際分區過床量、獨立分配係數、非重疊血流與首過量測 |
+| M2 `saturable-pass` → SaturablePass | `MixingReservoir.output_bounds` 與 EnzymeKinetics 初速 | 可用量 A 非負、負荷 L 正、驅動 D 非負，三者均為 mg。重用排出界得到 M=AD/(L+D)。驗證已知產物與未歸屬部分以母藥當量合計為 M，零驅動無代謝 | L=Km(Kp·V+Q·dt)+fA，D=dt·Vmax·activity·f。凍結分母只近似單步，需獨立游離率、酵素參數、產物比例與步長收斂證據 |
