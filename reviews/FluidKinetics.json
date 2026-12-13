@@ -1,33 +1,42 @@
 {
-  "base": "c56ba1068583406a9286f3a10ee779d9ac9b84b3",
-  "source_sha256": "67171f8ab8f5ff4103f86d131b840576d09d712d5de07371b9836cc7687b92d7",
+  "base": "b17c398b677ca66ea9fdedee5c0c9aaa37a581ee",
+  "source_sha256": "7d514289a8fffb827aaf41b9ed0e0c2c18f40ee9b020a20441da52578351685d",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "relaxation_fraction",
       "HemeCompetition",
-      "PhaseTransfer",
-      "CO_binding",
-      "heme_contact",
-      "div_eq_iff",
+      "HemeContact",
+      "DivalentSites",
+      "residual_bound",
+      "secant",
+      "hasDerivAt_iff_tendsto_slope_zero",
+      "sq_sqrt",
+      "sqrt_sq",
+      "hasDerivAt_exp",
       "mass_balance_twoComp",
-      "div_pos_iff_of_pos_right"
+      "continuous_sqrt"
     ],
     "limit": 50
   },
-  "input_digest": "2a85391cc4bdc811c7bad37fc1035c608b07a3058df651b9eec4f287303387fe",
+  "input_digest": "6b986d23420445f35b1e49fe6b33eb2dee78cfdf670743f424faf74cb659768b",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "8fded5eccda0d40e880d7396b3a4ed44ba16600573405eebe6a0c74ca6a8544b",
+      "coverage_sha256": "2298971d8017367b32fc807bca5e2ed718e44f7e7cfebda63f15bd3653630d27",
       "skipped": 0,
       "hits": [
-        "205 TissueWater.relaxation_fraction",
-        "1129 PhaseTransfer.donor_bounds",
-        "1162 PhaseTransfer.scaled",
+        "3245 DivalentSites.sites",
+        "3314 DivalentSites.one_pool_secant",
+        "3349 DivalentSites.two_pool_secant",
+        "3375 DivalentSites.residual_bound",
+        "3396 DivalentSites.unique_solution",
         "3840 HemeCompetition.exchange_map",
         "3879 HemeCompetition.unique_solution",
         "3916 HemeCompetition.inverse",
-        "3942 HemeCompetition.specimen_balance"
+        "3942 HemeCompetition.specimen_balance",
+        "4743 HemeContact.effective_binding",
+        "4781 HemeContact.physical_balance",
+        "4831 HemeContact.direction",
+        "4847 HemeContact.counterexample"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -37,47 +46,85 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
-      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
-      "skipped": 2,
-      "hits": [
-        "350 div_eq_iff",
-        "355 div_eq_iff_mul_eq"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
-      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
+    ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean": {
+      "coverage_sha256": "f5bbe93ffa89a6822836845723ddeb5561528a5273d74e2118975ce487cf0597",
       "skipped": 0,
       "hits": [
-        "154 div_pos_iff_of_pos_right"
+        "48 sq_sqrt",
+        "50 sqrt_sq",
+        "94 continuous_sqrt",
+        "125 continuous_sqrt",
+        "177 sq_sqrt",
+        "180 sqrt_sq",
+        "188 sqrt_sq_eq_abs",
+        "275 sq_sqrt'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Calculus/Deriv/Slope.lean": {
+      "coverage_sha256": "167c8a6c59268480ed6d0275057e48ee677bb9395ef0d439b44d7bbbe95931fa",
+      "skipped": 0,
+      "hits": [
+        "82 hasDerivAt_iff_tendsto_slope_zero"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/ExpDeriv.lean": {
+      "coverage_sha256": "fc904b8c6dbe5f4520d5872b8781cef267f363b4aa0ad98e021c51a94360ad40",
+      "skipped": 2,
+      "hits": [
+        "87 hasDerivAt_exp",
+        "267 hasDerivAt_exp"
       ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 兩個單檔共 11 個文字候選，Units/Basic 有兩個未解析標頭。上游兩室守恆未納入非線性競爭結合。最近一次同檔審查為第四十九批，保存在 f54ad26312562390c5e8b2c6735f6cfaa9c20955。",
+  "limitations": "固定雙索引及 Mathlib 三個單檔共 25 個文字候選，ExpDeriv 有兩個未解析標頭。上游兩室平衡不含競爭位點。第五十一批審查保存在 72766f84098023149596ad500ac1a4c1a72cb09a。",
   "decisions": {
-    "HemeContact.effective_binding": {
+    "HemeCompetition.root_factor": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#3942 HemeCompetition.specimen_balance",
-      "comparison": "既有位點帳以已知總量與兩相有效容量求平衡，需要正總位點數。",
-      "gap": "引用 W1 比例與 M8 唯一根，將有效容量映射到檢體平衡。零可用位點時由可行界得到零結合，不計位點分率。"
-    },
-    "HemeContact.physical_balance": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#205 TissueWater.relaxation_fraction",
-      "comparison": "已有比例界與零接觸條件。M8 直接代入有效容量所得的氣相項未涵蓋起始存量的未交換部分。",
-      "gap": "分清有效量和實體量，由消元式還原兩相非負存量、末端分壓、雙向供體界、收支及原交換式。"
-    },
-    "HemeContact.direction": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#350 div_eq_iff",
-      "comparison": "由有號轉移反推接觸量需要非零末壓差。僅有接觸量非負不能排除零流。",
-      "gap": "正接觸時用末壓差決定方向，並檢查零轉移及反解的適用域。當末壓差為零，所有接觸量皆滿足交換式。"
-    },
-    "HemeContact.counterexample": {
-      "action": "extend",
       "candidate": "docs/proofs.tsv#3879 HemeCompetition.unique_solution",
-      "comparison": "固定有效總量時可行結合量唯一，這不保證能反推交換方向。",
-      "gap": "沿用 M8 唯一性識別兩組有效量的同一可行解，驗證兩次末分壓相同而轉移方向相反。"
+      "comparison": "原 M8 在唯一性證明內已有判別式平方根等式。",
+      "gap": "將該段抽出供 M8 和 M10 共用，保持唯一根定理的參數與結論。"
+    },
+    "HemeSensitivity.response_bounds": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#4743 HemeContact.effective_binding",
+      "comparison": "M9 有效庫存與 M8 可行根已保證結合量不超過總量和位點。",
+      "gap": "以同一根的兩個餘量限制響應，檢查分母、原式、空庫及零親和力邊界。"
+    },
+    "HemeSensitivity.residual_bound": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#3375 DivalentSites.residual_bound",
+      "comparison": "雙金屬位點既有耦合殘差界，涉及不同庫存及交叉係數。",
+      "gap": "以單配體固定有效庫的可行區間分解殘差，保證試算量與真根的誤差不超過殘差絕對值。"
+    },
+    "HemeSensitivity.secant": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#3879 HemeCompetition.unique_solution",
+      "comparison": "每個固定親和力有唯一可行根，兩根不一定相同。",
+      "gap": "取同一總量及可用位點的兩個不同參數，將可行方程相減並分離結合量差，不除以參數差。"
+    },
+    "HemeSensitivity.bound_continuous": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean#125 continuous_sqrt",
+      "comparison": "平方根的連續性足以處理判別式。完整根還含依賴親和力的分母。",
+      "gap": "從 M8 取已驗證的非零分母，直接引用 Mathlib 的連續性組合規則。"
+    },
+    "HemeSensitivity.path_derivative": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Calculus/Deriv/Slope.lean#82 hasDerivAt_iff_tendsto_slope_zero",
+      "comparison": "Mathlib 以差商極限刻畫一維導數，需另有可行根的連續性與差商等式。",
+      "gap": "由正分母閉式取得連續性。用有限差式和極限法則推得非負親和力路徑上的正式導數。"
+    },
+    "HemeSensitivity.log_response": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/ExpDeriv.lean#267 hasDerivAt_exp",
+      "comparison": "指數參數化的斜率在原點給出當前親和力。",
+      "gap": "在指數路徑套用可行根導數，證明響應等於匯出量，並分開核對零親和力時連續延拓。"
+    },
+    "HemeSensitivity.oxygen_slope": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#4743 HemeContact.effective_binding",
+      "comparison": "M9 的位點帳為固定氧張力下的平衡，沒有包含飽和度隨壓力變動時的回饋。",
+      "gap": "使用對數壓力座標和局部非負飽和度路徑，求結合氧的正式導數，給定非負條件斜率時證其非負。"
     }
   }
 }

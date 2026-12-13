@@ -1,5 +1,7 @@
 import Mathlib.Tactic
 import Mathlib.Analysis.Convex.Basic
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Experiment 039: Fluid Kinetics & Volume Kinetics
 
@@ -13,9 +15,7 @@ Formal verification of IV fluid distribution and elimination (Hahn's volume kine
 - Goal: predict plasma volume at any time during resuscitation
 -/
 
--- ============================================================
 -- Core Definitions
--- ============================================================
 
 /-- Plasma volume expansion from crystalloid (distributes ~25% stays intravascular) -/
 noncomputable def crystalloidExpansion (volume : ℝ) (ratio : ℝ) : ℝ :=
@@ -3874,6 +3874,19 @@ theorem exchange_map (ht : 0 ≤ T) (ha : 0 ≤ A) (hg : 0 ≤ g) :
     exact sub_eq_zero.mp ((mul_eq_zero.mp (eq.symm.trans (sub_eq_zero.mpr he))).resolve_left
       hden.ne')
 
+/-- The discriminant radical is also the residual slope at any feasible root. -/
+theorem root_factor {x : ℝ} (hg : 0 ≤ g) (hx : physical T A g x) :
+    1 ≤ root T A g ∧ root T A g = 1 + g * ((T - x) + (A - x)) := by
+  obtain ⟨ht, ha⟩ := le_min_iff.mp hx.1.2
+  have hs : 1 ≤ 1 + g * ((T - x) + (A - x)) :=
+    le_add_of_nonneg_right (mul_nonneg hg (add_nonneg (sub_nonneg.mpr ht) (sub_nonneg.mpr ha)))
+  have sq : (1 + g * ((T - x) + (A - x))) ^ 2 =
+      1 + 2 * g * (T + A) + g ^ 2 * (T - A) ^ 2 := by
+    linear_combination -4 * g * hx.2
+  unfold root
+  rw [← sq, Real.sqrt_sq (zero_le_one.trans hs)]
+  exact ⟨hs, rfl⟩
+
 /-- Certify the auxiliary square root from the feasible solution, then
 identify the exported value. No division by g, T or A is needed. -/
 theorem unique_solution (ht : 0 ≤ T) (ha : 0 ≤ A) (hg : 0 ≤ g) :
@@ -3888,17 +3901,13 @@ theorem unique_solution (ht : 0 ≤ T) (ha : 0 ≤ A) (hg : 0 ≤ g) :
   have existsRoot : ∃ z, physical T A g z ∧ ∀ y, physical T A g y → y = z :=
     ⟨_, (map _).mpr hf, fun y hy => uniq y ((map y).mp hy)⟩
   obtain ⟨z, hz, hu⟩ := existsRoot
-  obtain ⟨hzt, hza⟩ := le_min_iff.mp hz.1.2
   have he := hz.2
-  have hs : 1 ≤ 1 + g * (T + A) - 2 * g * z := by
-    linarith only [mul_nonneg hg (add_nonneg (sub_nonneg.mpr hzt) (sub_nonneg.mpr hza))]
-  have sq : (1 + g * (T + A) - 2 * g * z) ^ 2 =
-      1 + 2 * g * (T + A) + g ^ 2 * (T - A) ^ 2 := by
-    linear_combination -4 * g * he
+  obtain ⟨hd, hdEq⟩ := root_factor hg hz
+  change 1 ≤ D at hd
   have d : D = 1 + g * (T + A) - 2 * g * z := by
-    unfold D root
-    rw [← sq, Real.sqrt_sq (zero_le_one.trans hs)]
-  have hd : 1 ≤ D := hs.trans_eq d.symm
+    unfold D
+    rw [hdEq]
+    ring
   have hd' : 0 < D := zero_lt_one.trans_le hd
   have hn : D + g * A + g * T + 1 ≠ 0 := by positivity
   have rat : z * (1 + g * (T + A) + D) = 2 * g * T * A := by
@@ -4868,3 +4877,195 @@ theorem counterexample :
   norm_num [hx, hp, hκ, total, α, TissueWater.Alpha.NSForgeExport.value, value]
 
 end HemeContact
+
+/-! M10. Inner CO response at fixed effective total and available sites. -/
+namespace HemeSensitivity
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (x0 / (((x1 * x2) + (x2 * x3)) + (1 : ℝ)))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ ((((x1 * x2) + (x2 * x3)) + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (((value x0 x1 x2 x3) * ((1 : ℝ) + (x2 * (x1 + x3)))) = x0)
+end NSForgeExport
+
+open NSForgeExport
+open Filter Topology
+
+noncomputable def bound (Q A g : ℝ) : ℝ :=
+  HemeCompetition.NSForgeExport.value (HemeCompetition.root Q A g) g A Q
+
+variable {Q A g x : ℝ}
+
+/-- A feasible root is essential for the free-amount and vacant-site bounds. -/
+theorem response_bounds (hg : 0 ≤ g) (hx : HemeCompetition.physical Q A g x) :
+    let F := Q - x
+    let U := A - x
+    let D := 1 + g * (F + U)
+    let L := value x F g U
+    admissible x F g U ∧ satisfies x F g U ∧ D = HemeCompetition.root Q A g ∧
+    1 ≤ D ∧ L ∈ Set.Icc 0 (min x (min F U)) ∧
+    (g = 0 ∨ Q = 0 ∨ A = 0 → x = 0 ∧ L = 0) := by
+  intro F U D L
+  obtain ⟨hq, ha⟩ := le_min_iff.mp hx.1.2
+  have hf : 0 ≤ F := sub_nonneg.mpr hq
+  have hu : 0 ≤ U := sub_nonneg.mpr ha
+  have hb : 0 ≤ x := hx.1.1
+  have he : x = g * F * U := hx.2
+  obtain ⟨hr, hr'⟩ := HemeCompetition.root_factor hg hx
+  have hd : 1 ≤ D := hr.trans_eq hr'
+  have hp : 0 < D := zero_lt_one.trans_le hd
+  have eq : L = x / D := by
+    unfold L value D
+    rw [show F * g + g * U + 1 = 1 + g * (F + U) by ring]
+  refine ⟨⟨hb, hf, hu, hg, by positivity⟩, ?_, hr'.symm, hd, ?_, ?_⟩
+  · change L * D = x
+    rw [eq, div_mul_cancel₀ _ hp.ne']
+  · rw [eq]
+    refine ⟨div_nonneg hb hp.le, le_min (div_le_self hb hd) (le_min ?_ ?_)⟩
+    · apply (div_le_iff₀ hp).mpr
+      unfold D
+      linarith only [he, hf, mul_nonneg hg (sq_nonneg F)]
+    · apply (div_le_iff₀ hp).mpr
+      unfold D
+      linarith only [he, hu, mul_nonneg hg (sq_nonneg U)]
+  · intro hz
+    have h0 : x = 0 := by
+      rcases hz with h | h | h
+      · simpa [h] using he
+      · exact le_antisymm (hq.trans h.le) hb
+      · exact le_antisymm (ha.trans h.le) hb
+    exact ⟨h0, by rw [eq, h0, zero_div]⟩
+
+/-- Exact real arithmetic certification for a feasible trial at fixed affinity. -/
+theorem residual_bound {y : ℝ} (hg : 0 ≤ g) (hx : HemeCompetition.physical Q A g x)
+    (hy : y ∈ Set.Icc 0 (min Q A)) :
+    let R := y - g * (Q - y) * (A - y)
+    R = (y - x) * (1 + g * ((Q - y) + (A - x))) ∧ |y - x| ≤ |R| := by
+  intro R
+  have eq : R = (y - x) * (1 + g * ((Q - y) + (A - x))) := by
+    unfold R
+    linear_combination hx.2
+  have hd : 1 ≤ 1 + g * ((Q - y) + (A - x)) := le_add_of_nonneg_right
+    (mul_nonneg hg (add_nonneg (sub_nonneg.mpr (le_min_iff.mp hy.2).1)
+      (sub_nonneg.mpr (le_min_iff.mp hx.1.2).2)))
+  refine ⟨eq, ?_⟩
+  rw [eq, abs_mul, abs_of_nonneg (zero_le_one.trans hd)]
+  exact le_mul_of_one_le_right (abs_nonneg _) hd
+
+theorem secant {k y : ℝ} (hx : HemeCompetition.physical Q A g x)
+    (hy : HemeCompetition.physical Q A k y) :
+    (y - x) * (1 + k * ((Q - y) + (A - x))) = (k - g) * (Q - x) * (A - x) := by
+  linear_combination hy.2 - hx.2
+
+/-- Only continuity of the radical is needed for the secant limit. -/
+theorem bound_continuous (hq : 0 ≤ Q) (ha : 0 ≤ A) (hg : 0 ≤ g) :
+    ContinuousAt (bound Q A) g := by
+  obtain ⟨_, _, had, _⟩ := HemeCompetition.unique_solution hq ha hg
+  have cc (b : ℝ) : ContinuousAt (fun _ : ℝ => b) g := continuousAt_const
+  have ci : ContinuousAt (fun z : ℝ => z) g := continuousAt_id
+  have hr : ContinuousAt (HemeCompetition.root Q A) g :=
+    (((cc 1).add (((cc 2).mul ci).mul (cc (Q + A)))).add
+      ((ci.pow 2).mul (cc ((Q - A) ^ 2)))).sqrt
+  exact ((((cc 2).mul ci).mul (cc A)).mul (cc Q)).div
+    (((hr.add (ci.mul (cc A))).add (ci.mul (cc Q))).add (cc 1)) had.2.2.2.2
+
+/-- Differentiate along a nonnegative affinity path using the exact secant.
+This avoids both a division by affinity and a derivative of a square root. -/
+theorem path_derivative (hq : 0 ≤ Q) (ha : 0 ≤ A) {G : ℝ → ℝ} {v : ℝ}
+    (dh : HasDerivAt G v 0) (hn : ∀ᶠ t in 𝓝 (0 : ℝ), 0 ≤ G t) :
+    let F := Q - bound Q A (G 0)
+    let U := A - bound Q A (G 0)
+    HasDerivAt (fun t => bound Q A (G t)) (v * F * U / (1 + G 0 * (F + U))) 0 := by
+  intro F U
+  have hg : 0 ≤ G 0 := hn.self_of_nhds
+  have hG := dh.continuousAt
+  obtain ⟨_, _, had, _, hx, _⟩ := HemeCompetition.unique_solution hq ha hg
+  have hf : 0 ≤ F := sub_nonneg.mpr (le_min_iff.mp hx.1.2).1
+  have hu : 0 ≤ U := sub_nonneg.mpr (le_min_iff.mp hx.1.2).2
+  have hbound : ContinuousAt (fun t => bound Q A (G t)) 0 :=
+    (bound_continuous hq ha hg).comp hG
+  let factor := fun t => 1 + G t * ((Q - bound Q A (G t)) + U)
+  have cc (b : ℝ) : ContinuousAt (fun _ : ℝ => b) 0 := continuousAt_const
+  have hfac : ContinuousAt factor 0 :=
+    (cc 1).add (hG.mul (((cc Q).sub hbound).add (cc U)))
+  have hpos : 0 < factor 0 := by
+    change 0 < 1 + G 0 * (F + U)
+    positivity
+  have lim := ((dh.tendsto_slope_zero.mul_const F).mul_const U).div
+    (hfac.continuousWithinAt (s := {0}ᶜ)).tendsto hpos.ne'
+  apply hasDerivAt_iff_tendsto_slope_zero.mpr
+  apply lim.congr'
+  filter_upwards [hn.filter_mono nhdsWithin_le_nhds,
+    (hfac.eventually_ne hpos.ne').filter_mono nhdsWithin_le_nhds] with t ht hd
+  obtain ⟨_, _, _, _, hy, _⟩ := HemeCompetition.unique_solution hq ha ht
+  have he : (bound Q A (G t) - bound Q A (G 0)) * factor t = (G t - G 0) * F * U :=
+    secant hx hy
+  simp only [zero_add, smul_eq_mul]
+  apply (div_eq_iff hd).mpr
+  linear_combination -t⁻¹ * he
+
+/-- Parameter t shifts log(g/g₀) by t whenever g is positive. At zero this
+is the constant path. Continuity of the coefficient is certified separately. -/
+theorem log_response (hq : 0 ≤ Q) (ha : 0 ≤ A) (hg : 0 ≤ g) :
+    let L := fun z => value (bound Q A z) (Q - bound Q A z) z (A - bound Q A z)
+    HasDerivAt (fun t => bound Q A (g * Real.exp t)) (L g) 0 ∧ ContinuousAt L g := by
+  intro L
+  obtain ⟨_, _, had, _, hx, _⟩ := HemeCompetition.unique_solution hq ha hg
+  have dh : HasDerivAt (fun t => g * Real.exp t) g 0 := by
+    simpa using (Real.hasDerivAt_exp 0).const_mul g
+  have deriv := path_derivative hq ha dh (Eventually.of_forall fun t =>
+    mul_nonneg hg (Real.exp_pos t).le)
+  have hb : HemeCompetition.physical Q A g (bound Q A g) := hx
+  obtain ⟨hv, hs, _, hd, _⟩ := response_bounds hg hb
+  constructor
+  · have eq : bound Q A g = g * (Q - bound Q A g) * (A - bound Q A g) := hb.2
+    have he : L g * (1 + g * ((Q - bound Q A g) + (A - bound Q A g))) = bound Q A g := hs
+    have hl := (eq_div_iff (zero_lt_one.trans_le hd).ne').mpr (he.trans eq)
+    rw [hl]
+    simpa only [Real.exp_zero, mul_one] using deriv
+  · have hc := bound_continuous hq ha hg
+    have cc (b : ℝ) : ContinuousAt (fun _ : ℝ => b) g := continuousAt_const
+    have ci : ContinuousAt (fun z : ℝ => z) g := continuousAt_id
+    exact hc.div (((((cc Q).sub hc).mul ci).add (ci.mul ((cc A).sub hc))).add (cc 1))
+      hv.2.2.2.2
+
+/-- With P(t)=P₀ exp(t), let φ=M/(κ P₀). The conditional saturation curve S
+is supplied independently. Its nonnegative slope is a hypothesis. -/
+theorem oxygen_slope (hq : 0 ≤ Q) (ha : 0 ≤ A) {φ s : ℝ} {S : ℝ → ℝ}
+    (hφ : 0 ≤ φ) (hs : 0 ≤ s) (dh : HasDerivAt S s 0)
+    (hn : ∀ᶠ t in 𝓝 (0 : ℝ), 0 ≤ S t) :
+    let G := fun t => φ * (S t * Real.exp (-t))
+    let x := bound Q A (φ * S 0)
+    let U := A - x
+    let L := value x (Q - x) (φ * S 0) U
+    HasDerivAt (fun t => (A - bound Q A (G t)) * S t) ((U - L) * s + S 0 * L) 0 ∧
+    0 ≤ (U - L) * s + S 0 * L := by
+  intro G x U L
+  have hs0 := hn.self_of_nhds
+  have hg := mul_nonneg hφ hs0
+  have hx : HemeCompetition.physical Q A (φ * S 0) x :=
+    (HemeCompetition.unique_solution hq ha hg).2.2.2.2.1
+  obtain ⟨_, he, _, hd, hl, _⟩ := response_bounds hg hx
+  have hL : L ∈ Set.Icc 0 (min x (min (Q - x) U)) := hl
+  refine ⟨?_, add_nonneg (mul_nonneg (sub_nonneg.mpr
+    (le_min_iff.mp (le_min_iff.mp hL.2).2).2) hs) (mul_nonneg hs0 hL.1)⟩
+  have dg : HasDerivAt G (φ * (s - S 0)) 0 := by
+    have de : HasDerivAt (fun t : ℝ => Real.exp (-t)) (-1) 0 := by
+      simpa using ((hasDerivAt_id' (0 : ℝ)).neg.exp)
+    simpa [G, Pi.mul_def, sub_eq_add_neg] using ((dh.mul de).const_mul φ)
+  have hnG : ∀ᶠ t in 𝓝 (0 : ℝ), 0 ≤ G t := hn.mono fun t ht =>
+    mul_nonneg hφ (mul_nonneg ht (Real.exp_pos _).le)
+  have der := ((path_derivative hq ha dg hnG).const_sub A).mul dh
+  have eq0 : G 0 = φ * S 0 := by simp [G]
+  simp only [eq0, Pi.mul_apply] at der
+  let D := 1 + φ * S 0 * ((Q - x) + U)
+  have hp : 0 < D := zero_lt_one.trans_le hd
+  have heq : L * D = φ * S 0 * (Q - x) * U :=
+    (show L * D = x from he).trans hx.2
+  have eq : -(φ * (s - S 0) * (Q - x) * U / D) * S 0 + U * s =
+      (U - L) * s + S 0 * L := by
+    field_simp
+    linear_combination (s - S 0) * heq
+  rw [← eq]
+  exact der
+
+end HemeSensitivity

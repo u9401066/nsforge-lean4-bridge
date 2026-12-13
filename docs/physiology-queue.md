@@ -91,16 +91,17 @@
 | M6 | 異常 heme 位點的非氧結合權重 | 沿用 H3 雙端混合與二階行列式 | [位點分帳、飽和度增量與權重辨認](../lean/FluidKinetics.lean#L3697)已驗，實際權重及臨床效度另驗 |
 | M7 | 同池 COHb 與 MetHb 分率換算 | 沿用 M1 隱式步與 M6 位點基準 | [分母換算、兩向轉移與讀值偏差](../lean/Nociception.lean#L535)已驗，跨池輸運及速率另驗 |
 | M8 | 固定氧張力的封閉 CO 平衡檢體 | 沿用 C6 可行根唯一性及 M6 位點帳 | [判別式、唯一解、反解與兩相收支](../lean/FluidKinetics.lean#L3840)已驗，親和參數與動態交換另驗 |
-| A4 | 肺膜與血側串聯導通量 | 沿用 M2 單側上界，交換兩側再用一次 | [共同縮放、正值倒數、分母限幅偏差](../lean/FluidKinetics.lean#L4007)已驗，灌流分配與交換參數另驗 |
-| E.8 | 離線均混管路的實送與供應差額 | 沿用混合槽流出界與封頂收支 | [精確差額、估計入帳及任意有限窗首尾差](../lean/FluidKinetics.lean#L4082)已驗，控制器與目標濃度另驗 |
-| E.11 | 單一水性探針的管路固化與流出 | 以超額套用 M2，再以扣除固相後的量套用混合槽界 | [門檻分支、唯一性、排液單調性及反解條件](../lean/FluidKinetics.lean#L4157)已驗，溶解度和實際製劑相容性另驗 |
-| E4 | 競爭抑制下單步移除量的對照差 | 沿用 M2 的移除界與產物帳，獨立核對 CYP 的表觀 Km 及 Vmax | [差額、額外負荷單調性與尺度反例](../lean/FluidKinetics.lean#L4283)已驗，跨步效應與人體交互作用另驗 |
-| E5 | 分叉轉移中第一中間體的水解 | 重用 S3 三次，區分母物質與中間體的結構單元數 | [單步水解量、兩單元收支及既存量反例](../lean/FluidKinetics.lean#L4378)已驗，溫度與生物參數另驗 |
-| R10 | 有限血側供體的腎小管雙向交換 | 以扣除分泌後的供體沿用 L4，另核對未電離比例 | [尿排量界、分泌增量、逆向接觸單調性與反例](../lean/FluidKinetics.lean#L4464)已驗，實際接觸體積另驗 |
-| D4 | 合成氣源的線性與二次壓降 | 固定壓頭沿用 V6 的流量上限，存量另用 N4 | [非負唯一根、實送壓降界、保序與端點](../lean/FluidKinetics.lean#L4563)已驗，熱力狀態及離散更新另驗 |
-| D5 | 抽象氣體標示條件與混合餘量 | 沿用 V6 截頂界，分開核對來源與蒸氣 | [標示可行最大量、物種映射、混合餘量與零體積](../lean/FluidKinetics.lean#L4649)已驗，實際供應與人體交換另驗 |
+| A4 | 肺膜與血側串聯導通量 | 沿用 M2 單側上界，交換兩側再用一次 | [共同縮放、正值倒數、分母限幅偏差](../lean/FluidKinetics.lean#L4016)已驗，灌流分配與交換參數另驗 |
+| E.8 | 離線均混管路的實送與供應差額 | 沿用混合槽流出界與封頂收支 | [精確差額、估計入帳及任意有限窗首尾差](../lean/FluidKinetics.lean#L4091)已驗，控制器與目標濃度另驗 |
+| E.11 | 單一水性探針的管路固化與流出 | 以超額套用 M2，再以扣除固相後的量套用混合槽界 | [門檻分支、唯一性、排液單調性及反解條件](../lean/FluidKinetics.lean#L4166)已驗，溶解度和實際製劑相容性另驗 |
+| E4 | 競爭抑制下單步移除量的對照差 | 沿用 M2 的移除界與產物帳，獨立核對 CYP 的表觀 Km 及 Vmax | [差額、額外負荷單調性與尺度反例](../lean/FluidKinetics.lean#L4292)已驗，跨步效應與人體交互作用另驗 |
+| E5 | 分叉轉移中第一中間體的水解 | 重用 S3 三次，區分母物質與中間體的結構單元數 | [單步水解量、兩單元收支及既存量反例](../lean/FluidKinetics.lean#L4387)已驗，溫度與生物參數另驗 |
+| R10 | 有限血側供體的腎小管雙向交換 | 以扣除分泌後的供體沿用 L4，另核對未電離比例 | [尿排量界、分泌增量、逆向接觸單調性與反例](../lean/FluidKinetics.lean#L4473)已驗，實際接觸體積另驗 |
+| D4 | 合成氣源的線性與二次壓降 | 固定壓頭沿用 V6 的流量上限，存量另用 N4 | [非負唯一根、實送壓降界、保序與端點](../lean/FluidKinetics.lean#L4572)已驗，熱力狀態及離散更新另驗 |
+| D5 | 抽象氣體標示條件與混合餘量 | 沿用 V6 截頂界，分開核對來源與蒸氣 | [標示可行最大量、物種映射、混合餘量與零體積](../lean/FluidKinetics.lean#L4658)已驗，實際供應與人體交換另驗 |
 | S5 | 兩個指定時點的組間平均動脈壓差 | 沿用 O5 的實數恆等式，兩項輸入均改為 mmHg | [較大絕對差及相消反例](../lean/BloodGas.lean#L176)已驗，全窗與同時點控制組降幅另驗 |
-| M9 | 固定條件檢體的單步有限 CO 接觸 | 沿用 W1 比例與 M8 有效平衡，恢復實際兩相總量 | [位點界、實體收支、條件反解與反向反例](../lean/FluidKinetics.lean#L4743)已驗，多氣體與輸運另驗 |
+| M9 | 固定條件檢體的單步有限 CO 接觸 | 沿用 W1 比例與 M8 有效平衡，恢復實際兩相總量 | [位點界、實體收支、條件反解與反向反例](../lean/FluidKinetics.lean#L4752)已驗，多氣體與輸運另驗 |
+| M10 | 有效 CO 根的誤差和局部氧合響應 | 重用 M8 判別式與 M9 有效量，從有限差求正式導數 | [界、殘差、沿路徑微分及條件氧斜率](../lean/FluidKinetics.lean#L4899)已驗，多變量聯解與收斂另驗 |
 
 ## W1 的交付契約
 
@@ -1515,7 +1516,7 @@ C.8 `heme-contact` 已預檢。在固定體積、酸鹼條件與氧張力下做�
 
 ### 第五十一批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 11 個候選。`PhaseTransfer` 可檢查線性雙向接觸，這裡還有非線性競爭結合。W1 的兩個同量綱參數改為 λ、K，保留非負與嚴格正的次序。M8 使用已扣除不可用位點的 A。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/72766f84098023149596ad500ac1a4c1a72cb09a/reviews/FluidKinetics.json)比對 11 個候選。`PhaseTransfer` 可檢查線性雙向接觸，這裡還有非線性競爭結合。W1 的兩個同量綱參數改為 λ、K，保留非負與嚴格正的次序。M8 使用已扣除不可用位點的 A。
 
 - `HemeContact.effective_binding` 取 α = λ/(λ+K)，由 `TissueWater.relaxation_fraction` 得 0 ≤ α < 1。令 T* = T+αG、κ* = B+αK，套用 `HemeCompetition.unique_solution` 取得唯一可行結合量 x。令 p = (T*−x)/κ*。A > 0 時直接用 `specimen_balance` 核對有效平衡與位點式，僅計可用位點。A = 0 時由界得到 x = 0，避免除以零位點。未占位量 A−x 非負。當 λ = 0，α = 0，氣室不參與平衡。
 - `physical_balance` 核對 J = α(G−Kp) 及 J(K+λ) = λ(G−Kp)。還原氣室 G′ = (1−α)G + αKp 與血側 T′ = Bp+x。兩者非負且總量不變，−T ≤ J ≤ G。只記 αKp 會漏掉 (1−α)G。當 J > 0，x 可以超過期初血中總量 T。
@@ -1531,3 +1532,23 @@ C.8 `heme-sensitivity` 已預檢。目標是同一合成血液檢體內的 CO、
 - NSForge 解 L[1+g(F+U)]=x。輸入 bound、free、vacant 均為 mmol/L，g 為 L/mmol。輸出 response 為 mmol/L。重用 M8 可行根及 M9 兩庫。對同一 Q、A 比較微擾前後。g>0 時檢查對 log(g/g₀) 的局部響應，g=0 只取連續延拓值零。
 - 重用 `HemeCompetition.unique_solution` 和 `HemeContact.effective_binding`。D=1+g(F+U)≥1，核對與 M8 判別式平方根一致。由 x=gFU 得 0≤L≤min(x,F,U)。對可行近似 y，核對 |y−x|≤|y−g(Q−y)(A−y)|。在同一 Q、A 下由兩可行根的有限差式或微分推得線性化係數。未驗微分時必須明示。
 - 固定 pH、CO₂ 張力與材料，只改 P。若條件飽和度對 log(P/P₀) 的斜率 s 非負，結合氧 US 的對應局部斜率為 (U−L)s+SL≥0。可直接驗證此條件下的代數不等式。分開處理空位點與零親和力。此界無法保證多變量聯立系統唯一、迭代收斂或臨床有效。
+
+### 第五十二批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/c14627f506b89a611e9265ed36d56b5cf644d517/examples/formal/heme-sensitivity.json) 交給同版 `nsforge derive`，核對兩個摘要與 `formal.lean` 的 NSForgeExport。依序輸入 x、F、g、U。x、F、U、輸出 L 以每 L 全血的 mmol 計，g 以 L/mmol 計。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `heme-sensitivity.json` · HemeSensitivity (bound, free, g, vacant) | `f28b00def3e2d931b50ac45ebbeb5c95b9cf74bfc675022236b2050d172b29ad` | `a65696a8e417689adbaea210663be5e188795082d1545cb197938b012d50c4d4` |
+
+### 第五十二批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 25 個候選。M8 唯一根證明裡的判別式等式抽出為 `HemeCompetition.root_factor`，兩處共用。`DivalentSites.residual_bound` 針對另一種雙金屬平衡，本題採單一親和力的有限差式。
+
+- `HemeContact.effective_binding` 提供 Q=T+αG、κ* = B+αK 及符合 `HemeCompetition.physical` 的 x。每次更換候選狀態，須以當時的 g 求同一個根，再算 F=Q−x 和 U=A−x。`HemeSensitivity.response_bounds` 核對 D 即 M8 的判別式平方根，且 0 ≤ L ≤ min(x,F,U)。Q、A、g 任一為零時 x=L=0。缺少同根前提時不能用這項緊界。
+- `residual_bound` 對 0 ≤ y ≤ min(Q,A) 分解 R(y) = (y−x)[1+g((Q−y)+(A−x))]。因方括號至少為一，|y−x| ≤ |R(y)|。這是實數內層誤差上界，未包含計算殘差本身的捨入誤差。
+- `secant` 對同一 Q、A 的兩根得 (x₂−x₁)[1+g₂(F₂+U₁)] = (g₂−g₁)F₁U₁。`bound_continuous` 由有理式分母非零和平方根連續性得到根的連續性。`path_derivative` 取差商極限，對在零點附近非負、在零點可微的親和力路徑 g(t) 正式證明 x′(0)=g′(0)FU/D。
+- `log_response` 取 g(t)=g exp(t)。g > 0 時 t 是對數親和力的增量，導數恰為 L。g = 0 時這是常數路徑，L 為連續延拓值零，不取 log(0)，也未聲稱對 g 本身的導數為零。
+- `oxygen_slope` 令 P(t)=P₀ exp(t)，φ=M/(κ*P₀)≥0，g(t)=φS(t)exp(−t)。若 S 在零點附近非負、在零點可微且斜率 s ≥ 0，則結合氧 (A−x(t))S(t) 的導數為 (U−L)s+S(0)L ≥ 0。推導不除以 S(0)，包含零飽和情況。
+
+以上是固定有效總量、可用位點和材料下的條件偏導。未驗證特定飽和曲線符合斜率假設、兩相電荷與多氣體聯立的唯一性、數值迭代收斂或人體效應。

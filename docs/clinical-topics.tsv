@@ -127,3 +127,4 @@ topic	question	theorems	boundary
 氣體 · Source margin	兩標示符合分率下界，混合後的氧分率一定達標嗎？	SourceMargin.label_max,SourceMargin.routing,SourceMargin.margin,SourceMargin.counterexample	合成映射和額外體積可能使混合餘量為負。正總量才比較分率，零總量只報無氣體。未驗實際供應。
 血流動力 · Paired pressure differences	兩刻的平均組間壓差為零，是否代表每刻都在容許差內？	RouteResidual.worst,RouteResidual.cancellation	同方向、同單位的兩刻組間平均動脈壓差以 mmHg 計。等量異號時均差為零，較大絕對差仍為正。未驗全窗、灌流或病因。
 氣體 · Heme contact	封閉檢體的末結合量能否判斷本步 CO 交換方向？	HemeContact.effective_binding,HemeContact.physical_balance,HemeContact.direction,HemeContact.counterexample	固定氧張力與氧合條件，正接觸量時由末端兩側壓差決定方向。相同末結合量可有反向交換。未驗多氣體聯立與人體效應。
+氣體 · Heme sensitivity	在固定有效庫存及給定飽和曲線下，競爭結合如何影響局部氧合斜率？	HemeCompetition.root_factor,HemeSensitivity.response_bounds,HemeSensitivity.residual_bound,HemeSensitivity.secant,HemeSensitivity.bound_continuous,HemeSensitivity.path_derivative,HemeSensitivity.log_response,HemeSensitivity.oxygen_slope	親和力沿局部非負路徑可微。條件飽和度對對數氧張力斜率非負時，結合氧斜率非負。未驗多變量聯解或醫療效果。
