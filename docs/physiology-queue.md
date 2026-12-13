@@ -1888,3 +1888,48 @@ J.4 濕式鹼石灰吸收劑。先查既有代數，再核對每一反應的元�
 - NSForge 線性預檢摘要 `e2e15ffb055d97dd7553f22fecd91644e3dd36d7eb92c1df6598451e09687f3a`。可接觸 CO₂、期初 NaOH、Ca(OH)₂、Na₂CO₃ 依序為 2、4、2、1 mmol。捕獲 x、再生 y 均非負，x≤2，y≤min(1+x,2)。期末 NaOH 為 4−2x+2y mmol。採用合成熱係數 3 和 2 J/mmol，q=3x+2y J。已知 NaOH 末量仍為 4，無法推得 q=0。應核對 x=y=0 和 x=y=1、超支及補測沉積量。以上只是計量必要條件，沒有指定速率或任何臨床材料數值。
 - CO₂+2NaOH → Na₂CO₃+H₂O，Na₂CO₃+Ca(OH)₂ → CaCO₃+2NaOH。核對元素矩陣 A 和化學計量矩陣 S 的乘積 AS=0。優先查 Mathlib 的 Matrix.mulVec_mulVec、Matrix.mulVec_add、Matrix.zero_mulVec 以推得封閉邊界的 A(n+Sξ)=An。逐列精確整數核對與 Lean 宣告分開。這組中性式的電荷為零，另需帶電反應驗收。
 - 檢查 MixedLevel.balance、MixedLevel.stock_bounds 的濕膜用途及 HeatLedger.balance 的界限。產水量與膜內保留量須分開。沉積、放熱及產水均取當窗增量，不能用累積量直接重算。元素守恆不驗證傳質速率、吸收劑溫度、材料參數或可用年限。
+
+### 第七十三批處置與重播
+
+[NSForge 固定案例](https://github.com/u9401066/nsforge-mcp/blob/099723d9c1620d51806251acd04478ef088d42a9/examples/infer/absorber-heat.json) 交給同版 `nsforge infer`，核對上列摘要。只知鹼量不變可得 x=y，q=0 為 `underdetermined`。例如 x=y=0 或 x=y=1 mmol 分別釋出 0 或 5 J。[補測條件](https://github.com/u9401066/nsforge-mcp/blob/099723d9c1620d51806251acd04478ef088d42a9/tests/test_absorber_heat.py) 使用同窗 CaCO₃ 的**新增量** y。給定 y=1 mmol 可排除 q=0 並推出 q=5 J，y=3 mmol 則超過可用的 Ca(OH)₂。捕獲不得預支再生鹼，計量可行也不保證動力學能到達。
+
+#### 兩個匿名 Lean 範例
+
+使用 Lean 4.36.0 及 [Mathlib 固定版](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Matrix/Mul.lean#L808-L919)。第 808、817 行的 `Matrix.zero_mulVec` 與 `Matrix.mulVec_add` 只需向量指標有限及非結合半環的運算律。第 914 行的 `Matrix.mulVec_mulVec` 還需乘法結合及兩個求和指標有限。第一例取共同前提 `NonUnitalSemiring R`，物種 I 和反應 J 有限，守恆項 K 不必有限。第二例直接以整數驗兩欄，無須挑一組反應量讓兩欄誤差相消。
+
+物種順序為 CO₂、NaOH、Na₂CO₃、H₂O、Ca(OH)₂、CaCO₃。A 的各列依序為 C、Na、Ca、H、O 與形式電荷。S 的兩欄依序為捕獲、再生，消耗取負。將以下整段存成 `/tmp/absorber.lean`，於已備妥固定依賴的專案根目錄執行 `lake env lean -DautoImplicit=false --stdin < /tmp/absorber.lean`。兩例已在此版本局部通過型別檢查，未新增具名定理。
+
+```lean
+import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+
+open scoped Matrix
+
+example {R K I J : Type} [NonUnitalSemiring R] [Fintype I] [Fintype J]
+    (A : Matrix K I R) (S : Matrix I J R) (n : I → R) (ξ : J → R)
+    (h : A * S = 0) :
+    A *ᵥ (n + S *ᵥ ξ) = A *ᵥ n := by
+  rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, h, Matrix.zero_mulVec, add_zero]
+
+example :
+    let A : Matrix (Fin 6) (Fin 6) ℤ := Matrix.of ![
+      ![1, 0, 1, 0, 0, 1], ![0, 1, 2, 0, 0, 0],
+      ![0, 0, 0, 0, 1, 1], ![0, 1, 0, 2, 2, 0],
+      ![2, 1, 3, 1, 2, 3], ![0, 0, 0, 0, 0, 0]]
+    let S : Matrix (Fin 6) (Fin 2) ℤ := Matrix.of ![
+      ![-1, 0], ![-2, 2], ![1, -1], ![1, 0], ![0, -1], ![0, 1]]
+    A * S = 0 := by
+  intro A S
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [A, S, Matrix.mul_apply, Fin.sum_univ_succ]
+```
+
+第一例量化同一係數域中的 n、ξ、A、S。第二例只驗整數計量表，沒有把某次實數軌跡代入。若取實數步，需把矩陣係數一致地轉成實數。封閉範圍須包括供應的 CO₂、所有反應物、生成水及沉積物。有外部進出須另加邊界項。這六個中性分子的電荷列全為零，不能驗出離子價態誤植。可另以 Ca²⁺ + Cit³⁻ → CaCit⁻ 為對照，淨電荷差為 −1−2+3=0，若把產物誤寫成中性則差為 +1。此離子對照未包含在上述兩例。
+
+#### 既有宣告可用的範圍
+
+- [MixedLevel.balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L729) 與 [stock_bounds](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L761) 延用 F3。期初額外膜液加本窗產水 x 折算的體積為 U≥0 mL，單一換算係數用 mL/mmol。取 (amount,base,extra)=(U,1,k)，其中 k 為非負排水率乘步長。留存量 L=U/(1+k)，排水 kL，兩者非負且 L+kL=U。基底膜不排，x 是產水量，不能再把 L 當作本窗新增的水。
+- [HeatLedger.balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/Thermoregulation.lean#L133) 只消去兩個熱庫間同量異號的轉移。此處同窗釋熱為 hₓx+hᵧy，係數以 J/mmol 計，放熱取正。只記受理量對應的熱一次，與前後累積值之差核對。不能據此把釋熱直接算入人體，或宣稱已驗吸收罐溫度、動力學及環境熱平衡。
