@@ -880,3 +880,11 @@ C7 `venous-cohorts` 已預檢。先核對 `CarrierShare.withdrawal` 的同庫抽
 - `order_counterexample` 連回 `MixingOrder.contrast` 和 `direction`。當抽取和流入體積皆正且兩端濃度不同，先混後抽的末量必定不同。例如庫內 1 L 無溶質，抽 1 L，再加含 1 mmol 的 1 L 流入，末量為 1 mmol。若流入先混勻才抽走 1 L，末量為 0.5 mmol。
 
 每列留存比例須來自同一份實際體積時序。未驗時序資料、反應物質先混後算的有效性、設備或數值精度。
+
+## 第二十九批預作清單
+
+C8 `base-excess` 已預檢。查過 AcidBase 的 `ionRatioAcid` 與 `ion_ratio_acid_pos`，可重用於酸解離比值。未見同版全血及標準鹼剩餘的證明。參照 [Siggaard-Andersen 教材](https://siggaard-andersen.dk/OsaTextbook.htm#VSEqn)，同份成人 37 °C 血樣共用一個實數核心。
+
+- 令 h=fraction·hb，F=1−(1−ratio)h/cell。輸出 B(h)=F·(bicarb−reference+(beta+slope·h)(ph−phref))。hb 是總 Hb 鐵位點濃度，bicarb 是血漿報告值。cell=21、reference=24.5、beta=7.7、slope=2.3、ratio=0.57、phref=7.40。全血及標準量分別代入 fraction=1 及 0.33，同時替換兩處 h。
+- 先查索引及 Mathlib。接回匯出式，證明正分母下的唯一性、在 0≤hb≤cell、0<ratio≤1、0≤fraction≤1 時 ratio≤F≤1、參考點歸零、固定 pH 時的碳酸氫鹽增量與兩種稀釋的差式。完全氧合全血另減 0.3·He·(1−s)，He 為有效鐵位點濃度，s 為功能飽和度，核對符號與界限。
+- 本項不證明 37 °C 樣本重建、Henderson–Hasselbalch 常數、測量可靠度、異常 Hb 的化學或臨床用途。不得以報告量回寫血液庫。
