@@ -2783,3 +2783,77 @@ example (y b : ℝ) (he : 2 * y + b = 1) (hb : b ∈ Set.Icc 0 (40 * y)) :
 - 預檢 NSForge 輸入摘要 `a02d27801960bda89d9c4444b529f03579f79f4f2194c15d1f89a37bf4d6a3d0`。合成兩氣種，送出 d 與回流 r 各在 0–100 mL BTPS，d=r。指定 STPD/BTPS 因子 4/5，氧分率分別為 2/5、3/10，得淨送氧 q mL STPD 滿足 25q−8d+6r=0。問 q>4 未決。補 d=25、50、75 各得 q=2、4、6，d=101 矛盾。另一氣種的淨量為 −q。此處的因子僅為合成對照。
 - 查重 GasLedger.oxygen_four_stores 的同筆內轉消去、JunctionLeak.balance 的有號位移及 RouteResidual.cancellation 的相反偏差。給定同一氣種，袋端送出 D、回收 R，另一端收到 d、送回 r，皆換成同一乾氣體積。分開核對 D−d、r−R，不能僅看其合計。對外加氣、排放、吸收、漏失與期初期末存量各計一次，漏失若已含於對外排放不得另扣。檢查連續窗切分後中間存量相消。
 - 核對實數恆等式及抵銷反例即可。沒有證明混合動力學、儀器校準、感測器同步或特定氣體的臨床攝取。缺少一方向或一邊界時無法由總量還原每一氣種。
+
+### 第八十五批處置與重播
+
+[NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/458dbbba911f3c1dc7d801b1307e891a318dad8e/examples/infer/bidirectional-gas.json) 以同版 `nsforge infer` 得 `underdetermined`。來回各 62.5 或 50 mL BTPS 的總體積淨差都為零，淨送氧卻分別為 5 和 4 mL STPD。[方向與組成對照](https://github.com/u9401066/nsforge-mcp/blob/458dbbba911f3c1dc7d801b1307e891a318dad8e/tests/test_bidirectional_gas.py) 顯示同量來回各 75 時，交換兩端組成可使淨送氧從 6 變成 −6。固定水準只用於合成例。若兩向換算因子不同，須先逐向換算，不能沿用共同的 4/5。
+
+#### 同窗逐氣種的三庫與兩個接縫
+
+所有量取自同一窗及同一乾氣成分。庫存變化 Δ 為末減初。袋端 B 使用 mL STPD，另兩庫 S、A 的原始量以 mL BTPS 表示，以下假定共用正換算因子 c。若條件變動，先把各筆流量與邊界庫存換為同一乾氣基準後取差，再令 c=1。
+
+- B 的 F、D、R、P、E、C 分別為新氣、送出、回收、排放、環境損失與該氣種吸收量。
+- 側腔 S 的 mp、mn 是自袋端收到、送回袋端，tp、tn 是送往氣道、從氣道收到，up、un 是環境進、出。側漏若已包含在 un 內不可重扣。僅在連通、up=0 且 loss=un≥0 時，第三例可直接套用 [JunctionLeak.balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L1658)，以 mp−mn、tp−tn 表兩端有號位移。
+- 氣道 A 的 ip、im 是吸氣流入、流出，xp、xm 是呼氣流入、流出。四個方向量各自取正。外部帳的氣道端只留 xp−im。
+
+令流入過多為正，兩個接縫分別記 (d1,d2)=(D−c·mp,R−c·mn) 與 (d3,d4)=c·(tp−ip,tn−xm)。外部殘差等於三個局部殘差和加上 **d1−d2+d3−d4**。第四例借用 [GasLedger.oxygen_four_stores](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/BloodGas.lean#L142) 的同額消去，第四庫置零，把 D−R 與 c·(tp−tn) 當作內轉，再明列兩端差額。只是實數帳的代換，沒有假定各端讀值相等。
+
+兩向同時高報 b 使 d1=d2=b，依 [RouteResidual.cancellation 與 worst](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/BloodGas.lean#L164-L218) 取有號對 (b,−b)，合計為零而最大絕對偏差仍為 |b|。第二個接縫同理。相鄰兩窗共用同一中間存量時可合併總帳，窗內的反向偏差仍可能被掩蓋。
+
+以下五例存成 `/tmp/bidirectional.lean`。於上述固定版 Bridge 執行 `{ sed -n '1p;139,218p' lean/BloodGas.lean; sed -n '1646,1672p' lean/FluidKinetics.lean; cat /tmp/bidirectional.lean; } | lake env lean -DautoImplicit=false --stdin`。Lean 4.36.0 局部核對三個命名空間與匿名例。
+
+```lean
+
+example (v : ℝ) (hv : v ∈ Set.Icc 0 100) :
+    let net := fun a b : ℝ => v * (4/5) * a - v * (4/5) * b
+    let q := net (2/5) (3/10)
+    q = 2 * v / 25 ∧ q ∈ Set.Icc 0 8 ∧ (4 < q ↔ 50 < v) ∧
+    net (1 - 2/5) (1 - 3/10) = -q ∧ net (3/10) (2/5) = -q ∧
+    net (2/5) (2/5) = 0 := by
+  obtain ⟨lo, hi⟩ := hv
+  dsimp
+  exact ⟨by ring, ⟨by linarith, by linarith⟩, by constructor <;> intro h <;> linarith,
+    by ring, by ring, by ring⟩
+
+example (d r b : ℝ) (hb : b ≠ 0) :
+    let D := d + b
+    let R := r + b
+    D - R = d - r ∧ (D - d) + (r - R) = 0 ∧
+    max |D - d| |r - R| = |b| ∧ 0 < max |D - d| |r - R| := by
+  intro D R
+  obtain ⟨zero, eq, pos⟩ := RouteResidual.cancellation hb
+  rw [(RouteResidual.worst b (-b)).2.2.1] at eq pos
+  refine ⟨by unfold D R; ring, ?_⟩
+  rw [show D - d = b by unfold D; ring, show r - R = -b by unfold R; ring]
+  exact ⟨abs_eq_zero.mp zero, eq, pos⟩
+
+example (mp mn tp tn ΔS loss : ℝ) (hl : 0 ≤ loss) :
+    mp - mn + tn - tp - loss - ΔS = 0 ↔
+    mp - mn = JunctionLeak.NSForgeExport.value loss (tp - tn) ΔS := by
+  have h : JunctionLeak.NSForgeExport.admissible loss (tp - tn) ΔS := hl
+  rw [← (JunctionLeak.balance h).2.2.2.2 (mp - mn)]
+  constructor <;> intro he <;> linarith
+
+example (F D R P E C ΔB mp mn tp tn up un ΔS ip im xp xm ΔA c : ℝ) :
+    let rB := F + R - D - P - E - C - ΔB
+    let rS := c * (mp - mn + tn - tp + up - un - ΔS)
+    let rA := c * (ip + xp - im - xm - ΔA)
+    let d1 := D - c * mp
+    let d2 := R - c * mn
+    let d3 := c * (tp - ip)
+    let d4 := c * (tn - xm)
+    F - P - E - C - ΔB + c * (up - un - ΔS - ΔA + xp - im) =
+      rB + rS + rA + d1 - d2 + d3 - d4 := by
+  dsimp
+  have internal := GasLedger.oxygen_four_stores (-ΔB) (c * (up - un - ΔS))
+    (c * (xp - im - ΔA)) 0 F (P + E + C) (D - R) 0 (c * (tp - tn)) 0 0 0
+  calc
+    _ = -ΔB + c * (up - un - ΔS) + c * (xp - im - ΔA) + 0 + F - (P + E + C) - 0 - 0 := by ring
+    _ = _ := by rw [← internal]; ring
+
+example (a b e transfer₁ transfer₂ : ℝ) :
+    (transfer₁ - (b - a)) + (transfer₂ - (e - b)) = transfer₁ + transfer₂ - (e - a) := by
+  ring
+```
+
+**適用邊界**　必須逐項確認來源、方向、基準與時間窗。缺測不等於零。側腔確實不存在時才可改用直接接縫，連通中斷或資料不足時只能核對已知部分。恆等式不驗證成分混合、儀器時序、逐步數值精度或肺泡攝取。
