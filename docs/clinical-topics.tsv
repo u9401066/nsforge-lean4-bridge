@@ -57,3 +57,6 @@ topic	question	theorems	boundary
 呼吸 · Wet gas volume	濕氣體積可否還原標準乾量，分壓如何加回總壓？	WetVolume.roundtrip,WetVolume.partial_pressures	溫度為正絕對溫度，乾氣壓與標準壓皆正。分壓換算另需正樣本量與分量合計。未驗水汽或凝結。
 血氣 · Capillary hydration	有限接觸如何限制碳酸氫鹽與目標濃度的差距？	CapillaryHydration.mixed_step,CapillaryHydration.residual	非負濃度及接觸量。極限只在固定前值與目標下成立，未驗兩相迭代收斂。
 腎臟 · Urinary bicarbonate	濾過碳酸氫鹽有多少會在當步排出？	RenalBalance.step,RenalBalance.endpoints	共用 R1 的非負濾過量與 [0,1] 回收比例。鈉配對、碳量單筆換算與尿液載體另驗。
+氣體 · Organ exchange	組織與通過的血液可逆交換時，如何避免超出供體量？	PerfusedExchange.donor_bounds,PerfusedExchange.regional_balance,PerfusedExchange.no_flow	以標準乾氣量配對等效血量。區域血流不可重疊。若僅血中氣量為零，仍可能由組織回流。
+藥動 · Regional pass	分區藥物交換在有限接觸下是否守恆？	PerfusedExchange.donor_bounds,PerfusedExchange.regional_balance,PerfusedExchange.no_flow	通過及組織藥量用 mg，過床及等效容量用 L。正容量、非負載量及 [0,1] 接觸係數。未驗實際首過分配。
+藥動 · Saturable pass	單步代謝量與各產物的母藥當量如何核對？	SaturablePass.removal_bounds,SaturablePass.products	負荷正，驅動及母藥可用量非負，歸屬份額非負且和至多為一。未驗酵素參數或實際產物質量換算。

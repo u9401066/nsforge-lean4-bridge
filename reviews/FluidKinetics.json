@@ -1,98 +1,95 @@
 {
-  "base": "82e909772c2e3bd2f2534ef10391e82ffc6f8f9b",
-  "source_sha256": "be186bc415567574bf192afde30c4489ffe3ebc98150a7980e77c8d1c79a9acd",
+  "base": "3b9d4e874f61ad3b191264a808fa5c0bae74070f",
+  "source_sha256": "ce8d0f0dbfea0e9ab1ec6bc469957d31f5b3981703e2a180b522f4a0f3c5f601",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "RenalBalance",
-      "MixedLevel",
-      "LungRecruitment",
-      "dalton",
-      "stpd",
-      "wet_volume",
-      "hydration",
-      "equalPressure",
-      "sum_div",
-      "div_mul_cancel₀",
-      "const_div_atTop",
-      "common_units"
+      "water_conserved",
+      "positive_volumes",
+      "organUptakeRate",
+      "output_bounds",
+      "total_budget",
+      "mm_lt_Vmax",
+      "mm_zero_conc",
+      "mass_balance_twoComp",
+      "mul_le_of_le_one_right",
+      "div_le_one",
+      "div_eq_zero_iff",
+      "saturable"
     ],
     "limit": 50
   },
-  "input_digest": "e27f56ec08797d3749593874d11f31f3f2f5b0fd31a82a1876c2588ad728aa71",
+  "input_digest": "29346e4a1ebffbe69c8e52c1ef462be3c32967eea55807035d1e66d7e437b608",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "980b17fb8172074a441a7ce0855131c24c8cbfadc5b7f7e9ca8a2ee14cbfa04a",
+      "coverage_sha256": "228740892d1d66e1124c2aac883bc1ca05b925eedf1d9f092c797503c57902df",
       "skipped": 0,
       "hits": [
-        "311 LungRecruitment.implicit_step",
-        "331 LungRecruitment.no_overshoot",
-        "151 PressureIndex.common_units",
-        "50 equal_pressures_zero_flux",
-        "311 RenalBalance.step",
-        "328 RenalBalance.endpoints",
-        "333 RenalBalance.filtration_ambiguous",
-        "443 RenalBalance.two_stage",
-        "464 RenalBalance.outage",
-        "729 MixedLevel.balance",
-        "740 MixedLevel.source_bounds",
-        "761 MixedLevel.stock_bounds"
+        "198 organUptakeRate_nonneg",
+        "208 organUptakeRate_mono_E",
+        "34 mm_zero_conc",
+        "54 mm_lt_Vmax",
+        "139 MixingReservoir.output_bounds",
+        "234 TissueWater.water_conserved",
+        "241 TissueWater.positive_volumes",
+        "497 BedGrant.total_budget"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "7 equalPressure"
+        "264 mass_balance_twoComp"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
       "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
-        "339 div_mul_cancel₀"
+        "291 div_eq_zero_iff"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Field.lean": {
-      "coverage_sha256": "4f870fb3edb7a45406513b28ee8f2808ef45a874b13384435fb4c35e25fe8d1d",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "25 Finset.sum_div"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean": {
-      "coverage_sha256": "7e03a18769d4741cd1860dffdedc910c21e038ed037337a3b42ff974d3ff2cbd",
-      "skipped": 0,
-      "hits": [
-        "251 Filter.Tendsto.const_div_atTop"
+        "370 mul_le_of_le_one_right",
+        "1176 div_le_one₀",
+        "1206 div_le_one_of_le₀"
       ]
     }
   },
-  "limitations": "檢索兩個既有索引及 Mathlib 三個單檔。Units/Basic 有兩個未解析標頭。上游等壓陳述只作文字候選。未窮舉其他氣體或平衡定理。R3 匯出逐字符合 RenalBalance，沿用 step 及 endpoints。第九批審查保留於 b870b652a98126879ad3d1a9188b85106cf036c6。",
+  "limitations": "僅查固定清冊、外部索引及兩個 Mathlib 單檔。Units/Basic 與 GroupWithZero/Basic 各有 2 與 12 個標頭未解析。FlowLimitedDist 和 EnzymeKinetics 只比對待驗宣告，上游兩室收支也僅作候選。第十批審查保留於 b5bc77fbf5d3e892cbc9c350282df8c5816552cf。",
   "decisions": {
-    "WetVolume.roundtrip": {
+    "PerfusedExchange.donor_bounds": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#339 div_mul_cancel₀",
-      "comparison": "原定理容許在非零分母下消去乘除。既有 PressureIndex.common_units 處理共同壓力單位轉換，不含水汽壓和溫度差。",
-      "gap": "核對正的乾氣壓及絕對溫度條件下的原式、乾濕往返、正值和零端點。"
+      "candidate": "docs/proofs.tsv#241 TissueWater.positive_volumes",
+      "comparison": "W1 要求嚴格正的池量與兩側係數。新題容許兩側空庫、零過床量，且 G2/P3 匯出完整相同。",
+      "gap": "映射到 W1 的鬆弛係數並直接引用正體積界，另驗原式與零庫存時仍有效的閉區間上限與下限。"
     },
-    "WetVolume.partial_pressures": {
+    "PerfusedExchange.regional_balance": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Field.lean#25 Finset.sum_div",
-      "comparison": "有限和可以合併共同分母。分壓式還需要正樣本量、各乾氣分量非負及合計等於總乾量。",
-      "gap": "直接沿用往返原式，將有限個分壓相加，再計一次水汽壓回復總壓。"
+      "candidate": "docs/proofs.tsv#234 TissueWater.water_conserved",
+      "comparison": "W1 描述單對水池同量進出。此題將一個組織量配對一份通過的血液載量，雙向收付。",
+      "gap": "直接以各區的代數映射套用水量守恆，利用有限和及供體界取得全體收支及各區非負性。"
     },
-    "CapillaryHydration.mixed_step": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#740 MixedLevel.source_bounds",
-      "comparison": "LungRecruitment 只有歸一化界。MixedLevel 接受無上限的非負含量，權重可取一及當步接觸量。",
-      "gap": "直接沿用兩來源界與零增量端點，另核對當前目標固定下的隱式水合方程。"
+    "PerfusedExchange.no_flow": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#198 organUptakeRate_nonneg",
+      "comparison": "原陳述只考慮非負流量、濃度和萃取率的單向攝取。逆向通量可能發生於空的血液物質量但正過床量。",
+      "gap": "核對零攝取的充要條件，以及血液載量與過床量同時為零時沒有交換。"
     },
-    "CapillaryHydration.residual": {
+    "SaturablePass.removal_bounds": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean#251 Filter.Tendsto.const_div_atTop",
-      "comparison": "固定前值與目標才能把有號差額寫成常數除以趨於正無窮的量。既有歸一化鬆弛沒有涵蓋任意濃度。",
-      "gap": "由混合步進原式推出單步有號殘差，再引用極限定理。未聲稱整個耦合求解器收斂。"
+      "candidate": "docs/proofs.tsv#139 MixingReservoir.output_bounds",
+      "comparison": "儲槽界允許非負源量和位移，持有體積為正。以凍結負荷及驅動量取代原有體積，三者單位皆為母藥質量。",
+      "gap": "重用 output_bounds 並核對原方程與無轉化的充要條件。EnzymeKinetics 初速不提供有限步移除量。"
+    },
+    "SaturablePass.products": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#497 BedGrant.total_budget",
+      "comparison": "既有分區預算允許份額少於一，產品歸屬以同一筆已移除母藥當量為基準。",
+      "gap": "重用總額界，將未歸屬份額明列並與已歸屬產物及未轉化母藥合計核對。"
     }
   }
 }

@@ -929,3 +929,133 @@ theorem residual {exposure prior target : ℝ} (h : admissible exposure prior ta
   rw [← gap x hx, sub_sub_cancel]
 
 end CapillaryHydration
+
+/-! ## G2 / P3. One signed uptake from a perfused parcel. Gas and parent
+drug use distinct physical units and share one scalar export. Positive
+uptake enters tissue. The mapping to W1 is algebraic only. -/
+namespace PerfusedExchange
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := ((x2 * ((x0 * x1) - (x3 * x4))) / (x1 + (x2 * x3)))
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (1 : ℝ)) ∧ ((x1 + (x2 * x3)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := (((value x0 x1 x2 x3 x4) * (x1 + (x2 * x3))) = (x2 * ((x0 * x1) - (x4 * x3))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The interval is closed because either donor may be empty. For
+positive pools and a positive parcel, the W1 result gives strict bounds. -/
+theorem donor_bounds {blood capacity contact parcel tissue : ℝ}
+    (h : admissible blood capacity contact parcel tissue) :
+    let delta := value blood capacity contact parcel tissue
+    let alpha := contact * (capacity + parcel) / (capacity + contact * parcel)
+    satisfies blood capacity contact parcel tissue ∧
+    delta ∈ Set.Icc (-tissue) blood ∧ alpha ∈ Set.Icc 0 1 ∧
+    delta = TissueWater.Shift.NSForgeExport.value alpha parcel capacity blood tissue ∧
+    (0 < blood → 0 < tissue → 0 < parcel → delta ∈ Set.Ioo (-tissue) blood) := by
+  obtain ⟨hb, ht, hv, hk, hc, hu, hn⟩ := h
+  have hp := add_pos_of_pos_of_nonneg hk (mul_nonneg hc hv)
+  have hs := add_pos_of_nonneg_of_pos hv hk
+  let alpha := contact * (capacity + parcel) / (capacity + contact * parcel)
+  have ha : alpha ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨div_nonneg (mul_nonneg hc (add_nonneg hk.le hv)) hp.le,
+      (div_le_one hp).mpr (by linarith [mul_le_of_le_one_left hk.le hu])⟩
+  have hm : value blood capacity contact parcel tissue =
+      TissueWater.Shift.NSForgeExport.value alpha parcel capacity blood tissue := by
+    unfold value TissueWater.Shift.NSForgeExport.value alpha
+    rw [add_comm parcel capacity]
+    have hsum : 0 < capacity + parcel := by positivity
+    field_simp
+    ring
+  refine ⟨?_, ⟨(le_div_iff₀ hp).mpr ?_, (div_le_iff₀ hp).mpr ?_⟩, ha, hm, ?_⟩
+  · unfold satisfies value
+    rw [div_mul_cancel₀ _ hn, mul_comm tissue parcel]
+  · linarith only [mul_nonneg ht hk.le, mul_nonneg hc (mul_nonneg hb hk.le)]
+  · linarith only [mul_nonneg (sub_nonneg.mpr hu) (mul_nonneg hb hk.le),
+      mul_nonneg (mul_nonneg hc hv) ht, mul_nonneg hb (mul_nonneg hc hv)]
+  · intro hb' ht' hv'
+    obtain ⟨htissue, hblood⟩ := TissueWater.positive_volumes
+      (show TissueWater.Shift.NSForgeExport.admissible alpha parcel capacity blood tissue
+        from ⟨hk, hv', ht', hb', ha.1, ha.2, hs.ne'⟩)
+    rw [hm]
+    exact ⟨by linarith only [htissue], sub_pos.mp hblood⟩
+
+/-- The indexed parcels must not overlap. Each signed amount is posted
+once on each side of its regional balance. -/
+theorem regional_balance {n : ℕ} (blood capacity contact parcel tissue : Fin n → ℝ)
+    (h : ∀ i, admissible (blood i) (capacity i) (contact i) (parcel i) (tissue i)) :
+    let delta := fun i => value (blood i) (capacity i) (contact i) (parcel i) (tissue i)
+    (∀ i, 0 ≤ blood i - delta i ∧ 0 ≤ tissue i + delta i) ∧
+    (∑ i, (tissue i + delta i)) + (∑ i, (blood i - delta i)) =
+      (∑ i, tissue i) + ∑ i, blood i := by
+  constructor
+  · intro i
+    have hi := (donor_bounds (h i)).2.1
+    exact ⟨sub_nonneg.mpr hi.2, by linarith only [hi.1]⟩
+  · rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    dsimp only
+    rw [(donor_bounds (h i)).2.2.2.1]
+    exact TissueWater.water_conserved _ _ _ _ _
+
+/-- Zero blood amount alone is insufficient to exclude reverse transfer
+when a positive parcel is passing the tissue. -/
+theorem no_flow {blood capacity contact parcel tissue : ℝ}
+    (h : admissible blood capacity contact parcel tissue) :
+    let delta := value blood capacity contact parcel tissue
+    (delta = 0 ↔ contact = 0 ∨ blood * capacity = parcel * tissue) ∧
+    (parcel = 0 → blood = 0 → delta = 0) := by
+  obtain ⟨_, _, _, _, _, _, hn⟩ := h
+  constructor
+  · simp [value, div_eq_zero_iff, hn, mul_eq_zero, sub_eq_zero]
+  · intro hv hb
+    simp [value, hv, hb]
+
+end PerfusedExchange
+
+/-! ## M2. One frozen-load pass. Products and unattributed conversion
+are measured in parent equivalents, not unadjusted product masses. -/
+namespace SaturablePass
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((x0 * x1) / (x1 + x2))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x2 > (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ ((x1 + x2) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := ((x2 * (value x0 x1 x2)) = (x1 * (x0 - (value x0 x1 x2))))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem removal_bounds {available drive load : ℝ} (h : admissible available drive load) :
+    satisfies available drive load ∧
+    value available drive load ∈ Set.Icc 0 available ∧
+    (value available drive load = 0 ↔ available = 0 ∨ drive = 0) := by
+  obtain ⟨ha, hl, hd, hn⟩ := h
+  refine ⟨?_, ?_, ?_⟩
+  · unfold satisfies value
+    field_simp
+    ring
+  · have hb := MixingReservoir.output_bounds ha hl hd
+    rw [← mul_div_assoc, mul_comm drive available, add_comm load drive] at hb
+    exact hb
+  · simp [value, div_eq_zero_iff, hn, mul_eq_zero]
+
+theorem products {n : ℕ} (share : Fin n → ℝ) {available drive load : ℝ}
+    (h : admissible available drive load) (hs : ∀ i, 0 ≤ share i) (ht : ∑ i, share i ≤ 1) :
+    let removed := value available drive load
+    let known := ∑ i, removed * share i
+    let unassigned := removed * (1 - ∑ i, share i)
+    known ∈ Set.Icc 0 removed ∧ 0 ≤ unassigned ∧ 0 ≤ available - removed ∧
+    known + unassigned = removed ∧ available - removed + known + unassigned = available := by
+  have hm := (removal_bounds h).2.1
+  obtain ⟨hb, eq⟩ := BedGrant.total_budget hm.1 hs ht
+    (filtered := fun i => value available drive load * share i)
+    (fun i => ⟨mul_nonneg hm.1 (hs i), le_rfl⟩)
+  unfold BedGrant.NSForgeExport.value at eq
+  refine ⟨hb, mul_nonneg hm.1 (sub_nonneg.mpr ht), sub_nonneg.mpr hm.2, ?_, ?_⟩
+  · rw [eq]
+    ring
+  · rw [eq]
+    ring
+
+end SaturablePass
