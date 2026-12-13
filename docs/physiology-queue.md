@@ -3431,3 +3431,117 @@ example (V : ℝ) (hV : 0 < V) :
 - 同窗有向積分量以 mL 計。P 由中心庫流至動脈庫，D 由動脈流至靜脈，R 由靜脈回到中心。輸入 I 和流失 L 都在靜脈端。三庫變化為 A=P−D、V=D−R+I−L、C=R−P。NSForge infer 預檢 `3e128ece1419f1cff605115622d08ea988abd7c0db470b352e99ba213507e459` 固定 I=3、L=2、(A,V,C)=(2,−1,0)、20≤D≤26，詢問 P>25 未決。D=23 和 24 都可行。另核等號、域外矛盾與反向傳輸。
 - NSForge design 預檢 `e2b47599e471d22e63f7be7d69822ad63a3f988a82a159c64b281bf258a26264`。三個內部量同加 δ 不會改變任何庫的淨量。已知外部輸入及流失時，追加 D 或 R 任一個即可還原 P。追加總變化或邊界淨量無效。不由帳務歧義推論完整初值問題無唯一解。
 - 查重 `FlowAllocation.exact_split` 的比例加總及 `RouteResidual.cancellation` 的錯路相消。三點對稱 Laplacian 不足以描述有向泵與外部交換。用 Mathlib 有限和換序核對任意有限庫及有向內邊的總帳。再核對三庫單步、帶權中間階、方向誤接及循環差。每條內邊使用同一受理量一進一出，外部交換只計一次。代數不保證每庫非負、積分收斂或實際病人生理反應。
+
+### 第九十一批處置與重播
+
+**三庫的觀測可固定流量差，仍留下沿閉環共同增減的自由度。** [定界問題](https://github.com/u9401066/nsforge-mcp/blob/8c15a67a84ad55e1fbca102c647e1a62ac02c297/examples/infer/loop.json)以同版 `nsforge infer` 得 `underdetermined`。兩組 (P,D,R)=(25,23,25) 和 (26,24,26) mL 均符合三庫變化，只有後者滿足 P>25。[選測設計](https://github.com/u9401066/nsforge-mcp/blob/8c15a67a84ad55e1fbca102c647e1a62ac02c297/examples/design/loop.json)以 `nsforge design` 得秩 7、未觀測維數 1，按 (P,D,R,I,L,A,V,C) 排序的不可見方向為 (1,1,1,0,0,0,0,0)，最少補一個內部量。兩個問題的限制不同，設計問題允許帶號量，未使用 D 的區間。[合成對照](https://github.com/u9401066/nsforge-mcp/blob/8c15a67a84ad55e1fbca102c647e1a62ac02c297/tests/test_loop_design.py)保留正反向與等號測例。
+
+- **有限有向網路。** 第一例用 Mathlib `Finset.sum_comm` 交換庫和內邊的加總次序。每條邊以同一符號基準在起點扣 debit、終點加 credit。全體末量減首量再減外部淨輸入，恰為各邊 credit−debit 之和。相同受理量一進一出即可抵銷，容許平行邊及負值。總差為零不能倒推每條邊皆正確。
+- **單步與中間階。** 第二例用 [FlowAllocation.exact_split](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/CardiacOutput.lean#L145-L159)，總導度為正且分支以精確倒數分配 D，則三庫合計 A+V+C=I−L。物理解釋另要求每支導度非負。第三例將每階的三個淨變化與邊界量同乘該階權重後求和，仍保有這項恆等。用速率時應把步長納入權重後才得到 mL。不同支路採不同中間態或權重時須另證。
+- **補測原理。** 第四例在 I、L 固定時證明三庫淨變化相等，當且僅當三條內邊同加某個 δ。第五例給出一般判準。若多量得 M=αP+βD+γR，沿環位移使 M 改變 (α+β+γ)δ。係數和非零時 P=(M+βA−γC)/(α+β+γ)，取 D 或 R 即得 P=A+D 或 P=R−C。係數和為零的線性量仍看不見環流。另量 A+V+C 或 I−L 都不能打破原歧義。
+- **界與誤接。** 第六例在指定合成條件下得 22≤P≤28，且 P>25 當且僅當 D>23。D=23 剛好取等，23.5 超過，26.01 不可行。第七例將 D 的記帳方向顛倒，庫變化減原預期的動脈與靜脈殘差為 2D、−2D，中心不變。用 [RouteResidual.cancellation](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/BloodGas.lean#L164-L218) 可見 D 非零時兩者合計雖為零，最大絕對殘差仍為正。第八例以 D=23 得 +46、−46 mL。另取 (−3/2,−4,5) 時 C=13/2，補測 R 不可漏減 C。若初始靜脈庫只有 1/2 mL，下降 1 mL 會使末量為負，故代數可行不能代替供體界。
+
+查過臨床清冊、Mathlib 和上游索引。三點對稱 Laplacian 的列和與無向圖關聯矩陣的度數皆不能直接核對這組有向轉移。以下八例存成 `/tmp/loop.lean`，於上述固定版 Bridge 執行 `{ sed -n '1p;145,159p' lean/CardiacOutput.lean; sed -n '164,218p' lean/BloodGas.lean; cat /tmp/loop.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對原宣告與匿名例。
+
+```lean
+
+example {N E : Type} [Fintype N] [DecidableEq N] [Fintype E]
+    (src dst : E → N) (debit credit : E → ℝ) (opening boundary closing : N → ℝ)
+    (post : ∀ i, closing i = opening i + boundary i +
+      (∑ e, if dst e = i then credit e else 0) -
+      (∑ e, if src e = i then debit e else 0)) :
+    (∑ i, closing i) - (∑ i, opening i) - (∑ i, boundary i) =
+      ∑ e, (credit e - debit e) ∧
+    ((∀ e, credit e = debit e) →
+      (∑ i, closing i) = (∑ i, opening i) + ∑ i, boundary i) := by
+  have once (atNode : E → N) (q : E → ℝ) :
+      (∑ i : N, ∑ e, if atNode e = i then q e else (0 : ℝ)) = ∑ e, q e := by
+    rw [Finset.sum_comm]
+    simp
+  have total := Finset.sum_congr (s₁ := Finset.univ) rfl (fun i _ => post i)
+  rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,
+    once dst credit, once src debit] at total
+  constructor
+  · rw [Finset.sum_sub_distrib, total]
+    ring
+  · intro h
+    rw [total, funext h, add_sub_cancel_right]
+
+example {n : ℕ} (g : Fin n → ℝ) (P D R I L : ℝ) (hg : 0 < ∑ i, g i) :
+    let branches := ∑ i, (g i * (∑ j, g j)⁻¹) * D
+    (P - branches) + (D - R + I - L) + (R - P) = I - L := by
+  dsimp only
+  rw [FlowAllocation.exact_split g D hg]
+  ring
+
+example {S : Type} [Fintype S] (w P D R I L : S → ℝ) :
+    let weighted := fun (f : S → ℝ) => ∑ s, w s * f s
+    weighted (fun s => P s - D s) +
+      weighted (fun s => D s - R s + I s - L s) +
+      weighted (fun s => R s - P s) = weighted (fun s => I s - L s) := by
+  dsimp only
+  rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro s _
+  ring
+
+example (P D R I L P' D' R' : ℝ) :
+    let net := fun (p d r : ℝ) => (p-d, d-r+I-L, r-p)
+    net P D R = net P' D' R' ↔
+      ∃ δ : ℝ, P' = P + δ ∧ D' = D + δ ∧ R' = R + δ := by
+  simp only [Prod.mk.injEq]
+  constructor
+  · rintro ⟨ha, _, hc⟩
+    exact ⟨P'-P, by ring, by linarith, by linarith⟩
+  · rintro ⟨δ, rfl, rfl, rfl⟩
+    exact ⟨by ring, by ring, by ring⟩
+
+example (P D R α β γ : ℝ) :
+    let A := P-D
+    let C := R-P
+    let meter := fun (p d r : ℝ) => α*p + β*d + γ*r
+    P = A+D ∧ P = R-C ∧
+    (α+β+γ ≠ 0 → P = (meter P D R + β*A - γ*C)/(α+β+γ)) ∧
+    (∀ δ : ℝ, meter (P+δ) (D+δ) (R+δ) = meter P D R ↔ α+β+γ = 0 ∨ δ = 0) := by
+  dsimp only
+  refine ⟨by ring, by ring, ?_, ?_⟩
+  · intro hn
+    rw [eq_div_iff hn]
+    ring
+  · intro δ
+    rw [← sub_eq_zero, ← mul_eq_zero]
+    ring_nf
+
+example (P D R : ℝ) :
+    (P-D = 2 ∧ D-R+3-2 = -1 ∧ R-P = 0 ∧ D ∈ Set.Icc 20 26) ↔
+    (P = D+2 ∧ R = P ∧ 22 ≤ P ∧ P ≤ 28 ∧
+      (25 < P ↔ 23 < D) ∧ (25 = P ↔ 23 = D)) := by
+  constructor
+  · rintro ⟨ha, _, hc, hl, hu⟩
+    exact ⟨by linarith, by linarith, by linarith, by linarith,
+      by constructor <;> intro h <;> linarith, by constructor <;> intro h <;> linarith⟩
+  · rintro ⟨ha, hc, hl, hu, _⟩
+    exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith⟩
+
+example (P D R I L : ℝ) (h : D ≠ 0) :
+    let a := (P - (-D)) - (P - D)
+    let v := (-D - R + I - L) - (D - R + I - L)
+    a = 2*D ∧ v = -(2*D) ∧ |a+v| = 0 ∧
+      0 < RouteResidual.NSForgeExport.value |a+v| |a-v| := by
+  intro a v
+  have ha : a = 2*D := by unfold a; ring
+  have hv : v = -(2*D) := by unfold v; ring
+  have hc := RouteResidual.cancellation (mul_ne_zero two_ne_zero h)
+  rw [ha, hv]
+  exact ⟨rfl, rfl, hc.1, hc.2.2⟩
+
+example :
+    let net := fun (p d r : ℝ) => (p-d, d-r+3-2, r-p)
+    net 25 23 25 = (2,-1,0) ∧ net 26 24 26 = (2,-1,0) ∧
+    net 25 (-23) 25 = (48,-47,0) ∧
+    net (-3/2) (-4) 5 = (5/2,-8,13/2) ∧
+    (26.01 : ℝ) ∉ Set.Icc 20 26 ∧ (1/2 : ℝ) + (-1) < 0 := by
+  norm_num
+```
+
+**適用邊界**　有限和與代入均採精確實數。各庫須採同窗、同單位、同一轉移定義，邊界流量只算一次。未證明壓流定律、初值問題的解或其唯一性、離散法收斂、浮點精度、個體循環或臨床適用性。
