@@ -25,3 +25,15 @@ pending 表示缺少和當前原始碼及環境相符的檢查報告，不能視
 查重先找到同檔的 bolusResponse、bolus_at_zero、bolus_positive，並引用 Mathlib 的實指數單射、導數及比例消去。DosingKinetics 的恆速輸注假設不同。此次補的是輸出定義和原模型的對應、微分方程、兩個絕對樣本下的唯一性及正規化反例。未主張搜尋涵蓋所有既有定理。
 
 唯一性條件假定資料可由模型生成，沒有保證任意測量都存在正參數解。接近同時取樣、起始時間誤差、輸入質量未知、非瞬時分布或多房室模型需另驗。正規化曲線只反映 CL/V。浮點求值、反向梯度、優化器收斂、外部預測仍需獨立資料與驗證。
+
+## 兩室交換與等距採樣
+
+[固定推導輸入](https://github.com/u9401066/nsforge-mcp/blob/488bc7c0da0cd0705ee5931e08070408b222fe95/examples/formal/biexponential.json)
+摘要為 `83fb25f0d4160d9a6204aa976621c1c8e4b452f1a60f5283644c99096a5e8a33`，模型摘要為 `cc75b66dcb4d3670a8b026b682ce20733e1a2acd9395f0d812cbe06f2629f773`。
+[SSbiexp](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/SSbiexp.html) 是曲線參考。
+查過本庫、Mathlib 與已下載上游的 biexp 候選後，沿用 TwoCompAnalytical 的
+MacroParams、biexpConc、conc_at_zero 和 conc_pos。DeconvolutionInputRate
+另有交換對稱性。索引可能漏掉其他名稱。新增證明在 BiexpExport。
+給定 α+β、αβ 與微觀常數的關係，兩條導數方程成立。初始中央濃度另需 A+B = D/V₁，
+周邊量起點為零另需初始斜率。未證明全域唯一性、
+有限精度反解、實際藥物符合假設或電路編譯保真。

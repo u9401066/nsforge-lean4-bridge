@@ -1,6 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 /-!
 # Experiment 086: Two-Compartment Analytical Solution
@@ -221,3 +221,94 @@ theorem conc_decreasing (m : MacroParams) (t₁ t₂ : ℝ)
   have h2 : m.B * Real.exp (-m.β * t₂) < m.B * Real.exp (-m.β * t₁) := by
     exact mul_lt_mul_of_pos_left hexp_β m.hB
   linarith
+
+-- Model SHA-256 cc75b66dcb4d3670a8b026b682ce20733e1a2acd9395f0d812cbe06f2629f773
+namespace BiexpExport
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := ((x2 * (Real.exp (((0 : ℝ) - x0) * x4))) + (x3 * (Real.exp (((0 : ℝ) - x1) * x4))))
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x0 > x1) ∧ (x1 > (0 : ℝ)) ∧ (x2 > (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := (x3 = (((value x0 x1 x2 x3 x4) - (x2 * (Real.exp (((0 : ℝ) - x0) * x4)))) * (Real.exp (x1 * x4))))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem as_curve (m : MacroParams) (t : ℝ) :
+    value m.α m.β m.A m.B t = biexpConc m t := by
+  simp [value, biexpConc]
+
+theorem solves_curve (m : MacroParams) (t : ℝ) (ht : t ≥ 0) :
+    admissible m.α m.β m.A m.B t ∧ satisfies m.α m.β m.A m.B t ∧
+    0 < value m.α m.β m.A m.B t := by
+  refine ⟨⟨m.hαβ, m.hβ, m.hA, m.hB, ht⟩, ?_, ?_⟩
+  · unfold satisfies value
+    rw [add_sub_cancel_left, mul_assoc, ← Real.exp_add]
+    simp [neg_mul]
+  · rw [as_curve]
+    exact conc_pos m t ht
+
+/-- Exact samples at 0, h, 2h distinguish the two modes from one exponential. -/
+theorem contrast (m : MacroParams) (h : ℝ) (hh : 0 < h) :
+    0 < biexpConc m 0 * biexpConc m (2*h) - (biexpConc m h)^2 := by
+  have sep := Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_right (neg_lt_neg m.hαβ) hh)
+  calc
+    0 < m.A*m.B*(Real.exp (-m.β*h) - Real.exp (-m.α*h))^2 :=
+      mul_pos (mul_pos m.hA m.hB) (pow_pos (sub_pos.mpr sep) 2)
+    _ = _ := by
+      rw [conc_at_zero]
+      unfold biexpConc
+      rw [show -m.α*(2*h) = -m.α*h + -m.α*h by ring,
+          show -m.β*(2*h) = -m.β*h + -m.β*h by ring, Real.exp_add, Real.exp_add]
+      ring
+
+/-- Four exact samples of a geometric mixture recover the root sum and product
+    after division by the nonzero contrast. No floating-point guarantee. -/
+theorem recurrence (a b x y : ℝ) (s : ℕ → ℝ)
+    (hs : ∀ n, s n = a*x^n + b*y^n) :
+    s 0*s 3 - s 1*s 2 = (s 0*s 2 - (s 1)^2)*(x+y) ∧
+    s 1*s 3 - (s 2)^2 = (s 0*s 2 - (s 1)^2)*(x*y) := by
+  rw [hs, hs, hs, hs]
+  constructor <;> ring
+
+/-- Peripheral amount divided by central volume, not a tissue concentration. -/
+noncomputable def peripheral (m : MacroParams) (p : MicroParams) (t : ℝ) : ℝ :=
+  (m.A*(p.k₁₀+p.k₁₂-m.α)*Real.exp (-m.α*t) +
+   m.B*(p.k₁₀+p.k₁₂-m.β)*Real.exp (-m.β*t)) / p.k₂₁
+
+theorem peripheral_initial (m : MacroParams) (p : MicroParams)
+    (slope : m.A*m.α + m.B*m.β = (p.k₁₀+p.k₁₂)*(m.A+m.B)) :
+    peripheral m p 0 = 0 := by
+  simp only [peripheral, mul_zero, Real.exp_zero, mul_one]
+  rw [show m.A*(p.k₁₀+p.k₁₂-m.α) + m.B*(p.k₁₀+p.k₁₂-m.β) = 0 by linarith, zero_div]
+
+/-- Conditional on the characteristic polynomial identities. Both states
+    use the same volume scale, so their sum loses only central elimination. -/
+theorem exchange_ode (m : MacroParams) (p : MicroParams) (t : ℝ)
+    (tr : m.α + m.β = traceSum p) (det : m.α*m.β = detProduct p) :
+    HasDerivAt (biexpConc m)
+      (-(p.k₁₀+p.k₁₂)*biexpConc m t + p.k₂₁*peripheral m p t) t ∧
+    HasDerivAt (peripheral m p)
+      (p.k₁₂*biexpConc m t - p.k₂₁*peripheral m p t) t := by
+  have de (k : ℝ) : HasDerivAt (fun s => Real.exp (-k*s)) (Real.exp (-k*t)* -k) t := by
+    simpa only [mul_one] using ((hasDerivAt_id' t).const_mul (-k)).exp
+  have hn := ne_of_gt p.hk₂₁
+  unfold traceSum at tr
+  unfold detProduct at det
+  constructor
+  · unfold biexpConc peripheral
+    convert ((de m.α).const_mul m.A).add ((de m.β).const_mul m.B) using 1
+    field_simp
+    <;> ring
+  · unfold biexpConc peripheral
+    convert (((de m.α).const_mul (m.A*(p.k₁₀+p.k₁₂-m.α))).add
+      ((de m.β).const_mul (m.B*(p.k₁₀+p.k₁₂-m.β)))).div_const p.k₂₁ using 1
+    rw [mul_div_cancel₀ _ hn, eq_div_iff hn]
+    linear_combination m.A * Real.exp (-m.α*t) * (det - m.α * tr) +
+      m.B * Real.exp (-m.β*t) * (det - m.β * tr)
+
+theorem samples (m : MacroParams) (h : ℝ) (n : ℕ) :
+    biexpConc m (n*h) = m.A * Real.exp (-m.α*h)^n + m.B * Real.exp (-m.β*h)^n := by
+  unfold biexpConc
+  rw [show -m.α*(n*h) = n*(-m.α*h) by ring, show -m.β*(n*h) = n*(-m.β*h) by ring,
+    Real.exp_nat_mul, Real.exp_nat_mul]
+
+end BiexpExport

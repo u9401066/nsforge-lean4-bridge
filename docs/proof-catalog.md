@@ -1,6 +1,6 @@
 # Lean 證明清冊
 
-Lean 4.36.0。14 / 166 個模組有當前報告，149 項已驗，1839 項待驗。
+Lean 4.36.0。15 / 166 個模組有當前報告，168 項已驗，1827 項待驗。
 
 pending 僅列原始碼短名，未取得當前工具鏈的證明報告。重名分析只包含已有報告的模組。
 
@@ -43,7 +43,7 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 | [SteadyState](../lean/SteadyState.lean) | pending / 12 | `bcde5ccf84383e49cf4803bf41f382fec14f36c02686378aade1a6ca1b69fb00` |
 | [ThreeCompartment](../lean/ThreeCompartment.lean) | pending / 29 | `0310e7c341cfb31de0d1ac37c1663ef3452398a3bf2103e37eceeca13651270e` |
 | [TransitTime](../lean/TransitTime.lean) | pending / 12 | `7ead2b9f585414650cc5b778d8e01c54aff266869f9a68921c3074689c4fac3c` |
-| [TwoCompAnalytical](../lean/TwoCompAnalytical.lean) | pending / 12 | `6c04c7870542a632960b106cbf5fd12f924d5002a2b7903d4518491940fd75b4` |
+| [TwoCompAnalytical](../lean/TwoCompAnalytical.lean) | 19 / 19 | `4d968d785452e9b0c76b8ce4c4241d17a509bb3a6c6d4472dfcb605fb38d4c50` |
 | [TwoCompartment](../lean/TwoCompartment.lean) | pending / 16 | `323d22b47f4152ed653a255194cbda89f9b346cefc644370a7e1d76c193e57a1` |
 
 ## 吸收、製劑與分布

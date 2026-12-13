@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+type: software
+title: "NSForge Lean Bridge"
+message: "Please cite this software with its exact Git commit and cite the original publications and datasets used."
+authors:
+  - name: "NSForge Lean Bridge contributors"
+repository-code: "https://github.com/u9401066/nsforge-lean4-bridge"
+license: Apache-2.0
+abstract: "NSForge Lean Bridge indexes reusable medical theorems and checks model assumptions, proof obligations and axioms with Lean 4 and Mathlib."

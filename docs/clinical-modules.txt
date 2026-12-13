@@ -12,3 +12,4 @@ DiagnosticTests
 Fractionation
 DosingKinetics
 Convolution
+TwoCompAnalytical

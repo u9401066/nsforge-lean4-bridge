@@ -1,5 +1,7 @@
 # NSForge Lean Bridge
 
+[引用方式 · Cite this software](CITING.md) · [BibTeX](CITATION.bib)
+
 Searchable Lean 4 proofs for clinical mathematics. Each entry links to a formal statement, its assumptions, a source revision and the limits of the claim.
 
 [Clinical questions · 臨床問題](docs/clinical.md) · [Proof inventory](docs/proof-catalog.md) · [Upstream sources](docs/external-reuse.md) · [Open questions](docs/proof-gaps.md) · [Agent contract](agent-contract.json)
@@ -16,7 +18,7 @@ Searchable Lean 4 proofs for clinical mathematics. Each entry links to a formal 
 | Does a change in fractionation preserve model BED? | [Radiobiology](lean/Fractionation.lean) |
 | Can effect-site concentration stay above plasma after a drop? | [RK4 counterexample](lean/EffectSiteBoundedness.lean) |
 
-The [clinical index](docs/clinical.md) organizes 25 questions and 42 named mathematical results. It separates locally checked adaptations from unverified leads. Coverage counts refer to the published source snapshot. A proof about real arithmetic does not certify clinical efficacy, device software, a population assumption or a treatment decision.
+The [clinical index](docs/clinical.md) organizes 28 questions and 49 named mathematical results. It separates locally checked adaptations from unverified leads. Coverage counts refer to the published source snapshot. A proof about real arithmetic does not certify clinical efficacy, device software, a population assumption or a treatment decision.
 
 ## Search and verify locally
 

@@ -24,3 +24,6 @@ topic	question	theorems	boundary
 監測 · Thermodilution	有限窗熱稀釋面積受滯後影響多少？	MixingReservoir.sensor_area,MixingReservoir.window_area	正固定步長與時間常數，端點差需修正。流量反算仍缺正面積下界與尾端誤差。
 刺激 · Attenuation	阻斷與衰減能否放大刺激？	StressDrive.attenuated	原刺激非負、阻斷在 [0,1]、分母至少 1。沒有保證排程正確。
 通氣 · Airway events	相位重設與停頓連通性有哪些不變量？	BreathTiming.phase_next,BreathTiming.hold_continuity	有效週期和布林連通狀態。未證明實際端口或控制器。
+藥動 · Biexponential	兩速率濃度是否符合原式並保持正值？	BiexpExport.as_curve,BiexpExport.solves_curve	振幅與速率為正、快慢有序、時間非負。沿用既有濃度定義與正值證明。
+藥動 · Exchange	雙指數能滿足兩室物質交換嗎？	BiexpExport.peripheral_initial,BiexpExport.exchange_ode	假設特徵根的和與積符合微觀速率，另需初始斜率匹配使周邊起點為零。兩室量均除以中央容積。
+藥動 · Identification	等距四點能辨認兩個衰減分量嗎？	BiexpExport.contrast,BiexpExport.samples,BiexpExport.recurrence	正振幅、異速率、正間距使行列式為正。幾何序列給出根和與根積的交叉乘式。未保證帶噪估計。
