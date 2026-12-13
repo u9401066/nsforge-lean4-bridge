@@ -1795,3 +1795,11 @@ A.8 笑氣切換、B.2 上下腔靜脈回流、E.4 灌流相關藥物動力學�
 - NSForge `infer` 合成預檢摘要 `2999becc2aa9e9f38240065e740bbfc599b6a83a94b23a159c9b410339978290`。固定共同上游、啟用雙支路且不含動態重分布。兩支導度 u、l 均為正，合計 0.1 至 10 L/min/mmHg。有效壓降分別為 6、3 mmHg 時只知 6u+3l = 4.5 L/min。換到 4、3 mmHg，總流量 q = 4u+3l。取 (u,l) = (1/2,1/2) 或 (5/8,1/4)，可得 3.5 或 3.25 L/min。原總量不能唯一決定新窗流量。第二窗若只同比例改變壓降，仍未辨識。另有相同導度下 6、6 mmHg 時 6 L/min 的獨立訓練窗才可推出 q = 3.5。保留目標窗實測作留出。
 - 查重 `LungRecruitment.implicit_step`、`no_overshoot` 及 `RenalBalance.step`、`endpoints` 只支持其份額更新及分配前提。`PerfusedExchange.regional_balance`、`no_flow`、`SaturablePass.removal_bounds` 與 `NitrogenBalance.washout_bounds` 限各自單步交換、移除或乾氣假設。未見直接核證支路導度辨識、外壓來源及臨床留出獨立性的已鎖宣告。固定壓降用有理線性推論，不新增 Lean 命題。
 - 有效壓降需有來源，不能由單一 CVP 反推非應力容量。氣體體積須同基準，避免重計失血。全血與血漿濃度須獨立標示。壓力反射區分同一壓力輸入的回放與各自閉環的預測。不得用不同刺激或同步不足的量測評同一誤差。
+
+## 第六十八批預作清單
+
+D.1 區域肌肉耗氧、D.5 鈣釋放與整體代謝、F.8 神經輔助藥物、F.9 不同暴露間隔下的適應。僅核對既有外部觀察與鎖定輸出。預先標示人或製備、時間窗、物種與單位。
+
+- NSForge `infer` 合成預檢摘要 `56cd4677ca58baa6309a743787e243486355a6836298057b4451acbb2b627e0e`。同窗淨呼吸輸入 30 mL STPD O₂，假設沒有其他外部轉移，總庫增加 4。肌肉實耗 m、其他耗量 o 非負，故 m+o=26。獨立區域淨輸入 6，包含有號局部庫變化 d，故 m+d=6。局部庫已在總庫中，不重複扣除。預檢兩解 (m,o,d)=(5,21,1) 與 (4,22,2) 都成立。若有獨立證據 d=1 才能由此區域量得 m=5。不能把模型零局部庫的假設當成外部觀測。
+- 查重 GasLedger.oxygen_four_stores 的同一筆內轉兩端相消，沒有另設局部肌肉氧庫。MuscleShare.allocation、PoolingBias.identity、BedUptake.minimum、AtpRecovery.storage、BedRecovery.fresh_deficit 及 credit 分別限於其分配、攝取與恢復條件。HeatLedger.balance 不能由熱反應標定鈣通道速率。UnboundFraction.as_level、MixedLevel.competing_exits、ReceptorReserve.single_ligand 及 JunctionState.implicit_step 不涵蓋製劑及臨床個體外推。使用既有有理線性推論，暫無須新增定理。
+- 對照時分開開啟分率與同窗實際轉移量、游離與總濃度、不同對映體與途徑、指定刺激的序位反應與腦電指標。相同累積暴露要注明是實送量或哪一種積分。先取段首觀察，再推進該段，保留無適應基準。沒有時序與獨立量測時不從單一結果反推細胞歷程。
