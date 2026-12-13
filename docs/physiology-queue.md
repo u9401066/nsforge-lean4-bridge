@@ -2439,3 +2439,12 @@ example (M U V W : ℝ) (hu : U ∈ Set.Icc 0 M) (hw : W ∈ Set.Ico 0 V) :
 ```
 
 **單窗界限**　[HeatLedger.balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/Thermoregulation.lean#L133) 只保證兩熱庫內轉相消，氣道與皮膚分別扣 λA、λ(I+E)。扣完全部外流水量及各自鹽量後，才將餘量交給 [TissueKCl.balances](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L3041) 和 [TissueWater.water_conserved](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L234)。二者分別處理成對內移的 KCl 和兩相水量。濃度比較限外流前後、內移之前。各庫供應充足、同窗順序、浮點精度與人體汗液組成均須另驗。
+
+
+## 第八十一批預作清單
+
+37 °C 的 Figge 血漿弱酸電荷。以同一強離子基準，給定 pH、PaCO₂、白蛋白及獨立的殘餘陰離子電荷 X，何時可條件反算無機磷濃度 p？只核數學關係，不把檢體回代等同於獨立驗證。
+
+- 令 z=0.309 pH−0.469，H=0.0307 PaCO₂·10^(pH−6.10)，A=Alb·(0.123 pH−0.631)，Y=SID−H−A−X。PaCO₂ 用 mmHg，Alb 用 g/L，p 用 mmol/L，電荷用 mEq/L。pH 在 6.9–7.9 時 z>0，0≤Y≤15z 才有工作域內的解。查 OpticalSpan.span_bounds、inverse_iff，把 (y,r,s,z₀) 取成 (Y,1,15z,0)，fraction=p/15。只借用實數區間及唯一性。
+- NSForge 線性預檢摘要 `0eb5bf8934ca7e2a0269016232c76458749b9eac487260d36a37f8367debdad6`。合成 pH=7.10、PaCO₂=50、Alb=40、SID4=140+4−104−2=38。H=15.35、A=9.692、z=1.7249。滿足 17249p+10000X=129580，命題 p>1.5 未決。另給 X=11.2331、9.5082、10.37065、13 時依序反駁、支持、剛好等於門檻而反駁、矛盾。
+- 兩種 SID 基準分開。不能從同一份含 p 的檢體先算出 X，再把代回結果當作獨立磷測值。分開血氣及化學管的採集、可用時間和來源。未證經驗係數、浮點求解、樣本同步或臨床適用。
