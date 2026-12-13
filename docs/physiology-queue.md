@@ -4038,3 +4038,118 @@ example :
 - 給定非負游離濃度 p、a、b 和複合物 u、v。總庫存為 a+u、b+v、p+u+v。質量作用殘差 rA=KA·u−p·a 和 rB=KB·v−p·b，單位 (µmol/L)²。取總量 6、6、8，p=2，KA=1、KB=4。正確 (u,v)=(4,2)，若改為 (2,4) 並各自扣回庫存，三份總量及自由位點全部相同，兩式殘差卻是 −6 和 12。
 - 固定 p 且給定兩份配體與總位點庫存時，任一結合量的誤差會傳至另一筆。NSForge infer 合成預檢 `c1f15baf1089ec9e68aa3742ecdaaac34475707b2d81165bfa71c3a7b2f83d05`，將兩殘差絕對值各限 1/8 時，48u≤193 被支持。另檢查下界、端點可達、單用 A 的較寬界和只看庫存的非唯一性。數值只供檢查代數，沒有臨床容許意義。
 - 查重固定版 `571612a6c827f6d24df51972ba901ddfd61c45a5` 的 FluidKinetics.lean。重用 DivalentSites.sites 的一對一位點恆等式及 UnboundFraction.as_level 的正分母。DivalentSites.unique_solution 使用由自由濃度推回複合物後的配體庫存殘差，不能直接當作任意讀值的質量作用殘差界。另核對固定 p 下 rA=(KA+p)(u−p(a+u)/(KA+p)) 及 B 的對應式，配合 u+v 固定以較緊一側限制另一側。不將代數同型外推成金屬電荷或臨床機制。
+
+### 第九十六批處置與重播
+
+**三份庫存與空位方程都吻合，仍可能把兩個配體的結合量互換。** [同版 NSForge 線性輸入](https://github.com/u9401066/nsforge-mcp/blob/517c2d18dad9a933e9c500f0f9bd7a85b2f27553/examples/infer/protein.json)以 `nsforge infer` 支持 48u≤193。反命題與 `boundSites`、`lowB`、`totalB` 三條約束已不相容，故此上界可以完全由 B 側和共享庫存推出。[分數測例](https://github.com/u9401066/nsforge-mcp/blob/517c2d18dad9a933e9c500f0f9bd7a85b2f27553/tests/test_protein_inference.py)另檢查移除約束、端點及交換分配。
+
+- **從游離量回算。** 第一例沿用[第七十四批](#第七十四批處置與重播)用過的 [DivalentSites.sites](https://github.com/u9401066/nsforge-lean4-bridge/blob/571612a6c827f6d24df51972ba901ddfd61c45a5/lean/FluidKinetics.lean#L3245-L3254)，把單一池的 `kc,km` 對應 KA、KB，`vacant,ca,mg` 對應 p、u、v。由非負游離量計算出的分配同時具有兩式零殘差和正確的位點總量。只重用一對一競爭的代數。對獨立填入的 u、v 仍須逐式核對。
+- **固定 p 的誤差。** 令 U=p(a+u)/(KA+p)、V=p(b+v)/(KB+p)。第二例以 [UnboundFraction.as_level](https://github.com/u9401066/nsforge-lean4-bridge/blob/571612a6c827f6d24df51972ba901ddfd61c45a5/lean/FluidKinetics.lean#L789-L806) 核對游離比例 KA/(KA+p) 與對應游離量。rA=(KA+p)(u−U)，故 |rA|≤ε 等價於 |u−U|≤ε/(KA+p)。同一例換 B 即得 |v−V|≤δ/(KB+p)。殘差及限值為 (µmol/L)²，除以正濃度才得到 µmol/L。
+- **共同條件。** 第三例假定 p+u+v=S，則 (u−U)+(v−V)=−(p+U+V−S)。再要求 p 是自由位點方程的精確根，兩筆誤差才互為相反數，兩殘差限值等價於 |u−U|≤min(ε/(KA+p),δ/(KB+p))。根有偏差時須保留原式的右側。此界只對給定 p 比較回算值，不估計 p 本身的誤差。
+- **緊界及可達性。** 第四例對清單的數值求得 rA=3(u−4)、rB=−6(u−4)。僅驗 A 時 u 可在 4±1/24 之間，兩式均驗時縮至 [191/48,193/48]。第五例以 (a,b,u,v)=(2−d,4+d,4+d,2−d) 構造整段，d=±1/48 與 d=±1/24 分別達到兩組界線。超出較窄範圍時 B 失敗。
+- **分配反例。** 第六例取任意 0≤x≤6、u=x、v=6−x。第四例中的位點方程全部通過，x=4 時兩殘差為零，x=2 時為 −6、12。第七例去掉共享位點總量約束後，取 u=4+1/24、v=2 即可同時通過兩個殘差限制，卻有 48u>193。
+
+已查臨床索引、Lean 清冊、上游候選與 Mathlib。`ProteinBinding` 以給定游離比例分帳，`BindingVacancy.fixed_iff` 限正暴露的動態不動點，`DivalentSites.unique_solution` 使用按游離量重建的兩池庫存殘差，皆無法直接界定獨立讀值的質量作用殘差。以下七例存成 `/tmp/protein.lean`，在上述固定版 Bridge 執行 `{ sed -n '1p;390,407p;434p;571,597p;614p;719,736p;773p;777,806p;818p;1476,1499p;1521p;3218,3307p;3411p' lean/FluidKinetics.lean; cat /tmp/protein.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過，既有 `sites` 證明保留一處可簡化戰術串接的提示。
+
+```lean
+
+open DivalentSites in
+example (S : Pool) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    let p := vacant S a b
+    let u := ca S a b
+    let v := mg S a b
+    S.kc*u - p*a = 0 ∧ S.km*v - p*b = 0 ∧
+      p + p*(a+u)/(S.kc+p) + p*(b+v)/(S.km+p) = S.total := by
+  intro p u v
+  obtain ⟨_, _, _, _, hf, _, _, _, hs, hu, hv, _⟩ := sites S ha hb
+  have hp : 0 ≤ p := hf.1
+  have hK := add_pos_of_pos_of_nonneg S.ca_pos hp
+  have hL := add_pos_of_pos_of_nonneg S.mg_pos hp
+  change u*S.kc = p*a at hu
+  change v*S.km = p*b at hv
+  have eu : p*(a+u)/(S.kc+p) = u := by
+    rw [div_eq_iff hK.ne']
+    linear_combination -hu
+  have ev : p*(b+v)/(S.km+p) = v := by
+    rw [div_eq_iff hL.ne']
+    linear_combination -hv
+  rw [eu, ev]
+  exact ⟨by rw [mul_comm S.kc, hu, sub_self], by rw [mul_comm S.km, hv, sub_self], hs⟩
+
+example (p K a u ε : ℝ) (hp : 0 ≤ p) (hK : 0 < K) :
+    let U := p*(a+u)/(K+p)
+    let r := K*u - p*a
+    a+u-U = (a+u)*UnboundFraction.NSForgeExport.value p K ∧
+      UnboundFraction.NSForgeExport.value p K ∈ Set.Ioc 0 1 ∧
+      r = (K+p)*(u-U) ∧ (|r| ≤ ε ↔ |u-U| ≤ ε/(K+p)) := by
+  intro U r
+  have h := add_pos_of_pos_of_nonneg hK hp
+  have h' := add_pos_of_nonneg_of_pos hp hK
+  have hf := (UnboundFraction.as_level (free := p) (kd := K) ⟨hK, hp, h'.ne'⟩).2.2.2.1
+  have eq : r = (K+p)*(u-U) := by
+    unfold U r
+    field_simp
+    ring
+  refine ⟨?_, hf, eq, ?_⟩
+  · unfold UnboundFraction.NSForgeExport.value U
+    field_simp
+    ring
+  · rw [eq, abs_mul, abs_of_pos h, le_div_iff₀ h, mul_comm]
+
+example (p u v U V S K L ε δ : ℝ) (hp : 0 ≤ p) (hK : 0 < K) (hL : 0 < L)
+    (hs : p+u+v = S) :
+    (u-U) + (v-V) = -(p+U+V-S) ∧
+    (p+U+V = S →
+      ((|(K+p)*(u-U)| ≤ ε ∧ |(L+p)*(v-V)| ≤ δ) ↔
+        |u-U| ≤ min (ε/(K+p)) (δ/(L+p)))) := by
+  have h := add_pos_of_pos_of_nonneg hK hp
+  have h' := add_pos_of_pos_of_nonneg hL hp
+  refine ⟨by linarith, ?_⟩
+  intro eq
+  have hv : v-V = -(u-U) := by linarith
+  rw [hv, abs_mul, abs_mul, abs_neg, abs_of_pos h, abs_of_pos h',
+    le_min_iff, le_div_iff₀ h, le_div_iff₀ h', mul_comm (K+p), mul_comm (L+p)]
+
+example (a b u v : ℝ) (hA : a+u = 6) (hB : b+v = 6) (hs : u+v = 6) :
+    2 + 2*(a+u)/(1+2) + 2*(b+v)/(4+2) = 8 ∧
+    u-2*a = 3*(u-4) ∧ 4*v-2*b = -6*(u-4) ∧
+    (|u-2*a| ≤ 1/8 ↔ u ∈ Set.Icc (4-1/24) (4+1/24)) ∧
+    ((|u-2*a| ≤ 1/8 ∧ |4*v-2*b| ≤ 1/8) ↔ u ∈ Set.Icc (191/48) (193/48)) := by
+  simp only [Set.mem_Icc, abs_le]
+  refine ⟨by linarith, by linarith, by linarith, ?_, ?_⟩ <;>
+    constructor <;> intro h <;> and_intros <;> linarith
+
+example (d : ℝ) (hd : |d| ≤ 1/24) :
+    let u := 4+d
+    let v := 2-d
+    let a := 2-d
+    let b := 4+d
+    0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ a ∧ 0 ≤ b ∧ a+u = 6 ∧ b+v = 6 ∧ 2+u+v = 8 ∧
+      u-2*a = 3*d ∧ 4*v-2*b = -6*d ∧ |u-2*a| ≤ 1/8 ∧
+      (|4*v-2*b| ≤ 1/8 ↔ |d| ≤ 1/48) := by
+  simp only [abs_le] at hd ⊢
+  and_intros <;> first | linarith | (constructor <;> intro h <;> constructor <;> linarith)
+
+example (x : ℝ) (hx : x ∈ Set.Icc (0:ℝ) 6) :
+    let u := x
+    let v := 6-x
+    let a := 6-x
+    let b := x
+    0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ a ∧ 0 ≤ b ∧ a+u = 6 ∧ b+v = 6 ∧ 2+u+v = 8 ∧
+    (x = 4 → u-2*a = 0 ∧ 4*v-2*b = 0) ∧
+    (x = 2 → u-2*a = -6 ∧ 4*v-2*b = 12) := by
+  simp only [Set.mem_Icc] at hx
+  dsimp only
+  and_intros <;> first | linarith | (intro he; constructor <;> linarith)
+
+example :
+    let u := (4+1/24:ℝ)
+    let v := (2:ℝ)
+    let a := 6-u
+    let b := 6-v
+    0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ u ∧ 0 ≤ v ∧ a+u = 6 ∧ b+v = 6 ∧
+      |u-2*a| ≤ 1/8 ∧ |4*v-2*b| ≤ 1/8 ∧ 2+u+v ≠ 8 ∧ 48*u > 193 := by
+  norm_num
+```
+
+**適用邊界**　使用同一體積基準、正解離常數與非負濃度。未識別真實親和力、反應速率或體內達平衡所需時間，亦未涉及蛋白電荷、浮點求根收斂或臨床容許。
