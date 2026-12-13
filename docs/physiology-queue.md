@@ -2592,3 +2592,80 @@ example :
 - 既有 LungRecruitment.implicit_step 與 no_overshoot 適用於以秒表示的 h≥0、τ>0 及 z,f∈[0,1]。檢查 z′=(τz+h f)/(τ+h) 的單步、零步、恆定目標殘差及單調界。再核對 g∈(−1,0] 下倍率 1+gz′ 的正值與次序，外部指定的這一通道只施加一次。這與濃度平衡、氣體反射分工不同，不重證原有更新。
 - NSForge 線性預檢摘要 `bc4a75bc65c2deb8c20e3e331147189f5973ebb0d1a1cfd88fdb10d0252bb83d`。合成例 h=1/4 秒，兩個步長皆令 f=0，量到 z₁=1/4。取 y=τ z₀，把未知初值編成 0≤y≤τ，得 16y−4τ=1。問 τ≥1/2 秒未定。再量 z₂，用 (1/4−z₂)τ=z₂/4。依次給 1/8、3/16、1/6、1/4 應得到反駁、支持、恰等支持、矛盾。確認兩步辨識要求同一個 τ 及非退化讀值。
 - 反例只涉及固定離散化且直接讀到內部狀態的合成實驗。不可把停止輸注等同於 f=0，亦不可由觀測壓力推斷 z 或臨床 τ。無個體識別、劑量選擇或臨床結局結論。
+
+### 第八十三批處置與重播
+
+[NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/1454258a09a1af585dc67145a0e649c110b77337/examples/infer/response-turnover.json) 以同版 `nsforge infer` 得 `underdetermined`。同一次 z₁=1/4 允許 (τ,y)=(1/2,3/16) 及 (3/8,5/32)，即 z₀ 分別為 3/8 與 5/12。兩者對 τ≥1/2 給出相反結論。
+
+#### 負增益與衰減識別
+
+取 [LungRecruitment](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/Nociception.lean#L301-L348) 的 (dt,prior,target,tau)=(h,z,f,τ)。`implicit_step` 給單步收支、分率界及零步恆等，`no_overshoot` 給兩端之間的界和殘差倍率 τ/(h+τ)。因此固定 f 且 h>0 時，非零偏差每步縮小但不反向。通道倍率位於 [1+g,1]，下界嚴格為正。當 g<0，反應越大，倍率越低。g=0 則倍率恆為 1，不能從倍率識別 z。
+
+本例固定 h=1/4 秒、f=0，τ 以秒計。第二至四例給出完整的合成可行域。
+
+1. 已知 z₁=1/4 時，存在 z₀∈[0,1] 當且僅當 τ≥1/12。可取 z₀=(1+4τ)/(16τ)。這是初值上界帶來的限制。
+2. 同一 τ 下再讀到 w=z₂，必須且只須 1/16≤w<1/4。此時唯一的 τ=w/(1−4w)，故 τ≥1/2 等價於 w≥1/6。w=1/16 可取 z₀=1，w=1/20 會要求 z₀=5/4，w=1/4 則無有限解。[補測案例](https://github.com/u9401066/nsforge-mcp/blob/1454258a09a1af585dc67145a0e649c110b77337/tests/test_response_turnover.py) 另列變換 τ、零步及恆定狀態的對照。
+
+將以下四例存為 `/tmp/turnover.lean`，於上述固定版 Bridge 執行 `{ sed -n '1p;146,173p;301,348p' lean/Nociception.lean; cat /tmp/turnover.lean; } | lake env lean -DautoImplicit=false --stdin`。Lean 4.36.0 局部核對只取原檔匯入、StressDrive 和 LungRecruitment 兩個命名空間以及匿名例。
+
+```lean
+
+open LungRecruitment.NSForgeExport
+
+example (h z f τ g : ℝ) (hh : 0 ≤ h) (ht : 0 < τ)
+    (hz : z ∈ Set.Icc 0 1) (hf : f ∈ Set.Icc 0 1) (hg : g ∈ Set.Ioc (-1) 0) :
+    let v := value h z f τ
+    τ * (v - z) = h * (f - v) ∧ (h = 0 → v = z) ∧
+    v ∈ Set.Icc (min z f) (max z f) ∧ f - v = τ / (h + τ) * (f - z) ∧
+    0 < 1 + g ∧ 1 + g * v ∈ Set.Icc (1 + g) 1 ∧
+    (∀ w : ℝ, v ≤ w → 1 + g * w ≤ 1 + g * v) ∧
+    (g < 0 → ∀ w : ℝ, v < w → 1 + g * w < 1 + g * v) := by
+  intro v
+  have hd : admissible h z f τ :=
+    ⟨hz.1, hz.2, hf.1, hf.2, hh, ht, (add_pos_of_nonneg_of_pos hh ht).ne'⟩
+  obtain ⟨eq, hb, zero⟩ := LungRecruitment.implicit_step hd
+  obtain ⟨bounds, gap⟩ := LungRecruitment.no_overshoot hd
+  refine ⟨eq, zero, bounds, gap, by linarith [hg.1], ⟨?_, ?_⟩, ?_, ?_⟩
+  · exact add_le_add_right (by simpa using mul_le_mul_of_nonpos_left hb.2 hg.2) _
+  · exact add_le_of_nonpos_right (mul_nonpos_of_nonpos_of_nonneg hg.2 hb.1)
+  · exact fun w hw => add_le_add_right (mul_le_mul_of_nonpos_left hw hg.2) _
+  · exact fun hn w hw => add_lt_add_right (mul_lt_mul_of_neg_left hw hn) _
+
+example (τ : ℝ) (ht : 0 < τ) :
+    (∃ z : ℝ, z ∈ Set.Icc 0 1 ∧ value (1/4) z 0 τ = 1/4) ↔ 1/12 ≤ τ := by
+  have first (z : ℝ) : value (1/4) z 0 τ = 1/4 ↔ 16 * (τ * z) - 4 * τ = 1 := by
+    rw [value, div_eq_iff (by positivity : (1:ℝ)/4 + τ ≠ 0)]
+    constructor <;> intro he <;> linarith
+  constructor
+  · rintro ⟨z, hz, he⟩
+    linarith [(first z).mp he, mul_le_of_le_one_right ht.le hz.2]
+  · intro low
+    refine ⟨(1 + 4 * τ) / 16 / τ, ⟨by positivity, (div_le_one ht).mpr (by linarith)⟩,
+      (first _).mpr ?_⟩
+    rw [mul_div_cancel₀ _ ht.ne']
+    ring
+
+example (w : ℝ) :
+    (∃! τ : ℝ, 1/12 ≤ τ ∧ value (1/4) (1/4) 0 τ = w) ↔ w ∈ Set.Ico (1/16) (1/4) := by
+  have step (τ : ℝ) (low : 1/12 ≤ τ) :
+      value (1/4) (1/4) 0 τ = w ↔ τ * (1 - 4 * w) = w := by
+    rw [value, div_eq_iff (by linarith : (1:ℝ)/4 + τ ≠ 0)]
+    constructor <;> intro he <;> linarith
+  constructor
+  · rintro ⟨τ, ⟨low, he⟩, _⟩
+    rw [← he, value]
+    have hd : (0:ℝ) < 1/4 + τ := by linarith
+    exact ⟨(le_div_iff₀ hd).mpr (by linarith), (div_lt_iff₀ hd).mpr (by linarith)⟩
+  · rintro ⟨lo, hi⟩
+    have hd : 0 < 1 - 4 * w := by linarith
+    have low : 1/12 ≤ w / (1 - 4 * w) := (le_div_iff₀ hd).mpr (by linarith)
+    exact ⟨_, ⟨low, (step _ low).mpr (div_mul_cancel₀ w hd.ne')⟩,
+      fun τ h => (eq_div_iff hd.ne').mpr ((step τ h.1).mp h.2)⟩
+
+example (w : ℝ) (hw : w < 1/4) :
+    1/2 ≤ w / (1 - 4 * w) ↔ 1/6 ≤ w := by
+  rw [le_div_iff₀ (by linarith : 0 < 1 - 4 * w)]
+  constructor <;> intro he <;> linarith
+```
+
+**推論限制**　若兩步允許不同 τ，第二拍只約束後一步。若 h=0 或前態已等於目標，下一讀值相同也不提供時間常數資訊。停止輸注後效應室可能仍有藥物，不能據此假定 f=0。此處使用固定步長的實數更新與直接讀到的合成分率，未證明血壓可反算該分率、倍率在實際接線中只套用一次或個體藥效參數可識別。
