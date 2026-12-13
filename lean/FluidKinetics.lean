@@ -4544,3 +4544,92 @@ theorem masked_secretion :
   norm_num [admissible, value, PhaseTransfer.NSForgeExport.value]
 
 end TubularExchange
+
+/-! D4. Synthetic source capacity under a linear plus quadratic pressure drop. -/
+namespace SourceCapacity
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := (((2 : ℝ) * x1) / (x0 + x2))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x0 > (0 : ℝ)) ∧ (x2 > (0 : ℝ)) ∧ ((x0 + x2) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) * (x0 + x2)) = ((2 : ℝ) * x1))
+end NSForgeExport
+
+open NSForgeExport
+
+noncomputable def radical (r k H : ℝ) : ℝ := Real.sqrt (r ^ 2 + 4 * k * H)
+
+/-- Instantiate the auxiliary radical before interpreting the rational export.
+No division by k is needed, including at the linear endpoint. -/
+theorem unique_solution {r k H : ℝ} (hr : 0 < r) (hk : 0 ≤ k) (hh : 0 ≤ H) :
+    let D := radical r k H
+    let q := value r H D
+    admissible r H D ∧ satisfies r H D ∧ D ^ 2 = r ^ 2 + 4 * k * H ∧
+    0 ≤ q ∧ r * q + k * q ^ 2 = H ∧
+    (∀ x : ℝ, 0 ≤ x → r * x + k * x ^ 2 = H → x = q) ∧
+    StrictMonoOn (fun x : ℝ => r * x + k * x ^ 2) (Set.Ici 0) := by
+  intro D q
+  have hd : 0 < D := by unfold D radical; positivity
+  have hd2 : D ^ 2 = r ^ 2 + 4 * k * H := Real.sq_sqrt (by positivity)
+  have hn := (add_pos hr hd).ne'
+  have he : q * (r + D) = 2 * H := div_mul_cancel₀ _ hn
+  have hdiff : D - r = 2 * k * q := by
+    apply mul_right_cancel₀ hn
+    linear_combination hd2 - 2 * k * he
+  have drop : r * q + k * q ^ 2 = H := by
+    linear_combination he / 2 - q * hdiff / 2
+  have hq : 0 ≤ q := by unfold q value; positivity
+  have strict : StrictMonoOn (fun x : ℝ => r * x + k * x ^ 2) (Set.Ici 0) := by
+    intro x hx y hy hxy
+    exact add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left hxy hr)
+      (mul_le_mul_of_nonneg_left ((sq_le_sq₀ hx hy).mpr hxy.le) hk)
+  exact ⟨⟨hh, hr, hd, hn⟩, he, hd2, hq, drop,
+    fun _ hx eq => strict.injOn hx hq (eq.trans drop.symm), strict⟩
+
+/-- At a fixed head a demand or stock cap can reduce the realized drop. -/
+theorem delivered {r k H : ℝ} (hr : 0 < r) (hk : 0 ≤ k) (hh : 0 ≤ H) :
+    let D := radical r k H
+    let q := value r H D
+    (∀ x ∈ Set.Icc 0 q, r * x + k * x ^ 2 ∈ Set.Icc 0 H) ∧
+    (∀ cap : ℝ, 0 ≤ cap → min cap q ∈ Set.Icc 0 cap ∧
+      r * min cap q + k * (min cap q) ^ 2 ≤ H) := by
+  intro D q
+  obtain ⟨ha, _, _, hq, he, _, strict⟩ := unique_solution hr hk hh
+  have safe (x : ℝ) (hx : x ∈ Set.Icc 0 q) :
+      r * x + k * x ^ 2 ∈ Set.Icc 0 H := by
+    refine ⟨add_nonneg (mul_nonneg hr.le hx.1) (mul_nonneg hk (sq_nonneg _)), ?_⟩
+    exact (strict.monotoneOn hx.1 hq hx.2).trans he.le
+  refine ⟨safe, ?_⟩
+  intro cap hc
+  have hv : ValveFlow.NSForgeExport.admissible (2 / (r + D)) H :=
+    ⟨div_nonneg (by norm_num) (add_nonneg hr.le ha.2.2.1.le), hh⟩
+  obtain ⟨_, _, hb, hl, _⟩ := ValveFlow.capped hv hc
+  have eq : ValveFlow.NSForgeExport.value (2 / (r + D)) H = q :=
+    div_mul_eq_mul_div 2 (r + D) H
+  rw [eq] at hb hl
+  exact ⟨hb, (safe _ ⟨hb.1, hl⟩).2⟩
+
+/-- The conductance depends on head, so compare the inverse pressure law. -/
+theorem head_strict {r k : ℝ} (hr : 0 < r) (hk : 0 ≤ k) :
+    StrictMonoOn (fun H => value r H (radical r k H)) (Set.Ici 0) := by
+  intro A ha B hb hab
+  obtain ⟨_, _, _, h₁, e₁, _, strict⟩ := unique_solution hr hk ha
+  obtain ⟨_, _, _, h₂, e₂, _⟩ := unique_solution hr hk hb
+  by_contra! h
+  exact hab.not_ge (e₂.ge.trans ((strict.monotoneOn h₂ h₁ h).trans e₁.le))
+
+theorem endpoints {r k H : ℝ} (hr : 0 < r) (hk : 0 ≤ k) (hh : 0 ≤ H) :
+    let q := value r H (radical r k H)
+    (q = 0 ↔ H = 0) ∧ (k = 0 → q = H / r) := by
+  intro q
+  obtain ⟨_, _, _, _, he, uniq, _⟩ := unique_solution hr hk hh
+  change r * q + k * q ^ 2 = H at he
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · intro hz
+    simpa [hz] using he.symm
+  · intro hz
+    exact (uniq 0 le_rfl (by simp [hz])).symm
+  · intro hz
+    rw [eq_div_iff hr.ne', mul_comm q r]
+    simpa [hz] using he
+
+end SourceCapacity

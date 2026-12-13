@@ -97,6 +97,7 @@
 | E4 | 競爭抑制下單步移除量的對照差 | 沿用 M2 的移除界與產物帳，獨立核對 CYP 的表觀 Km 及 Vmax | [差額、額外負荷單調性與尺度反例](../lean/FluidKinetics.lean#L4283)已驗，跨步效應與人體交互作用另驗 |
 | E5 | 分叉轉移中第一中間體的水解 | 重用 S3 三次，區分母物質與中間體的結構單元數 | [單步水解量、兩單元收支及既存量反例](../lean/FluidKinetics.lean#L4378)已驗，溫度與生物參數另驗 |
 | R10 | 有限血側供體的腎小管雙向交換 | 以扣除分泌後的供體沿用 L4，另核對未電離比例 | [尿排量界、分泌增量、逆向接觸單調性與反例](../lean/FluidKinetics.lean#L4464)已驗，實際接觸體積另驗 |
+| D4 | 合成氣源的線性與二次壓降 | 固定壓頭沿用 V6 的流量上限，存量另用 N4 | [非負唯一根、實送壓降界、保序與端點](../lean/FluidKinetics.lean#L4563)已驗，熱力狀態及離散更新另驗 |
 
 ## W1 的交付契約
 
@@ -1401,7 +1402,7 @@ I.1 `tubular-exchange` 已預檢。單一時間步追蹤微量母藥。H 為已�
 
 ### 第四十七批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 27 個候選。`RenalCapacity.filtration_balance` 限制過濾體積。`RenalParent.mass_balance` 已透過 `CarrierShare.withdrawal` 限制同批母物質的濾過量。這次從已給的 H、B 開始，必須先確保 B 已扣除先前濾過的份額。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/4551a65b349e479545163bfaf5b187e8947d142d/reviews/FluidKinetics.json)比對 27 個候選。`RenalCapacity.filtration_balance` 限制過濾體積。`RenalParent.mass_balance` 已透過 `CarrierShare.withdrawal` 限制同批母物質的濾過量。這次從已給的 H、B 開始，必須先確保 B 已扣除先前濾過的份額。
 
 - `TubularExchange.balance` 先將 J 從 B 轉到 H，再套用 `PhaseTransfer.donor_bounds`。兩向淨轉移滿足 −(H+J) ≤ δ ≤ B−J。核對原式及無因次比值形式，得到 U = H+J+δ，0 ≤ U ≤ H+B。血側餘量 B−J−δ 與 U 合計 H+B。只有 U 離開系統。
 - `secretion_gain` 固定其餘所有輸入，核對 U(J)−U(0) = J/(1+a+b)。增量介於零與 J 之間，恰在 J = 0 時為零。`reverse_antitone` 固定 W 及其餘條件，提高逆向接觸體積 u 時，U 非增。
@@ -1416,3 +1417,22 @@ J.1 `source-capacity` 已預檢。合成等溫氣源的可用壓頭 H≥0（mmHg
 - 查重 `ValveFlow.capped` 的線性供應與 `ValveFlow.residual_strict` 的單調性前提。後者描述含順應性的節點，和本題的單一源不同。`AnionExchange` 及雙庫結合已有有理化處理，需核對物理可行域是否相同。優先用 Mathlib 根號平方及正域單調性。
 - 確認零壓頭、k=0 的線性退化、壓頭增大時的流量單調性。對任意實送量 0≤x≤q 證明 rx+kx²≤H。實際流量還會受需求與存量限制，不能強迫壓降相等。
 - 沿用 `PhaseVolume` 的氣液相存量界。下游壓力取上一步袋壓。定溫狀態曲線、殘氣截止、整步離散化及實機校準均需獨立檢查。此處不驗證具名器材、臨床用途或來源事件。
+
+### 第四十八批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/5a4daa89a2c206ebead65abce9a3c6693022e067/examples/formal/source-capacity.json) 交給同版 `nsforge derive`，比對兩個摘要與 `formal.lean` 的 NSForgeExport。依序輸入 r、H、D。D 與 r 同單位。輸出為合成氣源的可達流量 q，單位為 L STPD/min。二次係數 k 經由 D 進入模型。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `source-capacity.json` · SourceCapacity (droop, head, radical) | `75b727a528f64abb8358d5b5ca3d408e2bcf70e22c73cde135506f4ca143aade` | `834594c87201809fbaa75fd03df6c16a090550fe25f045717b1993ebb7b30a74` |
+
+### 第四十八批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 18 個候選。C6、M8 均有有理化根，兩者的唯一性取決於雙庫供體可行域。`ValveFlow.residual_strict` 適用含順應性的節點。這次需在整個非負流量域檢查單一壓降函數。
+
+- `SourceCapacity.unique_solution` 取 D = √(r²+4kH)，由 `Real.sq_sqrt` 和 q(r+D)=2H 得 D−r = 2kq。代回即得 rq+kq² = H。對 r > 0、k ≥ 0，壓降函數在非負域嚴格遞增，故 q 為唯一非負解。任給正數 D 只夠驗證有理式。
+- `delivered` 證明若實送量 x 介於零與 q，則 0 ≤ rx+kx² ≤ H。固定壓頭時，以等效導度 2/(r+D) 套用 `ValveFlow.capped`，得到任意非負上限截頂後仍滿足壓降界。當上限小於 q 時，實送不會用盡可用壓頭。
+- `head_strict` 固定 r 和 k，以壓降函數的嚴格次序反推 q 隨 H 嚴格增加。比較不同 H 時，D 也會改變，不能沿用固定導度的保序假設。`endpoints` 核對 q=0 恰在 H=0，且 k=0 時 q=H/r。
+- 若另用兩相容積估計存量，直接引用 `PhaseVolume.inventory` 的正容積、正氣相密度及較大液相密度前提。總量須介於全氣相與全液相端點。低於全氣相端點時不能延用同一內插式。
+
+以上只涵蓋單步給定壓頭的實數計算。未驗證氣源狀態曲線、殘氣、整步需求與存量更新、浮點精度或器材性能。

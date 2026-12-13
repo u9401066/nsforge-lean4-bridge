@@ -1571,6 +1571,10 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	4506	TubularExchange.secretion_gain	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	4526	TubularExchange.reverse_antitone	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	4538	TubularExchange.masked_secretion	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4563	SourceCapacity.unique_solution	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4589	SourceCapacity.delivered	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4612	SourceCapacity.head_strict	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4620	SourceCapacity.endpoints	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""
