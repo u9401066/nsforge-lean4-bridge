@@ -1102,3 +1102,11 @@ C10 `divalent-sites` 已預檢。[鎂分配綜述](https://pmc.ncbi.nlm.nih.gov/
 - `unique_solution` 若 (u,v) 是非負精確解，則 |x−u|+|y−v| ≤ |Fca(x,y)|+|Fmg(x,y)|。因此任意另一個非負精確解必等於 (u,v)。未將浮點計算得到的殘差直接視為此數學上界。
 
 對枸櫞酸池可將兩種二價離子合計後，按合計配對量套用 `CitrateCharge.pair_invariant` 的電荷恆等式，前提是已另核對金屬庫量足夠。該恆等式不提供蛋白電荷模型。此處未證解存在、迭代收斂、條件常數來源或臨床效度。
+
+## 第三十七批預作清單
+
+R9 `citrate-speciation` 已預檢。沿用 C10 的 1∶1 共用位點假設。先重播 `urinary-citrate` 的 `RenalBalance.step`、`endpoints`，分別套用於 Cit³⁻、CaCit⁻ 和 MgCit⁻ 的實際濾過量及各自回收率。沿用 `CitratePair.transfer`、`CitrateCharge.neutral_removal` 與 `UrinaryPotassium.charge_balance`，合計配對量時才將 Ca、Mg 視為一種二價當量。兩個金屬庫各自守恆。
+
+- 封閉的單步尿枸櫞酸模型，三形態排出量分別為 u、a、b，單位 mmol。T=u+a+b，S=3u+a+b 為該筆專屬的配鈉量，和整份尿鈉分開。核對 T≤S≤3T，匯出式 P=(3T−S)/2=a+b 與兩端點。
+- 已知同一步各形態的濾過量 U、A、B。核對 u=T−P 在 [0,U] 時，鎂複合物的精確可行區間為 max(0,P−A)≤b≤min(P,B)。兩端可達須有非空區間。證明鎂量可唯一辨認的條件或同一 T、S 對應不同拆分的反例。此區間不能用作額外的供體。
+- 此為指定價態、各對離子配鈉、無管腔再平衡或分泌的收支恆等式。沒有直接觀測到 S 時，不能從臨床尿鈉總量推定尿中配對態，亦未涵蓋尿 pH 或總鎂排泄。
