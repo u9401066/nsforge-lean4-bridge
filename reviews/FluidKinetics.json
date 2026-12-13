@@ -1,38 +1,39 @@
 {
-  "base": "1a392b1976e13d10ed0314702e6baab2e280aad9",
-  "source_sha256": "686c9a2c5611b603af52c25e5f1496390ed23417bc6c6912007daa792ccd25a8",
+  "base": "a5534c2442f5b63de864033f2f7d5dbb468ada45",
+  "source_sha256": "152a61b75c9f66ae0487d75225342c6efff895de5488922309f12ed02d4c799a",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "SaturablePass",
-      "competitive_Km",
-      "competitive_preserves",
-      "foldChange_at_Ki",
-      "inhibition_loss",
-      "inhibitor",
-      "div_le_div",
-      "mul_div_mul_left",
-      "mass_balance_twoComp"
+      "competing_exits",
+      "MixedLevel",
+      "sequential_degradation",
+      "arrhenius_ratio",
+      "formation_rate",
+      "hydrolysis",
+      "div_pos_iff_of_pos_right",
+      "div_mul_cancel",
+      "mass_balance_twoComp",
+      "total_exposure_additive"
     ],
     "limit": 50
   },
-  "input_digest": "11c338d093fd8a3a29c90c64c170bacd0d298e3f2b87d6f4ac86df154119ec41",
+  "input_digest": "0bfba600ada9654388a93445db2d4fc4ff7b50917ccfc84faaf51b66153f31f2",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "347f6365aa840ee427d52a47dccf6649ec29f5b277cfdf382b3186b79904c8a7",
+      "coverage_sha256": "81d642f5953bdc411a189c4aa6ebf04192a6ecd33beba5f3b0b4a6fc5e410cbb",
       "skipped": 0,
       "hits": [
-        "77 foldChange_no_inhibitor",
-        "108 competitive_Km_increases",
-        "122 competitive_preserves_Vmax",
-        "151 noncompetitive_preserves_Km",
-        "175 foldChange_at_Ki",
-        "188 strong_inhibitor_auc",
-        "199 mbi_no_inhibitor_full_activity",
-        "72 competitive_no_inhibitor",
-        "118 mbi_no_inhibitor",
-        "1029 SaturablePass.removal_bounds",
-        "1043 SaturablePass.products"
+        "130 formation_rate_proportional",
+        "135 sequential_degradation",
+        "147 arrhenius_ratio",
+        "169 total_exposure_additive",
+        "104 formation_rate_at_zero",
+        "113 formation_rate_nonneg",
+        "729 MixedLevel.balance",
+        "740 MixedLevel.source_bounds",
+        "761 MixedLevel.stock_bounds",
+        "1069 MixedLevel.shared_plasma",
+        "1185 MixedLevel.competing_exits"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -42,47 +43,44 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
-      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
-      "skipped": 12,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
+      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
+      "skipped": 0,
       "hits": [
-        "1160 div_le_div_iff_of_pos_right",
-        "1210 div_le_div_of_nonneg_right",
-        "1277 div_le_div_iff_of_pos_left",
-        "1286 div_le_div_of_nonneg_left",
-        "1295 div_le_div₀",
-        "1406 mul_div_mul_left_le",
-        "1412 le_mul_div_mul_left",
-        "1440 div_le_div_iff₀"
+        "154 div_pos_iff_of_pos_right"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
       "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
-        "465 mul_div_mul_left"
+        "339 div_mul_cancel₀",
+        "343 one_div_mul_cancel",
+        "365 div_mul_cancel_right₀",
+        "380 div_mul_cancel_of_imp",
+        "453 div_mul_cancel_left₀"
       ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 兩個單檔共 21 個文字候選，兩個 Basic.lean 分別有 12、2 個未解析標頭。上游兩室守恆未涉及額外負荷。CYPInhibition 在本次基準仍待核，分檔檢查。第四十四批審查保存在 fc865276f9bee26e47889c45a6009a0314b57491。",
+  "limitations": "固定雙索引及 Mathlib 兩個單檔共 18 個文字候選，Units/Basic 有兩個未解析標頭。上游兩室守恆未計同一母物質所含的兩個指定單元。DrugStability 為連續單物種衰減，仍待核。第四十五批審查保存在 75e94421f7917f09fd778beb66d416121b1cf292。",
   "decisions": {
-    "InhibitionLoss.comparison": {
+    "IntermediateHydrolysis.transfer": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#1185 MixedLevel.competing_exits",
+      "comparison": "既有兩出口均以同一步末留存量計算。新匯出展開了串接兩組分母後的乘積。",
+      "gap": "在非負暴露下核對原方程，還原母物質的留存量與輸入第一中間體的增量，再識別水解流出。"
+    },
+    "IntermediateHydrolysis.unit_balance": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#1029 SaturablePass.removal_bounds",
-      "comparison": "既有定理適用於兩組負荷，各有移除界與產物帳，尚未連接兩組負荷的差額。",
-      "gap": "分別套用移除界並交付兩份 products 前提，檢查差額恆等式、界與零差條件。"
+      "candidate": "docs/proofs.tsv#1185 MixedLevel.competing_exits",
+      "comparison": "既有單池結算可用在三個來源，但未分辨母物質與中間體的結構單元數。",
+      "gap": "將第三池的另一出口設為零。串接三次單池結果，逐一保留流量界與局部帳，再以係數二加總母物質帳。"
     },
-    "InhibitionLoss.extra_monotone": {
+    "IntermediateHydrolysis.stored_only": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1286 div_le_div_of_nonneg_left",
-      "comparison": "同分子下正分母增加會讓商非增，須確認兩臂比較中可用量、驅動與原始負荷固定。",
-      "gap": "將匯出量改寫為兩商之差，對抑制臂套用分母次序，得到差額非減。"
-    },
-    "InhibitionLoss.ratio_scale": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#465 mul_div_mul_left",
-      "comparison": "競爭抑制保留 Vmax，Km 隨抑制劑增加。既有速率公式未分離酵素負荷與游離基質，也未給出單步差額的不可識別情況。",
-      "gap": "重排總負荷，再用約分律證同比縮放不變。等濃度時以具體分數核對表觀 Km 加倍仍可保留四分之三移除量。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean#154 div_pos_iff_of_pos_right",
+      "comparison": "正分母時正庫存可給出正中間體留存量，單看本步母物質流出不足以判斷水解。",
+      "gap": "固定同一個沒有新流入的母物質步，舊中間體為正時比較正暴露與零暴露，驗證兩種輸入皆可行並且水解量不同。"
     }
   }
 }

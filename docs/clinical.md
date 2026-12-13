@@ -127,6 +127,7 @@
 | 輸液 · Line precipitation | 均混探針的固相增量能否唯一決定接觸量？ | [`LinePrecipitate.bounds`](../lean/FluidKinetics.lean#L4157) · [`LinePrecipitate.unique_step`](../lean/FluidKinetics.lean#L4182) · [`LinePrecipitate.displacement_antitone`](../lean/FluidKinetics.lean#L4240) · [`LinePrecipitate.inverse`](../lean/FluidKinetics.lean#L4250) | 固定溶解上限下分帳唯一。已知排液比及正超額時能反解接觸量，零超額時不可識別。未驗實際製劑相容性。 |
 | 代謝 · Competitive inhibition | 競爭抑制如何改變表觀 Km 與速率公式的 Vmax 參數？ | [`competitive_Km_increases`](../lean/CYPInhibition.lean#L100) · [`competitive_preserves_Vmax`](../lean/CYPInhibition.lean#L114) | 正 Km、Ki 及游離抑制劑時表觀 Km 增加。保留 Vmax 的結構等式要求正基質濃度。未驗人體 AUC 或交互作用分類。 |
 | 代謝 · Inhibition loss | 表觀 Km 加倍時，單步移除量一定減半嗎？ | [`InhibitionLoss.comparison`](../lean/FluidKinetics.lean#L4283) · [`InhibitionLoss.extra_monotone`](../lean/FluidKinetics.lean#L4316) · [`InhibitionLoss.ratio_scale`](../lean/FluidKinetics.lean#L4331) | 固定可用量、驅動量與原始負荷，增加抑制會擴大或維持移除差。等濃度例保留 3/4 移除量。未驗跨步累積效應。 |
+| 代謝 · Intermediate hydrolysis | 本步沒有生成新的中間體時，水解量一定為零嗎？ | [`IntermediateHydrolysis.transfer`](../lean/FluidKinetics.lean#L4378) · [`IntermediateHydrolysis.unit_balance`](../lean/FluidKinetics.lean#L4397) · [`IntermediateHydrolysis.stored_only`](../lean/FluidKinetics.lean#L4437) | 舊庫存和水解暴露皆正時仍可有正水解量。僅驗單步與兩個指定結構單元的收支，未驗完整化學計量。 |
 
 ## 尚未採用的外部來源
 

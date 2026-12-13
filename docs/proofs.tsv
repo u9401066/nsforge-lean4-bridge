@@ -1564,6 +1564,9 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	4283	InhibitionLoss.comparison	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	4316	InhibitionLoss.extra_monotone	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	4331	InhibitionLoss.ratio_scale	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4378	IntermediateHydrolysis.transfer	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4397	IntermediateHydrolysis.unit_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4437	IntermediateHydrolysis.stored_only	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

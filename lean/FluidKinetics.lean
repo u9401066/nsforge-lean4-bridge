@@ -4359,3 +4359,91 @@ theorem ratio_scale {A G Km C f I K s : ℝ}
   · norm_num [value]
 
 end InhibitionLoss
+
+/-! E5. A finite branching step with two counted units per parent.
+The secondary exposure acts only on the first intermediate pool. -/
+namespace IntermediateHydrolysis
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 : ℝ) : ℝ := ((x1 * ((((x0 * x2) + (x0 * x3)) + x0) + (x2 * x4))) / (((((((((x1 * x2) + (x1 * x3)) + x1) + (x2 * x5)) + x2) + (x3 * x5)) + x3) + x5) + (1 : ℝ)))
+def admissible (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := (x4 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x5 ≥ (0 : ℝ)) ∧ ((((((((((x1 * x2) + (x1 * x3)) + x1) + (x2 * x5)) + x2) + (x3 * x5)) + x3) + x5) + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := ((((value x0 x1 x2 x3 x4 x5) * (((1 : ℝ) + x1) + x5)) * (((1 : ℝ) + x2) + x3)) = (x1 * ((x0 * (((1 : ℝ) + x2) + x3)) + (x2 * x4))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Parent retention has no argument for downstream exposure. -/
+noncomputable def parentPool (P h n : ℝ) : ℝ := P / (1 + (h + n))
+
+theorem transfer {A e h n P x : ℝ} (ha : admissible A e h n P x) :
+    satisfies A e h n P x ∧
+    value A e h n P x = e * ((A + h * parentPool P h n) / (1 + (e + x))) := by
+  obtain ⟨hp, ha, hh, hn, he, hx, hd⟩ := ha
+  have eq : satisfies A e h n P x := by
+    unfold satisfies value
+    rw [mul_assoc _ (1 + e + x) (1 + h + n),
+      show (1 + e + x) * (1 + h + n) =
+        e * h + e * n + e + h * x + h + n * x + n + x + 1 by ring,
+      div_mul_cancel₀ _ hd]
+    ring
+  refine ⟨eq, ?_⟩
+  unfold satisfies at eq
+  apply mul_right_cancel₀ (show (1 + e + x) * (1 + h + n) ≠ 0 by positivity)
+  rw [← mul_assoc, eq, parentPool, ← add_assoc 1 h n, ← add_assoc 1 e x]
+  field_simp <;> ring
+
+/-- Three existing implicit two-exit steps suffice. The second outlet of
+the final intermediate is closed. Only the designated units are counted. -/
+theorem unit_balance {A e h n P x B L y : ℝ} (ha : admissible A e h n P x)
+    (hb : 0 ≤ B) (hl : 0 ≤ L) (hy : 0 ≤ y) :
+    let p := parentPool P h n
+    let H := h * p
+    let N := n * p
+    let a := (A + H) / (1 + (e + x))
+    let J := value A e h n P x
+    let X := x * a
+    let b := (B + J) / (1 + y)
+    let Y := y * b
+    let l := L + H + X + Y
+    p ∈ Set.Icc 0 P ∧ H ∈ Set.Icc 0 P ∧ N ∈ Set.Icc 0 P ∧
+    a ∈ Set.Icc 0 (A + H) ∧ J ∈ Set.Icc 0 (A + H) ∧ X ∈ Set.Icc 0 (A + H) ∧
+    b ∈ Set.Icc 0 (B + J) ∧ Y ∈ Set.Icc 0 (B + J) ∧ L ≤ l ∧ 0 ≤ l ∧
+    p + H + N = P ∧ a + J + X = A + H ∧ b + Y = B + J ∧
+    2 * P + A + B + L = 2 * (p + N) + a + b + l := by
+  intro p H N a J X b Y l
+  have hj : J = e * a := (transfer ha).2
+  obtain ⟨hp, ha, hh, hn, he, hx, _⟩ := ha
+  obtain ⟨_, h₁, hH, hN, eq₁, _⟩ := MixedLevel.competing_exits hp hh hn
+  change p + H + N = P at eq₁
+  have hv : 0 ≤ A + H := add_nonneg ha hH.1
+  obtain ⟨_, h₂, hJ, hX, eq₂, _⟩ := MixedLevel.competing_exits hv he hx
+  change e * a ∈ Set.Icc 0 (A + H) at hJ
+  change a + e * a + X = A + H at eq₂
+  rw [← hj] at hJ eq₂
+  obtain ⟨_, h₃, hY, _, eq₃, _⟩ := MixedLevel.competing_exits (add_nonneg hb hJ.1) hy
+    (le_refl (0 : ℝ))
+  simp only [add_zero, zero_mul] at h₃ hY eq₃
+  change b + Y = B + J at eq₃
+  have hinc : L ≤ l := by
+    unfold l
+    exact le_trans (le_trans (le_add_of_nonneg_right hH.1) (le_add_of_nonneg_right hX.1))
+      (le_add_of_nonneg_right hY.1)
+  refine ⟨h₁, hH, hN, h₂, hJ, hX, h₃, hY, hinc, hl.trans hinc, eq₁, eq₂, eq₃, ?_⟩
+  unfold l
+  linarith only [eq₁, eq₂, eq₃]
+
+/-- The same parent step is compatible with either zero or positive
+hydrolysis of previously stored intermediate when no new material enters it. -/
+theorem stored_only {A e n P x : ℝ} (hp : 0 ≤ P) (ha : 0 < A)
+    (hn : 0 ≤ n) (he : 0 < e) (hx : 0 ≤ x) :
+    admissible A e 0 n P x ∧ admissible A 0 0 n P x ∧
+    0 < value A e 0 n P x ∧
+    (∀ a h m p r : ℝ, value a 0 h m p r = 0) := by
+  have hv : admissible A e 0 n P x := ⟨hp, ha.le, le_rfl, hn, he.le, hx, by positivity⟩
+  refine ⟨hv, ⟨hp, ha.le, le_rfl, hn, le_rfl, hx, by positivity⟩, ?_, ?_⟩
+  · rw [(transfer hv).2, zero_mul, add_zero]
+    positivity
+  · intro a h m p r
+    simp [value]
+
+end IntermediateHydrolysis

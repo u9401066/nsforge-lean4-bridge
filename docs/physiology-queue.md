@@ -95,6 +95,7 @@
 | E.8 | 離線均混管路的實送與供應差額 | 沿用混合槽流出界與封頂收支 | [精確差額、估計入帳及任意有限窗首尾差](../lean/FluidKinetics.lean#L4082)已驗，控制器與目標濃度另驗 |
 | E.11 | 單一水性探針的管路固化與流出 | 以超額套用 M2，再以扣除固相後的量套用混合槽界 | [門檻分支、唯一性、排液單調性及反解條件](../lean/FluidKinetics.lean#L4157)已驗，溶解度和實際製劑相容性另驗 |
 | E4 | 競爭抑制下單步移除量的對照差 | 沿用 M2 的移除界與產物帳，獨立核對 CYP 的表觀 Km 及 Vmax | [差額、額外負荷單調性與尺度反例](../lean/FluidKinetics.lean#L4283)已驗，跨步效應與人體交互作用另驗 |
+| E5 | 分叉轉移中第一中間體的水解 | 重用 S3 三次，區分母物質與中間體的結構單元數 | [單步水解量、兩單元收支及既存量反例](../lean/FluidKinetics.lean#L4378)已驗，溫度與生物參數另驗 |
 
 ## W1 的交付契約
 
@@ -1346,7 +1347,7 @@ E.11、E.5 `inhibition-loss` 已預檢。對照同一單步的飽和移除，固
 
 ### 第四十五批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 21 個候選。另以相同工具鏈獨立核對原本待驗的 [CYPInhibition](../lean/CYPInhibition.lean#L100)，兩模組未共同匯入。`competitive_Km_increases` 要求 Km、Iu、Ki 皆正，`competitive_preserves_Vmax` 允許 Iu = 0，但須正基質濃度。後者只核對速率公式保留原 Vmax 參數。刪去與第一條命題完全相同的別名。模型中 1+Iu/Ki 乘在 Km，不能僅由代數推出人體 AUC 的變化。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/75e94421f7917f09fd778beb66d416121b1cf292/reviews/FluidKinetics.json)比對 21 個候選。另以相同工具鏈獨立核對原本待驗的 [CYPInhibition](../lean/CYPInhibition.lean#L100)，兩模組未共同匯入。`competitive_Km_increases` 要求 Km、Iu、Ki 皆正，`competitive_preserves_Vmax` 允許 Iu = 0，但須正基質濃度。後者只核對速率公式保留原 Vmax 參數。刪去與第一條命題完全相同的別名。模型中 1+Iu/Ki 乘在 Km，不能僅由代數推出人體 AUC 的變化。
 
 - `InhibitionLoss.comparison` 分別把 L 與 L+J 交給 `SaturablePass.removal_bounds`，得到 0 ≤ Rᵢ ≤ R₀ ≤ A 及 0 ≤ Δ = R₀−Rᵢ ≤ R₀。零差恰在 A、G、J 至少一項為零時成立。
 - 產物帳直接使用 `SaturablePass.products`。以上一條保證的兩個合法負荷為輸入，分別對非負、合計不超過一的產物份額求已歸屬量與未歸屬量，各自加上剩餘母物質恰為 A。Δ 不進帳，亦不扣除游離抑制劑。
@@ -1362,3 +1363,21 @@ E.5 `intermediate-hydrolysis` 已預檢。對照有限反應池的一步順序�
 - 重用 `MixedLevel.competing_exits` 三次。P′=P/(1+h+n)，H=hP′，N=nP′。A′=(A+H)/(1+e+x)，J=eA′，X=xA′。B′=(B+J)/(1+y)，Y=yB′。L′=L+H+X+Y。核對 J 與新匯出式一致，J 不超過 A+H。新增兩個相同結構單元的收支式 2P+A+B+L=2(P′+N)+A′+B′+L′。
 - J 只來自中間體。同一 P、h、n 下，改變 e 不改變 P′ 或 H。若 h=0 而 A>0、e>0，J 仍可為正。若 e=0 則 J=0。確認既有 `DrugStability` 中同一物種的連續衰減與此分叉反應的差別，不重做一階衰減或 Arrhenius 溫度定理。
 - 採用單步後向 Euler 與已給暴露。結構單元收支未涵蓋小分子、各原子與電荷平衡。未驗證 pH 及溫度參數、藥品製備、人體清除、效應或臨床交互作用。
+
+### 第四十六批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/68c7a8dea03d8fa54c1244e5166e71ec8312a685/examples/formal/intermediate-hydrolysis.json) 交給同版 `nsforge derive`，核對兩個摘要及 `formal.lean` 的 NSForgeExport。依序輸入第一中間體 A、暴露 e、暴露 h、暴露 n、母物質 P、暴露 x。A、P 與輸出 J 以 μmol 計，暴露量為無因次。第二中間體 B、其出口暴露 y 與累計產物 L 只參與後段結算。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `intermediate-hydrolysis.json` · IntermediateHydrolysis (acrylate, esterase, hofmann, other, parent, secondary) | `2d3fba2ee02b4e9a29d1adab785bca8ac7eca85f06da961508f0b228e82deccd` | `41730940bdb93738aa2f2ad5534ae117a71b2655c0443707eb51a40fea751968` |
+
+### 第四十六批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 18 個候選。[DrugStability](../lean/DrugStability.lean#L135) 的 `sequential_degradation` 合併對同一物種先後作用的指數因子，`arrhenius_ratio` 處理溫度下的速率比。兩者仍待驗，這次沿用已核對的離散競爭出口。
+
+- `IntermediateHydrolysis.transfer` 將展開的分母因式分解為 (1+e+x)(1+h+n)，核對原式及 J = e(A+hP′)/(1+e+x)。`parentPool` 的輸入只有 P、h、n。固定三者時，改變 e 不會改變 P′ 或 H = hP′。
+- `unit_balance` 三度引用 `MixedLevel.competing_exits`，第三池另一出口取零。母物質為 P′+H+N=P。第一中間體為 A′+J+X=A+H，第二中間體為 B′+Y=B+J。各池的留存量和流出量均非負且不超過各自可用量，尤其 J ≤ A+H。累計產物增加 H+X+Y，所以 2P+A+B+L=2(P′+N)+A′+B′+L′。
+- `stored_only` 對照 h = 0 時兩個合法輸入。若 A > 0 且 e > 0，J 仍為正。將 e 改為零，J 立即歸零。因此沒有本步新增量仍可能發生水解，不能將 J 算成母物質的另一筆移除。
+
+這個收支只追蹤指定結構單元。未證完整分子質量、元素或電荷守恆，亦未驗證溫度、酸鹼、暴露參數及人體效應。
