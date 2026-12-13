@@ -1595,6 +1595,10 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	5125	HemeRedistribution.direction	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	5153	HemeRedistribution.amount_balance	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	5179	HemeRedistribution.counterexample	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5213	HemePerfusion.parcel	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5245	HemePerfusion.finite_contact	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5289	HemePerfusion.membrane	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5317	HemePerfusion.counterexample	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

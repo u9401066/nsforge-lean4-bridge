@@ -5195,3 +5195,133 @@ theorem counterexample :
   constructor <;> intro h <;> linarith only [h]
 
 end HemeRedistribution
+
+/-! M12. One perfused parcel, one bypass and one finite chamber.
+All concentrations use a common whole-blood volume convention. -/
+namespace HemePerfusion
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 : ℝ) : ℝ := (x5 * ((((((((x0 * x4) - x0) - (x1 * x4)) + x1) + (x2 * x4)) - x2) - (x3 * x4)) + x3))
+def admissible (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := (x5 ≥ (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x4 ≤ (1 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := (((value x0 x1 x2 x3 x4 x5) + (x5 * (x0 + x2))) = (x5 * ((x4 * (x0 + x2)) + (((1 : ℝ) - x4) * (x3 + x1)))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Only the exposed volume contributes to either form of the net change.
+The zero-volume branch is independent of both hypothetical outlet values. -/
+theorem parcel {B d F x s V : ℝ} (h : admissible B d F x s V) :
+    let v := V * (1 - s)
+    let J := value B d F x s V
+    satisfies B d F x s V ∧ v ∈ Set.Icc 0 V ∧ V * s + v = V ∧
+    V * B + v * (x - B) = V * s * B + v * x ∧
+    V * F + v * (d - F) = V * s * F + v * d ∧
+    J = v * ((x - B) + (d - F)) ∧
+    J = v * (x - B) + v * (d - F) ∧
+    -v * (B + F) ≤ J ∧
+    (V = 0 ∨ s = 1 → ∀ X Y : ℝ, value B Y F X s V = 0) := by
+  intro v J
+  obtain ⟨hv, hs, hsu, _, _, hx, hd⟩ := h
+  have hvol : v ∈ Set.Icc 0 V :=
+    ⟨mul_nonneg hv (sub_nonneg.mpr hsu), mul_le_of_le_one_right hv (by linarith)⟩
+  have eq : J = v * ((x - B) + (d - F)) := by unfold J v value; ring
+  refine ⟨?_, hvol, ?_, ?_, ?_, eq, ?_, ?_, ?_⟩
+  · unfold satisfies value
+    ring
+  · unfold v
+    ring
+  · unfold v
+    ring
+  · unfold v
+    ring
+  · rw [eq, mul_add]
+  · rw [eq]
+    linarith only [mul_nonneg hvol.1 (add_nonneg hx hd)]
+  · intro hz X Y
+    rcases hz with hz | hz <;> unfold value <;> rw [hz] <;> ring
+
+/-- Normalize G, K and D by the same positive exposed volume. The liquid
+capacity β is already per litre. The final gas pressure is shared. -/
+theorem finite_contact {B d F x s V v G K D β p : ℝ} (h : admissible B d F x s V)
+    (hv : 0 < v) (he : v = V * (1 - s)) (hg : 0 ≤ G) (hk : 0 < K)
+    (hd : 0 ≤ D) (hb : 0 < β) (hp : 0 ≤ p) (hliquid : d = β * p)
+    (hbalance : let α := TissueWater.Alpha.NSForgeExport.value (D / v) (K / v)
+                β * p + α * (K / v) * p + x = B + F + α * (G / v)) :
+    let J := value B d F x s V
+    let P := (G - J) / K
+    J = v * HemeContact.NSForgeExport.value (K / v) (D / v) (G / v) p ∧
+    J ∈ Set.Icc (-v * (B + F)) G ∧ 0 ≤ P ∧ K * P = G - J ∧
+    J = D * (P - p) ∧ (J = 0 ↔ D = 0 ∨ P = p) ∧
+    (0 < D → (0 < J ↔ p < P) ∧ (J < 0 ↔ P < p)) ∧
+    K * P + V * (s * (B + F) + (1 - s) * (x + d)) = G + V * (B + F) := by
+  intro J P
+  obtain ⟨hs, _, _, _, _, hj, _, hl, _⟩ := parcel h
+  change J + V * (B + F) = V * (s * (B + F) + (1 - s) * (x + d)) at hs
+  rw [← he] at hj hl
+  let m := HemeContact.NSForgeExport.value (K / v) (D / v) (G / v) p
+  have ht := add_nonneg h.2.2.2.1 h.2.2.2.2.1
+  obtain ⟨_, _, _, _, heq, _, _, _, _, hlim, hflux⟩ :=
+    HemeContact.physical_balance ht (div_nonneg hg hv.le) hb (div_pos hk hv)
+      (div_nonneg hd hv.le) h.2.2.2.2.2.1 hp hbalance
+  change β * p + x = B + F + m at heq
+  have hm : J = v * m := by
+    rw [show J = _ from hj, hliquid]
+    exact congrArg (v * ·) (by linarith only [heq])
+  have hu : J ≤ G := by
+    rw [hm]
+    exact (mul_le_mul_of_nonneg_left hlim.2 hv.le).trans_eq (mul_div_cancel₀ G hv.ne')
+  have hP : (G / v - m) / (K / v) = P := by
+    unfold P
+    rw [hm]
+    field_simp <;> ring
+  have hJ : J = D * (P - p) := by
+    change m = D / v * ((G / v - m) / (K / v) - p) at hflux
+    rw [hP] at hflux
+    rw [hm, hflux, ← mul_assoc, mul_div_cancel₀ _ hv.ne']
+  have hgas : K * P = G - J := mul_div_cancel₀ _ hk.ne'
+  obtain ⟨hz, hdir, _⟩ := HemeContact.direction hd hJ
+  refine ⟨hm, ⟨hl, hu⟩, div_nonneg (sub_nonneg.mpr hu) hk.le, hgas, hJ, hz, hdir, ?_⟩
+  rw [hgas, ← hs]
+  ring
+
+/-- Use matching units for the inventory, the chamber capacity and the
+time-integrated transfer coefficient of each gas separately. -/
+theorem membrane {G K D p : ℝ} (hg : 0 ≤ G) (hk : 0 < K) (hd : 0 ≤ D) (hp : 0 ≤ p) :
+    let H := SeriesCapacity.NSForgeExport.value K 1 D
+    let P := (G + D * p) / (K + D)
+    let J := G - K * P
+    H ∈ Set.Icc 0 (min D K) ∧ 0 ≤ P ∧ 0 ≤ G - J ∧
+    J = D * (P - p) ∧ J = H * (G / K - p) ∧ (D = 0 → H = 0 ∧ J = 0) := by
+  intro H P J
+  have hn := add_pos_of_pos_of_nonneg hk hd
+  obtain ⟨_, _, hb, hz⟩ := SeriesCapacity.bounds
+    (show SeriesCapacity.NSForgeExport.admissible K 1 D from
+      ⟨hd, hk.le, zero_le_one, le_rfl, add_pos_of_nonneg_of_pos hd hk, hn.ne'⟩)
+  rw [one_mul] at hb
+  have hP : 0 ≤ P := div_nonneg (add_nonneg hg (mul_nonneg hd hp)) hn.le
+  have eq : J = D * (P - p) := by
+    have he : P * (K + D) = G + D * p := div_mul_cancel₀ _ hn.ne'
+    unfold J
+    linarith only [he]
+  refine ⟨hb, hP, ?_, eq, ?_, ?_⟩
+  · unfold J
+    rw [sub_sub_cancel]
+    exact mul_nonneg hk.le hP
+  · unfold J P H SeriesCapacity.NSForgeExport.value
+    field_simp <;> ring
+  · intro h0
+    exact ⟨hz.mpr (Or.inr (Or.inr h0)), by rw [eq, h0, zero_mul]⟩
+
+/-- A one-litre exposed portion of a two-litre synthetic parcel.
+The final example instead has internal conversion without net gas exchange. -/
+theorem counterexample :
+    admissible 0 1 0 1 (1/2) 2 ∧
+    value 0 1 0 1 (1/2) 2 = HemeContact.NSForgeExport.value 1 1 5 1 ∧
+    value 0 1 0 1 (1/2) 2 = 2 ∧ value 0 1 0 1 0 2 = 4 ∧
+    admissible 0 0 1 1 (1/2) 2 ∧ value 0 0 1 1 (1/2) 2 = 0 := by
+  obtain ⟨_, _, _, _, hp, hj, _⟩ := HemeContact.counterexample
+  rw [hp] at hj
+  rw [hj]
+  norm_num [admissible, value]
+
+end HemePerfusion

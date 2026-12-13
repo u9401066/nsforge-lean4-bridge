@@ -103,6 +103,7 @@
 | M9 | 固定條件檢體的單步有限 CO 接觸 | 沿用 W1 比例與 M8 有效平衡，恢復實際兩相總量 | [位點界、實體收支、條件反解與反向反例](../lean/FluidKinetics.lean#L4752)已驗，多氣體與輸運另驗 |
 | M10 | 有效 CO 根的誤差和局部氧合響應 | 重用 M8 判別式與 M9 有效量，從有限差求正式導數 | [界、殘差、沿路徑微分及條件氧斜率](../lean/FluidKinetics.lean#L4899)已驗，多變量聯解與收斂另驗 |
 | M11 | 輸運後單一血池的 CO 重分配 | 沿用 M10 殘差分解及 M8 可行根，分池換算再加總 | [供體界、方向、體積與克當量收支、配對反例](../lean/FluidKinetics.lean#L5087)已驗，跨池輸運與外部氣體另驗 |
+| M12 | 單一血批、旁路與有限氣室 | 正接觸血量沿用 M9 的雙向帳，氧與二氧化碳各用 A4 有效容量 | [兩形態收支、分流、零流與合成反例](../lean/FluidKinetics.lean#L5213)已驗，跨步氣路及聯立求解另驗 |
 
 ## W1 的交付契約
 
@@ -1572,7 +1573,7 @@ C.8 `heme-redistribution` 已預檢。只處理單一合成血池在運輸結束
 
 ### 第五十三批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 33 個候選。先按同一池步末體積得到 B、F、U。若前一步有氧化還原，先以 `HemeRedoxShare.reaction_ledger` 處理位點，再使用當前有效位點。M9 取接觸量零時 α=0，M8 總量即 Q=B+F，位點 A=B+U。以更新後的 g 取得 `HemeCompetition.unique_solution` 的可行根。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/fa96d6231457de2fbee981b583cf6e7acaad5bc3/reviews/FluidKinetics.json)比對 33 個候選。先按同一池步末體積得到 B、F、U。若前一步有氧化還原，先以 `HemeRedoxShare.reaction_ledger` 處理位點，再使用當前有效位點。M9 取接觸量零時 α=0，M8 總量即 Q=B+F，位點 A=B+U。以更新後的 g 取得 `HemeCompetition.unique_solution` 的可行根。
 
 - `HemeRedistribution.rebalance` 在 `HemeSensitivity.residual_bound` 第一段等式代入 y=B，反轉差額方向。核對 δ=x−B、−B ≤ δ ≤ min(F,U) 及三個末量 B+δ、F−δ、U−δ。必須使用同根的 U′=A−x。
 - `direction` 核對 δ 與 gFU−B 同號，g=0 時 δ=−B。max(δ,0) 和 max(−δ,0) 為互斥的結合與釋放分量，兩者相減還原淨變化。這種單步拆分無法估計微觀正逆反應速率。
@@ -1588,3 +1589,22 @@ C.8 `heme-perfusion` 已預檢。先處理實際流經單一路徑的合成血�
 - NSForge 由整批混合後的存量解 J+V(B+F)=V[s(B+F)+(1−s)(x+d)]。輸出 uptake 為有號 mmol。先核對 J=v[(x−B)+(d−F)]。再分解兩種形態的轉移、旁路和交換量。零流或全旁路時 J=0，不求虛構的出口樣本，不除以 v。
 - 對 v>0，將單一氣室的初量 G、容量 K、接觸量 D 各除以 v，重用 M9 的 `HemeContact.physical_balance` 及 `direction`。驗證 J=D(P−p)、G′=KP=G−J、−v(B+F)≤J≤G。P、p 為末氣側及血側游離分壓。針對氧及二氧化碳，重用 A4 `SeriesCapacity`，在相同單位下取有效容量 KD/(K+D)，檢查零傳導分支。分流與位點重分配不可當作新的氣相輸入。
 - 合成反例以 V=2、s=1/2、B=F=0、x=d=1 計，沿用 M9 正向例的真實氣室 G=5、K=D=1。只有 1 L 接觸，J=2 mmol，若使用整批 V 會算成 4 mmol。另以結合增加量等於溶解減少量展示淨交換可為零。僅描述單次接觸，不推論動態氣路、跨步收斂或人體效度。
+
+### 第五十四批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/479170ff0207ed64c7b8e41f86026d3f061406b2/examples/formal/heme-perfusion.json) 交給同版 `nsforge derive`，核對兩個摘要與 `formal.lean` 的 NSForgeExport。依序輸入 B、d、F、x、s、V。前四者以每 L 全血的 mmol 計，s 無因次，V 以 L 計。輸出 J 為整批當步轉移的有號 mmol，正值表示血側增加。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `heme-perfusion.json` · HemePerfusion (bound, dissolved, free, occupied, shunt, volume) | `ae0d5f46f4e20d89e2f553c713836a5a4ad125a4d55503385ddb916acf4ff86d` | `0403624d80cd42184317fe8c9593a38013b3d43041fded5989fcfe8f42e7c5ab` |
+
+### 第五十四批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 28 個候選。M11 在總 CO 已定後分配兩種形態，本項還需把氣室與接觸支的交換列入總量。兩項不能各自再從氣相扣款。
+
+- `HemePerfusion.parcel` 證旁路 Vs 與接觸量 v 合計 V。兩種形態的有號實量分別為 v(x−B)、v(d−F)，相加即 J。若 V = 0 或 s = 1，無論假設什麼出口值，J 都為零。故應直接略過接觸，不必產生虛構的出口讀值。
+- `finite_contact` 要求 v > 0，血相溶解容量 β 正，d = βp，並滿足 M9 的有效平衡式。G、K、D 分別除以 v，β 已按每 L 表示。以 `HemeContact.physical_balance` 還原 J 和真實氣庫 KP = G−J，證 −v(B+F) ≤ J ≤ G，末氣庫加混合後血量所含 CO 等於初始總量。再由 `HemeContact.direction` 核對 D > 0 時 J 的方向取決於末端 P−p，D = 0 時 J = 0。
+- `membrane` 對每一氣體分開取 K > 0、D ≥ 0，以 `SeriesCapacity.bounds` 的共同分率一得到 H = KD/(K+D)。令 P=(G+Dp)/(K+D)，則 J = D(P−p) = H(G/K−p)。D = 0 時 H、J 皆零。氧及二氧化碳可各以 mL STPD 和 mL STPD/mmHg 記帳，CO 用 mmol 和 mmol/mmHg。D 是整步接觸量，不再乘步長。
+- `counterexample` 直接引用 M9 的正向例，1 L 接觸只轉入 2 mmol。若把旁路一併當成接觸量，會得到 4 mmol。另一例結合量增加與溶解量減少彼此抵消，J = 0。
+
+單步結果要求三種氣體對應相同的接觸血量，各有獨立氣庫。未驗跨步路由、平行支路取用、氣體聯解唯一性、數值積分收斂或人體效應。
