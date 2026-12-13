@@ -963,3 +963,11 @@ R6 `renal-capacity` 已預檢。已有 `BedUptake.minimum` 可把非負需求與
 - 令回收分率 f ∈ [0,1]。直接以 Q 為可用量套入 `RenalBalance.step`，排出量 E 滿足 0 ≤ E ≤ F ≤ Q，且剩餘 Q−E = (Q−F)+fF ≥ 0。Q = 0 時 F 與 E 皆為零，全部 G 未滿足。f = 0 或 1 時的排出量沿用 `RenalBalance.endpoints`。
 
 這些收支以每步 mL 為單位。未驗灌流比例、濾過分率來源、血紅素分布、腎調節、分泌或臨床效度。
+
+## 第三十二批預作清單
+
+R7 `urinary-potassium` 已預檢。先查 `RenalCapacity.filtration_balance`、`RenalBalance.step`、`BedUptake.minimum` 及 `CitrateCharge.neutral_removal`。此批聚焦同一份尿液的鈉、鉀與氯，不能為新增的鉀再扣一次氯。
+
+- 同一時段排出量均為非負 mmol。氯為 L，鉀為 K，碳酸氫根為 b，未配對枸櫞酸為 f，配鈣枸櫞酸為 p。假設 K≤L，求鈉量 N 使 N+K+2p=L+b+3(f+p)。核對匯出式、唯一解及非負性。
+- 濾過 KCl 與 NaCl 共用同一份氯。當鉀濃度不超過氯時，先分 KCl，剩餘氯才配鈉。未回收的 KCl 與 NaCl 分別為 U、S。另有遠端交換量 J，由非負請求、S、未濾過血漿能提供的 K 和可動用的鉀庫扣除 U 後的餘量共同限制。重用可用定理驗證 L=U+S、K=U+J、N=S−J+b+3f+p、供體界與交換不增加氯。無可用供給時 J 為零。
+- 這是假定一比一陽離子交換的收支模型。未證明具體轉運蛋白、激素、細胞內外轉移、尿液量、酸鹼代償或臨床效度。
