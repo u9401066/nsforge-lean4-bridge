@@ -90,6 +90,7 @@
 | C11 | 鈣鎂分流與共用位點 | 沿用 C10 位點界、P4 抽取與 W2 分區總帳 | [雙路供體、部分電荷與回流守恆](../lean/FluidKinetics.lean#L3566)已驗，篩分與蛋白電荷另驗 |
 | M6 | 異常 heme 位點的非氧結合權重 | 沿用 H3 雙端混合與二階行列式 | [位點分帳、飽和度增量與權重辨認](../lean/FluidKinetics.lean#L3697)已驗，實際權重及臨床效度另驗 |
 | M7 | 同池 COHb 與 MetHb 分率換算 | 沿用 M1 隱式步與 M6 位點基準 | [分母換算、兩向轉移與讀值偏差](../lean/Nociception.lean#L535)已驗，跨池輸運及速率另驗 |
+| M8 | 固定氧張力的封閉 CO 平衡檢體 | 沿用 C6 可行根唯一性及 M6 位點帳 | [判別式、唯一解、反解與兩相收支](../lean/FluidKinetics.lean#L3840)已驗，親和參數與動態交換另驗 |
 
 ## W1 的交付契約
 
@@ -1179,7 +1180,7 @@ M6 `heme-weight` 已預檢。在同一份血樣，固定 COHb 與 MetHb 占總 h
 
 ### 第三十九批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 18 個候選。上游兩室質量守恆與兩時點藥動參數辨認沒有區分異常位點的非氧結合權重。此處只驗精確分率與指定的插值模型。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/30c8c94920c94aadb7980bb3e725ae0057f30970/reviews/FluidKinetics.json)比對 18 個候選。上游兩室質量守恆與兩時點藥動參數辨認沒有區分異常位點的非氧結合權重。此處只驗精確分率與指定的插值模型。
 
 - `HemeWeight.mix_bounds` 在 c+m > 0 時先按 m/(c+m) 混合 u、v，再以 c+m 將所得權重與 S 混合。兩次引用 `FetalSaturation.mix_bounds` 得 Y ∈ [0,1]。若 c+m = 0，直接得 Y = S，不需計算分率。這也避免對 `MixedLevel.source_bounds` 的正基底假設作額外限制。
 - `saturation_change` 核對 Y 與 rS 的增量都是 rΔS。當 c+m = 1 時改變 S 不能改變兩值。這裡未引用要求兩端都嚴格遞增的 `FetalSaturation.strict_mono`。
@@ -1222,3 +1223,23 @@ M8 `heme-competition` 已預檢。單一平衡檢體封閉的是 CO 總量，外
 - 查重 `AnionExchange.unique_solution`，優先以 a=1/[2(1+gA)]、b=1、P=V=0、R=(1−a)T、U=A、g′=2g 重用其可行根唯一性。若 x 位於 [0,min(T,A)] 且滿足新式，x≤gA(T−x) 可得 x≤(1−2a)T≤R。反向套入舊式並用 1+2gaA=2(1−a)。此為變數代換，不將兩種生理反應視為相同。
 - 核對非負平方根 D=√[1+2g(T+A)+g²(T−A)²]、分母 1+g(T+A)+D 正且 x=2gTA/[1+g(T+A)+D]，包含 g=0、T=0、A=0。匯出的輔助 D 必須以真實判別式核對。確認 T−x、A−x 非負及正庫存時的可反解條件。
 - 以 M6 位點帳分開 (A−x)S、(A−x)(1−S)、x 與 MetHb。核對溶解、氣室、結合 CO 三者之和。PO₂=0 不定，未驗證人體親和常數、肺部交換、血流動力學、暴露過程、變 pH 聯立解或浮點精度。
+
+### 第四十一批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/06b446301783d4e0998589a701a252903c73f053/examples/formal/heme-competition.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。參數依序為 D、g、A、T。D 為無因次判別式平方根，g 以 L/mmol 計，A、T 及輸出 x 以 mmol/L 全血計。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `heme-competition.json` · HemeCompetition (discroot, g, sites, total) | `c321c9eb5b3c385212ba1d7fd2de0cc55f63203385de50a1eb0c2e5fcab48883` | `1c52291d9e32939b096f26b9a60099c51d468f23f3ea00d9c9b806615f687aa7` |
+
+### 第四十一批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 41 個候選。單一配體占有率通常以游離濃度為已知輸入。本題給定的是總 CO，須同時求解游離和結合部分。C6 已有可直接映射的可行根定理。
+
+- `HemeCompetition.exchange_map` 用預作清單的代換，舊殘差等於 2(1−a)[x−g(T−x)(A−x)]。因 0 < a < 1，兩方程同根。新式的可行根滿足 x ≤ gA(T−x)，故 x ≤ (1−2a)T ≤ R，舊式的供體界也成立。反向由舊式得 0 ≤ x ≤ min(T,A)。這只利用數學結構，與陰離子交換的生理機制無關。
+- `unique_solution` 引用 `AnionExchange.unique_solution` 取得唯一可行根 z。令 L = 1+g(T+A)，則 L−2gz = 1+g[(T−z)+(A−z)] ≥ 1。其平方等於 1+2g(T+A)+g²(T−A)²。由 `Real.sqrt_sq` 得 D = L−2gz，且 z(L+D) = 2gTA。這同時驗證匯出前提與原式，不能任取 D ≥ 1 代替真正平方根。
+- `inverse` 證明 x = 0 恰在 g、T、A 至少一項為零時成立。當 T、A 皆正，必有 x < T 且 x < A，可反解 g = x/[(T−x)(A−x)]。
+- `specimen_balance` 令 κ = κ液+κ氣，各部分非負且合計為正。PCO = (T−x)/κ 非負，κ液·PCO + κ氣·PCO + x = T，並核對 x·PO₂ = M·PCO·(A−x)S。若 T、A、S 皆正，可反解 M = x·PO₂/[PCO·(A−x)S]。當 S = 0 時不作此除法。
+- 若 MetHb 位點量為 B 且總位點 A+B > 0，則以 c = x/(A+B)、m = B/(A+B) 代入 `HemeWeight.site_balance`。氧合、去氧、COHb、MetHb 分別為 (A−x)S、(A−x)(1−S)、x、B，合計 A+B。總位點為零時，主方程仍適用，但不能計位點分率。
+
+本項只處理 PO₂ > 0 且 S 已給定的單一平衡檢體。未驗證親和參數、肺部動力學、暴露過程、變 pH 聯立或有限精度。

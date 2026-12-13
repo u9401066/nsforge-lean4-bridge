@@ -121,6 +121,7 @@
 | 電解質 · Divalent transfer | 鈣鎂的蛋白結合部分與小分子分路移動，如何核對載體用量與回流？ | [`DivalentTransfer.edge_bounds`](../lean/FluidKinetics.lean#L3566) · [`DivalentTransfer.shared_sites`](../lean/FluidKinetics.lean#L3607) · [`DivalentTransfer.regional_balance`](../lean/FluidKinetics.lean#L3645) | 兩金屬共用各路實際分率。淋巴及回吸須在同一供體內合計。部分電荷不含蛋白或其他離子，未驗生理篩分。 |
 | 氣體 · Heme weight | COHb 與 MetHb 的非氧結合權重能直接當作氧合分率嗎？ | [`HemeWeight.mix_bounds`](../lean/FluidKinetics.lean#L3697) · [`HemeWeight.saturation_change`](../lean/FluidKinetics.lean#L3724) · [`HemeWeight.site_balance`](../lean/FluidKinetics.lean#L3741) · [`HemeWeight.identify_weights`](../lean/FluidKinetics.lean#L3775) · [`HemeWeight.singular_ambiguity`](../lean/FluidKinetics.lean#L3798) | 只有可用位點計入結合氧。非氧插值與氧合分率的差會隨異常位點及端點權重而變。兩樣本反解需分率向量線性獨立。 |
 | 氣體 · Heme redox share | 有 COHb 時，非 COHb 內的 MetHb 分率如何換回總量基準？ | [`HemeRedoxShare.normalized_step`](../lean/Nociception.lean#L535) · [`HemeRedoxShare.reaction_ledger`](../lean/Nociception.lean#L580) · [`HemeRedoxShare.denominator_bias`](../lean/Nociception.lean#L615) | 反應期間總 Hb 與 COHb 固定。全 COHb 時直接取零，不計算內部分率。未驗輸運時序、人體反應速率或氣相競爭。 |
+| 氣體 · Heme competition | 在固定氧張力的封閉檢體中，給定總 CO 能否唯一決定結合量？ | [`HemeCompetition.exchange_map`](../lean/FluidKinetics.lean#L3840) · [`HemeCompetition.unique_solution`](../lean/FluidKinetics.lean#L3879) · [`HemeCompetition.inverse`](../lean/FluidKinetics.lean#L3916) · [`HemeCompetition.specimen_balance`](../lean/FluidKinetics.lean#L3942) | 正氧張力、正未結合容量及已知條件氧合程度下有唯一可行解。僅驗平衡代數，未驗人體參數、動態或暴露。 |
 
 ## 尚未採用的外部來源
 

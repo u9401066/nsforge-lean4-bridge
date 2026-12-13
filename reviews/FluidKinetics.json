@@ -1,40 +1,62 @@
 {
-  "base": "00ab0a0d22a00702e33387656718669b75ecd01e",
-  "source_sha256": "0b05189ea9b783781b8c6f5f436f4593392d8aa471c084ea1e979add31d2d733",
+  "base": "e06931011f963ec120bb91b1c964bdf3ae17e5da",
+  "source_sha256": "6fb06df905817d8cb76876b42e71fe64e2859f8a8cbfcf9a01acd8e9b350b4ca",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "FetalSaturation",
-      "MixedLevel",
-      "identify_two_samples",
+      "AnionExchange",
+      "HemeWeight",
       "mass_balance_twoComp",
-      "identifiable",
-      "inverse_iff",
-      "det_fin_two",
-      "mulVec_injective_iff_isUnit",
-      "div_mul_cancel₀",
-      "div_eq_iff",
+      "occupancy",
+      "competitive",
+      "sqrt_sq",
+      "discrim_eq_sq_of_quadratic_eq_zero",
+      "carbon_monoxide",
       "heme",
-      "carboxy"
+      "div_eq_iff"
     ],
     "limit": 50
   },
-  "input_digest": "c74c5290423e6a0d5e7097c0096ac9b7c26b7a5282d8de477e3d11803549cce3",
+  "input_digest": "14c487b14518a79d8b9b84187870dfb3f041ad9ed4edd08122a976693874ebc8",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "024b1c7b4f8cc3c16bc31e81c85d0c226f673a3a42063ee7e92189cdbff27ba4",
+      "coverage_sha256": "0f2e290320f3f6675f0b8c8726dbc23efcde0b82d1b81500ff772c97168a8534",
       "skipped": 0,
       "hits": [
-        "199 BolusExport.identify_two_samples",
-        "729 MixedLevel.balance",
-        "740 MixedLevel.source_bounds",
-        "761 MixedLevel.stock_bounds",
-        "1069 MixedLevel.shared_plasma",
-        "1185 MixedLevel.competing_exits",
-        "1359 FetalSaturation.mix_bounds",
-        "1376 FetalSaturation.strict_mono",
-        "1414 OpticalSpan.inverse_iff",
-        "3522 CitrateSpeciation.identifiable"
+        "108 competitive_Km_increases",
+        "122 competitive_preserves_Vmax",
+        "135 noncompetitive_Vmax_decreases",
+        "151 noncompetitive_preserves_Km",
+        "164 competitive_higher_Km_than_noncompetitive",
+        "72 competitive_no_inhibitor",
+        "82 competitive_increases_auc",
+        "92 competitive_monotone",
+        "163 competitive_at_Ki",
+        "200 competitive_linear_increment",
+        "90 targetOccupancy_nonneg",
+        "95 targetOccupancy_lt_one",
+        "106 occupancy_half_at_kss",
+        "118 occupancy_monotone",
+        "150 free_plus_occupancy",
+        "535 HemeRedoxShare.normalized_step",
+        "580 HemeRedoxShare.reaction_ledger",
+        "615 HemeRedoxShare.denominator_bias",
+        "39 occupancy_zero",
+        "48 occupancy_half_at_Kd",
+        "59 occupancy_lt_one",
+        "69 occupancy_nonneg",
+        "78 occupancy_monotone",
+        "89 lower_Kd_higher_occupancy",
+        "142 antagonist_reduces_occupancy",
+        "2294 AnionExchange.feasible_root",
+        "2339 AnionExchange.closed_form",
+        "2366 AnionExchange.unique_solution",
+        "2389 AnionExchange.phase_balance",
+        "3697 HemeWeight.mix_bounds",
+        "3724 HemeWeight.saturation_change",
+        "3741 HemeWeight.site_balance",
+        "3775 HemeWeight.identify_weights",
+        "3798 HemeWeight.singular_ambiguity"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -44,63 +66,56 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean": {
-      "coverage_sha256": "7529c91f33fadc07ed12d7419158c640ab905d59173f6d1efa2d2f6b38d01425",
+    ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean": {
+      "coverage_sha256": "f5bbe93ffa89a6822836845723ddeb5561528a5273d74e2118975ce487cf0597",
       "skipped": 0,
       "hits": [
-        "834 det_fin_two",
-        "841 det_fin_two_of"
+        "50 sqrt_sq",
+        "180 sqrt_sq",
+        "188 sqrt_sq_eq_abs"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean": {
-      "coverage_sha256": "ebe4df10275af70c79e56faf49e39e0ff41ed20f62bc817733d99251af2371d4",
-      "skipped": 1,
+    ".lake/packages/mathlib/Mathlib/Algebra/QuadraticDiscriminant.lean": {
+      "coverage_sha256": "548d84d4a08ec22b353e02256f039f3d78bc3c78808e3caeaf81afc8e73f18de",
+      "skipped": 0,
       "hits": [
-        "358 mulVec_injective_iff_isUnit"
+        "57 discrim_eq_sq_of_quadratic_eq_zero"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
       "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
-        "126 eq_mul_inverse_iff_mul_eq",
-        "339 div_mul_cancel₀",
         "350 div_eq_iff",
         "355 div_eq_iff_mul_eq"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 三個單檔共 18 個文字候選，NonsingularInverse 與 Units/Basic 分別有一、兩個未解析標頭。上游兩室守恆與既有兩時點藥物辨識均未涵蓋異常鏈插值權重。第三十八批審查保存在 a3ee0b117e6090c94094640ef2676e6fc3d20229。",
+  "limitations": "固定雙索引與 Mathlib 三個單檔共 41 個文字候選，Units/Basic 有兩個未解析標頭。上游兩室總量守恆及單一受體占有率未給出本題的封閉檢體解。第三十九批審查保存在 30c8c94920c94aadb7980bb3e725ae0057f30970。",
   "decisions": {
-    "HemeWeight.mix_bounds": {
+    "HemeCompetition.exchange_map": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#1359 FetalSaturation.mix_bounds",
-      "comparison": "既有二元凸組合能處理零端點，仍需將兩類異常鏈與其餘可用鏈一起計算。",
-      "gap": "異常鏈總比例正時先在其中混合，再依其總比例與可用鏈混合。總比例零時直接核對原式。"
+      "candidate": "docs/proofs.tsv#2366 AnionExchange.unique_solution",
+      "comparison": "已驗的四庫陰離子交換有非負可行解唯一性。此處二次項需要兩個同時消耗的庫，尚須驗證兩種可行域相容。",
+      "gap": "構造嚴格正的縮放係數，核對殘差成比例。由 CO 庫存限制及方程推出額外供體界，得到雙向等價。"
     },
-    "HemeWeight.saturation_change": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#1376 FetalSaturation.strict_mono",
-      "comparison": "舊嚴格遞增定理要求兩端都嚴格遞增。此處兩個異常端點固定，可用分率也可能為零。",
-      "gap": "核對固定異常分率下的精確增量，保留全阻斷導致兩種讀值均不變的情形。"
-    },
-    "HemeWeight.site_balance": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#1359 FetalSaturation.mix_bounds",
-      "comparison": "混合結果介於零和一不代表該結果就是氧合分率。",
-      "gap": "對總位點計四分量及可用分母，核對讀值可還原的條件及將插值誤當氧合量的多計項。"
-    },
-    "HemeWeight.identify_weights": {
+    "HemeCompetition.unique_solution": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#841 det_fin_two_of",
-      "comparison": "二階行列式已知展開式。現有 BolusExport.identify_two_samples 依賴指數衰減，不能反推出本題權重。",
-      "gap": "扣除每份樣本的可用鏈貢獻，將二階行列式展開為純量，使用正反兩向消元及非零除法核對讀值與解的等價性。"
+      "candidate": "docs/proofs.tsv#2366 AnionExchange.unique_solution",
+      "comparison": "既有可行根可直接使用，新的有理化匯出另含待驗的平方根輸入。",
+      "gap": "引用原唯一解，從可行根得到判別式的平方恆等與正分支，再核對新匯出及唯一性，保留零庫存與零親和情形。"
     },
-    "HemeWeight.singular_ambiguity": {
-      "action": "extend",
-      "candidate": ".lake/packages/mathlib/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean#358 mulVec_injective_iff_isUnit",
-      "comparison": "矩陣在實向量空間的非單射性未直接提供介於零與一的兩組實例。",
-      "gap": "以首個非零行構造兩個單位正方形內的不同權重，使兩樣本讀值相同，另處理兩行全零。"
+    "HemeCompetition.inverse": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#350 div_eq_iff",
+      "comparison": "非零分母是從結合量反解親和參數的必要條件，不能只由分母非負推斷。",
+      "gap": "由正庫存及原方程排除任一庫被抽空，再引用除法消去律反解合併參數，同時列出零結合條件。"
+    },
+    "HemeCompetition.specimen_balance": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#3741 HemeWeight.site_balance",
+      "comparison": "原 M6 位點帳按全部 heme 計分率，尚未將未結合 CO 與固定體積氣室及溶解分開。",
+      "gap": "將結合量與 MetHb 除以同一正總量後直接引用位點帳，再核對 CO 分壓、未結合兩相收支及反解親和比的條件。"
     }
   }
 }

@@ -3813,3 +3813,178 @@ theorem singular_ambiguity {c₁ m₁ c₂ m₂ : ℝ}
       by linarith only [hd]⟩
 
 end HemeWeight
+
+/-! ## M8. Competition in one specimen with fixed oxygen tension.
+CO amounts and non-methemoglobin sites use a common whole-blood volume.
+The oxygen saturation S on unoccupied sites is supplied independently. -/
+namespace HemeCompetition
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((((2 : ℝ) * x1) * x2) * x3) / (((x0 + (x1 * x2)) + (x1 * x3)) + (1 : ℝ)))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x0 ≥ (1 : ℝ)) ∧ ((((x0 + (x1 * x2)) + (x1 * x3)) + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (((value x0 x1 x2 x3) * (((1 : ℝ) + (x1 * (x3 + x2))) + x0)) = ((((2 : ℝ) * x1) * x3) * x2))
+end NSForgeExport
+
+open NSForgeExport
+
+def physical (T A g x : ℝ) : Prop :=
+  x ∈ Set.Icc 0 (min T A) ∧ x = g * (T - x) * (A - x)
+
+noncomputable def root (T A g : ℝ) :=
+  Real.sqrt (1 + 2 * g * (T + A) + g ^ 2 * (T - A) ^ 2)
+
+variable {T A g : ℝ}
+
+/-- Algebraic change of variables into the checked four-stock problem.
+The artificial stocks have no physiological interpretation here. -/
+theorem exchange_map (ht : 0 ≤ T) (ha : 0 ≤ A) (hg : 0 ≤ g) :
+    let a := 1 / (2 * (1 + g * A))
+    let R := (1 - a) * T
+    0 < a ∧ a < 1 ∧ 0 ≤ R ∧
+    ∀ x, physical T A g x ↔ AnionExchange.feasible a 1 0 R A 0 (2 * g) x := by
+  intro a R
+  have hp : 0 < 2 * (1 + g * A) := by positivity
+  have h0 : 0 < a := div_pos zero_lt_one hp
+  have h1 : a < 1 := (div_lt_one hp).mpr (by linarith [mul_nonneg hg ha])
+  have hn : a * (2 * (1 + g * A)) = 1 := one_div_mul_cancel hp.ne'
+  have hr : R ≤ T := mul_le_of_le_one_left ht (sub_le_self _ h0.le)
+  refine ⟨h0, h1, mul_nonneg (sub_nonneg.mpr h1.le) ht, ?_⟩
+  intro x
+  have eq : x - 2 * g * ((R - 1 * x) * (A - x) - (0 + a * x) * (0 + x)) =
+      2 * (1 - a) * (x - g * (T - x) * (A - x)) := by
+    unfold R
+    linear_combination x * hn
+  constructor
+  · rintro ⟨⟨hx, hmax⟩, he⟩
+    obtain ⟨hxt, hxa⟩ := le_min_iff.mp hmax
+    have hlim : x ≤ g * (T - x) * A :=
+      he.le.trans (mul_le_mul_of_nonneg_left (sub_le_self A hx)
+        (mul_nonneg hg (sub_nonneg.mpr hxt)))
+    have hb : x ≤ (1 - 2 * a) * T := by
+      linear_combination 2 * a * hlim + (T - x) * hn
+    have hc : x ≤ R := hb.trans (mul_le_mul_of_nonneg_right (by linarith only [h0]) ht)
+    refine ⟨by positivity, by rw [one_mul]; exact sub_nonneg.mpr hc, sub_nonneg.mpr hxa,
+      by simpa using hx, sub_eq_zero.mp ?_⟩
+    rw [eq, sub_eq_zero.mpr he, mul_zero]
+  · rintro ⟨_, hxr, hxa, hx, he⟩
+    rw [one_mul] at hxr
+    rw [zero_add] at hx
+    refine ⟨⟨hx, le_min ((sub_nonneg.mp hxr).trans hr) (sub_nonneg.mp hxa)⟩, ?_⟩
+    have hden := mul_pos (by norm_num : (0 : ℝ) < 2) (sub_pos.mpr h1)
+    exact sub_eq_zero.mp ((mul_eq_zero.mp (eq.symm.trans (sub_eq_zero.mpr he))).resolve_left
+      hden.ne')
+
+/-- Certify the auxiliary square root from the feasible solution, then
+identify the exported value. No division by g, T or A is needed. -/
+theorem unique_solution (ht : 0 ≤ T) (ha : 0 ≤ A) (hg : 0 ≤ g) :
+    let D := root T A g
+    let x := value D g A T
+    1 ≤ D ∧ 0 < 1 + g * (T + A) + D ∧ admissible D g A T ∧ satisfies D g A T ∧
+    physical T A g x ∧ (∀ y, physical T A g y → y = x) := by
+  intro D x
+  obtain ⟨h0, h1, hr, map⟩ := exchange_map ht ha hg
+  obtain ⟨_, _, hf, uniq⟩ := AnionExchange.unique_solution h0 h1.le zero_lt_one le_rfl
+    (le_refl 0) hr ha (le_refl 0) (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hg)
+  have existsRoot : ∃ z, physical T A g z ∧ ∀ y, physical T A g y → y = z :=
+    ⟨_, (map _).mpr hf, fun y hy => uniq y ((map y).mp hy)⟩
+  obtain ⟨z, hz, hu⟩ := existsRoot
+  obtain ⟨hzt, hza⟩ := le_min_iff.mp hz.1.2
+  have he := hz.2
+  have hs : 1 ≤ 1 + g * (T + A) - 2 * g * z := by
+    linarith only [mul_nonneg hg (add_nonneg (sub_nonneg.mpr hzt) (sub_nonneg.mpr hza))]
+  have sq : (1 + g * (T + A) - 2 * g * z) ^ 2 =
+      1 + 2 * g * (T + A) + g ^ 2 * (T - A) ^ 2 := by
+    linear_combination -4 * g * he
+  have d : D = 1 + g * (T + A) - 2 * g * z := by
+    unfold D root
+    rw [← sq, Real.sqrt_sq (zero_le_one.trans hs)]
+  have hd : 1 ≤ D := hs.trans_eq d.symm
+  have hd' : 0 < D := zero_lt_one.trans_le hd
+  have hn : D + g * A + g * T + 1 ≠ 0 := by positivity
+  have rat : z * (1 + g * (T + A) + D) = 2 * g * T * A := by
+    rw [d]
+    linear_combination 2 * he
+  have eq : z = x := by
+    unfold x value
+    rw [eq_div_iff hn]
+    linear_combination rat
+  rw [eq] at rat hz hu
+  exact ⟨hd, by positivity, ⟨ha, ht, hg, hd, hn⟩, rat, hz, hu⟩
+
+/-- Strictly positive inventories leave both factors available for
+recovering the composite affinity g, including at g = 0. -/
+theorem inverse (ht : 0 ≤ T) (ha : 0 ≤ A) (hg : 0 ≤ g) :
+    let x := value (root T A g) g A T
+    (x = 0 ↔ g = 0 ∨ T = 0 ∨ A = 0) ∧
+    (0 < T → 0 < A → x < T ∧ x < A ∧ g = x / ((T - x) * (A - x))) := by
+  intro x
+  obtain ⟨_, _, adm, _, phys, _⟩ := unique_solution ht ha hg
+  have he : x = g * (T - x) * (A - x) := phys.2
+  constructor
+  · unfold x value
+    simp [div_eq_zero_iff, adm.2.2.2.2, mul_eq_zero, or_assoc, or_left_comm, or_comm]
+  intro ht' ha'
+  obtain ⟨htu, hau⟩ := le_min_iff.mp phys.1.2
+  have hxt : x < T := lt_of_le_of_ne htu (by
+    intro hz
+    rw [hz, sub_self, mul_zero, zero_mul] at he
+    exact ht'.ne' he)
+  have hxa : x < A := lt_of_le_of_ne hau (by
+    intro hz
+    rw [hz, sub_self, mul_zero] at he
+    exact ha'.ne' he)
+  refine ⟨hxt, hxa, (eq_div_iff (mul_pos (sub_pos.mpr hxt) (sub_pos.mpr hxa)).ne').mpr ?_⟩
+  rw [← mul_assoc]
+  exact he.symm
+
+/-- Split the unbound CO between liquid and fixed headspace. Use the
+M6 site ledger with zero interpolation endpoints for the oxygen count. -/
+theorem specimen_balance (ht : 0 ≤ T) (ha : 0 ≤ A)
+    {met liquid gas oxygen M S : ℝ} (hm : 0 ≤ met) (hh : 0 < A + met)
+    (hl : 0 ≤ liquid) (hg : 0 ≤ gas) (hk : 0 < liquid + gas)
+    (ho : 0 < oxygen) (hM : 0 ≤ M) (hs : S ∈ Set.Icc (0 : ℝ) 1) :
+    let κ := liquid + gas
+    let k := M * S / (κ * oxygen)
+    let x := value (root T A k) k A T
+    let pressure := (T - x) / κ
+    0 ≤ pressure ∧ 0 ≤ A - x ∧
+    liquid * pressure + gas * pressure + x = T ∧
+    x * oxygen = M * pressure * (A - x) * S ∧
+    (A - x) * S + (A - x) * (1 - S) + x + met = A + met ∧
+    (0 < T → 0 < A → 0 < S → M = x * oxygen / (pressure * (A - x) * S)) := by
+  intro κ k x pressure
+  have h0 : 0 ≤ k := div_nonneg (mul_nonneg hM hs.1) (mul_pos hk ho).le
+  obtain ⟨_, _, _, _, hx, _⟩ := unique_solution ht ha h0
+  have htx : x ≤ T := (le_min_iff.mp hx.1.2).1
+  have hax : x ≤ A := (le_min_iff.mp hx.1.2).2
+  have bal : x * oxygen = M * pressure * (A - x) * S := by
+    calc
+      _ = (M * S / (κ * oxygen) * (T - x) * (A - x)) * oxygen := congrArg (· * oxygen) hx.2
+      _ = _ := by
+        have hk' : 0 < κ := hk
+        unfold pressure
+        field_simp
+        <;> ring
+  refine ⟨div_nonneg (sub_nonneg.mpr htx) hk.le, sub_nonneg.mpr hax, ?_, bal, ?_, ?_⟩
+  · unfold pressure κ
+    rw [← add_mul, mul_div_cancel₀ _ hk.ne', sub_add_cancel]
+  · have upper : x / (A + met) + met / (A + met) ≤ 1 := by
+      rw [← add_div, div_le_one hh]
+      exact add_le_add_left hax met
+    have h : HemeWeight.NSForgeExport.admissible (x / (A + met)) 0 (met / (A + met)) 0 S :=
+      ⟨div_nonneg hx.1.1 hh.le, div_nonneg hm hh.le, upper, hs.1, hs.2, le_rfl, zero_le_one,
+        le_rfl, zero_le_one⟩
+    obtain ⟨_, _, _, _, sum, _⟩ := HemeWeight.site_balance h hh.le
+    have free : (A + met) * (1 - x / (A + met) - met / (A + met)) = A - x := by
+      field_simp
+      <;> ring
+    rw [free, mul_div_cancel₀ _ hh.ne', mul_div_cancel₀ _ hh.ne'] at sum
+    exact sum
+  · intro ht' ha' hs'
+    obtain ⟨hxt, hxa, _⟩ := (inverse ht ha h0).2 ht' ha'
+    have hp : 0 < pressure := div_pos (sub_pos.mpr hxt) hk
+    apply (eq_div_iff (mul_pos (mul_pos hp (sub_pos.mpr hxa)) hs').ne').mpr
+    rw [bal]
+    ring
+
+end HemeCompetition
