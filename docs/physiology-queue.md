@@ -4161,3 +4161,130 @@ example :
 - 先清舊裂隙時，H≤C₀，E=0。若改為刺激後再清，H+E≤C₀+L。預檢 NSForge infer 摘要 `0f743ebea23219d81a0d8bc079f90878a4dfa67ae93cf447d4a7f5d393f02a1e`，觀測 R₀=64、C₀=0、F=0、R₁=60、C₁=2，只能推出 L=4、H+E=2，H>E 未定。補測 H=0、1、2、3 可查嚴格界和矛盾。同例若要求先清且只扣舊庫，結果應不相容。
 - 在合成恆定速率假設下，令 h、e 為非負水解及逸散率乘時間步。z=h+e，取 φ(z)=(1−exp(−z))/z，φ(0)=1。刺激後可用 M=C₀+L。H=Mhφ、E=Meφ，末量 M exp(−z)。若 dt=1/4 秒，兩率取 ln2、3 ln2 每秒，交換後仍有相同時程與末量，但 1/2、3/2 pmol 的去向互換。若總率為零，兩項皆零。
 - 查重固定版 `3c03a7890a5cb9b94705c44a3cbf5740a34da1db`。FluidKinetics.lean 的 NitrogenBalance.washout_bounds 可取 D=1、V=z 核指數移出分率，RenalGlucose.donor_balance 可核供體限量。MixedLevel.competing_exits 的隱式步僅適用於先清舊庫的相應有理式。Nociception.lean 的 JunctionState、EndplateShift 處理其他狀態。另查共用轉帳抵消、兩出口的上界和半步合併。數學等式不保證級數近似、浮點精度、人體速率或反應強度。
+
+### 第九十七批處置與重播
+
+**兩庫末量能確定總移出量，卻無法區分水解和逸散。** [NSForge 線性輸入](https://github.com/u9401066/nsforge-mcp/blob/be8c916ba23519c9acdffe42d66bed9a000abbe1/examples/infer/cleft.json)與上列摘要相同。執行 `nsforge infer`，在 F=0 下得到 L=4、H+E=2 pmol。H>E 為 `underdetermined`，兩組見證 (H,E) 為 (2,0) 與 (1,1)。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/be8c916ba23519c9acdffe42d66bed9a000abbe1/tests/test_cleft_inference.py)另查補測、次序與對調速率。線性推理只使用量的約束與已知比例，指數關係另行核對。
+
+- **兩庫先後順序。** 第一例兩次用 [RenalGlucose.donor_balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/3c03a7890a5cb9b94705c44a3cbf5740a34da1db/lean/FluidKinetics.lean#L583-L597)。以 R+F、C+L 為各次可用量，分別扣 L、H+E。兩筆 L 必須同窗同量，合帳得 R₁+C₁+H+E=R+C+F。第二例另取**先清舊庫**的隱式步，用 [MixedLevel.competing_exits](https://github.com/u9401066/nsforge-lean4-bridge/blob/3c03a7890a5cb9b94705c44a3cbf5740a34da1db/lean/FluidKinetics.lean#L1185-L1198) 代入 (C,h,0)，此時 H=hC/(1+h)≤C，清完才加 L。若 C=0，末量只能是 L。此有理式不適用於下方指數步。
+- **識別條件。** 第三、四例核對給定首末量後的完整可行域。任意 F≥0 皆可取 L=4+F、H∈[0,2+F]、E=2+F−H。測得 F=0 時，H>E 等價於 H>1。補測 H=0 或 1 均反駁，2 支持，3 使資料不相容。舊庫為空且只先清舊庫的分支亦不相容。
+- **刺激後的兩個出口。** 第五例由 Mathlib 的指數導數和差商極限定理核對 φ(0)=1 的連續延拓。第六例以 [NitrogenBalance.washout_bounds](https://github.com/u9401066/nsforge-lean4-bridge/blob/3c03a7890a5cb9b94705c44a3cbf5740a34da1db/lean/FluidKinetics.lean#L5417-L5432) 代入 D=1、V=z，得 0<φ≤1。對 M=C+L≥0，兩出口合計不超過 M，剩餘 M exp(−z)。總暴露為零時兩出口皆零，不能解釋本例的庫存下降。M>0 時 H>E 等價於 h>e。若 M=0，兩出口恆為零。
+- **分段與反例。** 第七例核對指數倍增與 φ 的半步恆等式。固定速率、中途無新事件時，第一次出口 Mhφ(z/2)/2 加上第二次 M exp(−z/2)hφ(z/2)/2 恰為 Mhφ(z)，逸散同理。第八例採清單的四分之一秒，t 表示經過的步長倍數。互換 h、e 使整條庫存曲線一致，末量仍為 2，(H,E) 由 (1/2,3/2) 變成 (3/2,1/2) pmol。故即使補測刺激後的中間庫存，仍無法區分這兩組速率。
+
+已查臨床索引、清冊、外部候選與 Mathlib。[JunctionState 與 EndplateShift](https://github.com/u9401066/nsforge-lean4-bridge/blob/3c03a7890a5cb9b94705c44a3cbf5740a34da1db/lean/Nociception.lean#L244) 處理可用率及電位，無法代替 ACh 實量帳。內移抵消沿用[第九十一批](#第九十一批處置與重播)的同筆轉帳條件。以下八例存為 `/tmp/cleft.lean`，在上述固定版 Bridge 執行 `{ sed -n '1p;3,5p;135,145p;179p;390,407p;434p;571,597p;614p;719,736p;761,773p;1180,1200p;5407p;5417,5432p;5533p' lean/FluidKinetics.lean; cat /tmp/cleft.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。
+
+```lean
+example {R C F L H E : ℝ} (hr : 0 ≤ R) (hc : 0 ≤ C) (hf : 0 ≤ F)
+    (hl : L ∈ Set.Icc 0 (R + F)) (hh : 0 ≤ H) (he : 0 ≤ E) (hb : H + E ≤ C + L) :
+    R + F - L ∈ Set.Icc 0 (R + F) ∧ C + L - (H + E) ∈ Set.Icc 0 (C + L) ∧
+    R + F - L + (C + L - (H + E)) + H + E = R + C + F := by
+  exact ⟨(RenalGlucose.donor_balance (filtered := R + F) (recovered := L)
+    ⟨add_nonneg hr hf, hl⟩ le_rfl).2.1,
+    (RenalGlucose.donor_balance (filtered := C + L) (recovered := H + E)
+    ⟨add_nonneg hc hl.1, add_nonneg hh he, hb⟩ le_rfl).2.1, by ring⟩
+
+example {C h L : ℝ} (hc : 0 ≤ C) (hh : 0 ≤ h) :
+    let old := C / (1 + h)
+    h * old ∈ Set.Icc 0 C ∧ old + L = C + L - h * old ∧ (C = 0 → old + L = L) := by
+  intro old
+  obtain ⟨_, _, b, _, eq, _⟩ := MixedLevel.competing_exits hc hh (le_refl (0 : ℝ))
+  simp only [MixedLevel.NSForgeExport.value, add_zero, zero_mul] at b eq
+  exact ⟨b, by unfold old; linarith, by intro hz; simp [old, hz]⟩
+
+example {F L H E : ℝ} (hr : 64 + F - L = 60) (hc : L - H - E = 2)
+    (hh : 0 ≤ H) (he : 0 ≤ E) :
+    L = 4 + F ∧ H + E = 2 + F ∧ (F = 0 →
+      H ∈ Set.Icc 0 2 ∧ (H > E ↔ H > 1) ∧ ¬(H ≤ 0 ∧ E = 0)) := by
+  refine ⟨by linarith, by linarith, fun hf => ⟨⟨hh, by linarith⟩, ?_, ?_⟩⟩
+  · constructor <;> intro <;> linarith
+  · rintro ⟨_, _⟩
+    linarith
+
+example {F H : ℝ} (hf : 0 ≤ F) (hh : H ∈ Set.Icc 0 (2 + F)) :
+    let L := 4 + F
+    let E := 2 + F - H
+    L ∈ Set.Icc 0 (64 + F) ∧ 0 ≤ E ∧ H + E ≤ L ∧ 64 + F - L = 60 ∧
+    L - H - E = 2 ∧ (H > E ↔ 2 * H > 2 + F) := by
+  intro L E
+  unfold E L
+  obtain ⟨_, _⟩ := hh
+  exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith, by ring, by ring,
+    by constructor <;> intro <;> linarith⟩
+
+open Filter Topology in
+example : Tendsto (fun z : ℝ => (1 - Real.exp (-z)) / z) (𝓝[≠] 0) (𝓝 1) := by
+  have hd : HasDerivAt (fun z : ℝ => 1 - Real.exp (-z)) 1 0 := by
+    simpa [id] using ((hasDerivAt_id (0 : ℝ)).neg.exp.const_sub 1)
+  simpa [smul_eq_mul, div_eq_mul_inv, mul_comm] using hd.tendsto_slope_zero
+
+example {M h e : ℝ} (hm : 0 ≤ M) (hh : 0 ≤ h) (he : 0 ≤ e) :
+    let z := h + e
+    let φ := if z = 0 then 1 else (1 - Real.exp (-z)) / z
+    let H := M * h * φ
+    let E := M * e * φ
+    φ ∈ Set.Ioc 0 1 ∧ 0 ≤ H ∧ 0 ≤ E ∧ H + E ≤ M ∧ M - (H + E) = M * Real.exp (-z) ∧
+    (0 < M → (H > E ↔ h > e)) ∧ (z = 0 → H = 0 ∧ E = 0) := by
+  intro z φ H E
+  have hz : 0 ≤ z := add_nonneg hh he
+  have hp : φ ∈ Set.Ioc 0 1 := by
+    unfold φ
+    split_ifs with hn
+    · exact ⟨zero_lt_one, le_rfl⟩
+    have ht := lt_of_le_of_ne hz (Ne.symm hn)
+    have hw := (NitrogenBalance.washout_bounds (D := 1) zero_lt_one hz).1.2
+    rw [one_mul, div_one] at hw
+    exact ⟨div_pos (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos ht))) ht,
+      (div_le_one ht).mpr (hw.trans (min_le_right _ _))⟩
+  have heq : z * φ = 1 - Real.exp (-z) := by
+    unfold φ
+    split_ifs with hn
+    · simp [hn]
+    · field_simp
+  have hs : M - (H + E) = M * Real.exp (-z) := by
+    unfold H E
+    rw [← add_mul, ← mul_add, mul_assoc, show h + e = z from rfl, heq]
+    ring
+  refine ⟨hp, mul_nonneg (mul_nonneg hm hh) hp.1.le, mul_nonneg (mul_nonneg hm he) hp.1.le,
+    sub_nonneg.mp (hs.symm ▸ mul_nonneg hm (Real.exp_pos (-z)).le), hs, ?_, ?_⟩
+  · intro hm'
+    exact (mul_lt_mul_iff_left₀ hp.1).trans (mul_lt_mul_iff_right₀ hm')
+  · intro hn
+    unfold z at hn
+    simp [H, E, show h = 0 by linarith, show e = 0 by linarith]
+
+example (z : ℝ) :
+    let φ := fun x : ℝ => if x = 0 then 1 else (1 - Real.exp (-x)) / x
+    φ z = φ (z / 2) * (1 + Real.exp (-(z / 2))) / 2 ∧
+    Real.exp (-z) = Real.exp (-(z / 2)) * Real.exp (-(z / 2)) := by
+  intro φ
+  have he : Real.exp (-z) = Real.exp (-(z / 2)) * Real.exp (-(z / 2)) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  refine ⟨?_, he⟩
+  by_cases hz : z = 0
+  · norm_num [φ, hz]
+  · have hn : z / 2 ≠ 0 := div_ne_zero hz (by norm_num)
+    simp only [φ, ite_eq_right hz, ite_eq_right hn, he]
+    field_simp
+    ring
+
+example :
+    let h := Real.log 2 / 4
+    let e := 3 * Real.log 2 / 4
+    let φ := (1 - Real.exp (-(h + e))) / (h + e)
+    (∀ t : ℝ, 4 * Real.exp (-((h + e) * t)) = 4 * Real.exp (-((e + h) * t))) ∧
+    4 * Real.exp (-(h + e)) = 2 ∧ 4 * h * φ = 1 / 2 ∧ 4 * e * φ = 3 / 2 := by
+  intro h e φ
+  have hz : h + e = Real.log 2 := by unfold h e; ring
+  have hn := (Real.log_pos (show (1 : ℝ) < 2 by norm_num)).ne'
+  refine ⟨fun t => by rw [add_comm h e], ?_⟩
+  unfold φ
+  rw [hz, Real.exp_neg, Real.exp_log (by norm_num)]
+  unfold h e
+  constructor
+  · norm_num
+  constructor <;> field_simp <;> ring
+```
+
+**適用邊界**　一次只核對同一接合處、同一時窗的實際釋放量。無刺激時須另依事件記錄令 L=0。此處未由庫存推導觸發機制、酵素活性、肌力或人體速率，亦未驗證近零級數截斷與浮點計算。
