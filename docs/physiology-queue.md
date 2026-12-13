@@ -384,3 +384,13 @@
 - L4。令前、逆向接觸量為 a、b，兩相可用量為 A、B。`PhaseTransfer.donor_bounds` 用 M2 的移除上界兩次，分別令驅動及負荷為 (a, 1 + b)、(b, 1 + a)。同分母下取差可得 −B ≤ Δ ≤ A。兩側僅記入一次淨額，更新後非負且合計不變。若 b = d / W、d ≥ 0 且 W > 0，`scaled` 給出 Δ = (A × a × W − B × d) / ((1 + a) × W + d)。代數上可免算 1 / W，浮點穩定性仍需檢查。若 W = 0，須另走無油相分支。
 
 這些實數證明不包含輸注事件順序、實際送入的油量、失血及局部藥效或人體時間反應。
+
+## 第十三批預作清單
+
+受體占據、效能、增益與轉運體可用率分別建模。先查 ReceptorBinding、FluidKinetics 和 Mathlib，試推後只為尚缺的條件補命題。
+
+| 代號及輸入 | 既有證明 | 待核與限制 |
+|---|---|---|
+| R4 `receptor-reserve` | ReceptorBinding 的單配體占據及 `MixedLevel.source_bounds` | 已按效能加權的訊號 0≤s≤1，儲備 r≥0。R=(1+r)s/(1+rs)。驗 s≤R≤1、端點及零儲備，另核單配體 s=εC/(Kd+C) 的半最大反應位置。競爭、增益及受體密度須獨立量測 |
+| N3 `net-availability` | `UnboundFraction.as_level`、`site_dependence` | 試推匯出相同。free 為游離 atomoxetine 濃度，kd 為抑制常數，均用 nmol/L。非負濃度與正 Ki 下只改變可用轉運體比例 Ki/(Ki+free)。不直接縮放去甲腎上腺素存量。藥物暴露、雙向通量與快平衡假設另驗 |
+| S3 `vesicle-retention` | `MixedLevel.balance`、`MixingReservoir.output_bounds` | 初始量 V≥0 nmol、base=1、extra=a+b。非負接觸量 a、b 是動員與神經外排速率乘步長。驗 V′=V/(1+a+b) 與 aV′、bV′ 非負且合計為 V，互不透支。直接外排進突觸間隙，動員進胞質。合成、回收、基線及分泌時序屬下游 |
