@@ -112,3 +112,4 @@ topic	question	theorems	boundary
 電解質 · Divalent sites	鈣鎂競爭蛋白與枸櫞酸位點時，如何判斷游離濃度解是否唯一？	DivalentSites.sites,DivalentSites.one_pool_secant,DivalentSites.two_pool_secant,DivalentSites.residual_bound,DivalentSites.unique_solution	同一體積基準、兩池各有正解離常數。非負精確解若存在則唯一。未驗解存在、迭代收斂、浮點實作或人體參數。
 腎臟 · Citrate speciation	從總枸櫞酸及其專屬配鈉量，能否分別推得尿中配鈣與配鎂量？	CitrateSpeciation.paired_total,CitrateSpeciation.filtration_balance,CitrateSpeciation.split_iff,CitrateSpeciation.identifiable	三路回收率可獨立變動。合計配對量唯一，兩種金屬的拆分須在可行區間退化為單點時才唯一。不能直接使用整份尿鈉。
 電解質 · Divalent transfer	鈣鎂的蛋白結合部分與小分子分路移動，如何核對載體用量與回流？	DivalentTransfer.edge_bounds,DivalentTransfer.shared_sites,DivalentTransfer.regional_balance	兩金屬共用各路實際分率。淋巴及回吸須在同一供體內合計。部分電荷不含蛋白或其他離子，未驗生理篩分。
+氣體 · Heme weight	COHb 與 MetHb 的非氧結合權重能直接當作氧合分率嗎？	HemeWeight.mix_bounds,HemeWeight.saturation_change,HemeWeight.site_balance,HemeWeight.identify_weights,HemeWeight.singular_ambiguity	只有可用位點計入結合氧。非氧插值與氧合分率的差會隨異常位點及端點權重而變。兩樣本反解需分率向量線性獨立。

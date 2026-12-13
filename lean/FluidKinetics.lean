@@ -3676,3 +3676,140 @@ theorem regional_balance {n : ℕ}
     BedGrant.bank_balance hX le_rfl hs ht out ret⟩
 
 end DivalentTransfer
+
+/-! ## M6. Heme-site interpolation for non-oxygen binding.
+Only the available fraction may carry oxygen. The two abnormal fractions
+share a denominator with oxygenated and deoxygenated available sites. -/
+namespace HemeWeight
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := (((((x0 * x1) - (x0 * x4)) + (x2 * x3)) - (x2 * x4)) + x4)
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ ((x0 + x2) ≤ (1 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x4 ≤ (1 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x3 ≤ (1 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := (((value x0 x1 x2 x3 x4) - ((((1 : ℝ) - x0) - x2) * x4)) = ((x0 * x1) + (x2 * x3)))
+end NSForgeExport
+
+open NSForgeExport
+
+variable {c m u v S : ℝ}
+
+/-- Mix the abnormal subpopulation first, then mix it with the
+available population. The zero abnormal case needs no division. -/
+theorem mix_bounds (h : admissible c u m v S) :
+    satisfies c u m v S ∧ value c u m v S ∈ Set.Icc 0 1 ∧
+    (c + m = 0 → value c u m v S = S) := by
+  obtain ⟨hc, hm, hp, hs, hs', hu, hu', hv, hv'⟩ := h
+  have zero (hz : c + m = 0) : value c u m v S = S := by
+    have h1 : c = 0 := by linarith
+    have h2 : m = 0 := by linarith
+    simp [value, h1, h2]
+  refine ⟨by unfold satisfies value; ring, ?_, zero⟩
+  rcases (add_nonneg hc hm).eq_or_lt with hz | ht
+  · rw [zero hz.symm]
+    exact ⟨hs, hs'⟩
+  let y := FetalSaturation.NSForgeExport.value u v (m / (c + m))
+  have hy : y ∈ Set.Icc (0 : ℝ) 1 := (FetalSaturation.mix_bounds
+    (show FetalSaturation.NSForgeExport.admissible u v (m / (c + m))
+      from ⟨hu, hu', hv, hv', div_nonneg hm ht.le,
+        (div_le_one ht).mpr (le_add_of_nonneg_left hc)⟩)).2.2.1
+  have eq : value c u m v S = FetalSaturation.NSForgeExport.value S y (c + m) := by
+    unfold y value FetalSaturation.NSForgeExport.value
+    field_simp
+    <;> ring
+  rw [eq]
+  exact (FetalSaturation.mix_bounds
+    (show FetalSaturation.NSForgeExport.admissible S y (c + m)
+      from ⟨hs, hs', hy.1, hy.2, ht.le, hp⟩)).2.2.1
+
+/-- Equal increments do not imply equal absolute occupancies. -/
+theorem saturation_change (c m u v S R : ℝ) :
+    let r := 1 - c - m
+    value c u m v S - value c u m v R = r * (S - R) ∧
+    r * S - r * R = r * (S - R) ∧
+    (c + m = 1 → value c u m v S = value c u m v R ∧ r * S = r * R) := by
+  intro r
+  have he : value c u m v S - value c u m v R = r * (S - R) := by
+    unfold value r
+    ring
+  refine ⟨he, (mul_sub r S R).symm, ?_⟩
+  intro hz
+  have h0 : r = 0 := by unfold r; linarith
+  rw [h0, zero_mul] at he
+  exact ⟨sub_eq_zero.mp he, by rw [h0, zero_mul, zero_mul]⟩
+
+/-- Site counts for bound oxygen exclude dissolved oxygen. A functional
+saturation ratio requires a strictly positive available site count. -/
+theorem site_balance (h : admissible c u m v S) {N : ℝ} (hn : 0 ≤ N) :
+    let r := 1 - c - m
+    let oxy := N * r * S
+    let deoxy := N * r * (1 - S)
+    0 ≤ oxy ∧ 0 ≤ deoxy ∧ 0 ≤ N * c ∧ 0 ≤ N * m ∧
+    oxy + deoxy + N * c + N * m = N ∧
+    (oxy + deoxy = 0 ↔ N = 0 ∨ r = 0) ∧
+    (0 < N → 0 < r → oxy / (oxy + deoxy) = S) ∧
+    N * value c u m v S - oxy = N * (c * u + m * v) ∧
+    oxy ≤ N * value c u m v S := by
+  intro r oxy deoxy
+  have he := (mix_bounds h).1
+  obtain ⟨hc, hm, hp, hs, hs', hu, _, hv, _⟩ := h
+  have hr : 0 ≤ r := by unfold r; linarith only [hp]
+  have sum : oxy + deoxy = N * r := by unfold oxy deoxy; ring
+  have bias : N * value c u m v S - oxy = N * (c * u + m * v) := by
+    unfold satisfies at he
+    unfold oxy r
+    linear_combination N * he
+  refine ⟨mul_nonneg (mul_nonneg hn hr) hs,
+    mul_nonneg (mul_nonneg hn hr) (sub_nonneg.mpr hs'),
+    mul_nonneg hn hc, mul_nonneg hn hm, ?_, ?_, ?_, bias, ?_⟩
+  · rw [sum]; unfold r; ring
+  · rw [sum, mul_eq_zero]
+  · intro hn' hr'
+    rw [sum]
+    unfold oxy
+    exact mul_div_cancel_left₀ _ (mul_pos hn' hr').ne'
+  · exact sub_nonneg.mp ((mul_nonneg hn
+      (add_nonneg (mul_nonneg hc hu) (mul_nonneg hm hv))).trans_eq bias.symm)
+
+/-- Cramer's rule after subtracting the sample-specific available-site
+contributions. The identity is over reals. Recovered endpoint weights
+must additionally belong to the unit interval for physical use. -/
+theorem identify_weights {c₁ m₁ c₂ m₂ : ℝ}
+    (hd : c₁ * m₂ - m₁ * c₂ ≠ 0) (S₁ S₂ Y₁ Y₂ u v : ℝ) :
+    let d := c₁ * m₂ - m₁ * c₂
+    let b₁ := Y₁ - (1 - c₁ - m₁) * S₁
+    let b₂ := Y₂ - (1 - c₂ - m₂) * S₂
+    (value c₁ u m₁ v S₁ = Y₁ ∧ value c₂ u m₂ v S₂ = Y₂) ↔
+      u = (b₁ * m₂ - m₁ * b₂) / d ∧ v = (c₁ * b₂ - b₁ * c₂) / d := by
+  intro d b₁ b₂
+  unfold b₁ b₂ d value
+  rw [eq_div_iff hd, eq_div_iff hd]
+  constructor
+  · rintro ⟨rfl, rfl⟩
+    constructor <;> ring
+  · rintro ⟨hu, hv⟩
+    constructor
+    · apply (mul_left_inj' hd).mp
+      linear_combination c₁ * hu + m₁ * hv
+    · apply (mul_left_inj' hd).mp
+      linear_combination c₂ * hu + m₂ * hv
+
+/-- A singular pair of fraction vectors cannot identify both endpoint
+weights globally, even on the physical square. Particular observations
+on the boundary may still determine a single point. -/
+theorem singular_ambiguity {c₁ m₁ c₂ m₂ : ℝ}
+    (h₁ : c₁ ∈ Set.Icc (0 : ℝ) 1) (h₂ : m₁ ∈ Set.Icc (0 : ℝ) 1)
+    (h₃ : c₂ ∈ Set.Icc (0 : ℝ) 1) (h₄ : m₂ ∈ Set.Icc (0 : ℝ) 1)
+    (hd : c₁ * m₂ - m₁ * c₂ = 0) (S₁ S₂ : ℝ) :
+    ∃ x y, x ∈ Set.Icc (0 : ℝ) 1 ∧ y ∈ Set.Icc (0 : ℝ) 1 ∧ (x, (0 : ℝ)) ≠ (0, y) ∧
+      value c₁ x m₁ 0 S₁ = value c₁ 0 m₁ y S₁ ∧
+      value c₂ x m₂ 0 S₂ = value c₂ 0 m₂ y S₂ := by
+  unfold value
+  by_cases ha : m₁ = 0 ∧ c₁ = 0
+  · obtain ⟨rfl, rfl⟩ := ha
+    by_cases hb : m₂ = 0 ∧ c₂ = 0
+    · obtain ⟨rfl, rfl⟩ := hb
+      exact ⟨1, 0, ⟨zero_le_one, le_rfl⟩, ⟨le_rfl, zero_le_one⟩, by simp, by ring, by ring⟩
+    · exact ⟨m₂, c₂, h₄, h₃, by simpa [eq_comm (a := (0 : ℝ))] using hb, by ring, by ring⟩
+  · exact ⟨m₁, c₁, h₂, h₁, by simpa [eq_comm (a := (0 : ℝ))] using ha, by ring,
+      by linarith only [hd]⟩
+
+end HemeWeight

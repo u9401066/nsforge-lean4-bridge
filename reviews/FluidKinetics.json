@@ -1,43 +1,40 @@
 {
-  "base": "f2af159c0c5c15551a17a066fa1cfc711b273dc8",
-  "source_sha256": "d11b2f9d6d98de8bddfa674a5f7ad9f6638fbea06b8a1e001b37e786503578de",
+  "base": "00ab0a0d22a00702e33387656718669b75ecd01e",
+  "source_sha256": "0b05189ea9b783781b8c6f5f436f4593392d8aa471c084ea1e979add31d2d733",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "DivalentSites",
-      "CarrierShare",
-      "BedGrant",
-      "CitrateCharge",
+      "FetalSaturation",
+      "MixedLevel",
+      "identify_two_samples",
       "mass_balance_twoComp",
-      "competing_exits",
-      "divalent",
-      "source_bounds",
-      "mul_le_mul_of_nonneg_right",
-      "mul_le_of_le_one_left",
-      "add_mul",
-      "mul_sub_left_distrib"
+      "identifiable",
+      "inverse_iff",
+      "det_fin_two",
+      "mulVec_injective_iff_isUnit",
+      "div_mul_cancel₀",
+      "div_eq_iff",
+      "heme",
+      "carboxy"
     ],
     "limit": 50
   },
-  "input_digest": "0015fabb4899ea666ade6ee934aa708d530e091c953150f43fb36d5977c05bbe",
+  "input_digest": "c74c5290423e6a0d5e7097c0096ac9b7c26b7a5282d8de477e3d11803549cce3",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "7e66dba089fb68238f415c28047244665c560ba5b33b9cb9307ce0a27c963e4f",
+      "coverage_sha256": "024b1c7b4f8cc3c16bc31e81c85d0c226f673a3a42063ee7e92189cdbff27ba4",
       "skipped": 0,
       "hits": [
-        "488 BedGrant.regional_cap",
-        "497 BedGrant.total_budget",
-        "514 BedGrant.bank_balance",
+        "199 BolusExport.identify_two_samples",
+        "729 MixedLevel.balance",
         "740 MixedLevel.source_bounds",
+        "761 MixedLevel.stock_bounds",
+        "1069 MixedLevel.shared_plasma",
         "1185 MixedLevel.competing_exits",
-        "1537 CitrateCharge.pair_invariant",
-        "1553 CitrateCharge.neutral_removal",
-        "2075 CarrierShare.withdrawal",
-        "3245 DivalentSites.sites",
-        "3314 DivalentSites.one_pool_secant",
-        "3349 DivalentSites.two_pool_secant",
-        "3375 DivalentSites.residual_bound",
-        "3396 DivalentSites.unique_solution"
+        "1359 FetalSaturation.mix_bounds",
+        "1376 FetalSaturation.strict_mono",
+        "1414 OpticalSpan.inverse_iff",
+        "3522 CitrateSpeciation.identifiable"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -47,49 +44,63 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean": {
-      "coverage_sha256": "15e02ed061b1edfee17a0bfacc425ce9d642b5f10cac4be5f64742219c1ef535",
+    ".lake/packages/mathlib/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean": {
+      "coverage_sha256": "7529c91f33fadc07ed12d7419158c640ab905d59173f6d1efa2d2f6b38d01425",
       "skipped": 0,
       "hits": [
-        "229 mul_le_mul_of_nonneg_right"
+        "834 det_fin_two",
+        "841 det_fin_two_of"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
-      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
-      "skipped": 12,
+    ".lake/packages/mathlib/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean": {
+      "coverage_sha256": "ebe4df10275af70c79e56faf49e39e0ff41ed20f62bc817733d99251af2371d4",
+      "skipped": 1,
       "hits": [
-        "364 mul_le_of_le_one_left"
+        "358 mulVec_injective_iff_isUnit"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean": {
-      "coverage_sha256": "72ed6571c95926da5a687c4c7a9113c29c4bd58a25e63fc8963cdbe1d74ad4eb",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
       "hits": [
-        "168 one_add_mul",
-        "255 add_mul_self_eq",
-        "345 mul_sub_left_distrib"
+        "126 eq_mul_inverse_iff_mul_eq",
+        "339 div_mul_cancel₀",
+        "350 div_eq_iff",
+        "355 div_eq_iff_mul_eq"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 三個單檔共 19 個文字候選，Order/GroupWithZero/Basic 有十二個未解析標頭。上游兩室總量守恆未區分共用的蛋白與枸櫞酸位點。第三十七批審查保存在 8557b953dbf1b9a48651918bdd91d9d0a26071f4。",
+  "limitations": "固定雙索引與 Mathlib 三個單檔共 18 個文字候選，NonsingularInverse 與 Units/Basic 分別有一、兩個未解析標頭。上游兩室守恆與既有兩時點藥物辨識均未涵蓋異常鏈插值權重。第三十八批審查保存在 a3ee0b117e6090c94094640ef2676e6fc3d20229。",
   "decisions": {
-    "DivalentTransfer.edge_bounds": {
+    "HemeWeight.mix_bounds": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#2075 CarrierShare.withdrawal",
-      "comparison": "單次混勻抽取給出正載體體積下的供體界，這裡有兩個不重疊的子庫共用同一分區上限。",
-      "gap": "以正分區份額正規化各路，再套原抽取定理。零份額另行處理，合併後核對原式、偏差與端點。"
+      "candidate": "docs/proofs.tsv#1359 FetalSaturation.mix_bounds",
+      "comparison": "既有二元凸組合能處理零端點，仍需將兩類異常鏈與其餘可用鏈一起計算。",
+      "gap": "異常鏈總比例正時先在其中混合，再依其總比例與可用鏈混合。總比例零時直接核對原式。"
     },
-    "DivalentTransfer.shared_sites": {
+    "HemeWeight.saturation_change": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#3245 DivalentSites.sites",
-      "comparison": "原位點定理約束單一池的鈣鎂濃度和，未處理兩池的不同抽取分率。",
-      "gap": "統一體積後套兩次位點界，核對金屬轉移量、兩類合計占用與固定價態下的部分電荷差式。"
+      "candidate": "docs/proofs.tsv#1376 FetalSaturation.strict_mono",
+      "comparison": "舊嚴格遞增定理要求兩端都嚴格遞增。此處兩個異常端點固定，可用分率也可能為零。",
+      "gap": "核對固定異常分率下的精確增量，保留全阻斷導致兩種讀值均不變的情形。"
     },
-    "DivalentTransfer.regional_balance": {
+    "HemeWeight.site_balance": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#1359 FetalSaturation.mix_bounds",
+      "comparison": "混合結果介於零和一不代表該結果就是氧合分率。",
+      "gap": "對總位點計四分量及可用分母，核對讀值可還原的條件及將插值誤當氧合量的多計項。"
+    },
+    "HemeWeight.identify_weights": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#514 BedGrant.bank_balance",
-      "comparison": "舊分區定理要求去程和回程皆已在可用額度內。淋巴與回吸兩條路徑不能分開重用同一份庫存。",
-      "gap": "去程套 BedGrant.regional_cap 和 edge_bounds，回程分別加總兩路的小分子及蛋白分率，沿用 total_budget 與 bank_balance 確認兩側非負守恆。"
+      "candidate": ".lake/packages/mathlib/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#841 det_fin_two_of",
+      "comparison": "二階行列式已知展開式。現有 BolusExport.identify_two_samples 依賴指數衰減，不能反推出本題權重。",
+      "gap": "扣除每份樣本的可用鏈貢獻，將二階行列式展開為純量，使用正反兩向消元及非零除法核對讀值與解的等價性。"
+    },
+    "HemeWeight.singular_ambiguity": {
+      "action": "extend",
+      "candidate": ".lake/packages/mathlib/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean#358 mulVec_injective_iff_isUnit",
+      "comparison": "矩陣在實向量空間的非單射性未直接提供介於零與一的兩組實例。",
+      "gap": "以首個非零行構造兩個單位正方形內的不同權重，使兩樣本讀值相同，另處理兩行全零。"
     }
   }
 }

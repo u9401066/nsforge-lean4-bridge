@@ -88,6 +88,7 @@
 | C10 | 鈣鎂競爭兩個共用位點池 | 沿用 L3 空位分率、C5 剩餘量與反三角界 | [雙池割線、誤差上界與條件唯一性](../lean/FluidKinetics.lean#L3245)已驗，存在性及數值誤差另驗 |
 | R9 | 尿枸櫞酸的鈣鎂配對態 | 沿用 R5 三路回收、C4 配對電荷與 R7 尿鈉帳 | [配對總量及可辨認區間](../lean/FluidKinetics.lean#L3430)已驗，管腔再平衡及專屬鈉量另驗 |
 | C11 | 鈣鎂分流與共用位點 | 沿用 C10 位點界、P4 抽取與 W2 分區總帳 | [雙路供體、部分電荷與回流守恆](../lean/FluidKinetics.lean#L3566)已驗，篩分與蛋白電荷另驗 |
+| M6 | 異常 heme 位點的非氧結合權重 | 沿用 H3 雙端混合與二階行列式 | [位點分帳、飽和度增量與權重辨認](../lean/FluidKinetics.lean#L3697)已驗，實際權重及臨床效度另驗 |
 
 ## W1 的交付契約
 
@@ -1150,7 +1151,7 @@ C11 `divalent-transfer` 已預檢。沿用 C10 有限蛋白與枸櫞酸兩種配
 
 ### 第三十八批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 19 個候選。上游兩室總量守恆沒有處理同一金屬在不同載體上的分配。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/a3ee0b117e6090c94094640ef2676e6fc3d20229/reviews/FluidKinetics.json)比對 19 個候選。上游兩室總量守恆沒有處理同一金屬在不同載體上的分配。
 
 - `DivalentTransfer.edge_bounds` 對每個子庫 Y 與其分率 h，若 g > 0，取正規化載體總量 g、抽取 h、庫存 gY，套用 `CarrierShare.withdrawal` 得 0 ≤ hY ≤ gY。g = 0 時兩路皆為零。將子庫 X−XP 和 XP 合併得 0 ≤ J ≤ gX。偏差 J−iX = (p−i)XP，因此無蛋白結合或兩路係數相等時 J = iX，全結合時 J = pX。
 - `shared_sites` 取正體積 V（L），以 V 乘 C10 各濃度（mmol/L）得到對應的量。對蛋白和枸櫞酸各用一次 `DivalentSites.sites`。兩種金屬各自符合供體界，合計隨蛋白轉移的占用量 ≤ pP，合計隨小分子轉移的配對量 ≤ iL。這裡 P、L 以 mmol 位點計。
@@ -1166,3 +1167,23 @@ M6 `heme-weight` 已預檢。在同一份血樣，固定 COHb 與 MetHb 占總 h
 - 以兩次凸組合核對 Y=rS+cu+mv ∈ [0,1]，c+m=0 時不能除以零。Y 僅用於氨基甲酸及質子結合的兩端點插值，氧合占總鏈的分率為 rS。固定 c、m、u、v 時，Y 的差與氧合分率之差皆為 rΔS。全阻斷時兩者不隨 S 改變，不可套用嚴格遞增性。
 - 在非負總位點量 N 下核對四分量 NrS、Nr(1−S)、Nc、Nm 及總和。N=0 或 r=0 時功能性讀值的分母為零。驗算若把 Y 直接帶入結合氧，多計 N(cu+mv)。溶解氧另計一次。
 - 如要反推固定 u、v，已知各樣本 S、c、m 及有效插值讀值，兩組分率向量行列式非零才可直接線性反解。先查既有二元識別定理。未驗證端點權重、異常鏈解離曲線、氧化電荷、氣相動力學、參數臨床效度或浮點求解。
+
+### 第三十九批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/4b50f2b006c2ef1fdc62d92119915ab0662196ec/examples/formal/heme-weight.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。匯出參數依序為 c、u、m、v、S，均為無因次量。分率 c、m 的分母都是同一樣本的總 heme 位點量。u、v 是非氧結合插值的端點權重。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `heme-weight.json` · HemeWeight (carboxy, carbweight, met, metweight, saturation) | `9c8868394f59832f9c929fab7806b8d7076d87917201d56dbd4a9537da435a0c` | `4537255c1fbaf4b4dbbd7b44966e7f1a6b56f900cd67f7699470cdb6b2c8fbec` |
+
+### 第三十九批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 18 個候選。上游兩室質量守恆與兩時點藥動參數辨認沒有區分異常位點的非氧結合權重。此處只驗精確分率與指定的插值模型。
+
+- `HemeWeight.mix_bounds` 在 c+m > 0 時先按 m/(c+m) 混合 u、v，再以 c+m 將所得權重與 S 混合。兩次引用 `FetalSaturation.mix_bounds` 得 Y ∈ [0,1]。若 c+m = 0，直接得 Y = S，不需計算分率。這也避免對 `MixedLevel.source_bounds` 的正基底假設作額外限制。
+- `saturation_change` 核對 Y 與 rS 的增量都是 rΔS。當 c+m = 1 時改變 S 不能改變兩值。這裡未引用要求兩端都嚴格遞增的 `FetalSaturation.strict_mono`。
+- `site_balance` 確認氧合、去氧、COHb、MetHb 的位點量依序為 NrS、Nr(1−S)、Nc、Nm，均非負且合計 N。功能性分母 Nr 在 N = 0 或 r = 0 時為零，只有正分母才能藉比值還原 S。若以 NY 作結合氧，會多計 N(cu+mv) 個位點當量。溶解氧須另計一次。
+- `identify_weights` 令第 j 份樣本的調整讀值 bⱼ = Yⱼ−(1−cⱼ−mⱼ)Sⱼ。以二階行列式 d = c₁m₂−m₁c₂ 展開，若 d ≠ 0，兩個讀值方程恰等價於 u = (b₁m₂−m₁b₂)/d 和 v = (c₁b₂−b₁c₂)/d。反解後仍需核對兩個權重均在 [0,1]。
+- `singular_ambiguity` 證明 d = 0 時，存在兩組不同且均位於單位正方形內的權重，兩份樣本的 Y 完全相同。取任一非零行 (cⱼ,mⱼ)，選 (mⱼ,0) 與 (0,cⱼ) 即可。兩行皆零時任何權重都不影響讀值。因此整體映射不是單射，但個別邊界讀值仍可能只容許一組權重。
+
+兩樣本須共用同一組固定 u、v，且各自已知 S 及有效插值讀值。上述反解沒有證明實驗能取得這些讀值，也未保證近奇異資料的穩定性、氣相動力學或人體效度。

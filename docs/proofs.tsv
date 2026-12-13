@@ -1539,6 +1539,11 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	3566	DivalentTransfer.edge_bounds	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	3607	DivalentTransfer.shared_sites	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	3645	DivalentTransfer.regional_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3697	HemeWeight.mix_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3724	HemeWeight.saturation_change	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3741	HemeWeight.site_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3775	HemeWeight.identify_weights	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3798	HemeWeight.singular_ambiguity	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""
