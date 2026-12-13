@@ -76,6 +76,7 @@
 | H7 | 體外抽取與回流的淨焓 | 沿用同一端口兩側等量的熱帳條件 | [參考平移與三庫熱收支](../lean/FluidKinetics.lean#L2178)已驗，端點實測另驗 |
 | H8 | 核心熱容量變化 | 映射 C2 混合步與 D2 濃度界 | [熱量恆等式、純抽取與混合界](../lean/FluidKinetics.lean#L2219)已驗，物性及混勻另驗 |
 | C6 | 雙相水合與氯交換 | 重用 C2 水合、介值定理與判別式恆等式 | [唯一可行根及兩相收支](../lean/FluidKinetics.lean#L2294)已驗，氣體與酸鹼整體聯立另驗 |
+| W4 | 紅血球水量的有限接觸 | 沿用 W1 水移量、正性與守恆 | [座標等價、兩相體積與出口方向](../lean/FluidKinetics.lean#L2437)已驗，聯立解及時間常數另驗 |
 
 ## W1 的交付契約
 
@@ -817,7 +818,7 @@ C6 `anion-exchange`。NSForge 已預檢有理式與零交換界。重用 `Capill
 
 ### 第二十六批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 40 個候選。上游兩室總量守恆本身無法選出可行根。若直接把交換後的碳酸氫根量當作 `PhaseTransfer.donor_bounds` 的正反向係數來源，會先假定待證的非負性。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/8bfcd3e5b48e31da05b1342d2a19dc6a71ff4c0c/reviews/FluidKinetics.json)比對 40 個候選。上游兩室總量守恆本身無法選出可行根。若直接把交換後的碳酸氫根量當作 `PhaseTransfer.donor_bounds` 的正反向係數來源，會先假定待證的非負性。
 
 - `AnionExchange.feasible_root` 取區間 [max(−P/a,−V), min(R/b,U)]。零在此區間內，左右端各耗盡一個反向或正向供體。交換方程的連續殘差在兩端分別非正、非負，套用 `intermediate_value_Icc` 得到四庫皆非負的解。
 - `closed_form` 令 L = 1+gS。由 `discrim_eq_sq_of_quadratic_eq_zero` 得 Δ = (L+2g(a−b)J)²。平方內的量等於 1+g[(P+aJ)+(R−bJ)+b(U−J)+a(V+J)]，至少為 1。故 `Real.sqrt_sq` 選出同一分支，即使 g = 0 或 a = b 仍適用。
@@ -833,3 +834,21 @@ W4 `erythrocyte-transit` 已由 NSForge 預檢縮放殘差，輸出 mOsm/L。先
 - 令參考血漿水 p 和紅血球水 r 為正，W=p+r，以每升全血計。入口座標 v、候選出口 u。兩相體積為 wp(x)=p(1−xr/W)、wr(x)=r(1+xp/W)，入口與出口皆為正。出口因子 Ep=wp(u)/p、Er=wr(u)/r。當次有效滲透濃度 I、O 為細胞和血漿各自的 mOsm/L 相水，皆正。令 ni=wr(u)I、ne=wp(u)O，N=ni+ne。
 - 驗匯出值 (1−α)N(u−v)−α W Er Ep(I−O) 為零，恰等價於 wr(u)−wr(v)=TissueWater.Shift.NSForgeExport.value α ne ni (wp v) (wr v)。連結兩相反向轉移及正性。α=0 時 u=v，α=1 時 I=O，0<α<1 時核對水流方向與出口濃度差。
 - 有限接觸用 α=t/(t+τ)，非負秒數與正時間常數。這是朝有效等滲水份額的鬆弛假設。證明只針對給定候選量，不推論含非理想滲透物、兩相水合、氣體的聯立解存在唯一或人體時間常數。
+
+### 第二十七批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/a3416fa39388c74a61e0f4cbf0ba55776990ac20/examples/formal/erythrocyte-transit.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。cell、plasma、pool、water 依序對應 Er、Ep、N、W。prior、trial 分別為 v、u。各相水量以 L/L 全血計，pool 以 mOsm/L 全血計。inside、outside 以各自相水的 mOsm/L 計。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `erythrocyte-transit.json` · ErythrocyteTransit (alpha, cell, inside, outside, plasma, pool, prior, trial, water) | `64e106ed0a7f99c62aac9dd44b46c0f48676ac6a45afb12f69a14781ba89e121` | `b08cfcc39f61d587d82e611b247ad09257fcac98fa7ab9c2b4f00915a8fe1384` |
+
+### 第二十七批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 13 個候選。W1 已有 `TissueWater.relaxation_fraction` 及 `step_admissible`。直接取 t ≥ 0、τ > 0、正的入口相水和正的候選有效量，即可取得 α ∈ [0,1) 及水移匯出的前提。上游兩室總量守恆未指定這些座標及有效量。
+
+- `ErythrocyteTransit.coordinate_iff` 同時核對兩份匯出的前提、W4 原式及座標換算。設 D 是 W4 匯出殘差，d 是 W1 水移量，c = rp/W > 0。引用 `TissueWater.solves_transfer` 得 cD = N[wr(u)−wr(v)−d]。由 N > 0，兩個零點條件等價。
+- `phase_volumes` 從細胞水增加 d 推得血漿水減少 d。沿用 `TissueWater.positive_volumes` 及 `water_conserved` 得兩相皆正、合計 W。d = c(u−v) 是相對入口的有號水移量。以參考量 r 為基準的變化 wr(u)−r 只有在 v = 0 時才等於 d。
+- `outlet_direction` 核對每個零點。當 0 < α < 1 時，u−v 與 I−O 的正負和零點相同。這裡比較出口濃度，W1 的 `transfer_direction` 用入口相水作分母。α = 0 得 u = v，α = 1 得 I = O。後者是理想等滲端點，有限正 τ 與有限 t 下不會到達。
+
+每次更換候選點都須重新計算 ni、ne，不能將其視作跨步守恆的物質庫。此處未驗聯立解、時間常數的生理來源、浮點誤差或求解器收斂。

@@ -2413,3 +2413,122 @@ theorem phase_balance {ep er p r tp tr : ℝ}
     by linarith only [h1, h2]⟩
 
 end AnionExchange
+
+/-! ## W4. Erythrocyte water at a proposed outlet.
+Effective amounts depend on the outlet. No claim of conservation is
+made for these amounts when the outlet changes. -/
+namespace ErythrocyteTransit
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 x6 x7 x8 : ℝ) : ℝ := (((((((((((0 : ℝ) - x0) * x1) * x2) * x4) * x8) + ((((x0 * x1) * x3) * x4) * x8)) + ((x0 * x5) * x6)) - ((x0 * x5) * x7)) - (x5 * x6)) + (x5 * x7))
+def admissible (x0 x1 x2 x3 x4 x5 x6 x7 x8 : ℝ) : Prop := (x2 > (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x5 > (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x4 > (0 : ℝ)) ∧ (x8 > (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ (1 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 x6 x7 x8 : ℝ) : Prop := (((value x0 x1 x2 x3 x4 x5 x6 x7 x8) + ((((x0 * x8) * x1) * x4) * (x2 - x3))) = ((((1 : ℝ) - x0) * x5) * (x7 - x6)))
+end NSForgeExport
+
+open NSForgeExport
+
+noncomputable def wr (p r x : ℝ) : ℝ := r * (1 + x * p / (p + r))
+noncomputable def wp (p r x : ℝ) : ℝ := p * (1 - x * r / (p + r))
+
+variable {p r u v α I O : ℝ}
+
+/-- The scale factor between coordinate change and water transfer is
+strictly positive. Both exports are instantiated at the same trial u. -/
+theorem coordinate_iff (hp : 0 < p) (hr : 0 < r)
+    (hin : 0 < wr p r v) (hen : 0 < wp p r v)
+    (hout : 0 < wr p r u) (heo : 0 < wp p r u)
+    (hi : 0 < I) (ho : 0 < O) (ha : α ∈ Set.Icc (0 : ℝ) 1) :
+    let ni := wr p r u * I
+    let ne := wp p r u * O
+    let Er := wr p r u / r
+    let Ep := wp p r u / p
+    admissible α Er I O Ep (ni + ne) v u (p + r) ∧
+    satisfies α Er I O Ep (ni + ne) v u (p + r) ∧
+    TissueWater.Shift.NSForgeExport.admissible α ne ni (wp p r v) (wr p r v) ∧
+    wr p r u - wr p r v = r * p / (p + r) * (u - v) ∧
+    (value α Er I O Ep (ni + ne) v u (p + r) = 0 ↔
+      wr p r u - wr p r v = TissueWater.Shift.NSForgeExport.value α ne ni (wp p r v) (wr p r v)) := by
+  intro ni ne Er Ep
+  have hn : 0 < ni := mul_pos hout hi
+  have hm : 0 < ne := mul_pos heo ho
+  have h := show TissueWater.Shift.NSForgeExport.admissible α ne ni (wp p r v) (wr p r v)
+    from ⟨hn, hm, hin, hen, ha.1, ha.2, (add_pos hm hn).ne'⟩
+  let c := r * p / (p + r)
+  have hc : 0 < c := by unfold c; positivity
+  have hw : wr p r u - wr p r v = c * (u - v) := by unfold wr c; ring
+  refine ⟨⟨hi, ho, add_pos hn hm, div_pos hout hr, div_pos heo hp, add_pos hp hr,
+    ha.1, ha.2⟩, ?_, h, hw, ?_⟩
+  · unfold satisfies value
+    ring
+  have hscale : c * (p + r) * Er * Ep = wr p r u * wp p r u := by
+    unfold c Er Ep
+    have hw' : 0 < p + r := add_pos hp hr
+    field_simp
+  have ht : wr p r u - wr p r v + wp p r u - wp p r v = 0 := by unfold wr wp; ring
+  have he := TissueWater.solves_transfer h
+  unfold TissueWater.Shift.NSForgeExport.satisfies at he
+  have key : c * value α Er I O Ep (ni + ne) v u (p + r) =
+      (ni + ne) * (wr p r u - wr p r v -
+        TissueWater.Shift.NSForgeExport.value α ne ni (wp p r v) (wr p r v)) := by
+    calc
+      _ = (1 - α) * (ni + ne) * (wr p r u - wr p r v) -
+          α * wr p r u * wp p r u * (I - O) := by
+        unfold value
+        linear_combination -(1 - α) * (ni + ne) * hw - α * (I - O) * hscale
+      _ = _ := by
+        unfold ni ne at he ⊢
+        linear_combination he - α * (wr p r u * I) * ht
+  rw [← mul_right_inj' hc.ne', mul_zero, key, mul_eq_zero,
+    or_iff_right (add_pos hn hm).ne', sub_eq_zero]
+
+/-- Use the transfer equation from coordinate_iff or a directly supplied
+shift. The same signed amount appears on both sides. -/
+theorem phase_volumes {ne ni : ℝ}
+    (h : TissueWater.Shift.NSForgeExport.admissible α ne ni (wp p r v) (wr p r v))
+    (he : wr p r u - wr p r v =
+      TissueWater.Shift.NSForgeExport.value α ne ni (wp p r v) (wr p r v)) :
+    let d := TissueWater.Shift.NSForgeExport.value α ne ni (wp p r v) (wr p r v)
+    wr p r u = wr p r v + d ∧ wp p r u = wp p r v - d ∧
+    0 < wr p r u ∧ 0 < wp p r u ∧ wr p r u + wp p r u = p + r := by
+  intro d
+  have hx (x : ℝ) : wr p r x + wp p r x = p + r := by unfold wr wp; ring
+  have h1 : wr p r u = wr p r v + d := by linarith only [he]
+  have h2 : wp p r u = wp p r v - d := by linarith only [hx u, hx v, h1]
+  obtain ⟨h3, h4⟩ := TissueWater.positive_volumes h
+  have h5 := TissueWater.water_conserved α ne ni (wp p r v) (wr p r v)
+  refine ⟨h1, h2, ?_⟩
+  rw [h1, h2]
+  exact ⟨h3, h4, h5.trans (hx v)⟩
+
+/-- The sign is measured against the outlet concentrations. W1 alone
+compares effective amounts divided by the inlet volumes. -/
+theorem outlet_direction {Er Ep N W : ℝ}
+    (h : admissible α Er I O Ep N v u W)
+    (hz : value α Er I O Ep N v u W = 0) :
+    (α = 0 → u = v) ∧ (α = 1 → I = O) ∧
+    (0 < α → α < 1 → (v < u ↔ O < I) ∧ (u < v ↔ I < O) ∧ (u = v ↔ I = O)) := by
+  obtain ⟨_, _, hn, hr, hp, hw, _⟩ := h
+  have he : (1 - α) * N * (u - v) = α * W * Er * Ep * (I - O) := by
+    unfold value at hz
+    linear_combination hz
+  refine ⟨?_, ?_, ?_⟩
+  · intro h0
+    rw [h0, sub_zero, one_mul, zero_mul, zero_mul, zero_mul, zero_mul] at he
+    exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left hn.ne')
+  · intro h1
+    rw [h1, sub_self, zero_mul, zero_mul, one_mul] at he
+    exact sub_eq_zero.mp ((mul_eq_zero.mp he.symm).resolve_left
+      (mul_pos (mul_pos hw hr) hp).ne')
+  intro ha hb
+  have hl := mul_pos (sub_pos.mpr hb) hn
+  have hg := mul_pos (mul_pos (mul_pos ha hw) hr) hp
+  constructor
+  · rw [← sub_pos, ← mul_lt_mul_iff_right₀ hl, mul_zero, he,
+      ← mul_zero (α * W * Er * Ep), mul_lt_mul_iff_right₀ hg, sub_pos]
+  constructor
+  · rw [← sub_neg, ← mul_lt_mul_iff_right₀ hl, mul_zero, he,
+      ← mul_zero (α * W * Er * Ep), mul_lt_mul_iff_right₀ hg, sub_neg]
+  · rw [← sub_eq_zero, ← mul_right_inj' hl.ne', mul_zero, he,
+      mul_eq_zero, or_iff_right hg.ne', sub_eq_zero]
+
+end ErythrocyteTransit

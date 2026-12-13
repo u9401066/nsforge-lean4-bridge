@@ -1495,6 +1495,9 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	2339	AnionExchange.closed_form	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2366	AnionExchange.unique_solution	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2389	AnionExchange.phase_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2437	ErythrocyteTransit.coordinate_iff	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2486	ErythrocyteTransit.phase_volumes	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2505	ErythrocyteTransit.outlet_direction	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""
