@@ -114,6 +114,7 @@
 | 腎臟 · Renal capacity | 實際到達的腎血漿不足時，如何限制濾過與排出量？ | [`RenalCapacity.plasma_bounds`](../lean/FluidKinetics.lean#L2799) · [`RenalCapacity.filtration_balance`](../lean/FluidKinetics.lean#L2825) | 全血體積與總 Hb 質量取同一股血。濾過量不超過供應及要求，排出不超過濾過。未驗灌流與自我調節。 |
 | 腎臟 · Urinary potassium | 尿鉀替換鈉時，如何避免重扣氯或重用已濾過的鉀？ | [`UrinaryPotassium.charge_balance`](../lean/FluidKinetics.lean#L2867) · [`UrinaryPotassium.filtered_split`](../lean/FluidKinetics.lean#L2890) · [`UrinaryPotassium.distal_exchange`](../lean/FluidKinetics.lean#L2918) | 一比一替換，先預留全部濾過鉀，交換另受未濾過血漿及剩餘鈉位點限制。未驗轉運或激素調節。 |
 | 體液 · Tissue KCl | 細胞與間質同向搬運鉀氯時，能否保證兩種物質守恆且不越過平衡？ | [`TissueKCl.geometry`](../lean/FluidKinetics.lean#L2992) · [`TissueKCl.exchange`](../lean/FluidKinetics.lean#L3009) · [`TissueKCl.balances`](../lean/FluidKinetics.lean#L3041) · [`TissueKCl.no_overshoot`](../lean/FluidKinetics.lean#L3090) | 限給定鬆弛律與固定體積。每側鉀減氯不變，理想粒子量改變兩倍轉移量。移水後必須重算驅力，未驗實際轉運速率。 |
+| 腎臟 · Renal parent | 排出原形藥後，為什麼血漿總母藥濃度仍可能上升？ | [`RenalParent.mass_balance`](../lean/FluidKinetics.lean#L3146) · [`RenalParent.concentration_change`](../lean/FluidKinetics.lean#L3170) · [`RenalParent.direction`](../lean/FluidKinetics.lean#L3195) | 正母藥量且失水量大於母藥有效清除體積時，總濃度上升。限無分泌子步。無尿水時不定義尿濃度。未驗藥物參數。 |
 
 ## 尚未採用的外部來源
 

@@ -3125,3 +3125,89 @@ theorem no_overshoot (h : admissible α b a d c r) :
     exact mul_le_of_le_one_right (abs_nonneg _) hupper
 
 end TissueKCl
+
+/-! ## R8. Renal filtration of unchanged parent drug without secretion.
+The free fraction f is fixed at the start of this substep. F and W are
+integrated water volumes, not rates. The measured level is total parent. -/
+namespace RenalParent
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 : ℝ) : ℝ := ((x0 * (((((0 : ℝ) - x1) * x2) * (x3 - (1 : ℝ))) - x4)) / (x5 * (x4 - x5)))
+def admissible (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x5 > (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x4 < x5) ∧ (x1 ≥ x4) ∧ (x1 ≤ x5) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (1 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x3 ≤ (1 : ℝ)) ∧ ((x5 * (x4 - x5)) ≠ (0 : ℝ)) ∧ (x5 ≠ (0 : ℝ)) ∧ ((x5 - x4) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := ((value x0 x1 x2 x3 x4 x5) = (((x0 - ((((x0 * x2) * x1) * ((1 : ℝ) - x3)) / x5)) / (x5 - x4)) - (x0 / x5)))
+end NSForgeExport
+
+open NSForgeExport
+
+variable {M F f r W V : ℝ}
+
+/-- Withdraw from free parent in the same plasma parcel. Recovered
+parent returns to the original compartment exactly once. -/
+theorem mass_balance (h : admissible M F f r W V) :
+    let H := M * f * F / V
+    let U := RenalBalance.NSForgeExport.value H r
+    H ∈ Set.Icc 0 (M * f) ∧ M * f ≤ M ∧ U ∈ Set.Icc 0 H ∧
+    U + r * H = H ∧ 0 ≤ M - U ∧ M - U = (M - H) + r * H ∧
+    (M - U) + U = M ∧ (U = 0 ↔ M = 0 ∨ f = 0 ∨ F = 0 ∨ r = 1) := by
+  obtain ⟨hm, hv, hw, _, hwf, hfv, hf, hf', hr, hr', _, hn, _⟩ := h
+  intro H U
+  have hs := mul_le_of_le_one_right hm hf'
+  obtain ⟨_, eq, hb, _⟩ := CarrierShare.withdrawal
+    (show CarrierShare.NSForgeExport.admissible F 1 (M * f) V
+      from ⟨mul_nonneg hm hf, zero_lt_one, le_rfl, hv, hw.trans hwf, hfv, hn⟩)
+  simp only [one_mul] at eq
+  have hH : H ∈ Set.Icc 0 (M * f) := by unfold H; rw [eq]; exact hb
+  obtain ⟨he, hu, hleft, hret, hsum⟩ := RenalBalance.step
+    (show RenalBalance.NSForgeExport.admissible H r from ⟨hH.1, hr, hr'⟩)
+    (hH.2.trans hs)
+  refine ⟨hH, hs, hu, he, hleft, hret, hsum, ?_⟩
+  unfold U RenalBalance.NSForgeExport.value H
+  simp only [mul_eq_zero, div_eq_zero_iff, hn, or_false, sub_eq_zero, eq_comm (a := (1 : ℝ)),
+    or_assoc]
+
+/-- The concentration denominator uses the water loss W. The
+filtrate F only enters the parent removal. W can be zero. -/
+theorem concentration_change (h : admissible M F f r W V) :
+    let H := M * f * F / V
+    let U := RenalBalance.NSForgeExport.value H r
+    let delta := value M F f r W V
+    satisfies M F f r W V ∧ 0 < V - W ∧ 0 ≤ (M - U) / (V - W) ∧
+    delta = (M - U) / (V - W) - M / V ∧
+    delta = M * (W - f * (1 - r) * F) / (V * (V - W)) := by
+  intro H U delta
+  obtain ⟨_, _, _, _, hleft, _⟩ := mass_balance h
+  obtain ⟨_, hv, _, hw, _, _, _, _, _, _, hn, hv', hw'⟩ := h
+  have fact : delta = M * (W - f * (1 - r) * F) / (V * (V - W)) := by
+    unfold delta value
+    rw [div_eq_div_iff hn (mul_ne_zero hv' hw')]
+    ring
+  have eq : delta = (M - M * f * F * (1 - r) / V) / (V - W) - M / V := by
+    rw [fact]
+    field_simp
+    <;> ring
+  refine ⟨eq, sub_pos.mpr hw, div_nonneg hleft (sub_nonneg.mpr hw.le), ?_, fact⟩
+  unfold U RenalBalance.NSForgeExport.value H
+  rw [div_mul_eq_mul_div]
+  exact eq
+
+/-- At positive mass, water loss compared to the effective parent
+clearance volume determines the sign. Empty parent stays at zero. -/
+theorem direction (h : admissible M F f r W V) :
+    let delta := value M F f r W V
+    let effective := f * (1 - r) * F
+    (M = 0 → delta = 0) ∧
+    (0 < M → (0 < delta ↔ effective < W) ∧ (delta = 0 ↔ W = effective) ∧
+      (delta < 0 ↔ W < effective)) := by
+  intro delta effective
+  obtain ⟨_, hw, _, _, eq⟩ := concentration_change h
+  have hd := mul_pos h.2.1 hw
+  change delta = M * (W - effective) / (V * (V - W)) at eq
+  rw [eq]
+  refine ⟨fun hm => by rw [hm, zero_mul, zero_div], ?_⟩
+  intro hm
+  refine ⟨?_, ?_, ?_⟩
+  · rw [lt_div_iff₀ hd, zero_mul, ← mul_zero M, mul_lt_mul_iff_right₀ hm, sub_pos]
+  · rw [div_eq_zero_iff, or_iff_left hd.ne', mul_eq_zero, or_iff_right hm.ne', sub_eq_zero]
+  · rw [div_lt_iff₀ hd, zero_mul, ← mul_zero M, mul_lt_mul_iff_right₀ hm, sub_neg]
+
+end RenalParent

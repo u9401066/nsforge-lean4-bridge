@@ -83,6 +83,7 @@
 | R6 | 同一步腎血漿供應與濾過上限 | 沿用 O2 需求與供應取小值及 R1 排出與回收 | [血漿供應界、未滿足量及排出帳](../lean/FluidKinetics.lean#L2799)已驗，灌流與濾過參數另驗 |
 | R7 | 尿鉀、鈉與單份氯 | 沿用 R6 灌流界、R1 回收、O2 最小值與 C4 電荷帳 | [分鹽、遠端交換與鈉電荷收支](../lean/FluidKinetics.lean#L2867)已驗，轉運與調節另驗 |
 | C9 | 組織鉀氯同向轉運 | 沿用 W1 鬆弛比例與 L4 雙向供體界 | [兩種離子分帳、反向對稱及固定體積的驅力界](../lean/FluidKinetics.lean#L2992)已驗，移水後須重算 |
+| R8 | 腎濾過與血漿母藥濃度 | 沿用 P4 抽取、R1 回收與 R6 濾過界 | [母藥收支及總濃度變化方向](../lean/FluidKinetics.lean#L3146)已驗，藥物參數與無水排泄另驗 |
 
 ## W1 的交付契約
 
@@ -1011,7 +1012,7 @@ C9 `tissue-kcl` 已預檢。參考 [UniProt Q9UP95](https://www.uniprot.org/unip
 
 ### 第三十三批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 26 個候選。上游兩室質量守恆沒有要求兩種物質同向等量轉移。C6 的陰離子反向交換及 R7 的尿鉀替換也不適用於此步。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/558ea595e6d8296a0b68c1393817963dc4c89787/reviews/FluidKinetics.json)比對 26 個候選。上游兩室質量守恆沒有要求兩種物質同向等量轉移。C6 的陰離子反向交換及 R7 的尿鉀替換也不適用於此步。
 
 - `TissueKCl.geometry` 在細胞與間質體積 Vi、Ve 皆為正且同單位時，取 Ve²、Vi² 套用 `TissueWater.relaxation_fraction` 的比例界，得 0 < r < 1。交換體積後權重為 q = 1−r。同一比例定理給出非負接觸時間與正時間常數下的 0 ≤ α < 1。
 - `exchange` 以 N = a+b+c+d 區分兩種情形。N > 0 時核對匯出前提、原式及 J = αD/N。N = 0 時四庫皆空，`transfer` 明確回傳零，避開匯出的非零分母要求。對調庫與權重時 J 反號。
@@ -1027,3 +1028,21 @@ R8 `renal-parent` 已預檢。核對 [Li 等，式 1](https://doi.org/10.1002/ps
 - 母藥量 M≥0 μmol，血漿量 V>0 mL，已濾過水量 F 及實際尿水 W 滿足 0≤W≤F≤V 且 W<V。游離比例 f 和有效回收率 r 各在 [0,1]。H=M·f·F/V，回收 rH，尿排 U=(1−r)H。核對 0≤U≤H≤Mf≤M 與母藥收支。
 - 核對匯出式 Δ=(M−U)/(V−W)−M/V，單位 μmol/mL。M>0 時濃度上升、相等、下降分別由 W 與 f(1−r)F 的大小判定。M=0 時另列。這個判準限於單一濾過子步與總濃度。
 - 記錄 W=0 時尿濃度未定義，實際載體須排除無水而有尿排。游離比例由步前水相決定，不能以中性比例代替。模型未驗證特定藥物回收率、分泌、pH、代謝物或臨床適用性。
+
+### 第三十四批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/20a2a58559f7474ac57e23f36b16ee116ac77233/examples/formal/renal-parent.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。匯出參數依序為 M、F、f、r、W、V。M 以 μmol 計，F、W、V 以 mL 計，變化量是血漿總母藥濃度的差，單位 μmol/mL。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `renal-parent.json` · RenalParent (amount, filtered, free, recovery, urine, volume) | `0a65ae009c8b800665d3953508a0c800be3ba38c4e8ef68ced13c3b50c466c2a` | `106c5958d46d304d8089ec2622ad57a0ac4a05cd4270f24836453dca9da20297` |
+
+### 第三十四批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 21 個候選。上游兩室總量守恆及腎清除隨 GFR 變化的命題未指定尿水移出後的濃度分母。R6 的 `RenalCapacity.filtration_balance` 可提供 0 ≤ W ≤ F。另須核對 F ≤ V 及 W < V，不能將每步通過的血漿量直接當作庫存 V。若採 L3 的結合平衡，可從 `UnboundFraction.as_level` 取得 f 的範圍。游離與未離子化是不同條件。
+
+- `RenalParent.mass_balance` 將 M·f、F、1、V 分別代入 `CarrierShare.withdrawal` 的庫存、抽取體積、載體比例和庫體積。再以 H 及 r 套用 `RenalBalance.step` 得 0 ≤ U ≤ H ≤ M·f ≤ M。餘量 M−U = (M−H)+rH，且餘量加 U 等於 M。U 恰在 M、f、F 至少一項為零或 r = 1 時歸零。
+- `concentration_change` 確認末血漿量 V−W 為正、末總濃度非負，且匯出值等於 (M−U)/(V−W)−M/V，亦等於 M[W−f(1−r)F]/[V(V−W)]。
+- `direction` 當 M > 0 時，若 W 大於、等於、小於 f(1−r)F，總濃度依序上升、不變、下降。若 M = 0，濃度變化恆為零。即使母藥量下降，總濃度也可能因失水而上升。
+
+W = 0 時不能報告 U/W。血漿差式在此仍有定義，但實際尿液載體必須排除 W = 0 且 U > 0 的組合。未驗證藥物回收參數、主動分泌、pH 依賴、代謝物及臨床效度。

@@ -1520,6 +1520,9 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	3009	TissueKCl.exchange	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	3041	TissueKCl.balances	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	3090	TissueKCl.no_overshoot	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3146	RenalParent.mass_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3170	RenalParent.concentration_change	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3195	RenalParent.direction	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

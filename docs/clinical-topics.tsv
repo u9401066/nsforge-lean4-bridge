@@ -107,3 +107,4 @@ topic	question	theorems	boundary
 腎臟 · Renal capacity	實際到達的腎血漿不足時，如何限制濾過與排出量？	RenalCapacity.plasma_bounds,RenalCapacity.filtration_balance	全血體積與總 Hb 質量取同一股血。濾過量不超過供應及要求，排出不超過濾過。未驗灌流與自我調節。
 腎臟 · Urinary potassium	尿鉀替換鈉時，如何避免重扣氯或重用已濾過的鉀？	UrinaryPotassium.charge_balance,UrinaryPotassium.filtered_split,UrinaryPotassium.distal_exchange	一比一替換，先預留全部濾過鉀，交換另受未濾過血漿及剩餘鈉位點限制。未驗轉運或激素調節。
 體液 · Tissue KCl	細胞與間質同向搬運鉀氯時，能否保證兩種物質守恆且不越過平衡？	TissueKCl.geometry,TissueKCl.exchange,TissueKCl.balances,TissueKCl.no_overshoot	限給定鬆弛律與固定體積。每側鉀減氯不變，理想粒子量改變兩倍轉移量。移水後必須重算驅力，未驗實際轉運速率。
+腎臟 · Renal parent	排出原形藥後，為什麼血漿總母藥濃度仍可能上升？	RenalParent.mass_balance,RenalParent.concentration_change,RenalParent.direction	正母藥量且失水量大於母藥有效清除體積時，總濃度上升。限無分泌子步。無尿水時不定義尿濃度。未驗藥物參數。
