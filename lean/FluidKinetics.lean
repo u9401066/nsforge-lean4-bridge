@@ -5853,3 +5853,122 @@ theorem counterexample :
   ring
 
 end ThermalCarbamate
+
+/-! ## F.1. One class of mutually exclusive sites. Each free ligand
+concentration is held fixed throughout a step. The amounts below are
+fractions of the site population, not quantities of free ligand. -/
+namespace BindingVacancy
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((x0 + x1) / (x2 + (1 : ℝ)))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ ((x0 + x1) ≤ (1 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ ((x2 + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) * ((1 : ℝ) + x2)) = (x0 + x1))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The scalar export takes opening and released separately. -/
+theorem scalar {F R W : ℝ} (h : admissible F R W) :
+    satisfies F R W ∧ value F R W ∈ Set.Icc 0 (F + R) ∧
+    (W = 0 → value F R W = F + R) ∧
+    ∀ p : ℝ, p * (1 + W) = F + R ↔ p = value F R W := by
+  obtain ⟨hf, hr, _, hw, _⟩ := h
+  have hpos := add_pos_of_pos_of_nonneg zero_lt_one hw
+  have eq : value F R W = MixedLevel.NSForgeExport.value (F + R) 1 W := by
+    unfold value MixedLevel.NSForgeExport.value
+    rw [add_comm W]
+  obtain ⟨hs, hb, hz⟩ := MixedLevel.balance (amount := F + R) (base := 1) (extra := W)
+    ⟨add_nonneg hf hr, zero_lt_one, hw, hpos.ne'⟩
+  unfold satisfies
+  rw [eq]
+  rw [div_one] at hb hz
+  refine ⟨hs, hb, hz, fun p => ?_⟩
+  exact (eq_div_iff hpos.ne').symm
+
+variable {n : ℕ} (B z r : Fin n → ℝ)
+
+noncomputable def released : ℝ := ∑ i, z i * B i / (1 + z i)
+noncomputable def weight : ℝ := ∑ i, z i * r i / (1 + z i)
+noncomputable def occupied (p : ℝ) (i : Fin n) : ℝ :=
+  (B i + z i * r i * p) / (1 + z i)
+
+/-- z is step duration times dissociation rate and r is free concentration
+divided by Kd. Every site uses the same updated vacancy p. -/
+theorem competition_step {F : ℝ} (hf : 0 ≤ F) (hb : ∀ i, 0 ≤ B i)
+    (hz : ∀ i, 0 ≤ z i) (hr : ∀ i, 0 ≤ r i) (hs : F + ∑ i, B i = 1) :
+    let R := released B z
+    let W := weight z r
+    let p := value F R W
+    let d := occupied B z r p
+    admissible F R W ∧ p ∈ Set.Icc 0 (F + R) ∧
+    (∀ i, 0 ≤ d i ∧ d i - B i = z i * (r i * p - d i)) ∧
+    p + ∑ i, d i = 1 ∧
+    (∀ i, z i = 0 → d i = B i) ∧ (∀ i, r i = 0 → d i = B i / (1 + z i)) := by
+  intro R W p d
+  obtain ⟨ha, _, hd, ht⟩ := MixedLevel.shared_plasma B z (fun i => z i * r i)
+    hf hb hz (fun i => mul_nonneg (hz i) (hr i))
+  have hpos (i) := add_pos_of_pos_of_nonneg zero_lt_one (hz i)
+  have hu : R ≤ ∑ i, B i := by
+    apply Finset.sum_le_sum
+    intro i _
+    exact (div_le_iff₀ (hpos i)).mpr (by nlinarith only [hb i])
+  have hw : 0 ≤ W := ha.2.2.1
+  have had : admissible F R W := ⟨hf, Finset.sum_nonneg fun i _ =>
+    div_nonneg (mul_nonneg (hz i) (hb i)) (hpos i).le,
+    (add_le_add_right hu F).trans_eq hs, hw, (add_pos_of_nonneg_of_pos hw zero_lt_one).ne'⟩
+  have he : MixedLevel.NSForgeExport.value (F + R) 1 W = p := by
+    change (F + R) / (1 + W) = (F + R) / (W + 1)
+    rw [add_comm W]
+  change F + ∑ i, B i = 1 at hs
+  change MixedLevel.NSForgeExport.value (F + R) 1 W +
+    ∑ i, occupied B z r (MixedLevel.NSForgeExport.value (F + R) 1 W) i = _ at ht
+  rw [he, hs] at ht
+  refine ⟨had, (scalar had).2.1, fun i => ?_, ht, ?_, ?_⟩
+  · have hi := hd i
+    change 0 ≤ occupied B z r (MixedLevel.NSForgeExport.value (F + R) 1 W) i ∧
+      occupied B z r (MixedLevel.NSForgeExport.value (F + R) 1 W) i - B i =
+        z i * r i * MixedLevel.NSForgeExport.value (F + R) 1 W -
+        z i * occupied B z r (MixedLevel.NSForgeExport.value (F + R) 1 W) i at hi
+    rw [he] at hi
+    exact ⟨hi.1, hi.2.trans (by ring)⟩
+  · intro i hi
+    simp [d, occupied, hi]
+  · intro i hi
+    simp [d, occupied, hi]
+
+/-- Positive exposures are essential for recovering the static isotherm
+from a fixed state. At zero duration every initial state is fixed. -/
+theorem fixed_iff {F : ℝ} (hf : 0 ≤ F) (hb : ∀ i, 0 ≤ B i)
+    (hz : ∀ i, 0 < z i) (hr : ∀ i, 0 ≤ r i) (hs : F + ∑ i, B i = 1) :
+    let p := value F (released B z) (weight z r)
+    (p = F ∧ ∀ i, occupied B z r p i = B i) ↔
+      F = 1 / (1 + ∑ i, r i) ∧ ∀ i, B i = r i * F := by
+  intro p
+  obtain ⟨had, _, hd, _⟩ := competition_step B z r hf hb (fun i => (hz i).le) hr hs
+  constructor
+  · rintro ⟨hp, he⟩
+    have eq (i) : B i = r i * F := by
+      have hi := (hd i).2
+      change occupied B z r p i - B i = z i * (r i * p - occupied B z r p i) at hi
+      rw [he i, hp, sub_self] at hi
+      exact (sub_eq_zero.mp ((mul_eq_zero.mp hi.symm).resolve_left (hz i).ne')).symm
+    refine ⟨(eq_div_iff (add_pos_of_pos_of_nonneg zero_lt_one
+      (Finset.sum_nonneg fun i _ => hr i)).ne').mpr ?_, eq⟩
+    rw [Finset.sum_congr rfl (fun i _ => eq i), ← Finset.sum_mul] at hs
+    linarith
+  · rintro ⟨_, he⟩
+    have hR : released B z = weight z r * F := by
+      unfold released weight
+      rw [Finset.sum_mul]
+      exact Finset.sum_congr rfl fun i _ => by rw [he i]; ring
+    have hp : p = F := by
+      apply Eq.symm
+      apply ((scalar had).2.2.2 F).mp
+      rw [hR]
+      ring
+    refine ⟨hp, fun i => ?_⟩
+    unfold occupied
+    rw [hp, he i]
+    exact (div_eq_iff (add_pos zero_lt_one (hz i)).ne').mpr (by ring)
+
+end BindingVacancy

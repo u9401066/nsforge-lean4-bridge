@@ -1,35 +1,45 @@
 {
-  "base": "e59d2e87b5d3abbd8816e1ace515a8acf0c29529",
-  "source_sha256": "a8e6c5c2bfc281ca1f83a602cd83bdce35dfcc06fc05b8499dcf553a2d4cb2e6",
+  "base": "21c90016ad65ddcac75d0e2ad2b0022c02690628",
+  "source_sha256": "13b72a472ad88bd768ea6cda40fbd227dace7fd3e199db53f4028e87a176587f",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "lognormal_ratio",
-      "FetalSaturation",
-      "UnboundFraction",
-      "carbamate",
-      "carbamino",
-      "deoxy",
-      "log_exp",
-      "log_inv",
-      "exp_sub",
-      "mass_balance_twoComp"
+      "MixedLevel",
+      "shared_plasma",
+      "implicit_step",
+      "DivalentSites",
+      "single_ligand",
+      "occupancy_monotone",
+      "mass_balance_twoComp",
+      "mem_Icc_of_mem_stdSimplex",
+      "sum_eq_one",
+      "competitive_binding",
+      "ligand",
+      "fixed_iff"
     ],
     "limit": 50
   },
-  "input_digest": "57b457d3413cd65f39d124eea7cc12274cbda19200d3c8158eeadbb7b8391e0d",
+  "input_digest": "2fbe40f50abafb2ba0d6d2b83933f4860880d33664476f2cd8badfaf236f2469",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "fac705c70d4acf5ecf17c0f584bd9866037844684f6239a923755bdb05ea39a0",
+      "coverage_sha256": "dfe66e53c2546c8303ee810e305bb6c6259fe116c8cebd8b48dc65e79e2a294f",
       "skipped": 0,
       "hits": [
-        "159 plasmaUnboundFraction_def",
-        "789 UnboundFraction.as_level",
-        "810 UnboundFraction.site_dependence",
-        "1359 FetalSaturation.mix_bounds",
-        "1376 FetalSaturation.strict_mono",
-        "68 log_exp_identity",
-        "129 lognormal_ratio"
+        "118 occupancy_monotone",
+        "244 JunctionState.implicit_step",
+        "311 LungRecruitment.implicit_step",
+        "78 occupancy_monotone",
+        "729 MixedLevel.balance",
+        "740 MixedLevel.source_bounds",
+        "761 MixedLevel.stock_bounds",
+        "1069 MixedLevel.shared_plasma",
+        "1185 MixedLevel.competing_exits",
+        "1241 ReceptorReserve.single_ligand",
+        "3245 DivalentSites.sites",
+        "3314 DivalentSites.one_pool_secant",
+        "3349 DivalentSites.two_pool_secant",
+        "3375 DivalentSites.residual_bound",
+        "3396 DivalentSites.unique_solution"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -39,61 +49,34 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Complex/Exponential.lean": {
-      "coverage_sha256": "e6f38902d3e3b7400aad1554c714c2257a139336eb67a32f85864768296289a3",
-      "skipped": 1,
-      "hits": [
-        "167 exp_sub",
-        "239 exp_sub",
-        "436 norm_exp_sub_one_le",
-        "443 norm_exp_sub_one_sub_id_le",
-        "452 _root_.Real.norm_exp_sub_one_sub_id_le",
-        "459 norm_exp_sub_sum_le_exp_norm_sub_sum",
-        "479 norm_exp_sub_sum_le_norm_mul_exp",
-        "529 abs_exp_sub_one_le",
-        "533 abs_exp_sub_one_sub_id_le"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean": {
-      "coverage_sha256": "6ad6acd26758c58d803c0d08166e0bfa12b9cb2bd6143f1a35d94878f94f1ca0",
+    ".lake/packages/mathlib/Mathlib/Analysis/Convex/StdSimplex.lean": {
+      "coverage_sha256": "c8792c66610c22903db100352eafec7c054bcb2941ca60f550767713e83ede9a",
       "skipped": 0,
       "hits": [
-        "74 log_exp",
-        "142 log_inv"
+        "78 mem_Icc_of_mem_stdSimplex",
+        "334 sum_eq_one"
       ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 兩個單檔共 19 個文字候選。Exponential.lean 有一個未解析標頭。上游兩室守恆未涵蓋純態配分，PopPK 的比值仍待核證，僅用相同映射與 Mathlib 指數商。第五十七批審查保存在 1e60e08e4d5b7666bf5a59d4a38059ee75d7d6b2。",
+  "limitations": "固定清冊、上游索引及 Mathlib StdSimplex 單檔共 18 個名稱候選，均已解析。上游兩室守恆沒有多配體固定點命題。ReceptorBinding 與 TMDD 的單調性仍待核證。僅審查已索引範圍，未執行外部候選。第五十八批審查保存在 1bf104f723ba7ab400573a0d083f4c66372dd1b7。",
   "decisions": {
-    "ThermalCarbamate.site_constants": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#789 UnboundFraction.as_level",
-      "comparison": "獨立單質子位點可直接用既有未占位量。端胺另有三個共用分母的形態。",
-      "gap": "在正值域用同一純態比例反解三常數，獨立位點不納入端胺分母。"
-    },
-    "ThermalCarbamate.ratio": {
-      "action": "adapt",
-      "candidate": "docs/proofs.tsv#129 lognormal_ratio",
-      "comparison": "待驗比值使用共同乘數與指數變數。此處單一純態的兩次觀測各有獨立的相水濃度與分率。",
-      "gap": "核對匯出等式和兩溫常數比值，證對調取倒數及兩個濃度的共同尺度分別消去。"
-    },
-    "ThermalCarbamate.slope": {
+    "BindingVacancy.scalar": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Complex/Exponential.lean#239 exp_sub",
-      "comparison": "正指數商已由 Mathlib 給出，不再重證一般比值律。",
-      "gap": "同一材料按溫差取指數，校準唯一的十進對數斜率，反向同值，驗中點幾何平均關係。"
+      "candidate": "docs/proofs.tsv#729 MixedLevel.balance",
+      "comparison": "將空位與釋出合計，基準值為一，額外權重非負。與既有量綱及參數順序不同。",
+      "gap": "核對匯出的分母順序、原式與有效域，給出上界、零權重退化和純量解唯一性。"
     },
-    "ThermalCarbamate.degenerate": {
-      "action": "extend",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean#74 log_exp",
-      "comparison": "指數的對數恆等式不能允許除零或為關閉的位點求對數。",
-      "gap": "零溶解量和零溫差分別給出全部或空解集，正溶解量零占有則只能是零係數。"
+    "BindingVacancy.competition_step": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#1069 MixedLevel.shared_plasma",
+      "comparison": "有限局部庫與單一共同末態可直接代入，以解離接觸量和濃度比乘積作反向參數。",
+      "gap": "從歸一化推得空位與釋出和的限制，接回匯出式並對齊每個配體的淨值，核零暴露和零濃度。"
     },
-    "ThermalCarbamate.counterexample": {
+    "BindingVacancy.fixed_iff": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#1359 FetalSaturation.mix_bounds",
-      "comparison": "兩純態分率的凸組合在域內，惟不能由此決定兩端點的材料標籤。",
-      "gap": "驗半權重交換標籤不改變觀測，兩個純態的比值相反，另用中點檢查溫度內插。"
+      "candidate": "docs/proofs.tsv#3245 DivalentSites.sites",
+      "comparison": "雙配體平衡只有兩個靜態占有與同一空位，不含時間步。共用庫命題已核對有限配體守恆及非負。",
+      "gap": "全正解離接觸量下，證有限配體動態固定點等價於靜態競爭平衡。"
     }
   }
 }

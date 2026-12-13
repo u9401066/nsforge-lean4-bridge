@@ -1618,6 +1618,9 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	5782	ThermalCarbamate.slope	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	5814	ThermalCarbamate.degenerate	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	5826	ThermalCarbamate.counterexample	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5871	BindingVacancy.scalar	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5897	BindingVacancy.competition_step	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5941	BindingVacancy.fixed_iff	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

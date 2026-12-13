@@ -108,6 +108,7 @@
 | M14 | 四種乾氣的等量進出與暫態氮平衡 | 重用 P4 的比例提取、A2 的非空分壓與 Mathlib 指數界 | [洗出量、收支、氮反推及反例](../lean/FluidKinetics.lean#L5417)已驗，氮的其他轉移與數值穩定性另驗 |
 | M15 | 共同氧張力下的三型可溶製備 | 重用 H3 的容量混合與 Mathlib 介值定理，逐型量化飽和與結合量 | [Adair 單調性、總氧界、反解及反例](../lean/FluidKinetics.lean#L5553)已驗，材料參數與數值求根另驗 |
 | T3 | 已知純態占有率的雙溫位點校準 | 重用未占位分率、H3 的半權重混合及 Mathlib 指數商 | [純態常數、比值、斜率與退化情形](../lean/FluidKinetics.lean#L5719)已驗，封閉全血及材料數據另驗 |
+| R11 | 有限多配體的共同空位（F.1） | N2 直接給出每個配體的隱式步與總量守恆 | [空位解、有限和及固定點等價](../lean/FluidKinetics.lean#L5871)已驗，游離濃度由外部給定 |
 
 ## W1 的交付契約
 
@@ -1714,7 +1715,7 @@ C.11 T3 `thermal-carbamate` 已預檢。區分兩個問題。獨立的氧合及�
 
 ### 第五十八批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 19 個候選。既有 [lognormal_ratio](../lean/PopPK.lean#L129) 的兩個前因子同取 K₃₇，指數分別代入 ln(10)b(T₂−37) 與 ln(10)b(T₁−37)，即為同一比值關係。該獨立模組仍待核證。本次直接引用 Mathlib 的 `Real.exp_sub`，無跨模組依賴。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/1bf104f723ba7ab400573a0d083f4c66372dd1b7/reviews/FluidKinetics.json)比對 19 個候選。既有 [lognormal_ratio](../lean/PopPK.lean#L129) 的兩個前因子同取 K₃₇，指數分別代入 ln(10)b(T₂−37) 與 ln(10)b(T₁−37)，即為同一比值關係。該獨立模組仍待核證。本次直接引用 Mathlib 的 `Real.exp_sub`，無跨模組依賴。
 
 - `ThermalCarbamate.site_constants` 要求正的三態分率 z+a+c=1，且另一位點 0<u<1。三個交叉乘式唯一決定正的 Ka、Kc、Kb，並還原 z 的配分式。用 `UnboundFraction.as_level` 核對 1−u，u 不列入三態分母。氧合、去氧兩端各自套用一次。
 - `ratio` 核對匯出原式、正值、Kc₂/Kc₁、互換兩溫取倒數。兩次 H 共用一個正換算因子，兩次 D 共用另一個，比值不變。這不代表 Kc 數值本身不隨單位改變。僅反推比值時允許 c+z=1，此時不能同時恢復正的 Ka。
@@ -1814,8 +1815,20 @@ D.2 與 L.4 的多站位供氧協定，以及 J.8 與 K.4 的斷線讀值。兩�
 
 ## 第七十批預作清單
 
-F.1 有限多配體競爭，F.6 沿用同一空位方程。單步固定外部游離濃度，受體總量歸一化。自由濃度和解離常數同單位，時間用秒，解離速率用每秒。沒有有限配體庫的扣款，沒有從器官量測辨識微觀速率。
+R11 核對 F.1 的有限多配體競爭，F.6 沿用同一空位方程。單步固定外部游離濃度，受體總量歸一化。自由濃度和解離常數同單位，時間用秒，解離速率用每秒。沒有有限配體庫的扣款，沒有從器官量測辨識微觀速率。
 
 - 記起始空位 F 與占有 Bᵢ 非負，F+ΣBᵢ=1。令 zᵢ=h·koffᵢ、rᵢ=Cᵢ/Kdᵢ、aᵢ=zᵢ/(1+zᵢ)，Kdᵢ>0。末態 (1+Σaᵢrᵢ)F′=F+ΣaᵢBᵢ，Bᵢ′=(Bᵢ+zᵢrᵢF′)/(1+zᵢ)。消元後的兩項 aᵢBᵢ、aᵢrᵢF′ 之差給淨變化，不能當成實測單向總通量。
-- NSForge 純量預檢輸入摘要 `277df816a32f2a17cfbcac9392c86ba1f0e880b58ce523cf75877223fcc18eaa`，Real/v1 模型摘要 `4a9259b64b3174d23a5a84498021fd0ef33fa51a004ce91eb37ed35c530b0670`。opening=F、released=ΣaᵢBᵢ、weight=Σaᵢrᵢ。推導驗收通過，Lean 匯出仍待檢查。另用未消元式作雙配體線性核對，摘要 `4e12f18b6f326e74cec0026cc45e0beaf2d8eb2e62d847e0f95303f048ae292f`。h=1/4、koff=(1,4)、r=(1,1)，(F,B₁,B₂)=(1/2,1/2,0) 時，末態為 (6/17,8/17,3/17)。
-- 已有 MixedLevel.shared_plasma 可逐項代入 plasma=F、depot=B、forward=z、backward=z·r，覆蓋隱式步、非負與守恆。另有 MixedLevel.balance、JunctionState.implicit_step 與 DivalentSites.sites 可作純量或特例對照。既有來源的量綱不移植。重用有限和宣告，補匯出式與舊命題的對映。已索引來源與 Mathlib 未見直接覆蓋全正速率下的固定點等價，優先補這一項。對每個 zᵢ>0，固定點等價於 Bᵢ=rᵢF，故 F=1/(1+Σrᵢ)。時間為零時所有初態都固定，不可套用逆推。不同 koff 可有相同平衡而不同時序。
+- NSForge 純量預檢輸入摘要 `277df816a32f2a17cfbcac9392c86ba1f0e880b58ce523cf75877223fcc18eaa`，Real/v1 模型摘要 `4a9259b64b3174d23a5a84498021fd0ef33fa51a004ce91eb37ed35c530b0670`。opening=F、released=ΣaᵢBᵢ、weight=Σaᵢrᵢ。推導驗收通過，匯出式已在本庫核證。另用未消元式作雙配體線性核對，摘要 `4e12f18b6f326e74cec0026cc45e0beaf2d8eb2e62d847e0f95303f048ae292f`。h=1/4、koff=(1,4)、r=(1,1)，(F,B₁,B₂)=(1/2,1/2,0) 時，末態為 (6/17,8/17,3/17)。
+- 已有 MixedLevel.shared_plasma 可逐項代入 plasma=F、depot=B、forward=z、backward=z·r，覆蓋隱式步、非負與守恆。另有 MixedLevel.balance、JunctionState.implicit_step 與 DivalentSites.sites 可作純量或特例對照。既有來源的量綱不移植。重用有限和宣告，補匯出式與舊命題的對映。已索引來源與 Mathlib 未見直接覆蓋全正速率下的固定點等價，此次已補驗。對每個 zᵢ>0，固定點等價於 Bᵢ=rᵢF，故 F=1/(1+Σrᵢ)。時間為零時所有初態都固定，不可套用逆推。不同 koff 可有相同平衡而不同時序。
+
+### 第七十批推導與重播
+
+將 [固定純量輸入](https://github.com/u9401066/nsforge-mcp/blob/3dacf6b2a4b61dd034c25beaf7e8c59f108a716e/examples/formal/binding-vacancy.json) 交給同版 `nsforge derive`，核對前述兩個摘要與 `BindingVacancy` 內的 NSForgeExport。依次傳入 opening、released、weight，三者及輸出皆無因次。另用 `nsforge infer` 讀取[雙配體例](https://github.com/u9401066/nsforge-mcp/blob/3dacf6b2a4b61dd034c25beaf7e8c59f108a716e/examples/infer/dual-binding.json)。直接聯立 5u−f=2、2v−f=0、f+u+v=1 得 17f=6。這筆有理數對照不取代有限配體的證明。
+
+[查重審查](../reviews/FluidKinetics.json)比對 18 個候選。雙配體平衡可參照 `DivalentSites.sites`，單配體可參照 `JunctionState.implicit_step`。前者沒有時間步，後者的空位是單一占有的補數。一般情況直接重用 [MixedLevel.shared_plasma](../lean/FluidKinetics.lean#L1069)，不引入其他模組。
+
+- `BindingVacancy.scalar` 以 F+R 作為總量、1 作為基準值、W 作為額外權重，沿用 `MixedLevel.balance`。給定 F、R、W 非負且 F+R≤1，匯出值是空位方程唯一解，介於 0 和 F+R，W=0 時取上界。
+- `competition_step` 代入 N2，先證 R≤ΣBᵢ，再驗全部分率非負、合計為 1、各自符合未消元的隱式式子。zᵢ=0 時該項不動，全部 zᵢ=0 時空位也不變。rᵢ=0 時仍有 Bᵢ′=Bᵢ/(1+zᵢ)，當步不必清空。
+- `fixed_iff` 要求每個 zᵢ>0。動態步保持初值，若且唯若 F=1/(1+Σrᵢ) 且每個 Bᵢ=rᵢF。固定點不保證有限時間到達平衡。零時長時不能從初值不變推斷平衡。
+
+本批只驗實數上的受體分率。未驗浮點近似、配體排序、器官輸出、特定受體的動力參數或人體反應。
