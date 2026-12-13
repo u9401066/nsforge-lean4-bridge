@@ -3832,3 +3832,112 @@ example (y : ℝ) :
 - 令 s=W/Wref，CL=CLref·s^(3/4)，V=Vref·s，單室 k=CL/V=kref·s^(−1/4)。單位分別為 kg、L/min、L、1/min。正四次根 t 對應 s=t⁴，故 CL/CLref=t³，V/Vref=t⁴，k/kref=1/t。檢查正根唯一、基準還原、兩體型比及根實作等價性。只在單室一階消失模型下將 k 當成可直接觀測的速率，不套用到多室終末斜率。
 - NSForge design 正單項式預檢 `54ede065a720d48490fcfa61bd6938f0a62cc8a2a0cd46f85d2773382537bf39`，秩 5，保留一維。以 s 與 k 為觀測，同時將兩個基準與兩個現值加倍並不改變 k。候選中獨立取得現值 CL、現值 V、基準 V 任一有用。再取得時間常數 1/k 無用。若基準參數由外部給定，則不屬於此反求問題。
 - 查重固定版 `cc9ce5e861badbe74ec6e0fae39327dad1f16fb9` 的 CovariateModelBuilding.powerModel、powerModel_pos、powerModel_mono、powerModel_at_ref，以及 OrganOnChipPKScaling 同型冪律。優先局部核對前者與 Mathlib 正實數冪，避免重證單調性。單一體型假設不能驗證體重可用區間、兒童成熟度、脂肪比例或任何用藥方案。
+
+### 第九十四批處置與重播
+
+**只量體重和單室消失速率，仍差一個獨立的絕對尺度。** [選測設計](https://github.com/u9401066/nsforge-mcp/blob/e49b5698b28b60f623fc6c350bf84352691e6fc5/examples/design/allometry.json)在同版執行 `nsforge design`，正量模型秩 5，未觀測維數 1。依 (s,CLref,Vref,CL,V,k) 排序的 log₂ 比值為 (0,1,1,1,1,0)。[精確分數對照](https://github.com/u9401066/nsforge-mcp/blob/e49b5698b28b60f623fc6c350bf84352691e6fc5/tests/test_allometry_design.py)另核對體型比、補測與正根限制。
+
+- **定義與基準。** 清單所稱 CovariateModelBuilding 是檔名。[powerModel](https://github.com/u9401066/nsforge-lean4-bridge/blob/cc9ce5e861badbe74ec6e0fae39327dad1f16fb9/lean/CovariateModelBuilding.lean#L44-L45) 是根命名空間的宣告。第一例用定義等價連到 [allometricBridge](https://github.com/u9401066/nsforge-lean4-bridge/blob/cc9ce5e861badbe74ec6e0fae39327dad1f16fb9/lean/OrganOnChipPKScaling.lean#L45-L46) 與作用於比值的 `allometric`。直接引用 `powerModel_pos`、`powerModel_mono` 和 `powerModel_at_ref`。正基準參數和正體重下，正次方隨體重嚴格增加，在參照體重處回到基準值。
+- **比值與正根。** [allometric_ratio_cross](https://github.com/u9401066/nsforge-lean4-bridge/blob/cc9ce5e861badbe74ec6e0fae39327dad1f16fb9/lean/AllometricScaling.lean#L70-L73) 展開只是兩項相乘的交換律。第二例用 Mathlib `Real.div_rpow` 取消共同參照和基準，得到兩個體重的預測比 (u/w)^b。第三例取 s=W/Wref>0，核對 t=√(√s) 是唯一正四次根，√s·t=t³=s^(3/4)，1/t=s^(−1/4)。只給 t⁴=s 仍有負根。
+- **單室與補測。** 第四例將 [predict_ratio](https://github.com/u9401066/nsforge-lean4-bridge/blob/cc9ce5e861badbe74ec6e0fae39327dad1f16fb9/lean/InterspeciesScaling.lean#L189-L199) 的共同參數取 1，只比較兩個倍率，再乘 CLref/Vref。該恆等式在實數上成立，解讀為單室速率時要求 CLref、Vref>0。第五例核對 k=(CLref/Vref)/t 及各項補測，獨立知道 CL、V 或 Vref 之一時分別用 CL/t³、kV/t³ 或 k·Vref·t 還原 CLref。兩個基準同乘任一正 m 都保留 k 和時間常數 1/k。
+- **對照。** 第六例以兩個正四次根 a、b 核對清除率、容積、消失速率比 (b/a)³、(b/a)⁴、a/b。第七例取 t=6/5，基準 (2,8) 與 (4,16) 的 k 同為 5/24 min⁻¹，時間常數同為 24/5 分鐘。這組資料僅供合成反例。
+
+查過臨床索引、完整清冊、外部來源候選及 Mathlib。下列七例存成 `/tmp/allometry.lean`，在上述固定版 Bridge 執行以下片段。僅拼接所需宣告及較窄的 Mathlib 匯入。四份模組的清冊狀態維持 `pending`。本次以 Lean 4.36.0 核對片段，五條具名定理的公理均為 `propext`、`Classical.choice`、`Quot.sound`。`allometric_ratio_cross` 原始宣告有三個未引用正值前提的提示。
+
+```sh
+{
+ echo 'import Mathlib.Tactic'
+ echo 'import Mathlib.Analysis.SpecialFunctions.Pow.Real'
+ sed -n '34,36p;44,45p;70,74p;81,89p;142,146p' lean/CovariateModelBuilding.lean
+ sed -n '24p;70,73p' lean/AllometricScaling.lean
+ sed -n '45,46p' lean/OrganOnChipPKScaling.lean
+ sed -n '54,55p;189,199p' lean/InterspeciesScaling.lean
+ cat /tmp/allometry.lean
+} | lake env lean -DautoImplicit=false --stdin
+```
+
+```lean
+
+example (a w u r b : ℝ) (ha : 0 < a) (hw : 0 < w) (hu : 0 < u) (hr : 0 < r)
+    (hb : 0 < b) (hlt : w < u) :
+    powerModel a w r b = allometricBridge a w r b ∧
+    powerModel a w r b = allometric a (w/r) b ∧
+    0 < powerModel a w r b ∧ powerModel a w r b < powerModel a u r b ∧
+    powerModel a r r b = a :=
+  ⟨rfl, rfl, powerModel_pos a w r b ha hw hr,
+    powerModel_mono a w u r b ha hw hu hr hb hlt, powerModel_at_ref a r b hr⟩
+
+example (a w u r b : ℝ) (ha : 0 < a) (hw : 0 < w) (hu : 0 < u) (hr : 0 < r) :
+    powerModel a u r b / powerModel a w r b = (u/w)^b := by
+  unfold powerModel
+  rw [mul_div_mul_left _ _ ha.ne',
+    ← Real.div_rpow (div_pos hu hr).le (div_pos hw hr).le, div_div_div_cancel_right₀ hr.ne']
+
+example (s : ℝ) (hs : 0 < s) :
+    let t := √(√s)
+    0 < t ∧ t^4 = s ∧ (∀ z : ℝ, 0 < z → z^4 = s → z = t) ∧
+      t = s^(1/4 : ℝ) ∧ √s * t = t^3 ∧ t^3 = s^(3/4 : ℝ) ∧
+      s^(-(1/4 : ℝ)) = 1/t := by
+  intro t
+  have ht : 0 < t := by unfold t; positivity
+  have h₂ : t^2 = √s := Real.sq_sqrt (Real.sqrt_nonneg _)
+  have h₄ : t^4 = s := by rw [show t^4 = (t^2)^2 by ring, h₂, Real.sq_sqrt hs.le]
+  have hq : t = s^(1/4 : ℝ) := by
+    unfold t
+    rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, ← Real.rpow_mul hs.le]
+    norm_num
+  refine ⟨ht, h₄, ?_, hq, ?_, ?_, ?_⟩
+  · intro z hz eq
+    exact (pow_left_inj₀ hz.le ht.le (by decide : (4:ℕ) ≠ 0)).mp (eq.trans h₄.symm)
+  · rw [← h₂]
+    ring
+  · rw [hq, ← Real.rpow_mul_natCast hs.le]
+    norm_num
+  · rw [Real.rpow_neg hs.le, hq, one_div (s^(1/4 : ℝ))]
+
+example (cl v w r : ℝ) (hw : 0 < w) (hr : 0 < r) :
+    powerModel cl w r (3/4) / powerModel v w r 1 =
+      (cl/v) * (w/r)^(-(1/4 : ℝ)) := by
+  have h := predict_ratio 1 w r (3/4) 1 one_pos hw hr
+  simp only [predictHuman, one_mul, show (3/4:ℝ)-1 = -(1/4) by norm_num] at h
+  unfold powerModel
+  rw [← h]
+  ring
+
+example (cl v t m : ℝ) (hc : 0 < cl) (hv : 0 < v) (ht : 0 < t) (hk : 0 < m) :
+    let C := cl * t^3
+    let V := v * t^4
+    let rate := C / V
+    0 < rate ∧ rate = (cl/v)/t ∧ C/t^3 = cl ∧ rate*V/t^3 = cl ∧
+      rate*v*t = cl ∧ (m*cl*t^3)/(m*v*t^4) = rate ∧
+      ((m*cl*t^3)/(m*v*t^4))⁻¹ = rate⁻¹ := by
+  intro C V rate
+  have hp : 0 < rate := by unfold rate C V; positivity
+  have same : (m*cl*t^3)/(m*v*t^4) = rate := by
+    unfold rate C V
+    field_simp
+  refine ⟨hp, ?_, ?_, ?_, ?_, same, congrArg Inv.inv same⟩ <;>
+    dsimp [rate, C, V] <;> field_simp
+
+example (cl v a b : ℝ) (hc : 0 < cl) (hv : 0 < v) (ha : 0 < a) (hb : 0 < b) :
+    (cl*b^3)/(cl*a^3) = (b/a)^3 ∧ (v*b^4)/(v*a^4) = (b/a)^4 ∧
+    ((cl*b^3)/(v*b^4))/((cl*a^3)/(v*a^4)) = 1/(b/a) := by
+  refine ⟨?_, ?_, ?_⟩ <;> field_simp
+
+example :
+    (6/5 : ℝ)^4 = 1296/625 ∧
+    2*(6/5 : ℝ)^3/(8*(6/5)^4) = 5/24 ∧
+    4*(6/5 : ℝ)^3/(16*(6/5)^4) = 5/24 ∧
+    (5/24 : ℝ)⁻¹ = 24/5 ∧ (6/5 : ℝ)/(4/5) = 3/2 := by
+  norm_num
+
+end
+
+#print axioms powerModel_pos
+#print axioms powerModel_mono
+#print axioms powerModel_at_ref
+#print axioms allometric_ratio_cross
+#print axioms predict_ratio
+```
+
+**適用邊界**　只核對給定次方、共同基準及精確正實數的推論。跨物種與晶片來源只取代數形式，未驗證外推。多室終末斜率不能直接代入單室 k。未涵蓋次方估計、身體組成、成熟度、數值近似、個體藥動學或劑量。
