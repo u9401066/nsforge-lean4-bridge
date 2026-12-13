@@ -4633,3 +4633,95 @@ theorem endpoints {r k H : ℝ} (hr : 0 < r) (hk : 0 ≤ k) (hh : 0 ≤ H) :
     simpa [hz] using he
 
 end SourceCapacity
+
+/-! D5. A signed composition margin for abstract synthetic streams. -/
+namespace SourceMargin
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 x6 x7 : ℝ) : ℝ := ((((((((((x0 * x3) - (x0 * x6)) - (x1 * x6)) + x1) - (x2 * x5)) - (x2 * x6)) + x2) + (x4 * x5)) - (x4 * x6)) - (x6 * x7))
+def admissible (x0 x1 x2 x3 x4 x5 x6 x7 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x7 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x3 ≤ (1 : ℝ)) ∧ (x5 ≥ (0 : ℝ)) ∧ (x5 ≤ (1 : ℝ)) ∧ (x6 > (0 : ℝ)) ∧ (x6 ≤ (1 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 x6 x7 : ℝ) : Prop := (((value x0 x1 x2 x3 x4 x5 x6 x7) + (x6 * ((((x2 + x4) + x0) + x1) + x7))) = (((x2 + (x5 * (x4 - x2))) + x1) + (x3 * x0)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The largest admissible second stream under a constraint on the two labels. -/
+theorem label_max {x y₀ θ : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y₀) (ht : 0 < θ) (hu : θ ≤ 1) :
+    IsGreatest {y : ℝ | y ∈ Set.Icc 0 y₀ ∧ θ * (x + y) ≤ x}
+      (min y₀ (x * (1 - θ) / θ)) := by
+  have hv : ValveFlow.NSForgeExport.admissible ((1 - θ) / θ) x :=
+    ⟨div_nonneg (sub_nonneg.mpr hu) ht.le, hx⟩
+  obtain ⟨_, _, hb, hl, _⟩ := ValveFlow.capped hv hy
+  have eq : ValveFlow.NSForgeExport.value ((1 - θ) / θ) x = x * (1 - θ) / θ := by
+    rw [ValveFlow.NSForgeExport.value, mul_comm, mul_div_assoc]
+  rw [eq] at hb hl
+  have threshold (y : ℝ) : θ * (x + y) ≤ x ↔ y ≤ x * (1 - θ) / θ := by
+    rw [le_div_iff₀ ht]
+    constructor <;> intro h <;> linarith only [h]
+  refine ⟨⟨hb, (threshold _).mpr hl⟩, ?_⟩
+  intro z hz
+  exact le_min hz.1.2 ((threshold z).mp hz.2)
+
+/-- Nonnegative conservation holds over the entire interpolation interval.
+Only the endpoints have the two discrete interpretations. -/
+theorem routing {x y s : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hs : s ∈ Set.Icc (0 : ℝ) 1) :
+    let O := x + s * (y - x)
+    let N := y + s * (x - y)
+    0 ≤ O ∧ 0 ≤ N ∧ O + N = x + y ∧
+    (s = 0 → O = x ∧ N = y) ∧ (s = 1 → O = y ∧ N = x) := by
+  intro O N
+  have mix (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a + s * (b - a) := by
+    rw [show a + s * (b - a) = (1 - s) * a + s * b by ring]
+    exact add_nonneg (mul_nonneg (sub_nonneg.mpr hs.2) ha) (mul_nonneg hs.1 hb)
+  refine ⟨mix _ _ hx hy, mix _ _ hy hx, ?_, ?_, ?_⟩
+  · unfold O N
+    ring
+  · intro hz
+    simp [O, N, hz]
+  · intro ho
+    unfold O N
+    rw [ho]
+    constructor <;> ring
+
+/-- At zero volume every putative fraction fits the same volume equation.
+Only a strictly positive volume licenses the fraction comparison. -/
+theorem margin {A F x f y s θ E : ℝ} (h : admissible A F x f y s θ E) :
+    let T := x + y + A + F + E
+    let oxygen := x + s * (y - x) + F + f * A
+    let G := value A F x f y s θ E
+    satisfies A F x f y s θ E ∧
+    G = x - θ * (x + y) + s * (y - x) + (f - θ) * A + (1 - θ) * F - θ * E ∧
+    oxygen ∈ Set.Icc 0 T ∧
+    (0 < T → oxygen / T ∈ Set.Icc 0 1 ∧ (0 ≤ G ↔ θ ≤ oxygen / T)) ∧
+    (T = 0 → oxygen = 0 ∧ G = 0 ∧ ∀ z : ℝ, z * T = oxygen) := by
+  intro T oxygen G
+  obtain ⟨hx, hy, ha, hF, he, hf, hfu, hs, hsu, _, _⟩ := h
+  obtain ⟨ho, hn, hsum, _⟩ := routing hx hy (s := s) ⟨hs, hsu⟩
+  have eq : G + θ * T = oxygen := by
+    unfold G T oxygen value
+    ring
+  have hb : oxygen ∈ Set.Icc 0 T := by
+    refine ⟨add_nonneg (add_nonneg ho hF) (mul_nonneg hf ha), ?_⟩
+    unfold T oxygen
+    linarith only [hn, hsum, he, mul_le_of_le_one_left ha hfu]
+  refine ⟨eq, ?_, hb, ?_, ?_⟩
+  · unfold G value
+    ring
+  · intro hp
+    refine ⟨⟨div_nonneg hb.1 hp.le, (div_le_one hp).mpr hb.2⟩, ?_⟩
+    rw [le_div_iff₀ hp, ← eq]
+    constructor <;> intro h <;> linarith only [h]
+  · intro hz
+    have hoz := le_antisymm (hb.2.trans hz.le) hb.1
+    rw [hz, mul_zero, add_zero, hoz] at eq
+    exact ⟨hoz, eq, fun z => by rw [hz, mul_zero, hoz]⟩
+
+/-- Two synthetic witnesses at a tight label constraint, with no air or direct stream. -/
+theorem counterexample :
+    (2 : ℝ) - (2/3) * (2 + 1) = 0 ∧
+    admissible 0 0 2 0 1 0 (2/3) 0 ∧ value 0 0 2 0 1 0 (2/3) 0 = 0 ∧
+    admissible 0 0 2 0 1 1 (2/3) 0 ∧ value 0 0 2 0 1 1 (2/3) 0 < 0 ∧
+    admissible 0 0 2 0 1 0 (2/3) 1 ∧ value 0 0 2 0 1 0 (2/3) 1 < 0 := by
+  norm_num [admissible, value]
+
+end SourceMargin

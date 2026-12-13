@@ -1,36 +1,46 @@
 {
-  "base": "7f32f774be7d4fcce8fb9ee934c02cc493fbd881",
-  "source_sha256": "e75a81e52f220e3e50e038799cb2607ca06271b9e77fecaedcd86c1957209ebe",
+  "base": "00ca9d6f81087e17369a544daba374ed0ce029a8",
+  "source_sha256": "5867abc6ff2508f5c4174919d38e2c7a679c14eb20b3504f781fd765af69e58e",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
+      "SourceCapacity",
       "ValveFlow",
       "PhaseVolume",
-      "unique_solution",
-      "source_capacity",
-      "droop",
-      "sq_sqrt",
-      "sqrt_sq",
-      "sq_lt_sq",
-      "sq_le_sq",
-      "mass_balance_twoComp",
-      "discrim_eq_sq"
+      "VaporSplit",
+      "mix_bounds",
+      "margin",
+      "le_div_iff",
+      "min_le_left",
+      "le_min",
+      "mass_balance_twoComp"
     ],
     "limit": 50
   },
-  "input_digest": "ffb7b6060eed0d56146e9374a7a268806811525ed60b92d7f6cba95b784008ef",
+  "input_digest": "807931d7a762a3357321ab0b9bdb6d4c051e7cc47a82790c5a8d4c2d45bc590d",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "00aaef3ad2b9b841ee012a498a39b59cb0631460036c88f9b1dd661a46f0db41",
+      "coverage_sha256": "fd8e04d9edaddbdf3294c49aa4178f00db920ca6a08e4eded7c0bdf5bd7ef27f",
       "skipped": 0,
       "hits": [
+        "167 combined_le_min",
+        "109 positive_margin_safe",
+        "136 higher_dose_smaller_margin",
+        "1300 VaporSplit.split_bounds",
+        "1320 VaporSplit.outlet_iff",
+        "1359 FetalSaturation.mix_bounds",
         "1609 ValveFlow.capped",
         "1626 ValveFlow.residual_strict",
         "1688 PhaseVolume.inventory",
-        "2366 AnionExchange.unique_solution",
         "2486 ErythrocyteTransit.phase_volumes",
-        "3396 DivalentSites.unique_solution",
-        "3879 HemeCompetition.unique_solution"
+        "3697 HemeWeight.mix_bounds",
+        "4563 SourceCapacity.unique_solution",
+        "4589 SourceCapacity.delivered",
+        "4612 SourceCapacity.head_strict",
+        "4620 SourceCapacity.endpoints",
+        "159 inWindow_margin_nonneg",
+        "169 margin_at_midpoint",
+        "119 ClinicalReuse.DiagTest.Table2.p11_le_min"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -40,60 +50,48 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean": {
-      "coverage_sha256": "f5bbe93ffa89a6822836845723ddeb5561528a5273d74e2118975ce487cf0597",
-      "skipped": 0,
-      "hits": [
-        "48 sq_sqrt",
-        "50 sqrt_sq",
-        "177 sq_sqrt",
-        "180 sqrt_sq",
-        "188 sqrt_sq_eq_abs",
-        "275 sq_sqrt'"
-      ]
-    },
     ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
       "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
       "skipped": 12,
       "hits": [
-        "772 sq_lt_sq₀",
-        "775 sq_le_sq₀"
+        "1145 le_div_iff₀",
+        "1160 div_le_div_iff_of_pos_right",
+        "1277 div_le_div_iff_of_pos_left",
+        "1440 div_le_div_iff₀",
+        "1444 le_div_iff₀'"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/QuadraticDiscriminant.lean": {
-      "coverage_sha256": "548d84d4a08ec22b353e02256f039f3d78bc3c78808e3caeaf81afc8e73f18de",
+    ".lake/packages/mathlib/Mathlib/Order/MinMax.lean": {
+      "coverage_sha256": "b017fe022ddaaa805d13223357b2510dcbd9dc849b8adac3df48e07e4f4f45f5",
       "skipped": 0,
-      "hits": [
-        "57 discrim_eq_sq_of_quadratic_eq_zero",
-        "64 quadratic_eq_zero_iff_discrim_eq_sq"
-      ]
+      "hits": []
     }
   },
-  "limitations": "固定雙索引及 Mathlib 三個單檔共 18 個文字候選，GroupWithZero/Basic 有 12 個未解析標頭。上游兩室守恆未涉及壓降。AnionExchange 與 HemeCompetition 約束雙供體可行量，其唯一根結論不能直接套在整條非負流量軸。第四十七批審查保存在 4551a65b349e479545163bfaf5b187e8947d142d。",
+  "limitations": "固定雙索引及 Mathlib 兩個單檔共 24 個文字候選，GroupWithZero/Basic 有 12 個未解析標頭。上游兩室總量帳未給出標示限制與混合餘量。第四十八批審查保存在 3597e0a5c1d15ce18d7fb8d70766e3b00c64b1d6。",
   "decisions": {
-    "SourceCapacity.unique_solution": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean#177 sq_sqrt",
-      "comparison": "Mathlib 已有非負實數平方根的平方恆等式，NSForge 匯出只要求輔助量為正。",
-      "gap": "用實際平方根核對有理式與壓降式。以非負域的嚴格單調性驗證根唯一，避免除以二次係數。"
-    },
-    "SourceCapacity.delivered": {
+    "SourceMargin.label_max": {
       "action": "extend",
       "candidate": "docs/proofs.tsv#1609 ValveFlow.capped",
-      "comparison": "在固定壓頭可用等效導度得到截頂流量界，未給出任意合法交付量的二次壓降。",
-      "gap": "把截頂流量及其他非負且不超過容量的流量代入已核對的遞增壓降式。"
+      "comparison": "已有非負係數乘積與上限的界。SourceCapacity.delivered 額外核對可用壓降，但均未表達標示下界的最大可取量。",
+      "gap": "以分率餘額比代換乘法係數。將分率條件等價改寫為第二流上界，再證截頂結果可行且最大。"
     },
-    "SourceCapacity.head_strict": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#775 sq_le_sq₀",
-      "comparison": "ValveFlow.residual_strict 為含順應性的節點，固定導度的保序性也未處理本題的變動導度。",
-      "gap": "由平方保序得到非負域上嚴格遞增的壓降式，逆用這項次序比較兩個不同壓頭下的流量。"
-    },
-    "SourceCapacity.endpoints": {
+    "SourceMargin.routing": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#1609 ValveFlow.capped",
-      "comparison": "固定導度在零壓頭的截頂結果可給出單向的零流量條件，未處理二次項消失。",
-      "gap": "由壓降式及唯一性得到零流量的充要條件，並證二次係數為零時退化為線性式。"
+      "candidate": "docs/proofs.tsv#1359 FetalSaturation.mix_bounds",
+      "comparison": "已有分率在單位區間的凸組合界。此處體積沒有單位上界且須同時產生兩筆互補輸出。",
+      "gap": "只用非負實數和介於零與一的權重，核對兩筆輸出的非負性、總量及兩個離散端點。"
+    },
+    "SourceMargin.margin": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1145 le_div_iff₀",
+      "comparison": "正總量才能把氧體積與分率門檻作等價變換，零總量時不可沿用。",
+      "gap": "先分解有號餘量，再用映射守恆核對氧體積界。正總量時證分率等價，零總量時證任意候選都符合同一體積式。"
+    },
+    "SourceMargin.counterexample": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#1300 VaporSplit.split_bounds",
+      "comparison": "可行的蒸氣分流和兩通道標示達標無法保證混合後餘量也非負。",
+      "gap": "使用相同標示體積分別改變抽象映射或增加蒸氣，核對所有參數合法且餘量為負。"
     }
   }
 }

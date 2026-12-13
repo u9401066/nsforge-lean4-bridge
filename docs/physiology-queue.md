@@ -98,6 +98,7 @@
 | E5 | 分叉轉移中第一中間體的水解 | 重用 S3 三次，區分母物質與中間體的結構單元數 | [單步水解量、兩單元收支及既存量反例](../lean/FluidKinetics.lean#L4378)已驗，溫度與生物參數另驗 |
 | R10 | 有限血側供體的腎小管雙向交換 | 以扣除分泌後的供體沿用 L4，另核對未電離比例 | [尿排量界、分泌增量、逆向接觸單調性與反例](../lean/FluidKinetics.lean#L4464)已驗，實際接觸體積另驗 |
 | D4 | 合成氣源的線性與二次壓降 | 固定壓頭沿用 V6 的流量上限，存量另用 N4 | [非負唯一根、實送壓降界、保序與端點](../lean/FluidKinetics.lean#L4563)已驗，熱力狀態及離散更新另驗 |
+| D5 | 抽象氣體標示條件與混合餘量 | 沿用 V6 截頂界，分開核對來源與蒸氣 | [標示可行最大量、物種映射、混合餘量與零體積](../lean/FluidKinetics.lean#L4649)已驗，實際供應與人體交換另驗 |
 
 ## W1 的交付契約
 
@@ -1428,7 +1429,7 @@ J.1 `source-capacity` 已預檢。合成等溫氣源的可用壓頭 H≥0（mmHg
 
 ### 第四十八批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 18 個候選。C6、M8 均有有理化根，兩者的唯一性取決於雙庫供體可行域。`ValveFlow.residual_strict` 適用含順應性的節點。這次需在整個非負流量域檢查單一壓降函數。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/3597e0a5c1d15ce18d7fb8d70766e3b00c64b1d6/reviews/FluidKinetics.json)比對 18 個候選。C6、M8 均有有理化根，兩者的唯一性取決於雙庫供體可行域。`ValveFlow.residual_strict` 適用含順應性的節點。這次需在整個非負流量域檢查單一壓降函數。
 
 - `SourceCapacity.unique_solution` 取 D = √(r²+4kH)，由 `Real.sq_sqrt` 和 q(r+D)=2H 得 D−r = 2kq。代回即得 rq+kq² = H。對 r > 0、k ≥ 0，壓降函數在非負域嚴格遞增，故 q 為唯一非負解。任給正數 D 只夠驗證有理式。
 - `delivered` 證明若實送量 x 介於零與 q，則 0 ≤ rx+kx² ≤ H。固定壓頭時，以等效導度 2/(r+D) 套用 `ValveFlow.capped`，得到任意非負上限截頂後仍滿足壓降界。當上限小於 q 時，實送不會用盡可用壓頭。
@@ -1444,3 +1445,22 @@ J.11 `source-margin` 已預檢。限抽象的合成混合氣體。兩個標示�
 - 查重 `SourceCapacity.delivered`、`ValveFlow.capped`、`VaporSplit.split_bounds`、`PhaseVolume.inventory`。沿用供體和蒸氣的實送邊界。對原可用 y₀≥0，證明 y=min(y₀,x(1−θ)/θ) 是滿足 0≤y≤y₀ 且 θ(x+y)≤x 的最大值。這是標示層的數學限制。
 - 驗證 O、N 非負，O+N=x+y。令 m=x−θ(x+y)，有號餘量 G=O+F+fA−θT=m+s(y−x)+(f−θ)A+(1−θ)F−θE。T>0 時 G≥0 等價於真實新鮮氣體的氧分率達 θ。T=0 時只報無氣體，沒有分率。
 - 以兩種合成映射或額外蒸氣驗證 m=0 仍可能 G<0。各名稱只描述抽象輸入，無裝置故障操作、實際供氣保證、患者吸入或血液結果。
+
+### 第四十九批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/a6f44151e6f10e513a1f5cb602f3a9fcd7b15945/examples/formal/source-margin.json) 交給同版 `nsforge derive`，核對兩個摘要與 `formal.lean` 的 NSForgeExport。依序輸入 A、F、x、f、y、s、θ、E。f、s、θ 無因次，其餘各體積與輸出 G 依同一 mL STPD 基準。x、y 為同一步的實送體積。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `source-margin.json` · SourceMargin (air, direct, first, fraction, second, swap, target, vapour) | `47206a24f4852f4fe36e589c21af958296d20894b34560166e1fe89b8e5366fc` | `47669545c0a97275379ab5d3d830ca215f932ea9e8d7938763fb4b39f403ec98` |
+
+### 第四十九批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 24 個候選。若上游採用 D4 容量或 N4 兩相存量，分別沿用 `SourceCapacity.delivered` 與 `PhaseVolume.inventory` 的合法輸入及供體界。V5 `VaporSplit.split_bounds` 限制的是分流比。此處以實際新增體積 E 入帳，須先完成流量和分率到同一步體積的換算。
+
+- `SourceMargin.label_max` 沿用 `ValveFlow.capped` 的乘積截頂界。因 θ > 0，θ(x+y) ≤ x 等價於 y ≤ x(1−θ)/θ。加入供體上限 y₀ 後，兩者較小值符合條件且最大，包含 θ = 1 及 x = 0。
+- `routing` 在整個 0 ≤ s ≤ 1 區間證 O、N 非負且 O+N = x+y。只用 s = 0、1 解讀兩個離散映射，依序給出 (x,y) 和 (y,x)。
+- `margin` 驗證匯出平衡式及 G = m+s(y−x)+(f−θ)A+(1−θ)F−θE。當 T > 0，(O+F+fA)/T 介於零與一，且達到 θ 恰等於 G ≥ 0。T = 0 時氧體積與 G 皆為零。任意 z 都有 zT = 0，故無法由體積式確定分率，應報無氣體。
+- `counterexample` 取合成體積 x = 2、y = 1、A = F = 0，θ = 2/3，兩標示的 m = 0。當 s = 0 且 E = 0，G = 0。改取 s = 1、E = 0 時 G = −1。若 s = 0、E = 1 則 G = −2/3。
+
+僅核對合成流量的體積帳和抽象映射。未驗證實際供氣、器材行為、患者吸入或血液結果。

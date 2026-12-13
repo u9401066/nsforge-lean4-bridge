@@ -124,3 +124,4 @@ topic	question	theorems	boundary
 酸鹼 · Uncharged fraction	單質子模型在 pH 等於 pKa 時的未電離比例是多少？	fu_acid_half_at_pKa,fu_base_half_at_pKa,acidosis_reduces_base_fu	弱酸和弱鹼在該點均為一半，固定 pKa 時弱鹼未電離比例隨 pH 增加。蛋白游離比例和實際通量另驗。
 腎臟 · Tubular exchange	單步尿排量等於濾過量，能否排除分泌？	TubularExchange.balance,TubularExchange.secretion_gain,TubularExchange.reverse_antitone,TubularExchange.masked_secretion	兩側體積為正，分泌受剩餘血側供體限制。逆向轉移可恰好抵消分泌，未驗接觸參數及人體清除。
 氣體 · Source capacity	實送流量受限時，線性加二次壓降是否仍等於全部可用壓頭？	SourceCapacity.unique_solution,SourceCapacity.delivered,SourceCapacity.head_strict,SourceCapacity.endpoints	線性係數正、二次係數與壓頭非負時，容量為唯一非負解。截頂後壓降可較低，未驗實際器材。
+氣體 · Source margin	兩標示符合分率下界，混合後的氧分率一定達標嗎？	SourceMargin.label_max,SourceMargin.routing,SourceMargin.margin,SourceMargin.counterexample	合成映射和額外體積可能使混合餘量為負。正總量才比較分率，零總量只報無氣體。未驗實際供應。

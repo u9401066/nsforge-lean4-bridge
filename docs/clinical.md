@@ -131,6 +131,7 @@
 | 酸鹼 · Uncharged fraction | 單質子模型在 pH 等於 pKa 時的未電離比例是多少？ | [`fu_acid_half_at_pKa`](../lean/AcidBase.lean#L74) · [`fu_base_half_at_pKa`](../lean/AcidBase.lean#L83) · [`acidosis_reduces_base_fu`](../lean/AcidBase.lean#L142) | 弱酸和弱鹼在該點均為一半，固定 pKa 時弱鹼未電離比例隨 pH 增加。蛋白游離比例和實際通量另驗。 |
 | 腎臟 · Tubular exchange | 單步尿排量等於濾過量，能否排除分泌？ | [`TubularExchange.balance`](../lean/FluidKinetics.lean#L4464) · [`TubularExchange.secretion_gain`](../lean/FluidKinetics.lean#L4506) · [`TubularExchange.reverse_antitone`](../lean/FluidKinetics.lean#L4526) · [`TubularExchange.masked_secretion`](../lean/FluidKinetics.lean#L4538) | 兩側體積為正，分泌受剩餘血側供體限制。逆向轉移可恰好抵消分泌，未驗接觸參數及人體清除。 |
 | 氣體 · Source capacity | 實送流量受限時，線性加二次壓降是否仍等於全部可用壓頭？ | [`SourceCapacity.unique_solution`](../lean/FluidKinetics.lean#L4563) · [`SourceCapacity.delivered`](../lean/FluidKinetics.lean#L4589) · [`SourceCapacity.head_strict`](../lean/FluidKinetics.lean#L4612) · [`SourceCapacity.endpoints`](../lean/FluidKinetics.lean#L4620) | 線性係數正、二次係數與壓頭非負時，容量為唯一非負解。截頂後壓降可較低，未驗實際器材。 |
+| 氣體 · Source margin | 兩標示符合分率下界，混合後的氧分率一定達標嗎？ | [`SourceMargin.label_max`](../lean/FluidKinetics.lean#L4649) · [`SourceMargin.routing`](../lean/FluidKinetics.lean#L4667) · [`SourceMargin.margin`](../lean/FluidKinetics.lean#L4688) · [`SourceMargin.counterexample`](../lean/FluidKinetics.lean#L4720) | 合成映射和額外體積可能使混合餘量為負。正總量才比較分率，零總量只報無氣體。未驗實際供應。 |
 
 ## 尚未採用的外部來源
 

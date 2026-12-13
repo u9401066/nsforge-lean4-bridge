@@ -1575,6 +1575,10 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	4589	SourceCapacity.delivered	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	4612	SourceCapacity.head_strict	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	4620	SourceCapacity.endpoints	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4649	SourceMargin.label_max	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4667	SourceMargin.routing	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4688	SourceMargin.margin	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4720	SourceMargin.counterexample	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""
