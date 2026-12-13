@@ -1,6 +1,6 @@
 # Lean 證明清冊
 
-Lean 4.36.0。13 / 166 個模組有當前報告，130 項已驗，1851 項待驗。
+Lean 4.36.0。13 / 166 個模組有當前報告，131 項已驗，1851 項待驗。
 
 pending 僅列原始碼短名，未取得當前工具鏈的證明報告。重名分析只包含已有報告的模組。
 
@@ -224,7 +224,7 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 
 | Module | Checked / declared | Source SHA-256 |
 |---|---:|---|
-| [PulseVariation](../lean/PulseVariation.lean) | 2 / 2 | `ec2cdb2ff4d16a81434dace5a1bf51776e27fabe41742508b279cbe8c64f8699` |
+| [PulseVariation](../lean/PulseVariation.lean) | 3 / 3 | `7234af54b1c6c7cc03188a2956259daccdf9d4b087f32f744b7182e0c9fef654` |
 | [Windkessel](../lean/Windkessel.lean) | 1 / 1 | `4636abbd9dc564b2a190268c5fa646fd38b2bc83b5259aaeff28ccebc83dcaaa` |
 
 ## 診斷試驗與條件相依

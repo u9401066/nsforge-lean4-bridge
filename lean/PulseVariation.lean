@@ -39,3 +39,23 @@ theorem solves_ppv {hi lo : ℝ} (hlo : 0 < lo) (hle : lo ≤ hi) :
   ring
 
 end PulseExport
+
+namespace PulseExport
+open NSForgeExport
+
+/-- Positive rescaling preserves the admissible solution. With a nonunit factor
+the low pressure really changes, so PPV alone cannot recover both pressures. -/
+theorem scale_ambiguity {hi lo k : ℝ} (hlo : 0 < lo) (hle : lo ≤ hi)
+    (hk : 0 < k) (hne : k ≠ 1) :
+    admissible (k * hi) (k * lo) ∧ satisfies (k * hi) (k * lo) ∧
+    k * lo ≠ lo ∧ value (k * hi) (k * lo) = value hi lo := by
+  obtain ⟨ha, hs, _⟩ := solves_ppv (mul_pos hk hlo) (mul_le_mul_of_nonneg_left hle hk.le)
+  refine ⟨ha, hs, ?_, ?_⟩
+  · intro he
+    apply hne
+    exact mul_right_cancel₀ hlo.ne' (he.trans (one_mul lo).symm)
+  · unfold value
+    rw [← mul_sub, ← mul_add, mul_left_comm (200 : ℝ) k]
+    exact mul_div_mul_left _ _ hk.ne'
+
+end PulseExport

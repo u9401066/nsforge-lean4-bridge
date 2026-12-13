@@ -11,6 +11,7 @@
 | 診斷 · Fréchet bounds | 只知道邊際機率時能否限制後驗範圍？ | [`ClinicalReuse.DiagTest.bothPos_mem_Icc`](../lean/DiagnosticTests.lean#L175) | 兩張合法機率表且先驗在 [0,1]。不能推論界內每個值都可達，須排除零機率條件事件。 |
 | 血流動力 · Pulse pressure variation | 脈壓變異指標的理論上下界為何？ | [`CRB.pulseVariation_bounds`](../lean/PulseVariation.lean#L8) | 0 < lo ≤ hi 時指標落在 [0,200)。不保證容量反應性或感測精度。 |
 | 血流動力 · PPV derivation | 自動求出的 PPV 能否代回原方程並沿用既有界限？ | [`PulseExport.solves_ppv`](../lean/PulseVariation.lean#L31) | 0 < lo ≤ hi 且單位一致。只檢查固定的實數運算樹，不保證浮點電路或預測結果。 |
+| 血流動力 · PPV identifiability | 只知道 PPV，能還原兩個絕對脈壓嗎？ | [`PulseExport.scale_ambiguity`](../lean/PulseVariation.lean#L48) | 0 < lo ≤ hi 且正縮放係數不為 1。低壓改變但 PPV 不變，縮放後仍滿足原式。未加入其他觀測或儀器範圍。 |
 | 血流動力 · Windkessel | 固定壓力與導數能否識別阻力、順應性和流入量？ | [`CRB.windkessel_scaling`](../lean/Windkessel.lean#L6) | 正 R、正 k 下，C 和 Q 乘 k、R 除以 k 仍滿足方程。未處理額外流量資訊。 |
 | 藥動 · Repeated dosing | 重複輸入的穩態峰值是否為不動點？ | [`ClinicalReuse.RepeatedDosing.peakSS_fixed`](../lean/DosingKinetics.lean#L26) | r ≠ 1 的代數恆等式。穩態解讀還需限制殘留比例與收斂條件。 |
 | 藥動 · Infusion | 恆速輸注解是否唯一、是否有長期極限？ | [`ClinicalReuse.RepeatedDosing.infusion_unique`](../lean/DosingKinetics.lean#L69) · [`ClinicalReuse.RepeatedDosing.tendsto_infusionConc`](../lean/DosingKinetics.lean#L94) | 唯一性要求 k、V 非零、初值零和所有實數時間上的 ODE。極限要求 k 正。未涵蓋只在非負時間定義的解或離散誤差。 |
