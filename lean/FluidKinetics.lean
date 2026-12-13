@@ -2532,3 +2532,127 @@ theorem outlet_direction {Er Ep N W : ℝ}
       mul_eq_zero, or_iff_right hg.ne', sub_eq_zero]
 
 end ErythrocyteTransit
+
+/-! ## C7. A passive inventory with withdrawal before admission.
+Rows are in chronological order. O is surviving opening stock, A is
+surviving stock from earlier admissions and F is the present admission. -/
+namespace VenousCohorts
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((x0 * x2) + x1) + (x2 * x3))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x3 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (1 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (((value x0 x1 x2 x3) + (((1 : ℝ) - x2) * (x3 + x0))) = ((x3 + x0) + x1))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The empty case is permitted only without stock or draw. A fresh
+admission is independent of the volume before admission. -/
+theorem withdrawal_map {O A D V : ℝ} (ho : 0 ≤ O) (ha : 0 ≤ A)
+    (hd : 0 ≤ D) (hu : D ≤ V) (empty : V = 0 → O = 0 ∧ A = 0) :
+    let r := 1 - D / V
+    r ∈ Set.Icc (0 : ℝ) 1 ∧
+    (1 - r) * (O + A) = CarrierShare.NSForgeExport.value D 1 (O + A) V ∧
+    (1 - r) * (O + A) ∈ Set.Icc 0 (O + A) ∧
+    (V = 0 → D = 0 ∧ r = 1 ∧ (1 - r) * (O + A) = 0) := by
+  intro r
+  rcases (hd.trans hu).eq_or_lt with hz | hv
+  · have hD := le_antisymm (hu.trans hz.ge) hd
+    obtain ⟨hO, hA⟩ := empty hz.symm
+    simp [r, hO, hA, hD, hz.symm, CarrierShare.NSForgeExport.value]
+  have h := show CarrierShare.NSForgeExport.admissible D 1 (O + A) V
+    from ⟨add_nonneg ho ha, zero_lt_one, le_rfl, hv, hd, hu, hv.ne'⟩
+  have he : (1 - r) * (O + A) = CarrierShare.NSForgeExport.value D 1 (O + A) V := by
+    unfold r CarrierShare.NSForgeExport.value
+    rw [sub_sub_cancel, div_mul_eq_mul_div]
+  exact ⟨⟨sub_nonneg.mpr ((div_le_one hv).mpr hu), sub_le_self _ (div_nonneg hd hv.le)⟩,
+    he, he.symm ▸ (CarrierShare.withdrawal h).2.2.1, fun hz => (hv.ne' hz).elim⟩
+
+theorem row_balance {O A F r : ℝ} (h : admissible A F r O) :
+    satisfies A F r O ∧ value A F r O = r * O + (r * A + F) ∧
+    0 ≤ r * O ∧ 0 ≤ r * A + F ∧ 0 ≤ (1 - r) * (O + A) ∧
+    (r = 0 → value A F r O = F) := by
+  obtain ⟨ho, ha, hf, hr, hu⟩ := h
+  exact ⟨by unfold satisfies value; ring, by unfold value; ring,
+    mul_nonneg hr ho, add_nonneg (mul_nonneg hr ha) hf,
+    mul_nonneg (sub_nonneg.mpr hu) (add_nonneg ho ha), by intro hz; simp [value, hz]⟩
+
+structure Row where
+  kept : ℝ
+  fresh : ℝ
+  valid : kept ∈ Set.Icc (0 : ℝ) 1
+  nonneg : 0 ≤ fresh
+
+/-- Chronological updates return opening survivors, later survivors
+and cumulative withdrawals, in that order. -/
+noncomputable def ledger : List Row → ℝ → ℝ → ℝ × ℝ × ℝ
+  | [], O, A => (O, A, 0)
+  | q :: qs, O, A =>
+    let rest := ledger qs (q.kept * O) (q.kept * A + q.fresh)
+    (rest.1, rest.2.1, (1 - q.kept) * (O + A) + rest.2.2)
+
+/-- Independent single-pool replay of the exported update. -/
+noncomputable def joined : List Row → ℝ → ℝ
+  | [], stock => stock
+  | q :: qs, stock => joined qs (value 0 q.fresh q.kept stock)
+
+/-- Each fresh amount is multiplied only by the strictly later factors. -/
+noncomputable def admissions : List Row → ℝ
+  | [] => 0
+  | q :: qs => q.fresh * (qs.map Row.kept).prod + admissions qs
+
+/-- Set A to zero when starting from the initial inventory. The more
+general statement also permits a restart after any prefix. -/
+theorem sequence_balance (rows : List Row) {O A : ℝ} (ho : 0 ≤ O) (ha : 0 ≤ A) :
+    let result := ledger rows O A
+    let k := (rows.map Row.kept).prod
+    result.1 = O * k ∧ result.2.1 = A * k + admissions rows ∧
+    0 ≤ result.1 ∧ 0 ≤ result.2.1 ∧ 0 ≤ result.2.2 ∧
+    result.1 + result.2.1 = joined rows (O + A) ∧
+    result.1 + result.2.1 + result.2.2 = O + A + (rows.map Row.fresh).sum := by
+  induction rows generalizing O A with
+  | nil => simp [ledger, joined, admissions, ho, ha]
+  | cons q qs ih =>
+    obtain ⟨he, hs, h1, h2, h3, _⟩ := row_balance
+      (show admissible A q.fresh q.kept O from ⟨ho, ha, q.nonneg, q.valid.1, q.valid.2⟩)
+    unfold satisfies at he
+    rw [hs] at he
+    have merge : value 0 q.fresh q.kept (O + A) = q.kept * O + (q.kept * A + q.fresh) := by
+      unfold value
+      ring
+    obtain ⟨h4, h5, h6, h7, h8, h9, h10⟩ := ih h1 h2
+    simp only [ledger, joined, admissions, List.map_cons, List.prod_cons, List.sum_cons, merge]
+    refine ⟨?_, ?_, h6, h7, add_nonneg h3 h8, h9, ?_⟩
+    · rw [h4]
+      ring
+    · rw [h5]
+      ring
+    · linarith only [he, h10]
+
+/-- Any positive draw and inlet with unequal concentrations give a
+counterexample to replacing the ordered row by a mix-first withdrawal. -/
+theorem order_counterexample {D I L C V : ℝ}
+    (h : MixingOrder.NSForgeExport.admissible D I L C V)
+    (hd : 0 < D) (hu : D ≤ V) (hl : 0 < L) (hne : I ≠ C) :
+    let stock := V * C + L * I
+    let mixed := MixedLevel.NSForgeExport.value stock V L
+    admissible 0 (L * I) (1 - D / V) (V * C) ∧
+    value 0 (L * I) (1 - D / V) (V * C) ≠ stock - D * mixed := by
+  intro stock mixed
+  have eq : D * mixed - D * C = MixingOrder.NSForgeExport.value D I L C V :=
+    (MixingOrder.contrast h).2.2.2
+  have nz : MixingOrder.NSForgeExport.value D I L C V ≠ 0 := by
+    rw [Ne, (MixingOrder.direction h).1]
+    simp [hd.ne', hl.ne', hne]
+  obtain ⟨hv, _, _, _, hi, hc, _⟩ := h
+  have diff : value 0 (L * I) (1 - D / V) (V * C) = stock - D * C := by
+    unfold value stock
+    field_simp
+    ring
+  refine ⟨⟨mul_nonneg hv.le hc, le_rfl, mul_nonneg hl.le hi, sub_nonneg.mpr
+    ((div_le_one hv).mpr hu), sub_le_self _ (div_nonneg hd.le hv.le)⟩, ?_⟩
+  rw [diff]
+  intro he
+  exact nz (by linarith only [eq, he])
+
+end VenousCohorts

@@ -77,6 +77,7 @@
 | H8 | 核心熱容量變化 | 映射 C2 混合步與 D2 濃度界 | [熱量恆等式、純抽取與混合界](../lean/FluidKinetics.lean#L2219)已驗，物性及混勻另驗 |
 | C6 | 雙相水合與氯交換 | 重用 C2 水合、介值定理與判別式恆等式 | [唯一可行根及兩相收支](../lean/FluidKinetics.lean#L2294)已驗，氣體與酸鹼整體聯立另驗 |
 | W4 | 紅血球水量的有限接觸 | 沿用 W1 水移量、正性與守恆 | [座標等價、兩相體積與出口方向](../lean/FluidKinetics.lean#L2437)已驗，聯立解及時間常數另驗 |
+| C7 | 混勻靜脈庫的分批留存 | 沿用 P4 同庫抽取與 P5 混合時序差 | [先抽後入的兩來源分帳及守恆](../lean/FluidKinetics.lean#L2551)已驗，反應及實際時序另驗 |
 
 ## W1 的交付契約
 
@@ -845,7 +846,7 @@ W4 `erythrocyte-transit` 已由 NSForge 預檢縮放殘差，輸出 mOsm/L。先
 
 ### 第二十七批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 13 個候選。W1 已有 `TissueWater.relaxation_fraction` 及 `step_admissible`。直接取 t ≥ 0、τ > 0、正的入口相水和正的候選有效量，即可取得 α ∈ [0,1) 及水移匯出的前提。上游兩室總量守恆未指定這些座標及有效量。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/8106b27c07a97f27840f462b7ba0e94777439200/reviews/FluidKinetics.json)比對 13 個候選。W1 已有 `TissueWater.relaxation_fraction` 及 `step_admissible`。直接取 t ≥ 0、τ > 0、正的入口相水和正的候選有效量，即可取得 α ∈ [0,1) 及水移匯出的前提。上游兩室總量守恆未指定這些座標及有效量。
 
 - `ErythrocyteTransit.coordinate_iff` 同時核對兩份匯出的前提、W4 原式及座標換算。設 D 是 W4 匯出殘差，d 是 W1 水移量，c = rp/W > 0。引用 `TissueWater.solves_transfer` 得 cD = N[wr(u)−wr(v)−d]。由 N > 0，兩個零點條件等價。
 - `phase_volumes` 從細胞水增加 d 推得血漿水減少 d。沿用 `TissueWater.positive_volumes` 及 `water_conserved` 得兩相皆正、合計 W。d = c(u−v) 是相對入口的有號水移量。以參考量 r 為基準的變化 wr(u)−r 只有在 v = 0 時才等於 d。
@@ -860,3 +861,22 @@ C7 `venous-cohorts` 已預檢。先核對 `CarrierShare.withdrawal` 的同庫抽
 - 期初來源剩餘量 O、之前各列加入的剩餘量 A 與本列新量 F 皆非負，以 mmol 計。留存比例 r∈[0,1]，匯出末量 rO+rA+F，本次移出 (1−r)(O+A)。連回已有的同庫抽取。正體積 V 時 r=1−D/V，D 是實際抽取體積。空庫僅允許 O=A=D=0，此時可設 r=1。
 - 優先重用 Mathlib 及現有索引，補任意有限序列的兩來源拆帳。舊來源末量是期初量乘各列留存比例的積。新來源每筆只受之後各列的抽取。核對來源非負、可加性與末量加累計移出等於期初加累計流入，包含空序列與完全抽空。區分先加入後抽出的反例。
 - 僅適用指定的同一份實際轉移時序與被動混勻物質。分相反應須分開記錄。此證明不保證非線性化學反應可先混合再求解，不驗證循環參數、設備資料或浮點精度。
+
+### 第二十八批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/db9010425703627e661a7713b22d988d7fbd060a/examples/formal/venous-cohorts.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。earlier、fresh、kept、opening 依序對應 A、F、r、O。O 和 A 都是本列開始時仍留在庫中的量。F 是本列抽取完成後才加入的量。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `venous-cohorts.json` · VenousCohorts (earlier, fresh, kept, opening) | `67c802d1d34ace5873e020b22fdcc577fb48a8a600b9d3d69f4d753744f4f4d7` | `1153529539467b4d2bfae1beb93a1d76ac46bad0e730e185ed97e28bfeaf05b4` |
+
+### 第二十八批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 20 個候選。上游兩室質量平衡未指定同一庫先抽後入時每批來源的留存。以下只適用被動混勻的同一種物質。
+
+- `VenousCohorts.withdrawal_map` 取正體積 V 及實際抽取量 0 ≤ D ≤ V。令 r = 1−D/V，直接引用 `CarrierShare.withdrawal`，得 (1−r)(O+A) 等於同庫抽取量，介於 0 與 O+A。V = 0 時要求 O = A = 0，且必有 D = 0。此時用 r = 1 的空庫約定，數值實作需顯式分支。
+- `row_balance` 核對匯出原式。末量由 rO 與 rA+F 組成，兩者及移出量皆非負。若整庫抽空，僅留下 F。
+- `sequence_balance` 依時間順序歸納任意有限序列。期初來源餘量為 O 乘所有 r 的積。先前加入部分為 A 乘同一積，另加每筆 F 乘該筆之後所有 r 的積。從期初開始時設 A = 0。空序列的積為 1、流入與移出均為 0。`ledger` 的兩個來源非負，兩者和等於 `joined` 用匯出式逐列重播的單庫末量。再加非負的累計移出量即得 O+A 加累計流入。
+- `order_counterexample` 連回 `MixingOrder.contrast` 和 `direction`。當抽取和流入體積皆正且兩端濃度不同，先混後抽的末量必定不同。例如庫內 1 L 無溶質，抽 1 L，再加含 1 mmol 的 1 L 流入，末量為 1 mmol。若流入先混勻才抽走 1 L，末量為 0.5 mmol。
+
+每列留存比例須來自同一份實際體積時序。未驗時序資料、反應物質先混後算的有效性、設備或數值精度。

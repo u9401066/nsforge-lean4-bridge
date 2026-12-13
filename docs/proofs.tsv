@@ -1498,6 +1498,10 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	2437	ErythrocyteTransit.coordinate_iff	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2486	ErythrocyteTransit.phase_volumes	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2505	ErythrocyteTransit.outlet_direction	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2551	VenousCohorts.withdrawal_map	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2571	VenousCohorts.row_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2606	VenousCohorts.sequence_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2634	VenousCohorts.order_counterexample	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

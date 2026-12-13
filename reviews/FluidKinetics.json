@@ -1,37 +1,40 @@
 {
-  "base": "84da18b353c430eb6f74feb186113a4049330c7e",
-  "source_sha256": "40f12da805bf39b77427f3800db107b5fe458b804ac94175726312caf780f534",
+  "base": "b0f298ccec027c8dd7ec30b6b08a12335333b457",
+  "source_sha256": "c919f74d65e1db637587e0edb98835f5e244a204a49b17d7b22c334471aaecaa",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "TissueWater",
+      "CarrierShare",
+      "MixingOrder",
+      "MixedLevel",
+      "cohort",
+      "survival",
       "mass_balance_twoComp",
-      "erythrocyte",
-      "osmotic",
-      "relaxation",
-      "water_conserved",
-      "coordinate",
-      "mul_lt_mul_iff_right₀",
-      "mul_right_inj",
-      "transfer_direction"
+      "prod_cons",
+      "prod_map_mul",
+      "prod_append",
+      "mul_add",
+      "add_mul"
     ],
     "limit": 50
   },
-  "input_digest": "e4e33ec6a16b8e9fc2efbbb8df53f2c18fa7403df88cc333d7143ce55bec2ee3",
+  "input_digest": "67c973d45431913604d628bff876d1ef84634b45db2b3affeb283b53943da4db",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "45d02e7515e5dd565ccbbfe7a0adb034fb6fabf1cd89e7a03549b3a8c7af29e4",
+      "coverage_sha256": "2edc4175bfd86581450cd3cdeab74d1ad9eac56f3498399bc1092997ec3f3a92",
       "skipped": 0,
       "hits": [
-        "205 TissueWater.relaxation_fraction",
-        "220 TissueWater.step_admissible",
-        "226 TissueWater.solves_transfer",
-        "234 TissueWater.water_conserved",
-        "241 TissueWater.positive_volumes",
-        "257 TissueWater.transfer_direction",
-        "276 TissueWater.residual",
-        "284 TissueWater.zero_fraction",
-        "288 TissueWater.full_equilibrium"
+        "729 MixedLevel.balance",
+        "740 MixedLevel.source_bounds",
+        "761 MixedLevel.stock_bounds",
+        "1069 MixedLevel.shared_plasma",
+        "1185 MixedLevel.competing_exits",
+        "2075 CarrierShare.withdrawal",
+        "2116 MixingOrder.contrast",
+        "2145 MixingOrder.direction",
+        "53 survival_in_unit_interval",
+        "75 exp_survival_at_zero",
+        "79 median_survival_exponential_def"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -41,41 +44,52 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean": {
-      "coverage_sha256": "e53f6a3b1735ff6a065517e913003f5c07c1f3549025b944c79c2b0350a5895e",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/List/Basic.lean": {
+      "coverage_sha256": "826c9c161cd429c77ca2a37e9ae5d925c1ba7917903a01d528a27c5eab78e88e",
+      "skipped": 6,
       "hits": [
-        "59 mul_right_injective₀",
-        "62 mul_right_inj'"
+        "71 prod_map_mul",
+        "421 alternatingProd_cons_cons'",
+        "428 alternatingProd_cons_cons",
+        "435 alternatingProd_cons'",
+        "442 alternatingProd_cons"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean": {
-      "coverage_sha256": "15e02ed061b1edfee17a0bfacc425ce9d642b5f10cac4be5f64742219c1ef535",
+    ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean": {
+      "coverage_sha256": "72ed6571c95926da5a687c4c7a9113c29c4bd58a25e63fc8963cdbe1d74ad4eb",
       "skipped": 0,
       "hits": [
-        "285 mul_lt_mul_iff_right₀"
+        "165 mul_add_one",
+        "168 one_add_mul",
+        "255 add_mul_self_eq"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 兩個單檔共 13 個文字候選，未見未解析標頭。上游兩室質量守恆未指定相水的座標及候選滲透量。第二十六批審查保存在 8bfcd3e5b48e31da05b1342d2a19dc6a71ff4c0c。",
+  "limitations": "固定雙索引與 Mathlib 兩個單檔共 20 個文字候選，List/Basic 有六個未解析標頭。上游兩室總量守恆未指定多次抽取的先後次序。第二十七批審查保存在 8106b27c07a97f27840f462b7ba0e94777439200。",
   "decisions": {
-    "ErythrocyteTransit.coordinate_iff": {
+    "VenousCohorts.withdrawal_map": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#226 TissueWater.solves_transfer",
-      "comparison": "既有水移量使用入口體積及兩個已知有效量。這裡有效量依候選出口而變，匯出為縮放過的濃度殘差。",
-      "gap": "以正的幾何比例換算座標和水量，引用原水移方程並消去兩相變化量，證兩個零點條件雙向等價。"
+      "candidate": "docs/proofs.tsv#2075 CarrierShare.withdrawal",
+      "comparison": "原命題用正體積和載體比例求抽取量。此處給兩來源及一個共同留存比例，也允許零體積的空庫。",
+      "gap": "合併兩個來源後取載體比例一，直接沿用原抽取量的界。零體積時另要求兩來源為零，證明抽取為零及全數留存。"
     },
-    "ErythrocyteTransit.phase_volumes": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#241 TissueWater.positive_volumes",
-      "comparison": "原命題給更新後兩庫的正性，但候選座標尚需對應同一筆轉移。",
-      "gap": "核對相水座標和為參考總水量，從細胞水增量得血漿水反向變化，直接套用既有正性及總水守恆。"
-    },
-    "ErythrocyteTransit.outlet_direction": {
+    "VenousCohorts.row_balance": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#257 TissueWater.transfer_direction",
-      "comparison": "原方向定理用入口相水體積作分母，與所需的出口有效濃度不同。",
-      "gap": "零點兩側因子在有限正接觸時皆正，以 mul_lt_mul_iff_right₀ 核對兩方向及零點，另核對兩端退化條件。"
+      "candidate": "docs/proofs.tsv#2075 CarrierShare.withdrawal",
+      "comparison": "原式只核對抽取，沒有分別保留開頭量、先前加入量及本列加入量。",
+      "gap": "將匯出的單列末量拆為兩個非負來源，核對本列流入不受同列抽取及完全抽空的端點。"
+    },
+    "VenousCohorts.sequence_balance": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#2075 CarrierShare.withdrawal",
+      "comparison": "單列的同庫抽取不直接給出任意長度的時序重播，也未分開每筆加入量所受的後續抽取。",
+      "gap": "對時間序列歸納，使用 List.prod_cons 及 List.sum_cons 累積留存與流入，逐列沿用 row_balance，核對雙來源與單庫匯出重播相等。"
+    },
+    "VenousCohorts.order_counterexample": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#2116 MixingOrder.contrast",
+      "comparison": "既有差值是混勻前後的抽取量差，尚未連到新匯出的末量。",
+      "gap": "將先抽後入的末量與共同庫量相減，直接引用原差值與 MixingOrder.direction 排除正流量、不同濃度時的相等。"
     }
   }
 }
