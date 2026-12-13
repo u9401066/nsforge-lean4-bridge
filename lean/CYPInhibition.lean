@@ -4,26 +4,18 @@
   Formalizes the pharmacokinetic consequences of cytochrome P450
   (CYP) enzyme inhibition on drug metabolism.
 
-  Key concepts:
-  - Competitive inhibition: increases apparent Km, Vmax unchanged
-  - Noncompetitive inhibition: decreases apparent Vmax, Km unchanged
-  - Mechanism-based (irreversible) inhibition: enzyme destruction,
-    recovery governed by de novo synthesis rate (kdeg)
-  - Fold-change AUC = 1 + Iu/Ki for competitive inhibition
-  - Strong inhibitor classification: Iu/Ki > 5
-
-  Clinical relevance:
-  - CYP3A4 metabolizes ~50% of drugs; inhibition causes major DDIs
-  - Ketoconazole (competitive, CYP3A4): Ki ~ 0.015 μM
-  - Erythromycin (mechanism-based, CYP3A4): Kinact/Ki ~ 28 mL/(μmol·min)
-  - FDA classifies inhibitors as strong (≥5-fold), moderate (2-5), weak (1.25-2)
+  Scope: these are algebraic properties of simplified rate laws.
+  The factor 1 + Iu/Ki describes apparent Km in the competitive model.
+  Interpreting that same factor as an AUC ratio requires further assumptions.
+  No result here establishes a clinical interaction classification or an
+  exposure change for any particular substrate or patient.
 
   References:
   - FDA Guidance: Clinical DDI Studies (2020)
   - Rowland & Tozer, Clinical Pharmacokinetics (5th ed.), Ch. 17
   - Lin & Lu, Pharmacol Rev 1998;50:629-673
 -/
-import Mathlib
+import Mathlib.Tactic
 
 -- ============================================================
 -- Section 1: Michaelis-Menten and Inhibited Enzyme Kinetics
@@ -53,7 +45,7 @@ noncomputable def noncompetitiveVmaxApp (Vmax Iu Ki : ℝ) : ℝ :=
 noncomputable def noncompetitiveRate (Vmax S Km Iu Ki : ℝ) : ℝ :=
   mmRate (noncompetitiveVmaxApp Vmax Iu Ki) S Km
 
-/-- Fold-change in AUC for competitive CYP inhibition.
+/-- Assumed fold-change model for competitive CYP inhibition.
     AUC_ratio = 1 + Iu / Ki, where Iu = unbound inhibitor concentration. -/
 noncomputable def foldChangeAUC (Iu Ki : ℝ) : ℝ :=
   1 + Iu / Ki
@@ -73,7 +65,7 @@ noncomputable def mbiAUCRatio (kdeg Kinact Iu Ki : ℝ) : ℝ :=
 -- Theorem 1: No inhibitor → fold-change AUC = 1
 -- ============================================================
 
-/-- Without inhibitor (Iu = 0), fold-change AUC is 1 — no interaction. -/
+/-- At zero inhibitor the assumed factor is one. -/
 theorem foldChange_no_inhibitor (Ki : ℝ) (_hKi : Ki ≠ 0) :
     foldChangeAUC 0 Ki = 1 := by
   unfold foldChangeAUC
@@ -83,7 +75,7 @@ theorem foldChange_no_inhibitor (Ki : ℝ) (_hKi : Ki ≠ 0) :
 -- Theorem 2: Fold-change AUC > 1 with inhibitor present
 -- ============================================================
 
-/-- Any positive unbound inhibitor concentration increases AUC. -/
+/-- The assumed factor exceeds one for positive unbound inhibitor. -/
 theorem foldChange_gt_one (Iu Ki : ℝ) (hIu : Iu > 0) (hKi : Ki > 0) :
     foldChangeAUC Iu Ki > 1 := by
   unfold foldChangeAUC
@@ -155,23 +147,10 @@ theorem noncompetitive_preserves_Km (Vmax S Km Iu Ki : ℝ) :
   ring
 
 -- ============================================================
--- Theorem 8: Competitive vs noncompetitive Km comparison
+-- Theorem 8: Fold-change AUC = 2 when Iu = Ki
 -- ============================================================
 
-/-- At same Iu/Ki, competitive inhibition has higher apparent Km
-    than noncompetitive (which leaves Km unchanged).
-    This is why competitive inhibition is "overcome" by high substrate. -/
-theorem competitive_higher_Km_than_noncompetitive (Km Iu Ki : ℝ)
-    (hKm : Km > 0) (hIu : Iu > 0) (hKi : Ki > 0) :
-    competitiveKmApp Km Iu Ki > Km := by
-  exact competitive_Km_increases Km Iu Ki hKm hIu hKi
-
--- ============================================================
--- Theorem 9: Fold-change AUC = 2 when Iu = Ki
--- ============================================================
-
-/-- When Iu equals Ki, AUC exactly doubles.
-    Clinical benchmark: [I]u = Ki is the threshold for 2-fold interaction. -/
+/-- At Iu = Ki the assumed factor equals two. -/
 theorem foldChange_at_Ki (Ki : ℝ) (hKi : Ki > 0) :
     foldChangeAUC Ki Ki = 2 := by
   unfold foldChangeAUC
@@ -179,12 +158,10 @@ theorem foldChange_at_Ki (Ki : ℝ) (hKi : Ki > 0) :
   norm_num
 
 -- ============================================================
--- Theorem 10: Strong inhibitor classification (Iu/Ki > 5 → AUC > 6)
+-- Theorem 9: Lower bound for the factor when Iu/Ki > 5
 -- ============================================================
 
-/-- If Iu/Ki > 5, fold-change AUC exceeds 6.
-    FDA classification: strong inhibitor causes ≥5-fold AUC increase.
-    (Fold-change = 1 + Iu/Ki > 1 + 5 = 6.) -/
+/-- If Iu/Ki > 5, the modeled factor exceeds six. -/
 theorem strong_inhibitor_auc (Iu Ki : ℝ) (_hKi : Ki > 0)
     (hStrong : Iu / Ki > 5) :
     foldChangeAUC Iu Ki > 6 := by
@@ -192,7 +169,7 @@ theorem strong_inhibitor_auc (Iu Ki : ℝ) (_hKi : Ki > 0)
   linarith
 
 -- ============================================================
--- Theorem 11: MBI — no inhibitor → full enzyme activity
+-- Theorem 10: MBI — no inhibitor → full enzyme activity
 -- ============================================================
 
 /-- Without inhibitor, mechanism-based enzyme activity fraction = 1. -/
@@ -203,13 +180,12 @@ theorem mbi_no_inhibitor_full_activity (kdeg Kinact Ki : ℝ)
   simp [ne_of_gt hkdeg]
 
 -- ============================================================
--- Theorem 12: MBI enzyme recovery depends on kdeg
+-- Theorem 11: MBI enzyme recovery depends on kdeg
 --   Higher kdeg → more enzyme activity remaining (faster recovery)
 -- ============================================================
 
 /-- Higher kdeg (faster enzyme turnover) preserves more enzyme activity
-    under mechanism-based inhibition. Clinical: CYP3A4 (high kdeg)
-    recovers faster than CYP2D6 (low kdeg). -/
+    under the specified steady-state model of mechanism-based inhibition. -/
 theorem mbi_higher_kdeg_more_activity (kdeg₁ kdeg₂ Kinact Iu Ki : ℝ)
     (hkdeg₁ : kdeg₁ > 0) (_hkdeg₂ : kdeg₂ > 0)
     (hKinact : Kinact > 0) (hIu : Iu > 0) (hKi : Ki > 0)

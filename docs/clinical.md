@@ -125,6 +125,8 @@
 | 氣體 · Series capacity | 膜側和血側的導通量共用交換分率時，串聯結果如何改變？ | [`SeriesCapacity.bounds`](../lean/FluidKinetics.lean#L4007) · [`SeriesCapacity.common_scale`](../lean/FluidKinetics.lean#L4031) · [`SeriesCapacity.resistance`](../lean/FluidKinetics.lean#L4051) · [`SeriesCapacity.floor_bias`](../lean/FluidKinetics.lean#L4059) | 兩側非負且單位相同時，共同分率乘一次。僅正值能取阻力倒數，雙零以閉合延拓。未驗參數與灌流分配。 |
 | 輸液 · Delivery offset | 離線重播時，為何停供後管口仍有流出，累積實送量如何核對？ | [`DeliveryOffset.exact_step`](../lean/FluidKinetics.lean#L4082) · [`DeliveryOffset.capped_balance`](../lean/FluidKinetics.lean#L4117) · [`DeliveryOffset.window`](../lean/FluidKinetics.lean#L4131) | 非負庫存、正體積的理想均混管路可由舊庫存流出。跨步差額由首尾庫存決定。未驗實際供應、控制或濃度。 |
 | 輸液 · Line precipitation | 均混探針的固相增量能否唯一決定接觸量？ | [`LinePrecipitate.bounds`](../lean/FluidKinetics.lean#L4157) · [`LinePrecipitate.unique_step`](../lean/FluidKinetics.lean#L4182) · [`LinePrecipitate.displacement_antitone`](../lean/FluidKinetics.lean#L4240) · [`LinePrecipitate.inverse`](../lean/FluidKinetics.lean#L4250) | 固定溶解上限下分帳唯一。已知排液比及正超額時能反解接觸量，零超額時不可識別。未驗實際製劑相容性。 |
+| 代謝 · Competitive inhibition | 競爭抑制如何改變表觀 Km 與速率公式的 Vmax 參數？ | [`competitive_Km_increases`](../lean/CYPInhibition.lean#L100) · [`competitive_preserves_Vmax`](../lean/CYPInhibition.lean#L114) | 正 Km、Ki 及游離抑制劑時表觀 Km 增加。保留 Vmax 的結構等式要求正基質濃度。未驗人體 AUC 或交互作用分類。 |
+| 代謝 · Inhibition loss | 表觀 Km 加倍時，單步移除量一定減半嗎？ | [`InhibitionLoss.comparison`](../lean/FluidKinetics.lean#L4283) · [`InhibitionLoss.extra_monotone`](../lean/FluidKinetics.lean#L4316) · [`InhibitionLoss.ratio_scale`](../lean/FluidKinetics.lean#L4331) | 固定可用量、驅動量與原始負荷，增加抑制會擴大或維持移除差。等濃度例保留 3/4 移除量。未驗跨步累積效應。 |
 
 ## 尚未採用的外部來源
 

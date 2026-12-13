@@ -13,3 +13,4 @@ Fractionation
 DosingKinetics
 Convolution
 TwoCompAnalytical
+CYPInhibition

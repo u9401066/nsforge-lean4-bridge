@@ -1,6 +1,6 @@
 # Lean 證明清冊
 
-Lean 4.36.0。15 / 166 個模組有當前報告，344 項已驗，1827 項待驗。
+Lean 4.36.0。16 / 166 個模組有當前報告，358 項已驗，1815 項待驗。
 
 pending 僅列原始碼短名，未取得當前工具鏈的證明報告。重名分析只包含已有報告的模組。
 
@@ -73,7 +73,7 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 | Module | Checked / declared | Source SHA-256 |
 |---|---:|---|
 | [CYPInduction](../lean/CYPInduction.lean) | pending / 12 | `436167a9dd308b4aaf6b0305fb1af83a20343c07f5e17850cec8918ff415d109` |
-| [CYPInhibition](../lean/CYPInhibition.lean) | pending / 12 | `4bfda4d74550ffe59944ac83c6a661d850e6778505773c6a40abadf0803965ae` |
+| [CYPInhibition](../lean/CYPInhibition.lean) | 11 / 11 | `c27b435433b4b1490e33b9541adbf33386637a570cc8e8cb1c2cdeb2023138f4` |
 | [Chronopharmacology](../lean/Chronopharmacology.lean) | pending / 12 | `4ea15fb4749dc3103600a3fbd4725207d6c3119c352fa2a49dacfc62cc456135` |
 | [CircadianDrugExposure](../lean/CircadianDrugExposure.lean) | pending / 12 | `68870be6a1457ea6c2363fc1da3b63334b32e62d9a1c91db9f8626cfb7d72afb` |
 | [ClearanceAdditivity](../lean/ClearanceAdditivity.lean) | pending / 17 | `26446fed5a256f9dd6ba9751ab489b0b25e2b9bc16e2a68b47865e7dca4aca98` |
@@ -155,7 +155,7 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 | [Coagulation](../lean/Coagulation.lean) | pending / 10 | `2f61d0bea46f3e2ef762b3467554a0aff79d988667cb9c860fc5bbd035e876e4` |
 | [FluidCompartment](../lean/FluidCompartment.lean) | pending / 12 | `ad489d8fe0ba1f04d3ce690a50c7f0c5377c22122df5e342f86b4dc19508abe9` |
 | [FluidElectrolyte](../lean/FluidElectrolyte.lean) | pending / 10 | `5ab38be7b614b8301a138a786192d9b061a540c176b148060bd2e1efbbaae054` |
-| [FluidKinetics](../lean/FluidKinetics.lean) | 158 / 158 | `f5c07f4875e52a8f35c6741acd9e969791ef5d3284601cd584348e333f7cf497` |
+| [FluidKinetics](../lean/FluidKinetics.lean) | 161 / 161 | `686c9a2c5611b603af52c25e5f1496390ed23417bc6c6912007daa792ccd25a8` |
 | [HemoConservation](../lean/HemoConservation.lean) | pending / 25 | `51114aaabc38e2a146a47b9ebc0aba2a8a4a62ebe0096a4187c556c507e0d851` |
 | [Hemodynamics](../lean/Hemodynamics.lean) | pending / 10 | `906b60bcf56a06114fbcc5ea3b9634941be163ae5e01614c01819b22d475bfb3` |
 | [Temperature](../lean/Temperature.lean) | pending / 10 | `1d5b698080428576c3a878b6e91af04cb3a77b965d21041201611effb38dabfd` |

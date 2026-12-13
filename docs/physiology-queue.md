@@ -94,6 +94,7 @@
 | A4 | 肺膜與血側串聯導通量 | 沿用 M2 單側上界，交換兩側再用一次 | [共同縮放、正值倒數、分母限幅偏差](../lean/FluidKinetics.lean#L4007)已驗，灌流分配與交換參數另驗 |
 | E.8 | 離線均混管路的實送與供應差額 | 沿用混合槽流出界與封頂收支 | [精確差額、估計入帳及任意有限窗首尾差](../lean/FluidKinetics.lean#L4082)已驗，控制器與目標濃度另驗 |
 | E.11 | 單一水性探針的管路固化與流出 | 以超額套用 M2，再以扣除固相後的量套用混合槽界 | [門檻分支、唯一性、排液單調性及反解條件](../lean/FluidKinetics.lean#L4157)已驗，溶解度和實際製劑相容性另驗 |
+| E4 | 競爭抑制下單步移除量的對照差 | 沿用 M2 的移除界與產物帳，獨立核對 CYP 的表觀 Km 及 Vmax | [差額、額外負荷單調性與尺度反例](../lean/FluidKinetics.lean#L4283)已驗，跨步效應與人體交互作用另驗 |
 
 ## W1 的交付契約
 
@@ -1318,7 +1319,7 @@ E.11 `line-precipitate` 已預檢。單一理想水性探針，固定體積 V>0�
 
 ### 第四十四批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 24 個候選。`MixedLevel.competing_exits` 可處理兩個等比例去向，但固化只作用於超額。`DeliveryOffset.exact_step` 只記溶解相庫存變化和流出，這裡還需扣留固相。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/fc865276f9bee26e47889c45a6009a0314b57491/reviews/FluidKinetics.json)比對 24 個候選。`MixedLevel.competing_exits` 可處理兩個等比例去向，但固化只作用於超額。`DeliveryOffset.exact_step` 只記溶解相庫存變化和流出，這裡還需扣留固相。
 
 - `LinePrecipitate.bounds` 直接套用 `SaturablePass.removal_bounds`。P(1+d+h) = hE，0 ≤ P ≤ E。P = 0 恰在 E = 0 或 h = 0 時成立。若 E > 0，則 P < E。
 - `unique_step` 取 E = max(A−(1+d)H,0)。對 A−P 套用 `MixingReservoir.output_bounds`，得到非負溶解量 X′、排液帶走量 O 與固相增量 P，三者合計 A。若 A ≤ (1+d)H 則 X′ ≤ H 且 P = 0。否則 X′ > H 且 P = h(X′−H)。函數 x ↦ x+dx+h max(x−H,0) 嚴格遞增，所以同時滿足三筆帳的解唯一。
@@ -1334,3 +1335,22 @@ E.11、E.5 `inhibition-loss` 已預檢。對照同一單步的飽和移除，固
 - 查重 `CYPInhibition.lean` 的 `competitive_Km_increases`、`competitive_preserves_Vmax` 及其前提與審查狀態。直接重用 `SaturablePass.removal_bounds` 和 `products` 控制兩種移除與產物帳。補上差式、界 0≤Δ≤R₀、零差條件以及對 J 的單調性。
 - L=Km C+f A，J=Km C Iu/Ki。C 為正體積，Km 為正質量濃度，游離分率 f 非負，Iu 和 Ki 為同單位的游離抑制劑濃度與正競爭常數。Iu=Ki 會讓表觀 Km 加倍，卻通常不會使移除減半。可用 A=G=Km C=f=1、L=2、J=1 對照 1/3 與 1/4。Iu、Ki 同乘正數的不可識別性須明列。
 - 不外推到跨步累積差、酵素誘導、特定抑制劑、人體效應或臨床交互作用。游離與總量、先前與當拍末值分別標示，抑制劑不因競爭而消耗。
+
+### 第四十五批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/19d6239d45e57e25f34519fac9c1314a0f34225f/examples/formal/inhibition-loss.json) 交給同版 `nsforge derive`，核對兩個摘要與 `formal.lean` 的 NSForgeExport。依序輸入可用量 A、驅動量 G、額外負荷 J、原始負荷 L。四者及輸出 Δ 都以 mg 計，對照兩臂只有 J 改變。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `inhibition-loss.json` · InhibitionLoss (available, drive, extra, load) | `cf2cfdd56d6eb9b064d1b8b3b1ede82433915e2571d91dd89f22a5455ca9f6cb` | `d83b7cb6e575015350439262e1222ad484498637be8d5c69a381d60931036a57` |
+
+### 第四十五批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 21 個候選。另以相同工具鏈獨立核對原本待驗的 [CYPInhibition](../lean/CYPInhibition.lean#L100)，兩模組未共同匯入。`competitive_Km_increases` 要求 Km、Iu、Ki 皆正，`competitive_preserves_Vmax` 允許 Iu = 0，但須正基質濃度。後者只核對速率公式保留原 Vmax 參數。刪去與第一條命題完全相同的別名。模型中 1+Iu/Ki 乘在 Km，不能僅由代數推出人體 AUC 的變化。
+
+- `InhibitionLoss.comparison` 分別把 L 與 L+J 交給 `SaturablePass.removal_bounds`，得到 0 ≤ Rᵢ ≤ R₀ ≤ A 及 0 ≤ Δ = R₀−Rᵢ ≤ R₀。零差恰在 A、G、J 至少一項為零時成立。
+- 產物帳直接使用 `SaturablePass.products`。以上一條保證的兩個合法負荷為輸入，分別對非負、合計不超過一的產物份額求已歸屬量與未歸屬量，各自加上剩餘母物質恰為 A。Δ 不進帳，亦不扣除游離抑制劑。
+- `extra_monotone` 在 A、G、L 相同時比較 J₁ ≤ J₂，對應的移除差額非減。若前一步已改變母物質存量，不能套用這項單步比較。
+- `ratio_scale` 核對 L+J = Km(1+Iu/Ki)C + fA。Iu 與 Ki 同乘任意正數，Δ 不變，故不能只靠這筆差額分辨兩者。若 Iu = Ki，表觀 Km 加倍。預作例中的移除量由 1/3 變成 1/4，Δ = 1/12，保留原移除量的 3/4。
+
+Iu 採該步給定的游離濃度，須與 Ki 使用相同濃度單位。總濃度、跨步更新、酵素誘導、臨床分類及特定製劑效果不在此證明範圍。

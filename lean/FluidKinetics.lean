@@ -4266,3 +4266,96 @@ theorem inverse {d E h : ℝ} (ha : admissible d E h) :
     simp [he, value]
 
 end LinePrecipitate
+
+/-! E4. Counterfactual reduction in removal for a single saturable pass. -/
+namespace InhibitionLoss
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((x0 * x1) * x2) / ((x1 + x3) * ((x1 + x2) + x3)))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (((x1 + x3) * ((x1 + x2) + x3)) ≠ (0 : ℝ)) ∧ ((x3 + x1) ≠ (0 : ℝ)) ∧ (((x3 + x1) + x2) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := ((value x0 x1 x2 x3) = (((x0 * x1) / (x3 + x1)) - ((x0 * x1) / ((x3 + x1) + x2))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Both product ledgers use the existing pass theorem with their own load.
+The reduction is a difference between ledgers, never a third withdrawal. -/
+theorem comparison {A G J L : ℝ} (h : admissible A G J L) :
+    let base := SaturablePass.NSForgeExport.value A G L
+    let inhibited := SaturablePass.NSForgeExport.value A G (L + J)
+    let Δ := value A G J L
+    satisfies A G J L ∧
+    SaturablePass.NSForgeExport.admissible A G L ∧
+    SaturablePass.NSForgeExport.admissible A G (L + J) ∧
+    base ∈ Set.Icc 0 A ∧ inhibited ∈ Set.Icc 0 A ∧
+    Δ = base - inhibited ∧ Δ ∈ Set.Icc 0 base ∧
+    (Δ = 0 ↔ A = 0 ∨ G = 0 ∨ J = 0) := by
+  obtain ⟨ha, hg, hl, hj, hn, _, _⟩ := h
+  intro base inhibited Δ
+  have hb : SaturablePass.NSForgeExport.admissible A G L :=
+    ⟨ha, hl, hg, by positivity⟩
+  have hi : SaturablePass.NSForgeExport.admissible A G (L + J) :=
+    ⟨ha, by positivity, hg, by positivity⟩
+  have hbase := (SaturablePass.removal_bounds hb).2.1
+  have hin := (SaturablePass.removal_bounds hi).2.1
+  have eq : Δ = base - inhibited := by
+    unfold Δ base inhibited value SaturablePass.NSForgeExport.value
+    rw [show G + (L + J) = G + J + L by ring]
+    field_simp <;> ring
+  refine ⟨?_, hb, hi, hbase, hin, eq, ⟨?_, ?_⟩, ?_⟩
+  · unfold satisfies
+    rw [add_comm L G, show G + L + J = G + (L + J) by ring]
+    exact eq
+  · unfold Δ value
+    positivity
+  · rw [eq]
+    exact sub_le_self _ hin.1
+  · simp [Δ, value, div_eq_zero_iff, hn, mul_eq_zero, or_assoc]
+
+/-- Only the extra load changes between the two inhibited passes. -/
+theorem extra_monotone {A G L J₁ J₂ : ℝ} (ha : 0 ≤ A) (hg : 0 ≤ G)
+    (hl : 0 < L) (hj : 0 ≤ J₁) (h : J₁ ≤ J₂) :
+    value A G J₁ L ≤ value A G J₂ L := by
+  have eq (J : ℝ) (he : 0 ≤ J) : satisfies A G J L :=
+    (comparison (A := A) (G := G) (J := J) (L := L)
+      ⟨ha, hg, hl, he, by positivity, by positivity, by positivity⟩).1
+  have e₁ := eq J₁ hj
+  have e₂ := eq J₂ (hj.trans h)
+  unfold satisfies at e₁ e₂
+  rw [e₁, e₂]
+  exact sub_le_sub_left (div_le_div_of_nonneg_left (mul_nonneg ha hg)
+    (by positivity) (by linarith)) _
+
+/-- The comparison observes the inhibitor ratio. Doubling the apparent Km
+need not halve the removal, even at equal unbound concentration and Ki. -/
+theorem ratio_scale {A G Km C f I K s : ℝ}
+    (ha : 0 ≤ A) (hg : 0 ≤ G) (hm : 0 < Km) (hc : 0 < C)
+    (hf : 0 ≤ f) (hi : 0 ≤ I) (hk : 0 < K) (hs : 0 < s) :
+    let L := Km * C + f * A
+    let J := Km * C * (I / K)
+    admissible A G J L ∧
+    L + J = Km * (1 + I / K) * C + f * A ∧
+    (s * I) / (s * K) = I / K ∧
+    value A G (Km * C * ((s * I) / (s * K))) L = value A G J L ∧
+    (I = K → L + J = 2 * Km * C + f * A) ∧
+    SaturablePass.NSForgeExport.value 1 1 2 = 1 / 3 ∧
+    SaturablePass.NSForgeExport.value 1 1 (2 + 1) = 1 / 4 ∧
+    value 1 1 1 2 = 1 / 12 := by
+  intro L J
+  have hl : 0 < L := by unfold L; positivity
+  have hj : 0 ≤ J := by unfold J; positivity
+  have eq := mul_div_mul_left I K hs.ne'
+  refine ⟨⟨ha, hg, hl, hj, by positivity, by positivity, by positivity⟩,
+    ?_, eq, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold L J
+    ring
+  · rw [eq] <;> rfl
+  · intro he
+    unfold L J
+    rw [he, div_self hk.ne']
+    ring
+  · norm_num [SaturablePass.NSForgeExport.value]
+  · norm_num [SaturablePass.NSForgeExport.value]
+  · norm_num [value]
+
+end InhibitionLoss

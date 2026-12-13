@@ -1,40 +1,38 @@
 {
-  "base": "6c9ace34c168b1408baa52aa15cadbc8b626e69d",
-  "source_sha256": "f5c07f4875e52a8f35c6741acd9e969791ef5d3284601cd584348e333f7cf497",
+  "base": "1a392b1976e13d10ed0314702e6baab2e280aad9",
+  "source_sha256": "686c9a2c5611b603af52c25e5f1496390ed23417bc6c6912007daa792ccd25a8",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
       "SaturablePass",
-      "MixingReservoir",
-      "competing_exits",
-      "DeliveryOffset",
-      "precipitat",
-      "solubility",
+      "competitive_Km",
+      "competitive_preserves",
+      "foldChange_at_Ki",
+      "inhibition_loss",
+      "inhibitor",
       "div_le_div",
-      "max_le_max",
-      "div_eq_iff",
+      "mul_div_mul_left",
       "mass_balance_twoComp"
     ],
     "limit": 50
   },
-  "input_digest": "e5ac11faaa260c20acf1ea404a9f6f273893c0bef093a4efa8600a317b24422c",
+  "input_digest": "11c338d093fd8a3a29c90c64c170bacd0d298e3f2b87d6f4ac86df154119ec41",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "06e35da1195c81fdfe0000d162df33bcfca9fce611026200dfdaeba221c8ccc7",
+      "coverage_sha256": "347f6365aa840ee427d52a47dccf6649ec29f5b277cfdf382b3186b79904c8a7",
       "skipped": 0,
       "hits": [
-        "68 higher_solubility_faster_dissolution",
-        "160 bcs_product_monotone_solubility",
-        "139 MixingReservoir.output_bounds",
-        "149 MixingReservoir.capped_step",
-        "158 MixingReservoir.sensor_area",
-        "168 MixingReservoir.window_area",
+        "77 foldChange_no_inhibitor",
+        "108 competitive_Km_increases",
+        "122 competitive_preserves_Vmax",
+        "151 noncompetitive_preserves_Km",
+        "175 foldChange_at_Ki",
+        "188 strong_inhibitor_auc",
+        "199 mbi_no_inhibitor_full_activity",
+        "72 competitive_no_inhibitor",
+        "118 mbi_no_inhibitor",
         "1029 SaturablePass.removal_bounds",
-        "1043 SaturablePass.products",
-        "1185 MixedLevel.competing_exits",
-        "4082 DeliveryOffset.exact_step",
-        "4117 DeliveryOffset.capped_balance",
-        "4131 DeliveryOffset.window"
+        "1043 SaturablePass.products"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -53,52 +51,38 @@
         "1277 div_le_div_iff_of_pos_left",
         "1286 div_le_div_of_nonneg_left",
         "1295 div_le_div₀",
+        "1406 mul_div_mul_left_le",
+        "1412 le_mul_div_mul_left",
         "1440 div_le_div_iff₀"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Order/MinMax.lean": {
-      "coverage_sha256": "b017fe022ddaaa805d13223357b2510dcbd9dc849b8adac3df48e07e4f4f45f5",
-      "skipped": 0,
-      "hits": [
-        "41 max_le_max",
-        "45 max_le_max_left",
-        "48 max_le_max_right"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
       "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
-        "350 div_eq_iff",
-        "355 div_eq_iff_mul_eq"
+        "465 mul_div_mul_left"
       ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 三個單檔共 24 個文字候選，兩個 Basic.lean 分別有 12、2 個未解析標頭。上游兩室守恆無溶解門檻。第四十三批審查保存在 b1742f575e0cfa867cf7892e637555db7cc08263。",
+  "limitations": "固定雙索引及 Mathlib 兩個單檔共 21 個文字候選，兩個 Basic.lean 分別有 12、2 個未解析標頭。上游兩室守恆未涉及額外負荷。CYPInhibition 在本次基準仍待核，分檔檢查。第四十四批審查保存在 fc865276f9bee26e47889c45a6009a0314b57491。",
   "decisions": {
-    "LinePrecipitate.bounds": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#1029 SaturablePass.removal_bounds",
-      "comparison": "既有有理式以正負荷調節非負可用量。MixedLevel.competing_exits 兩項都取自同一庫，沒有調整固化門檻。",
-      "gap": "以混合後超額為可用量，負荷換成一加排液比。直接引用上下界及零端，再證正超額時嚴格小於可用量。"
-    },
-    "LinePrecipitate.unique_step": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#139 MixingReservoir.output_bounds",
-      "comparison": "原式可核對扣除固化後的流出界。DeliveryOffset.exact_step 未處理留置固相。",
-      "gap": "分兩支核對溶解量、固化量與流出量的共同收支，透過嚴格遞增的總量函數證明唯一性。"
-    },
-    "LinePrecipitate.displacement_antitone": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1295 div_le_div₀",
-      "comparison": "正分母下可由分子分母各自的界比較兩個固化量。",
-      "gap": "在可用量、溶解上限及接觸量不變時證超額隨排液比非增，再套用商的比較。"
-    },
-    "LinePrecipitate.inverse": {
+    "InhibitionLoss.comparison": {
       "action": "extend",
       "candidate": "docs/proofs.tsv#1029 SaturablePass.removal_bounds",
-      "comparison": "原零輸出條件未確認能否由觀察到的固相增量反推接觸量。",
-      "gap": "正超額時由嚴格上界保障反解分母為正。零超額時所有非負接觸量有相同輸出，取零與一為反例。"
+      "comparison": "既有定理適用於兩組負荷，各有移除界與產物帳，尚未連接兩組負荷的差額。",
+      "gap": "分別套用移除界並交付兩份 products 前提，檢查差額恆等式、界與零差條件。"
+    },
+    "InhibitionLoss.extra_monotone": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1286 div_le_div_of_nonneg_left",
+      "comparison": "同分子下正分母增加會讓商非增，須確認兩臂比較中可用量、驅動與原始負荷固定。",
+      "gap": "將匯出量改寫為兩商之差，對抑制臂套用分母次序，得到差額非減。"
+    },
+    "InhibitionLoss.ratio_scale": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#465 mul_div_mul_left",
+      "comparison": "競爭抑制保留 Vmax，Km 隨抑制劑增加。既有速率公式未分離酵素負荷與游離基質，也未給出單步差額的不可識別情況。",
+      "gap": "重排總負荷，再用約分律證同比縮放不變。等濃度時以具體分數核對表觀 Km 加倍仍可保留四分之三移除量。"
     }
   }
 }
