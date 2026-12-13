@@ -908,3 +908,11 @@ C8 `base-excess` 已預檢。查過 AcidBase 的 `ionRatioAcid` 與 `ion_ratio_a
 - `oxygenation_bounds` 取有效鐵位點濃度 He ≥ 0、功能飽和度 s ∈ [0,1]。完全氧合修正後的全血值介於 B(hb)−0.3·He 與 B(hb)，當且僅當 He = 0 或 s = 1 時等於未修正值。這一步另用 He，未以總 Hb 代替。
 
 上述證明未確立教材常數、樣本或測量的可靠度，也未提供異常血紅素、酸鹼狀態或臨床處置的判定。報告量不參與血液庫收支。
+
+## 第三十批預作清單
+
+P6 `phosphate-charge` 已預檢。[既有 P2](https://github.com/u9401066/nsforge-mcp/blob/c37e8ca042ec542b3f8b5dac8efc5f71d6885456/examples/formal/plasma-phosphate.json) 提供混勻後的總濃度。先查 AcidBase 的單步解離比、混合與加權平均定理，重用濃度及正性結果。此處需要同一氫離子濃度下四種磷酸物種的電荷差。
+
+- 氫離子濃度 h 與三個表觀解離常數 K₁、K₂、K₃ 同單位且嚴格為正。四個權重依序為 h³、K₁h²、K₁K₂h、K₁K₂K₃。令 z 為對 0、1、2、3 的加權平均。匯出值為 z·(current−baseline)，單位是 mmol 負電荷當量/L，可為負。
+- 查重後只補必要定理。核對正分母下唯一解、四個非負物種的總濃度與逐級質量作用關係、0<z<3、同濃度歸零及增量方向。若有現成加權平均引理則直接用。另確認 h 上升時 z 下降，讓同濃度不同酸度的接線可以查驗。
+- [Figge–Fencl 模型](https://acid-base.org/index.html)的固定常數只是代入例。基準及現況必須共用同一 h，避免重複計入基準緩衝。未驗證溫度校正、活度、結合、體積投影、求根收斂或臨床用途。
