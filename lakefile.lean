@@ -170,7 +170,12 @@ lean_lib NsforgeLean4Bridge where
     `IVIVC,
     `PharmacometricDiagnostics,
     `TransitCompartmentAbsorption,
-    `ClearanceIdentifiability
+    `ClearanceIdentifiability,
+    `Windkessel,
+    `PulseVariation,
+    `DiagnosticTests,
+    `Fractionation,
+    `DosingKinetics
   ]
 
 require mathlib from git

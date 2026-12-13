@@ -1,0 +1,46 @@
+# Clinical proof finder · 臨床命題索引
+
+依問題查找已驗的數學性質。先核對定理原文的型別、量詞與假設，再引用。右欄列出使用限制。下方另列未採用來源。
+
+[全部宣告](proof-catalog.md) · [逐項資料](clinical.jsonl) · [外部版本](upstream.lock.json)
+
+| 主題 | 臨床問題 | 已檢查的 Lean 宣告 | 前提及限制 |
+|---|---|---|---|
+| 診斷 · Bayes | 一次檢查如何更新後驗勝算與機率？ | [`ClinicalReuse.DiagTest.odds_postProb`](../lean/DiagnosticTests.lean#L42) · [`ClinicalReuse.DiagTest.postProb_eq_oddsToProb`](../lean/DiagnosticTests.lean#L53) | 先驗在 [0,1)，分子非負、分母正。沒有提供特定族群的 LR 校準。 |
+| 診斷 · Joint likelihood ratio | 兩個陽性檢查的概似比能否相乘？ | [`ClinicalReuse.DiagTest.odds_bothPos_of_indep`](../lean/DiagnosticTests.lean#L184) · [`ClinicalReuse.DiagTest.jointLR_eq`](../lean/DiagnosticTests.lean#L210) · [`ClinicalReuse.DiagTest.odds_bothPos`](../lean/DiagnosticTests.lean#L219) | 有病及無病兩層都要檢查相依性。臨床使用聯合 LR 要求聯合假陽性機率大於零。Lean 的 x/0 = 0 沒有臨床意義。 |
+| 診斷 · Fréchet bounds | 只知道邊際機率時能否限制後驗範圍？ | [`ClinicalReuse.DiagTest.bothPos_mem_Icc`](../lean/DiagnosticTests.lean#L175) | 兩張合法機率表且先驗在 [0,1]。不能推論界內每個值都可達，須排除零機率條件事件。 |
+| 血流動力 · Pulse pressure variation | 脈壓變異指標的理論上下界為何？ | [`CRB.pulseVariation_bounds`](../lean/PulseVariation.lean#L8) | 0 < lo ≤ hi 時指標落在 [0,200)。不保證容量反應性或感測精度。 |
+| 血流動力 · Windkessel | 固定壓力與導數能否識別阻力、順應性和流入量？ | [`CRB.windkessel_scaling`](../lean/Windkessel.lean#L6) | 正 R、正 k 下，C 和 Q 乘 k、R 除以 k 仍滿足方程。未處理額外流量資訊。 |
+| 藥動 · Repeated dosing | 重複輸入的穩態峰值是否為不動點？ | [`ClinicalReuse.RepeatedDosing.peakSS_fixed`](../lean/DosingKinetics.lean#L26) | r ≠ 1 的代數恆等式。穩態解讀還需限制殘留比例與收斂條件。 |
+| 藥動 · Infusion | 恆速輸注解是否唯一、是否有長期極限？ | [`ClinicalReuse.RepeatedDosing.infusion_unique`](../lean/DosingKinetics.lean#L69) · [`ClinicalReuse.RepeatedDosing.tendsto_infusionConc`](../lean/DosingKinetics.lean#L94) | 唯一性要求 k、V 非零、初值零和所有實數時間上的 ODE。極限要求 k 正。未涵蓋只在非負時間定義的解或離散誤差。 |
+| 放射生物 · BED / EQD2 | 更換分次方案能否保持模型的 BED？ | [`ClinicalReuse.LQ.BED_convert`](../lean/Fractionation.lean#L46) · [`ClinicalReuse.LQ.EQD2_eq_convert`](../lean/Fractionation.lean#L54) | α/β 正且目標分次劑量非負。2 Gy 為一個特例。未證明臨床療效相等。 |
+| 氧儲量 · Oxygen ledger | 內部轉移是否改變總氧量？ | [`GasLedger.oxygen_four_stores`](../lean/BloodGas.lean#L142) | 四庫同量收付，精確實數單步。仍缺氮、二氧化碳及耦合分支。 |
+| 吸收 · Pressure gradient | 何時外源吸收為零？ | [`GasLedger.absorption_zero_iff`](../lean/BloodGas.lean#L151) | 容量、增益及步長皆正。近似倒數的閾值誤差另驗。 |
+| 循環 · Perfusion | 分流後總流量是否保持？ | [`FlowAllocation.split_residual`](../lean/CardiacOutput.lean#L149) · [`FlowAllocation.exact_split`](../lean/CardiacOutput.lean#L154) | 共同倒數殘差有公式，總導度為正且倒數精確時殘差為零。未涵蓋浮點累加。 |
+| 體溫 · Heat balance | 只有總熱量能否推回內部交換？ | [`HeatLedger.balance`](../lean/Thermoregulation.lean#L133) · [`HeatLedger.hidden_exchange`](../lean/Thermoregulation.lean#L139) | 反向位移抵銷。沒有額外量測時不唯一，動態還原另驗。 |
+| 藥效 · Effect site | 高於血漿時導數為負是否保證下一步低於血漿？ | [`effectsite_no_overshoot`](../lean/EffectSiteBoundedness.lean#L42) · [`EffectLag.rk4_gap`](../lean/EffectSiteBoundedness.lean#L180) · [`EffectLag.falling_plasma_witness`](../lean/EffectSiteBoundedness.lean#L187) | 固定血漿的 RK4 反例表明仍可高於血漿。未證明時變輸入的整段軌跡界限。 |
+| 麻醉 · MAC | 壓力換單位後兩項比值和是否不變？ | [`mac_additive`](../lean/VolatileAnesthetic.lean#L90) · [`PressureIndex.common_units`](../lean/VolatileAnesthetic.lean#L151) | 壓力同乘正數，物理分母須正。臨床加成效果另需實證。 |
+| 自律反應 · Lag | 滯後更新是否保持區間？ | [`StressDrive.lag_bounds`](../lean/Nociception.lean#L158) | 兩個輸入在單位區間且時間常數和步長為正。未涵蓋閉環。 |
+| 體溫 · Shivering | 寒顫額外需求受何限制？ | [`HeatLedger.shiver_bounds`](../lean/Thermoregulation.lean#L146) | 額外耗量非負且驅動截斷。未證明反饋穩定。 |
+| 呼吸器 · Tidal volume | 送氣命令何時積分至目標容積？ | [`BreathTiming.expiration_exists`](../lean/Ventilation.lean#L168) · [`BreathTiming.target_volume`](../lean/Ventilation.lean#L182) | 格點對齊且送氣時長為正，需留呼氣格。未計管路損耗與壓限。 |
+| 輸液 · Reservoir | 混合槽庫存和累計流出是否守恆？ | [`MixingReservoir.output_bounds`](../lean/FluidKinetics.lean#L139) · [`MixingReservoir.capped_step`](../lean/FluidKinetics.lean#L149) | 正容積、非負可用量與位移，封頂限制庫存。泵與管阻另驗。 |
+| 監測 · Thermodilution | 有限窗熱稀釋面積受滯後影響多少？ | [`MixingReservoir.sensor_area`](../lean/FluidKinetics.lean#L158) · [`MixingReservoir.window_area`](../lean/FluidKinetics.lean#L168) | 正固定步長與時間常數，端點差需修正。流量反算仍缺正面積下界與尾端誤差。 |
+| 刺激 · Attenuation | 阻斷與衰減能否放大刺激？ | [`StressDrive.attenuated`](../lean/Nociception.lean#L149) | 原刺激非負、阻斷在 [0,1]、分母至少 1。沒有保證排程正確。 |
+| 通氣 · Airway events | 相位重設與停頓連通性有哪些不變量？ | [`BreathTiming.phase_next`](../lean/Ventilation.lean#L174) · [`BreathTiming.hold_continuity`](../lean/Ventilation.lean#L189) | 有效週期和布林連通狀態。未證明實際端口或控制器。 |
+
+## 尚未採用的外部來源
+
+compare 表示待核對前提，其餘標記表示用途或授權待釐清。均未列為已驗。
+
+- [Pereste-Health/clinlean · k3Not_involutive](https://github.com/Pereste-Health/clinlean/blob/24a8aa4deb073164d0182daf6be66deb2b92e73d/ClinLean/Proofs.lean#L5) — compare
+- [Takeo140/Mathematical-Medicine · genome_structure_conserved](https://github.com/Takeo140/Mathematical-Medicine/blob/cb83a04b0e017d2b83bdc05443768fb5e56517d4/AGDR.lean#L89) — exploratory
+- [hwenchi/mediLEAN · Urgency.rank_le_three](https://github.com/hwenchi/mediLEAN/blob/4be7024a91a9b4dd55459daf9e59803a892d464c/MediLean/Core/Urgency.lean#L22) — license-review
+- [lyb2901624346-ui/open-physiology-lean · radiusRatioReverse](https://github.com/lyb2901624346-ui/open-physiology-lean/blob/1cd1ac22e859d3586e678318c3c256277d510e93/physiology-pilot/proofs/Circulation.lean#L150) — compare
+- [lyb2901624346-ui/open-physiology-lean · equalPressure](https://github.com/lyb2901624346-ui/open-physiology-lean/blob/1cd1ac22e859d3586e678318c3c256277d510e93/physiology-pilot/proofs/Respiration.lean#L7) — compare
+- [lyb2901624346-ui/open-physiology-lean · positiveGradient](https://github.com/lyb2901624346-ui/open-physiology-lean/blob/1cd1ac22e859d3586e678318c3c256277d510e93/physiology-pilot/proofs/Respiration.lean#L8) — compare
+- [mark-hallam/stoodfast-lean · twoComp_unique](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L177) — compare
+- [mark-hallam/stoodfast-lean · auc_twoComp](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L258) — compare
+- [mark-hallam/stoodfast-lean · mass_balance_twoComp](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L264) — compare
+- [richardsondx/lean-medicine · dose_response_monotone](https://github.com/richardsondx/lean-medicine/blob/a73cadef1100beb92ca9978b6d0e29623be716f0/lean/Medicine/Core.lean#L822) — compare
+- [skoba/sanri · assessed_iff](https://github.com/skoba/sanri/blob/50c5a709f15e4f5deac6eb4484ea9930d3e3bbc4/Sanri/CaseStudies/OutpatientBloodTests.lean#L373) — administrative
+- [takashi-ogawa-md/d2cc-lean · theorem1_general](https://github.com/takashi-ogawa-md/d2cc-lean/blob/491360f8bf6b86e7ebf16c2bc13044154d1f6699/D2cc/Theorems1to7.lean#L2054) — compare

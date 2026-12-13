@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "display_name": "NSForge Lean Bridge",
+  "description": "NSForge Lean Bridge indexes reusable medical theorems and checks model assumptions, proof obligations and axioms with Lean 4 and Mathlib.",
+  "repository": "https://github.com/u9401066/nsforge-lean4-bridge",
+  "default_branch": "main",
+  "runtime_peer_dependencies": [],
+  "optional_inputs": [
+    "derivation",
+    "simulation"
+  ],
+  "provides": {
+    "kind": "theorem",
+    "required_fields": [
+      "module",
+      "declaration",
+      "statement",
+      "assumptions",
+      "lean",
+      "mathlib_commit",
+      "axioms",
+      "audit_status"
+    ],
+    "supports": [
+      "formal_implication"
+    ]
+  },
+  "handoff_fields": [
+    "kind",
+    "source_commit",
+    "input_sha256",
+    "limitations",
+    "payload"
+  ],
+  "agent_guidance": "Search and inspect existing theorems before proposing new work. Only checked declarations with matching assumptions support formal claims.",
+  "stop_if": [
+    "missing_provenance",
+    "incompatible_assumptions",
+    "unverified_scope",
+    "identifiable_patient_data"
+  ]
+}

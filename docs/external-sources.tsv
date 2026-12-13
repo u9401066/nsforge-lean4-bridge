@@ -1,0 +1,13 @@
+repo	commit	lean	license	files	headers	unparsed_headers
+Pereste-Health/clinlean	24a8aa4deb073164d0182daf6be66deb2b92e73d	v4.35.0	Apache-2.0	184	1085	0
+Takeo140/Mathematical-Medicine	cb83a04b0e017d2b83bdc05443768fb5e56517d4	unknown	Apache-2.0	98	934	1
+hwenchi/mediLEAN	4be7024a91a9b4dd55459daf9e59803a892d464c	v4.36.0	NOASSERTION	12	54	0
+lyb2901624346-ui/open-physiology-lean	1cd1ac22e859d3586e678318c3c256277d510e93	v4.36.0	Apache-2.0 (proofs only)	41	1763	0
+mark-hallam/stoodfast-lean	7b1c15a06b9442f39abb4b79c4e30c23312b3252	v4.36.0	Apache-2.0	162	1538	0
+medlib-lean/medlib	1b3d7baa99b011c50b0041cc1e0b9b7ef712e42a	v4.36.0	MIT	2	0	0
+richardsondx/lean-medicine	a73cadef1100beb92ca9978b6d0e29623be716f0	v4.36.0	MIT	4	361	0
+skoba/sanri	50c5a709f15e4f5deac6eb4484ea9930d3e3bbc4	v4.35.0	GPL-3.0	112	887	0
+takashi-ogawa-md/d2cc-lean	491360f8bf6b86e7ebf16c2bc13044154d1f6699	v4.36.0	MIT	6	288	44
+takashi-ogawa-md/diagnostic-tests-lean	5a2b7c44af8c7f6a8a225870b996863957b6ce2a	v4.36.0	Apache-2.0	7	114	0
+takashi-ogawa-md/lq-model-lean	a651f28076321d92d25067089924b00c0089ec1f	v4.36.0	MIT	13	177	0
+takashi-ogawa-md/repeated-dosing-lean	cd581c3457ff7bb27c7aa8c856f1b37a629e2f52	v4.36.0	MIT	7	173	0

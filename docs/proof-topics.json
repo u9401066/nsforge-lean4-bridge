@@ -1,0 +1,17 @@
+{
+  "識別性與觀測設計": ["ClearanceIdentifiability","AbsorptionRateEstimation","AbsorptionVsElimination","FlipFlop","OptimalSamplingDesign","WagnerNelson","Deconvolution","DeconvolutionInputRate"],
+  "藥動學基礎與房室": ["NsforgeLean4Bridge","TwoCompartment","ThreeCompartment","TwoCompAnalytical","AccumulationIndex","MRT","MomentAnalysis","DoseLinearity","PKSuperposition","Redistribution","SteadyState","TransitTime","Convolution","PBPKModel","PhysiologicalPK","MultiAnalytePK","PlasmaEffectLag","PerioperativePK"],
+  "吸收、製劑與分布": ["BatemanAdvanced","Bioavailability","DrugFormulationBiopharmaceutics","DrugReleaseKinetics","DrugStability","EnterohepaticRecirculation","FlowLimitedDist","IVIVC","MultiDrugResistanceEfflux","PartitionCoeff","ProteinBinding","TissuePartition","TransitAbsorption","TransitCompartment","TransitCompartmentAbsorption","VdRelationships","VolumeDistribution"],
+  "代謝、交互作用與清除": ["CYPInduction","CYPInhibition","Chronopharmacology","CircadianDrugExposure","ClearanceAdditivity","DDIQuantification","DrugDiseaseInteraction","DrugInteraction","EnantiomerPK","EnzymeKinetics","HepaticExtraction","MetaboliteKinetics","NonlinearElim","OrganClearance","ProdrugActivation","ProdrugActivationKinetics","StereoselectivePK","TMDD","TMDDAdvanced","TimeVaryingClearance"],
+  "族群、共變量與外推": ["AgePK","AllometricScaling","CovariateModelBuilding","CovariateValidity","ExtremesOfWeight","GeneticPolymorphism","GeriatricPK","InterspeciesScaling","ObesityDosing","OrganImpairmentDoseAdjustment","OrganOnChipPKScaling","PediatricDoseScaling","PediatricMaturation","PediatricMaturationFunctions","Pharmacogenomics","PhysiologicalScalingLaws","PregnancyPK","RenalAdjustment","ScalingLaws"],
+  "藥效與麻醉模型": ["AntimicrobialPKPD","Awareness","BISPrediction","DoseResponseSurface","EffectSite","EffectSiteBoundedness","Eleveld","EleveldPD","Emergence","Hysteresis","IndirectResponse","LocalAnesthetic","MH","NMB","Nociception","PONV","ReceptorBinding","RemifentanilPK","RocuroniumPK","Schnider","SignalTransduction","Tolerance","VolatileAnesthetic"],
+  "生理系統": ["AcidBase","BloodGas","CardiacOutput","Coagulation","FluidCompartment","FluidElectrolyte","FluidKinetics","HemoConservation","Hemodynamics","Temperature","Thermoregulation","Ventilation"],
+  "監測、控制與條件限制": ["AlarmLogic","BayesianDoseIndividualization","BayesianTDM","CSHT","ContinuousInfusion","ContinuousInfusionOptimization","ConvexOptimizationTCI","DosingRegimen","MultiSystemSafety","OptimalControlDosing","Pharmacovigilance","PharmacovigilanceSignalDetection","SafetyEnvelope","StateAction","TCI","TCImath","TIVAPipeline","TherapeuticDrugMonitoring","TherapeuticWindow"],
+  "統計與模型比較": ["DoseResponseTimeToEvent","MixtureModels","NLMEStructure","NonparametricPK","PKModelSelection","PKVariability","PharmacometricDiagnostics","PopPK","PopulationPK"],
+  "數學結構與分析": ["AlgebraicGraphTheoryPBPKNetworks","CategoryTheoryPK","DelayDifferentialPK","FokkerPlanckPK","FractionalPK","InformationTheoryDrugDesign","LyapunovPKStability","MeasureTheoreticPopPK","MomentGeneratingFunctionsPK","OperatorSemigroupTheory","RKHSRegression","SpectralCompartmental","Stability","StochasticDiffEqPK","TopologicalDrugResponse"],
+  "監測與血流動力學": ["PulseVariation","Windkessel"],
+  "診斷試驗與條件相依": ["DiagnosticTests"],
+  "放射生物學": ["Fractionation"],
+  "輸注與重複給藥": ["DosingKinetics"],
+  "歷史索引": ["Layer1Index"]
+}

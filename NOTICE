@@ -1,0 +1,20 @@
+NSForge Lean Bridge
+Original contributions are licensed under Apache License 2.0.
+
+This distribution contains selected modifications of work by Takashi Ogawa.
+The original licenses and copyright notices are retained in licenses/.
+Upstream versions, source files and line ranges are recorded in docs/upstream.lock.json.
+
+lean/DiagnosticTests.lean
+  diagnostic-tests-lean, Takashi Ogawa, Apache-2.0
+  https://github.com/takashi-ogawa-md/diagnostic-tests-lean
+lean/DosingKinetics.lean
+  repeated-dosing-lean, Copyright (c) 2026 Takashi Ogawa, MIT
+  https://github.com/takashi-ogawa-md/repeated-dosing-lean
+lean/Fractionation.lean
+  lq-model-lean, Copyright (c) 2026 Takashi Ogawa, MIT
+  https://github.com/takashi-ogawa-md/lq-model-lean
+
+Modifications include selection and consolidation of declarations, imports,
+namespace isolation, section boundaries and attribute adjustments.
+This distribution does not imply endorsement by upstream authors.

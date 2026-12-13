@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+git diff --cached --check
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+changed() { grep -Eq "$1" <<<"$files"; }
+modules=$(sed -n 's|^lean/\([A-Za-z0-9_]*\)\.lean$|\1|p' <<<"$files")
+if changed '^(lean-toolchain|lakefile.lean|lake-manifest.json|docs/clinical-modules.txt|scripts/(InspectProofs.lean|check_proofs.py))$'; then
+    modules+=$'\n'"$(cat docs/clinical-modules.txt)"
+fi
+if [[ -n "$modules" ]]; then
+    mapfile -t selected < <(printf '%s\n' "$modules" | sed '/^$/d' | sort -u)
+    if ! python3 scripts/proof_catalog.py --check --require "${selected[@]}" >/dev/null 2>&1; then
+        lake env python3 scripts/check_proofs.py "${selected[@]}"
+    fi
+    python3 scripts/proof_catalog.py --require "${selected[@]}" --check
+fi
+if changed '^(lean/(DiagnosticTests|DosingKinetics|Fractionation|PulseVariation|Windkessel).lean|scripts/selected_imports.py)$'; then
+    lake env python3 scripts/selected_imports.py DiagnosticTests DosingKinetics Fractionation PulseVariation Windkessel
+fi
+if changed '^(docs/(proofs.tsv|clinical|external-|upstream)|scripts/(clinical_index|external_index)|licenses/|lean/)'; then
+    python3 scripts/clinical_index.py --check
+    if [[ -n "${UPSTREAM_TREES:-}" ]]; then
+        python3 scripts/external_index.py --checkouts "$UPSTREAM_TREES" >/dev/null
+    fi
+fi

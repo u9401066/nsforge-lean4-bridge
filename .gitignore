@@ -1,0 +1,25 @@
+# Lake build artifacts
+.lake/build/
+.lake/packages/
+.lake/config/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.swp
+*~
+.lake/proof-audit/
+
+.lake/
+.ruff_cache/

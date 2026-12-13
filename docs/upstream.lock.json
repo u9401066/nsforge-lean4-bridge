@@ -1,0 +1,186 @@
+[
+  {
+    "module": "DiagnosticTests",
+    "repo": "takashi-ogawa-md/diagnostic-tests-lean",
+    "commit": "5a2b7c44af8c7f6a8a225870b996863957b6ce2a",
+    "license": "Apache-2.0",
+    "license_sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+    "sources": [
+      {
+        "path": "DiagTest/Basic.lean",
+        "sha256": "cd4f6f91a06e98a22ab4f19088fc7f471eac34d778c2e52816f876efc219ea68",
+        "lines": [
+          [
+            76,
+            76
+          ],
+          [
+            88,
+            88
+          ],
+          [
+            94,
+            94
+          ],
+          [
+            97,
+            97
+          ],
+          [
+            108,
+            111
+          ],
+          [
+            127,
+            130
+          ],
+          [
+            140,
+            143
+          ],
+          [
+            158,
+            167
+          ],
+          [
+            181,
+            192
+          ],
+          [
+            432,
+            434
+          ],
+          [
+            490,
+            495
+          ]
+        ]
+      },
+      {
+        "path": "DiagTest/Combination.lean",
+        "sha256": "180e43b43a8de2599bb511f237363b6181f6344108cf379668dec3fbf90987ce",
+        "lines": [
+          [
+            42,
+            77
+          ],
+          [
+            82,
+            84
+          ],
+          [
+            90,
+            98
+          ]
+        ]
+      },
+      {
+        "path": "DiagTest/Sequential.lean",
+        "sha256": "5be982ff105bf9f0d1b4a5ea1419ace941f036d542a07d87f1ec41e5f293b994",
+        "lines": [
+          [
+            66,
+            81
+          ],
+          [
+            110,
+            114
+          ],
+          [
+            118,
+            142
+          ],
+          [
+            185,
+            194
+          ],
+          [
+            196,
+            227
+          ]
+        ]
+      }
+    ],
+    "local_sha256": "fd7556bfa6a1bf55dabdd593b4edbcfbb90a42ce6a6c02fe1be5ff349407d7a6"
+  },
+  {
+    "module": "Fractionation",
+    "repo": "takashi-ogawa-md/lq-model-lean",
+    "commit": "a651f28076321d92d25067089924b00c0089ec1f",
+    "license": "MIT",
+    "license_sha256": "0c9252f5aff114231426bb5bb0557858035011a039ad26004d39cc8be1d56390",
+    "sources": [
+      {
+        "path": "LQ/Basic.lean",
+        "sha256": "db98f36259c935c44ffba0bdb954ec9521c31ef03012530970c015b7bdb64b17",
+        "lines": [
+          [
+            31,
+            37
+          ],
+          [
+            43,
+            57
+          ]
+        ]
+      },
+      {
+        "path": "LQ/Conversion.lean",
+        "sha256": "346227532295a8eeaa4dba104dc9fe1beaf4beb1fc62d39f7a387e785f5e6827",
+        "lines": [
+          [
+            25,
+            25
+          ],
+          [
+            55,
+            65
+          ]
+        ]
+      }
+    ],
+    "local_sha256": "186fc0b8a62c4df67fc0340bcd04b6dff4a25e4550ee72422aef6ba6d12f1d90"
+  },
+  {
+    "module": "DosingKinetics",
+    "repo": "takashi-ogawa-md/repeated-dosing-lean",
+    "commit": "cd581c3457ff7bb27c7aa8c856f1b37a629e2f52",
+    "license": "MIT",
+    "license_sha256": "0c9252f5aff114231426bb5bb0557858035011a039ad26004d39cc8be1d56390",
+    "sources": [
+      {
+        "path": "RepeatedDosing/Geometric.lean",
+        "sha256": "52a68ad5855d16f861d530719d1ab0729f85852434f0e2bdc4b16ef2560b5558",
+        "lines": [
+          [
+            54,
+            58
+          ],
+          [
+            166,
+            171
+          ]
+        ]
+      },
+      {
+        "path": "RepeatedDosing/Infusion.lean",
+        "sha256": "0715bb7821073fb0b3985434458a6a6ad87eac07d677904592e689689818b605",
+        "lines": [
+          [
+            34,
+            61
+          ],
+          [
+            63,
+            87
+          ],
+          [
+            110,
+            119
+          ]
+        ]
+      }
+    ],
+    "local_sha256": "4710e0d7df5b42cf983b920b6b4e2954ee68c49693a667f95040311d437a62d7"
+  }
+]
