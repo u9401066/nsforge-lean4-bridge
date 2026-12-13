@@ -1933,3 +1933,11 @@ example :
 
 - [MixedLevel.balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L729) 與 [stock_bounds](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L761) 延用 F3。期初額外膜液加本窗產水 x 折算的體積為 U≥0 mL，單一換算係數用 mL/mmol。取 (amount,base,extra)=(U,1,k)，其中 k 為非負排水率乘步長。留存量 L=U/(1+k)，排水 kL，兩者非負且 L+kL=U。基底膜不排，x 是產水量，不能再把 L 當作本窗新增的水。
 - [HeatLedger.balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/Thermoregulation.lean#L133) 只消去兩個熱庫間同量異號的轉移。此處同窗釋熱為 hₓx+hᵧy，係數以 J/mmol 計，放熱取正。只記受理量對應的熱一次，與前後累積值之差核對。不能據此把釋熱直接算入人體，或宣稱已驗吸收罐溫度、動力學及環境熱平衡。
+
+## 第七十四批預作清單
+
+C.9、C.5 與 C.4。Ca²⁺、Mg²⁺ 競爭枸櫞酸根。先驗 Ca²⁺+Cit³⁻ ⇌ CaCit⁻ 與 Mg²⁺+Cit³⁻ ⇌ MgCit⁻ 各自的基團與電荷平衡。每一筆指同檢體的平衡濃度，不是時間窗的生成量。
+
+- NSForge 線性預檢摘要 `db2da25bdd218c29633193a9d935a334265cc70441b2102fcfce92438d8746ab`。合成例不含蛋白位點，三種總量各為 1 mmol/L，測得游離枸櫞酸根 l=1/2。游離鈣 c、鎂 m 和兩配對量 a、b 均非負。c+a=m+b=l+a+b=1。固定價態的局部電荷貢獻 q=2c+2m−3l−a−b=1 mEq/L 時，a=1/6 未定。取 (a,b)=(1/6,1/3) 或 (1/3,1/6)，皆有相同總量及電荷。相應條件解離常數 (lc/a,lm/b)=(5/2,1) 或 (1,5/2) mmol/L。這兩例使用不同親和力。另測 c=5/6 或 2/3 即可區分。c=0 與總量矛盾。
+- 查對 CitrateCharge.pair_invariant 能否交換金屬變數並逐次扣除同一份枸櫞酸根，另查 DivalentSites.sites 對兩個金屬共用有限位點的條件。已有矩陣乘法重用例可供比對。不可把固定解離常數下的唯一性推成未知參數仍可辨識。
+- 有蛋白位點時，局部金屬貢獻另含蛋白結合的金屬，每種以 +2 記一次。蛋白本身的電荷另計。物種加總僅核對總量表示，不能再次加入緩衝帳。待查無供體、金屬互換、錯價與錯用檢體的反例。不推論完整電中性、pH 依賴解離、腎排出量或臨床效應。
