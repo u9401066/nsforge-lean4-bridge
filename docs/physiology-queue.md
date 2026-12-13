@@ -1608,3 +1608,11 @@ C.8 `heme-perfusion` 已預檢。先處理實際流經單一路徑的合成血�
 - `counterexample` 直接引用 M9 的正向例，1 L 接觸只轉入 2 mmol。若把旁路一併當成接觸量，會得到 4 mmol。另一例結合量增加與溶解量減少彼此抵消，J = 0。
 
 單步結果要求三種氣體對應相同的接觸血量，各有獨立氣庫。未驗跨步路由、平行支路取用、氣體聯解唯一性、數值積分收斂或人體效應。
+
+## 第五十五批預作清單
+
+C.8 `heme-settlement` 已預檢。M12 接觸後，必須先核對能否把混合出口替換回已完成整步輸運的接收池。以同一種物質的實量表示，T 為輸運後池量，P 為已泵入的實量，M 為接觸後混回旁路的實量。三者非負。限定單一有限氣室，每筆交換只記一次，個別形態、池別與合計分開驗。
+
+- NSForge 解 R+P=T+M。R 是有號候選量。已逐字比對 Lean 輸出與 `AtpRecovery.NSForgeExport` 相同，參數依序映射 M、P、T 到 glycolytic、hydrolysis、oxidative。重用 `AtpRecovery.storage` 的等式，取 prior=T+M。只共用實數代數與 mmol 單位，不套用 ATP 的臨床語意，也不取正部截斷。
+- 補證 T=Q+P−L 時 R=Q+M−L，且 R≥0 ↔ P≤T+M ↔ L≤Q+M。用 M12 的 `HemePerfusion.parcel`、`finite_contact` 與 M11 的 `HemeRedistribution.amount_balance` 核對交換前後。血側只加 M−P，氣室扣同量，池內再分配不改變合計。沿用 `GasLedger.oxygen_four_stores` 核對同單位的四庫總帳。氧、二氧化碳與兩種 CO 形態各有獨立的非負條件。
+- 反例取無 Hb 的合成血批。單位 mmol，P=152/1920，T=117/1920，M=32/1920。接觸量 v=1/10 L，入口溶解濃度 19/24 mmol/L，初氣量為零，K=D=3/4，溶解係數為 1，末血側分壓 1/6，交換 J=−1/16。氣室與出口皆非負，R 卻為 −3/1920。即使全域守恆也必須拒絕。另驗恰好歸零及無交換。未涵蓋數值積分收斂、多區通氣或臨床效度。
