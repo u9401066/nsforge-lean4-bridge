@@ -738,3 +738,12 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 對動脈和靜脈分別以上一步原生交換完成時的量為起點，計算跨界後末量減起點量，加預期抽取，再減預期回流。令這兩個有號殘差為 a、v，令 C = abs(a+v)、K = abs(a−v)。`RouteResidual.worst` 利用 Mathlib 的 `two_nsmul_sup_eq_add_add_abs_sub`，對兩個誤差和它們的相反數各套用一次，證明 (C+K)/2 = max(abs(a),abs(v))，其值為零當且僅當 a 與 v 各自為零。
 
 `RouteResidual.cancellation` 證明任意 a ≠ 0、v = −a 時 C 為零，最大殘差仍為 abs(a)。例如兩端分別多出和少掉 2 mL STPD 時，C = 0、K = 4，最大殘差為 2 mL STPD。預期抽取與回流須由獨立拓撲給定。若兩邊使用相同的錯誤路由作為預期值，這個檢查無法辨識。證明也沒有設定浮點容許誤差。
+
+## 第二十四批預作清單
+
+NSForge 已預檢兩式。已知 `MixedLevel.stock_bounds` 涵蓋混勻後取出且有正餘量的界，`source_bounds` 涵蓋混合濃度。先查 Mathlib 及既有匯出，只補共同載體與順序差異，不重證混合室平衡。體積以下均為 L，濃度為每 L 全血的 mmol 當量，量為 mmol。
+
+| 模型 | 前提與待驗結論 | 不涵蓋 |
+|---|---|---|
+| P4 `carrier-share` | 同一均勻腔，總量 X 非負，0 < f ≤ 1，0 ≤ Q ≤ V 且 V > 0。驗 X·(fQ)/(fV) = XQ/V 及供體界，完整排空與零抽取。 | 僅適用腔內與抽取血有相同正血漿分率 f。不能拿總血量取代局部異質的血漿供體。 |
+| P5 `mixing-order` | V > 0，入口 F 非負，0 ≤ Q ≤ V+F，入口濃度 I 與原濃度 C 非負。驗 Q·(VC+FI)/(V+F) − QC = QF(I−C)/(V+F)，判定零差和正負方向。 | Q > V 時 QC 只是比較基準。排程差不作第二次轉移，不能由差值反推實際生物轉運。 |
