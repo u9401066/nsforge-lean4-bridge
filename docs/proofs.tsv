@@ -1397,6 +1397,15 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	276	TissueWater.residual	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	284	TissueWater.zero_fraction	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	288	TissueWater.full_equilibrium	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	311	RenalBalance.step	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	328	RenalBalance.endpoints	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	333	RenalBalance.filtration_ambiguous	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	354	ThermalBias.relative_bias	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	368	ThermalBias.bias_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	376	ThermalBias.corrected_window	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	401	OxygenBalance.step	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	410	OxygenBalance.capped_credit	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	418	OxygenBalance.repayment_iff	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

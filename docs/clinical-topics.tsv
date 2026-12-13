@@ -21,7 +21,7 @@ topic	question	theorems	boundary
 體溫 · Shivering	寒顫額外需求受何限制？	HeatLedger.shiver_bounds	額外耗量非負且驅動截斷。未證明反饋穩定。
 呼吸器 · Tidal volume	送氣命令何時積分至目標容積？	BreathTiming.expiration_exists,BreathTiming.target_volume	格點對齊且送氣時長為正，需留呼氣格。未計管路損耗與壓限。
 輸液 · Reservoir	混合槽庫存和累計流出是否守恆？	MixingReservoir.output_bounds,MixingReservoir.capped_step	正容積、非負可用量與位移，封頂限制庫存。泵與管阻另驗。
-監測 · Thermodilution	有限窗熱稀釋面積受滯後影響多少？	MixingReservoir.sensor_area,MixingReservoir.window_area	正固定步長與時間常數，端點差需修正。流量反算仍缺正面積下界與尾端誤差。
+監測 · Thermodilution	有限窗熱稀釋面積受滯後影響多少？	MixingReservoir.sensor_area,MixingReservoir.window_area	正固定步長與時間常數，端點差需修正。窗外尾積分需另行給定。
 刺激 · Attenuation	阻斷與衰減能否放大刺激？	StressDrive.attenuated	原刺激非負、阻斷在 [0,1]、分母至少 1。沒有保證排程正確。
 通氣 · Airway events	相位重設與停頓連通性有哪些不變量？	BreathTiming.phase_next,BreathTiming.hold_continuity	有效週期和布林連通狀態。未證明實際端口或控制器。
 藥動 · Biexponential	兩速率濃度是否符合原式並保持正值？	BiexpExport.as_curve,BiexpExport.solves_curve	振幅與速率為正、快慢有序、時間非負。沿用既有濃度定義與正值證明。
@@ -29,3 +29,6 @@ topic	question	theorems	boundary
 藥動 · Identification	等距四點能辨認兩個衰減分量嗎？	BiexpExport.contrast,BiexpExport.samples,BiexpExport.recurrence	正振幅、異速率、正間距使行列式為正。幾何序列給出根和與根積的交叉乘式。未保證帶噪估計。
 體液 · Tissue water transfer	鬆弛時間能否銜接組織水交換？	TissueWater.relaxation_fraction,TissueWater.step_admissible,TissueWater.solves_transfer	時間步非負，時間常數為正，單位秒。兩側起始水量與有效粒子量均正。未校準時間常數。
 體液 · Osmotic balance	封閉交換後兩側水量與濃度差有何限制？	TissueWater.water_conserved,TissueWater.positive_volumes,TissueWater.transfer_direction,TissueWater.zero_fraction,TissueWater.residual,TissueWater.full_equilibrium	交換子步固定有效粒子量。正比例時依濃度決定方向，轉移正值進細胞。等比縮小的是交叉差，全鬆弛才保證任意起點等張。未驗外部通量及數值近似。
+體液 · Renal balance	濾過量與重吸收比例如何限制排出和庫存？	RenalBalance.step,RenalBalance.endpoints,RenalBalance.filtration_ambiguous	濾過量介於零與原庫存間，比例在 [0,1]。水與溶質分開記帳。只知道正濾過量不能決定排出。
+監測 · Thermal bias	端點修正後的截窗反算偏差有何上界？	ThermalBias.relative_bias,ThermalBias.bias_bounds,ThermalBias.corrected_window	同一正分子，以完整反算值作參考。截窗面積有正下界，非負尾積分有上界。未估漂移與尾積分。
+供需 · Oxygen balance	氧欠量何時能在一步內清零？	OxygenBalance.step,OxygenBalance.capped_credit,OxygenBalance.repayment_iff	抵銷限於原欠量。選用 [0,1] 效率乘非負盈餘再封頂時，清零須無新缺額且折減盈餘足夠。未估計效率或損傷。

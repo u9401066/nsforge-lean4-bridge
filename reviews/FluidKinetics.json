@@ -1,39 +1,55 @@
 {
-  "base": "824f52265f11b30fda98d91d13f5519701717981",
-  "source_sha256": "782a806320bd5cfebb2bd630601c22065f59b6571b776a60f0e0f05391e40975",
+  "base": "dd4726d6887490cec7e0a4d9bcd79124322ecffe",
+  "source_sha256": "fc15278ef5b38b842bc3654f056694201a4ebd5cc1d46905c2d66749a94a656c",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "isotonic",
-      "osmol",
-      "hypertonic_draws_water",
-      "shift_antisymmetric",
-      "osmotic",
-      "intracellular",
-      "water_transfer",
-      "water_balance",
+      "renal",
+      "thermodilution",
+      "bias",
+      "oxygen",
+      "fick",
+      "window_area",
       "mass_balance_twoComp",
-      "div_lt_one",
-      "MixingReservoir",
-      "div_eq_div_iff"
+      "capped_step",
+      "output_bounds",
+      "div_le_div₀",
+      "min_le_left",
+      "min_le_right"
     ],
     "limit": 50
   },
-  "input_digest": "914c4486c368817bbfa30255f2546f64799458dae6304a7f0692f045cfc5505f",
+  "input_digest": "1153ec1a14346b4f365832c1be3328cee1cfd2f86a6581818674134ce3ec6f40",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "64a89e50a7957ef2a39f66e42133a1c949944d08d841eb1c0a014ef0296cd83a",
+      "coverage_sha256": "5497cdab4026555df405eb80718142ba2836c13a3f663e4cdef09e8bf1927968",
       "skipped": 0,
       "hits": [
-        "57 tonicity_le_osmolality",
-        "67 no_shift_isotonic",
-        "75 hypertonic_draws_water",
-        "85 shift_antisymmetric",
-        "93 isotonic_preserves_Na",
+        "57 cltotal_ge_renal",
+        "73 renal_fraction_nonneg",
+        "79 renal_fraction_le_one",
+        "99 renal_failure",
+        "115 cltotal_mono_renal",
+        "168 double_failure_renal_only",
+        "118 renal_cl_scales_gfr",
+        "134 higher_fu_higher_renal_cl",
+        "96 renalAdj_normal",
+        "105 renalAdj_le_one",
+        "112 purely_renal_proportional",
+        "122 renal_fraction_le_one",
+        "128 renal_fraction_pos",
+        "62 fick_principle",
+        "142 GasLedger.oxygen_four_stores",
         "139 MixingReservoir.output_bounds",
         "149 MixingReservoir.capped_step",
-        "158 MixingReservoir.sensor_area",
-        "168 MixingReservoir.window_area"
+        "168 MixingReservoir.window_area",
+        "80 vpc_bias_zero_of_equal_medians",
+        "108 rel_bias_zero_when_equal",
+        "127 bootstrap_bias_zero",
+        "172 bootstrap_bias_neg_sym",
+        "148 noise_bias_ratio_zero_noise",
+        "158 lognormal_mean_eq_median_times_bias",
+        "186 gm_am_times_bias"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -43,86 +59,77 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
-      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
+    ".lake/packages/mathlib/Mathlib/Order/Defs/LinearOrder.lean": {
+      "coverage_sha256": "49419d55150ff1716179e240190b98b4b95621272cf78a3491b8a40ae228a84b",
       "skipped": 0,
       "hits": [
-        "47 div_lt_one",
-        "63 Bound.div_lt_one_of_pos_of_lt",
-        "72 one_div_lt_one_div_of_lt",
-        "78 lt_of_one_div_lt_one_div",
-        "98 one_div_lt_one_div",
-        "474 div_lt_one_of_neg",
-        "494 one_div_lt_one_div_of_neg_of_lt",
-        "500 lt_of_neg_of_one_div_lt_one_div",
-        "510 one_div_lt_one_div_of_neg",
-        "600 div_lt_one_iff"
+        "162 min_le_left",
+        "165 min_le_right"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
-      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
-      "skipped": 2,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "472 div_eq_div_iff",
-        "484 div_eq_div_iff_div_eq_div'"
+        "1295 div_le_div₀"
       ]
     }
   },
-  "limitations": "檢索固定清冊與 Mathlib 兩個單檔，Units/Basic 有兩個未解析標頭。缺少全庫語意查詢。上游索引只用於比較，未匯入外部原始碼。FluidElectrolyte 的 pending 命題僅參照其陳述，沒有假定它們已核對。",
+  "limitations": "查詢前一版清冊、外部索引及兩個固定 Mathlib 單檔，GroupWithZero/Basic 有 12 個未解析標頭。未窮舉所有領域關鍵詞或型別同構，外部候選只比較陳述，未匯入程式。第一批 W1 審查留存於 7294f06eeb00e9d2f07d095804139ac49a295a52。",
   "decisions": {
-    "TissueWater.relaxation_fraction": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean#47 div_lt_one",
-      "comparison": "正分母下的比例上界可直接引用。此處還需允許零步長、核對匯出時間節點的 admissible 與 satisfies。",
-      "gap": "使用 dt ≥ 0 和 tau > 0，證明原式及 [0,1) 範圍，零值恰好對應零時間。"
-    },
-    "TissueWater.step_admissible": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#158 MixingReservoir.sensor_area",
-      "comparison": "感測器恆等式使用相同比例但要求正步長，未描述雙水池或下一個節點的參數。",
-      "gap": "傳遞時間節點的值與範圍，連同正的兩側粒子量和水量，滿足轉移節點全部條件。"
-    },
-    "TissueWater.solves_transfer": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#75 hypertonic_draws_water",
-      "comparison": "既有陳述用外減內的濃度與反射係數，正值向外。此匯出以固定粒子量和體積計算向內轉移量。",
-      "gap": "檢查匯出值乘以非零粒子量總和等於比例乘交叉差。"
-    },
-    "TissueWater.water_conserved": {
+    "RenalBalance.step": {
       "action": "adapt",
-      "candidate": "docs/proofs.tsv#149 MixingReservoir.capped_step",
-      "comparison": "庫存式含外加、累計流出與封頂。兩水池封閉子步允許雙向水量轉移且沒有封頂。",
-      "gap": "相同的匯出量以相反符號記入兩側，更新後的水量之和不變。"
-    },
-    "TissueWater.positive_volumes": {
-      "action": "extend",
       "candidate": "docs/proofs.tsv#139 MixingReservoir.output_bounds",
-      "comparison": "既有單向槽體排出量在閉區間內。此處需雙向有號轉移後兩側仍嚴格為正。",
-      "gap": "利用轉移原式、正粒子量與 [0,1] 鬆弛比例逐側建立正體積。"
+      "comparison": "混合槽以位移和倒數算輸出。腎排出節點以過濾量和重吸收比例決定輸出。水與溶質匯出的實數式一致。",
+      "gap": "沿用有序域乘法及差非負定理，驗收排出上界、可用量扣帳與先扣濾過再回補的等價式。"
     },
-    "TissueWater.transfer_direction": {
-      "action": "adapt",
-      "candidate": "docs/proofs.tsv#75 hypertonic_draws_water",
-      "comparison": "既有外側高張時向外為正，濃度差本身不含轉移後體積。此處向內為正，輸入是四個正的廣延量。",
-      "gap": "證明正比例時向內、向外及零轉移分別等價於兩側濃度大於、小於及相等。"
-    },
-    "TissueWater.residual": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#158 MixingReservoir.sensor_area",
-      "comparison": "感測器端點修正式關注有限窗面積。水交換子步追蹤的量是固定粒子量與水量的交叉差。",
-      "gap": "由同一有號轉移量推得更新後交叉差為原值乘一減比例。"
-    },
-    "TissueWater.zero_fraction": {
-      "action": "adapt",
-      "candidate": "docs/proofs.tsv#67 no_shift_isotonic",
-      "comparison": "等張陳述要求兩側同濃度。當步長為零，即使濃度不同仍應無轉移。",
-      "gap": "對匯出運算樹直接核對比例為零時的恆等更新。"
-    },
-    "TissueWater.full_equilibrium": {
+    "RenalBalance.endpoints": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#472 div_eq_div_iff",
-      "comparison": "兩個非零分母的除法等式可直接使用。終點分母取自兩個更新後的水池。",
-      "gap": "結合嚴格正體積與比例為一時的零殘差，得到理想端點的濃度等式。"
+      "candidate": "docs/proofs.tsv#79 renal_fraction_le_one",
+      "comparison": "舊陳述的腎清除占比是清除率比值。新輸入是每步濾過量中重吸收的比例。",
+      "gap": "在同一個匯出式代入零與一，涵蓋水和溶質的兩個端點。"
+    },
+    "RenalBalance.filtration_ambiguous": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#118 renal_cl_scales_gfr",
+      "comparison": "固定游離比例的濾過清除率隨 GFR 增加。新問題固定正濾過量，重吸收比例未知。",
+      "gap": "重用兩個端點，構造符合輸入域且輸出不同的見證。"
+    },
+    "ThermalBias.relative_bias": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#108 rel_bias_zero_when_equal",
+      "comparison": "既有結果在兩觀測相等時給出零偏差。新比較的兩個量是同分子除以截窗及完整面積。",
+      "gap": "核對相對偏差匯出式和遺漏面積為零的充要條件，正分子及正面積避免零參考值。"
+    },
+    "ThermalBias.bias_bounds": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1295 div_le_div₀",
+      "comparison": "直接重用除法單調性。輸入還包含非負尾積分、正面積下界及匯出值的條件。",
+      "gap": "由可給定的兩個界推出 admissible 與非負相對偏差上界。"
+    },
+    "ThermalBias.corrected_window": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#168 MixingReservoir.window_area",
+      "comparison": "固定時間常數與正步長的端點等式僅處理窗內。尾面積獨立給出。",
+      "gap": "將既有端點修正直接代入帶上下界的相對誤差定理。"
+    },
+    "OxygenBalance.step": {
+      "action": "adapt",
+      "candidate": "docs/proofs.tsv#142 GasLedger.oxygen_four_stores",
+      "comparison": "氧庫收支記錄實體轉移。此處記錄供需差額和抵銷，抵銷額不得超過前一步欠量。",
+      "gap": "核對欠量原式與本步欠量上下界，最低保留本步新增的缺額。"
+    },
+    "OxygenBalance.capped_credit": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Order/Defs/LinearOrder.lean#162 min_le_left",
+      "comparison": "直接重用 min_le_left 和 min_le_right。舊槽體的封頂式含本步入流，此處只封頂於期初欠量。",
+      "gap": "核對可選效率規則滿足匯出前提，抵銷額同時不大於供應盈餘。"
+    },
+    "OxygenBalance.repayment_iff": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#149 MixingReservoir.capped_step",
+      "comparison": "封頂扣帳只保證餘額非負。氧欠量有新的缺額和只適用於原欠量的折減抵銷規則。",
+      "gap": "結合 credit 前提與匯出收支，核對清零恰好要求沒有新缺額且折減後盈餘足夠。"
     }
   }
 }

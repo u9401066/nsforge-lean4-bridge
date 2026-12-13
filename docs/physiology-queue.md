@@ -5,9 +5,9 @@
 | 順序 | 數學問題 | 先查與可沿用項 | 驗收或暫緩條件 |
 |---|---|---|---|
 | W1 | 固定有效溶質的雙水池鬆弛 | FluidKinetics 的外部通量、FluidElectrolyte 的等張與方向命題、Mathlib 有序域 | [實數子步](../lean/FluidKinetics.lean#L181)已驗，待核對下游步序、有限精度與校準 |
-| R1 | 腎小球過濾、重吸收與排出 | 先查清除率、流量與物質收支命題 | 待界定。先分開水量與溶質量，列每步可用量和來源。排出非負、有界且質量閉合，不從灌流量直接推得尿量 |
-| T1 | 有限窗熱稀釋 | 沿用感測端點修正，見[缺口](proof-gaps.md) | 待界定。給定殘餘面積上界與正分母下界，界定流量倒數誤差。需額外給定漂移模型 |
-| O1 | 供氧與需求差額的累積 | 先檢索 Fick 與非負累積量 | 待界定。固定量綱與償還規則，驗收零需求與完全償還。器官損傷閾值需要實證 |
+| R1 | 腎小球過濾、重吸收與排出 | 重用有序域不等式，水與溶質共用一個實數式 | [條件收支與反例](../lean/FluidKinetics.lean#L299)已驗。仍需提供各自的濾過量與重吸收比例 |
+| T1 | 有限窗熱稀釋 | 沿用感測端點修正與除法單調性 | [截窗相對偏差上界](../lean/FluidKinetics.lean#L342)已驗。仍需取得正面積下界、尾積分上界及漂移模型 |
+| O1 | 供氧與需求差額的累積 | 分開實體氧庫與供需欠量，重用 min 上界 | [條件抵銷與清零判準](../lean/FluidKinetics.lean#L390)已驗。償還機制與受損閾值仍需實證 |
 
 ## W1 的交付契約
 
@@ -26,7 +26,7 @@
 
 ### W1 判讀
 
-[查重審查](../reviews/FluidKinetics.json)納入兩個清冊和兩個 Mathlib 單檔。FluidElectrolyte 的 waterShift 用外減內，正值向外，其等張及高張陳述未提供兩側更新後的體積。上游 mass_balance_twoComp 是兩室藥物模型候選，未當成水量證明。沿用 Mathlib 的 div_lt_one 和 div_eq_div_iff，在本地核對兩個匯出節點。搜尋結果不能保證涵蓋其他專案。
+[W1 查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/7294f06eeb00e9d2f07d095804139ac49a295a52/reviews/FluidKinetics.json)納入兩個清冊和兩個 Mathlib 單檔。FluidElectrolyte 的 waterShift 用外減內，正值向外，其等張及高張陳述未提供兩側更新後的體積。上游 mass_balance_twoComp 是兩室藥物模型候選，未當成水量證明。沿用 Mathlib 的 div_lt_one 和 div_eq_div_iff，在本地核對兩個匯出節點。搜尋結果不能保證涵蓋其他專案。
 
 - `relaxation_fraction` 核對時間節點與零步長。由 `step_admissible` 把輸出傳至水交換節點，再以 `solves_transfer` 核對原式。
 - `water_conserved` 與 `positive_volumes` 約束交換後的兩個體積。`transfer_direction` 要求正比例。`zero_fraction` 另涵蓋零比例。
@@ -34,7 +34,7 @@
 
 ## 候選問題的條件分析
 
-用 [NSForge 0.6.0](https://github.com/u9401066/nsforge-mcp/tree/9c272dc5b34b7e99a3d10751c6d3bca8e2875f72) 分析合成條件。以下三題都還沒有新增 checked 結論。
+用 [NSForge 0.6.0](https://github.com/u9401066/nsforge-mcp/tree/9c272dc5b34b7e99a3d10751c6d3bca8e2875f72) 分析合成條件。以下記錄第二批選題時尚缺的條件，後續證明範圍見下方交付契約。
 
 - R1。若排出量等於濾過量減去重吸收量，非負性可直接引用 Mathlib 的 `sub_nonneg`。線性求解器在同一濾過量 1/2 下，找到重吸收 0 與 1/2 兩個見證。只有濾過量不能決定是否有正排出。先等重吸收或排出邊界明確，再考慮多庫命題。
 - T1。設 A > 0 為截窗面積，E ≥ 0 為未收集面積。固定相同正分子，截窗反算值相對完整反算值的偏差為 E / A，已經符號等價與零尾端檢查。優先沿用 `MixingReservoir.window_area` 及有序域除法界限。仍需區分端點修正與窗外尾積分，基線漂移另議。
@@ -47,3 +47,24 @@
 - R1。提供非負濾過量 filtered 與重吸收比例 fraction ∈ [0,1]，輸出 excreted = filtered × (1 − fraction)。以 mL 水和 mmol 溶質分別實例化。給定 filtered ≤ available，證明排出有界、原庫扣帳後非負、收支閉合及兩個端點。正濾過量仍可對應不同的排出。不得從腎血流單獨推出濾過率或重吸收率。
 - T1。正截窗面積 area 及未收集面積 tail ≥ 0（K·s）。驗收 bias = tail / area 的相對反算式、尾面積上界與面積下界的比值界。沿用 MixingReservoir.window_area 處理窗內端點。不得由單一感測值推定窗外面積或實際心輸出量。
 - O1。用 mL 氧記帳。提供原欠量 prior、本步正缺額 deficit、可抵銷量 credit，均非負，且 credit ≤ prior。驗收 remaining = prior + deficit − credit，非負、閉合及一次不能超額償還。選用 credit = min(prior, efficiency × surplus)，surplus ≥ 0，efficiency ∈ [0,1]。不預設生理償還效率，不推斷器官受損。
+
+### 第二批推導與重播
+
+用 [NSForge 0.6.0 的固定版本](https://github.com/u9401066/nsforge-mcp/tree/43707c21864e21fdfaea42d6b915820961bf1721/examples/formal) 分別將下列 JSON 交給 `nsforge derive`。比對輸入、模型摘要和相應命名空間的 `NSForgeExport`。水與溶質的兩段 Lean 匯出完全相同，共用一組定理。單位、庫存和重吸收比例由各自的呼叫端提供。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `renal-water.json` · RenalBalance (filtered, fraction) | `63429ce930e8174a7a95b33cda0823e368eab1d29d7fa036671d0d9644a166cf` | `132b6a13ec0a64554b3f4fb8a4063c4df1cc461d3acc9f35aad1a2b56d25ea20` |
+| `renal-solute.json` · RenalBalance (filtered, fraction) | `b695dccaa039f926720deedf9a19f9d5e8d65aa719c79aeeb98f26287bf31c49` | `7b2a127c000972d09af8d68d866ac5ff31548daee03e9cfed247400c28846650` |
+| `thermal-bias.json` · ThermalBias (area, tail) | `bef07e8f7707bd261006ae3475150cd60f6ee37f818b20c072b7c52c015cc7c0` | `980c794395c3d2f64fc014fcb9f0e7de72a5da48c4f8e3b8d83d53cb9d256359` |
+| `oxygen-balance.json` · OxygenBalance (credit, deficit, prior) | `8f5411f5c305271906f2a729625c0a3d2eabb36ea362ba5d8675689cc71a8cb9` | `891bf3353be858a1c0c9aabaeb4fd4d847f9005e423a7313d6f521869d330a58` |
+
+### 第二批判讀
+
+[查重紀錄](../reviews/FluidKinetics.json)比對 29 筆候選。既有的腎清除占比與重吸收比例定義不同，兩室藥物收支及四庫氧量守恆也無法確定單步排出或氧欠量償還。Mathlib 的有序域、最小值與除法界限可直接引用。此搜尋範圍未涵蓋全部外部專案。
+
+- R1。以 `RenalBalance.step` 驗證先移出濾過量再回補等於只扣淨排出量。實作擇一記帳。對正濾過量，重吸收比例 0、1 造成不同排出，見 `filtration_ambiguous`。未涵蓋額外分泌、跨步延遲及膀胱排空。
+- T1。先用 `MixingReservoir.window_area` 修正窗內面積，再用 `ThermalBias.corrected_window` 約束相對偏差。固定同一正分子，以完整反算值為參考。尾積分為窗外遺漏的信號面積，應獨立提供上界。感測端點差已計入窗內，不得重複計帳。
+- O1。以 `OxygenBalance.capped_credit` 驗收可選的抵銷策略，再以 `step` 核對欠量。由 `repayment_iff`，清零須同時沒有新缺額且折減後盈餘足以償還原有欠量。未估計效率、供需或損傷。相同數值的體積須採相同的氧氣量測條件。
+
+三者均為實數條件式。浮點求值、測量偏差、參數識別與跨步臨床適用性另驗。

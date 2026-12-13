@@ -28,7 +28,7 @@
 | 體溫 · Shivering | 寒顫額外需求受何限制？ | [`HeatLedger.shiver_bounds`](../lean/Thermoregulation.lean#L146) | 額外耗量非負且驅動截斷。未證明反饋穩定。 |
 | 呼吸器 · Tidal volume | 送氣命令何時積分至目標容積？ | [`BreathTiming.expiration_exists`](../lean/Ventilation.lean#L168) · [`BreathTiming.target_volume`](../lean/Ventilation.lean#L182) | 格點對齊且送氣時長為正，需留呼氣格。未計管路損耗與壓限。 |
 | 輸液 · Reservoir | 混合槽庫存和累計流出是否守恆？ | [`MixingReservoir.output_bounds`](../lean/FluidKinetics.lean#L139) · [`MixingReservoir.capped_step`](../lean/FluidKinetics.lean#L149) | 正容積、非負可用量與位移，封頂限制庫存。泵與管阻另驗。 |
-| 監測 · Thermodilution | 有限窗熱稀釋面積受滯後影響多少？ | [`MixingReservoir.sensor_area`](../lean/FluidKinetics.lean#L158) · [`MixingReservoir.window_area`](../lean/FluidKinetics.lean#L168) | 正固定步長與時間常數，端點差需修正。流量反算仍缺正面積下界與尾端誤差。 |
+| 監測 · Thermodilution | 有限窗熱稀釋面積受滯後影響多少？ | [`MixingReservoir.sensor_area`](../lean/FluidKinetics.lean#L158) · [`MixingReservoir.window_area`](../lean/FluidKinetics.lean#L168) | 正固定步長與時間常數，端點差需修正。窗外尾積分需另行給定。 |
 | 刺激 · Attenuation | 阻斷與衰減能否放大刺激？ | [`StressDrive.attenuated`](../lean/Nociception.lean#L149) | 原刺激非負、阻斷在 [0,1]、分母至少 1。沒有保證排程正確。 |
 | 通氣 · Airway events | 相位重設與停頓連通性有哪些不變量？ | [`BreathTiming.phase_next`](../lean/Ventilation.lean#L174) · [`BreathTiming.hold_continuity`](../lean/Ventilation.lean#L189) | 有效週期和布林連通狀態。未證明實際端口或控制器。 |
 | 藥動 · Biexponential | 兩速率濃度是否符合原式並保持正值？ | [`BiexpExport.as_curve`](../lean/TwoCompAnalytical.lean#L215) · [`BiexpExport.solves_curve`](../lean/TwoCompAnalytical.lean#L219) | 振幅與速率為正、快慢有序、時間非負。沿用既有濃度定義與正值證明。 |
@@ -36,6 +36,9 @@
 | 藥動 · Identification | 等距四點能辨認兩個衰減分量嗎？ | [`BiexpExport.contrast`](../lean/TwoCompAnalytical.lean#L230) · [`BiexpExport.samples`](../lean/TwoCompAnalytical.lean#L288) · [`BiexpExport.recurrence`](../lean/TwoCompAnalytical.lean#L245) | 正振幅、異速率、正間距使行列式為正。幾何序列給出根和與根積的交叉乘式。未保證帶噪估計。 |
 | 體液 · Tissue water transfer | 鬆弛時間能否銜接組織水交換？ | [`TissueWater.relaxation_fraction`](../lean/FluidKinetics.lean#L205) · [`TissueWater.step_admissible`](../lean/FluidKinetics.lean#L220) · [`TissueWater.solves_transfer`](../lean/FluidKinetics.lean#L226) | 時間步非負，時間常數為正，單位秒。兩側起始水量與有效粒子量均正。未校準時間常數。 |
 | 體液 · Osmotic balance | 封閉交換後兩側水量與濃度差有何限制？ | [`TissueWater.water_conserved`](../lean/FluidKinetics.lean#L234) · [`TissueWater.positive_volumes`](../lean/FluidKinetics.lean#L241) · [`TissueWater.transfer_direction`](../lean/FluidKinetics.lean#L257) · [`TissueWater.zero_fraction`](../lean/FluidKinetics.lean#L284) · [`TissueWater.residual`](../lean/FluidKinetics.lean#L276) · [`TissueWater.full_equilibrium`](../lean/FluidKinetics.lean#L288) | 交換子步固定有效粒子量。正比例時依濃度決定方向，轉移正值進細胞。等比縮小的是交叉差，全鬆弛才保證任意起點等張。未驗外部通量及數值近似。 |
+| 體液 · Renal balance | 濾過量與重吸收比例如何限制排出和庫存？ | [`RenalBalance.step`](../lean/FluidKinetics.lean#L311) · [`RenalBalance.endpoints`](../lean/FluidKinetics.lean#L328) · [`RenalBalance.filtration_ambiguous`](../lean/FluidKinetics.lean#L333) | 濾過量介於零與原庫存間，比例在 [0,1]。水與溶質分開記帳。只知道正濾過量不能決定排出。 |
+| 監測 · Thermal bias | 端點修正後的截窗反算偏差有何上界？ | [`ThermalBias.relative_bias`](../lean/FluidKinetics.lean#L354) · [`ThermalBias.bias_bounds`](../lean/FluidKinetics.lean#L368) · [`ThermalBias.corrected_window`](../lean/FluidKinetics.lean#L376) | 同一正分子，以完整反算值作參考。截窗面積有正下界，非負尾積分有上界。未估漂移與尾積分。 |
+| 供需 · Oxygen balance | 氧欠量何時能在一步內清零？ | [`OxygenBalance.step`](../lean/FluidKinetics.lean#L401) · [`OxygenBalance.capped_credit`](../lean/FluidKinetics.lean#L410) · [`OxygenBalance.repayment_iff`](../lean/FluidKinetics.lean#L418) | 抵銷限於原欠量。選用 [0,1] 效率乘非負盈餘再封頂時，清零須無新缺額且折減盈餘足夠。未估計效率或損傷。 |
 
 ## 尚未採用的外部來源
 

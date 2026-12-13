@@ -293,3 +293,142 @@ theorem full_equilibrium (h : admissible 1 ne ni ve vi) :
   exact sub_eq_zero.mp (by simpa only [sub_self, zero_mul] using residual h)
 
 end TissueWater
+
+/-! ## R1. One filtered amount at a time. Water and solute share the
+same exported expression but carry separate units, stocks and fractions. -/
+namespace RenalBalance
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := (x0 * ((1 : ℝ) - x1))
+def admissible (x0 x1 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := (((value x0 x1) + (x1 * x0)) = x0)
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Debit only what was not returned. The source can also be computed
+by removing the entire filtrate and then posting the return. -/
+theorem step {available filtered fraction : ℝ}
+    (h : admissible filtered fraction) (ha : filtered ≤ available) :
+    let out := value filtered fraction
+    satisfies filtered fraction ∧ out ∈ Set.Icc 0 filtered ∧
+    0 ≤ available - out ∧
+    available - out = (available - filtered) + fraction * filtered ∧
+    (available - out) + out = available := by
+  obtain ⟨hf, ho, hi⟩ := h
+  have hb : value filtered fraction ≤ filtered :=
+    mul_le_of_le_one_right hf (sub_le_self _ ho)
+  refine ⟨?_, ⟨mul_nonneg hf (sub_nonneg.mpr hi), hb⟩, sub_nonneg.mpr (hb.trans ha), ?_,
+    sub_add_cancel _ _⟩
+  · unfold satisfies value
+    ring
+  · unfold value
+    ring
+
+theorem endpoints (filtered : ℝ) :
+    value filtered 0 = filtered ∧ value filtered 1 = 0 := by
+  simp [value]
+
+/-- Even perfect observation of a positive filtrate does not identify the output. -/
+theorem filtration_ambiguous {filtered : ℝ} (hf : 0 < filtered) :
+    ∃ a b, admissible filtered a ∧ admissible filtered b ∧ value filtered a ≠ value filtered b := by
+  refine ⟨0, 1, ⟨hf.le, le_rfl, zero_le_one⟩, ⟨hf.le, zero_le_one, le_rfl⟩, ?_⟩
+  rw [(endpoints filtered).1, (endpoints filtered).2]
+  exact hf.ne'
+
+end RenalBalance
+
+/-! ## T1. A nonnegative missing area after finite-window correction. -/
+namespace ThermalBias
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := (x1 / x0)
+def admissible (x0 x1 : ℝ) : Prop := (x0 > (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x0 ≠ (0 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := ((x0 * (value x0 x1)) = x1)
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Compare the truncated inverse-area estimate with the full estimate,
+using the latter as reference and the same positive numerator in both. -/
+theorem relative_bias {area tail k : ℝ} (h : admissible area tail) (hk : 0 < k) :
+    satisfies area tail ∧
+    (k / area - k / (area + tail)) / (k / (area + tail)) = value area tail ∧
+    (value area tail = 0 ↔ tail = 0) := by
+  obtain ⟨ha, ht, hn⟩ := h
+  have hp : 0 < area + tail := by positivity
+  refine ⟨mul_div_cancel₀ _ hn, ?_, ?_⟩
+  · unfold value
+    field_simp
+    ring
+  · simp [value, div_eq_zero_iff, hn]
+
+/-- Neither the lower bound on measured area nor the upper bound on
+missing area can be inferred from the final sensor value alone. -/
+theorem bias_bounds {area tail lower upper : ℝ} (hl : 0 < lower) (ha : lower ≤ area)
+    (ht : 0 ≤ tail) (hu : tail ≤ upper) :
+    admissible area tail ∧ value area tail ∈ Set.Icc 0 (upper / lower) := by
+  have hp := hl.trans_le ha
+  exact ⟨⟨hp, ht, hp.ne'⟩, div_nonneg ht hp.le, div_le_div₀ (ht.trans hu) hu hl ha⟩
+
+/-- Correct the in-window area first. The independently supplied tail
+is the unobserved integral of the signal, not the sensor endpoint term. -/
+theorem corrected_window (n : ℕ) (signal sensor : ℕ → ℝ) {dt tau tail lower upper : ℝ}
+    (hd : 0 < dt) (ht : 0 < tau)
+    (step : ∀ i < n, sensor (i+1) = sensor i + dt / (dt+tau) * (signal i - sensor i))
+    (hl : 0 < lower) (ha : lower ≤ ∑ i ∈ Finset.range n, dt * signal i)
+    (hb : 0 ≤ tail) (hu : tail ≤ upper) :
+    let corrected := (∑ i ∈ Finset.range n, dt * sensor (i+1)) + tau * (sensor n - sensor 0)
+    admissible corrected tail ∧ value corrected tail ∈ Set.Icc 0 (upper / lower) := by
+  rw [MixingReservoir.window_area n signal sensor hd ht step] at ha
+  exact bias_bounds hl ha hb hu
+
+end ThermalBias
+
+/-! ## O1. Oxygen deficit bookkeeping in mL. No physiological law for
+repayment, demand or organ injury is assumed by this accounting model. -/
+namespace OxygenBalance
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((((0 : ℝ) - x0) + x1) + x2)
+def admissible (x0 x1 x2 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ x2)
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) + x0) = (x2 + x1))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Credits can retire only outstanding debt from the start of the step. -/
+theorem step {credit deficit prior : ℝ} (h : admissible credit deficit prior) :
+    satisfies credit deficit prior ∧ 0 ≤ value credit deficit prior ∧
+    value credit deficit prior ∈ Set.Icc deficit (prior + deficit) := by
+  obtain ⟨_, hd, hc, hp⟩ := h
+  unfold satisfies value
+  simp only [Set.mem_Icc]
+  exact ⟨by ring, by linarith, by linarith, by linarith⟩
+
+/-- Optional policy. The discount cannot create extra oxygen credit. -/
+theorem capped_credit {prior deficit surplus efficiency : ℝ}
+    (hp : 0 ≤ prior) (hd : 0 ≤ deficit) (hs : 0 ≤ surplus) (he : efficiency ∈ Set.Icc 0 1) :
+    let credit := min prior (efficiency * surplus)
+    admissible credit deficit prior ∧ credit ≤ surplus := by
+  exact ⟨⟨hp, hd, le_min hp (mul_nonneg he.1 hs), min_le_left _ _⟩,
+    (min_le_right _ _).trans (mul_le_of_le_one_left hs he.2)⟩
+
+/-- Full repayment also requires no new deficit in this step. -/
+theorem repayment_iff {prior deficit surplus efficiency : ℝ}
+    (hp : 0 ≤ prior) (hd : 0 ≤ deficit) (hs : 0 ≤ surplus) (he : efficiency ∈ Set.Icc 0 1) :
+    value (min prior (efficiency * surplus)) deficit prior = 0 ↔
+    deficit = 0 ∧ prior ≤ efficiency * surplus := by
+  have h := (capped_credit hp hd hs he).1
+  obtain ⟨eq, _, hbound⟩ := step h
+  unfold satisfies at eq
+  constructor
+  · intro hz
+    have hz' := le_antisymm (hbound.1.trans_eq hz) hd
+    exact ⟨hz', (show prior = min prior (efficiency * surplus) by linarith).le.trans
+      (min_le_right _ _)⟩
+  · rintro ⟨hz, hc⟩
+    rw [min_eq_left hc] at eq ⊢
+    linarith
+
+end OxygenBalance
