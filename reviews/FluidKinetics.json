@@ -1,33 +1,35 @@
 {
-  "base": "bf91943087fc271abf7d3d0c53e1a32330ec1ff6",
-  "source_sha256": "fa2294b0a1c7709747930266f2633d2f65a2f51cc28f93c93aba5e5cbb9ae7b3",
+  "base": "e59d2e87b5d3abbd8816e1ace515a8acf0c29529",
+  "source_sha256": "a8e6c5c2bfc281ca1f83a602cd83bdce35dfcc06fc05b8499dcf553a2d4cb2e6",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "Adair",
-      "higher_Hb_higher_CaO₂",
+      "lognormal_ratio",
       "FetalSaturation",
-      "hydrogen_antitone",
-      "pressure_bound",
-      "oxygenation",
-      "div_lt_div_iff₀",
-      "intermediate_value_Icc",
-      "mass_balance_twoComp",
-      "abs_sub_le_iff"
+      "UnboundFraction",
+      "carbamate",
+      "carbamino",
+      "deoxy",
+      "log_exp",
+      "log_inv",
+      "exp_sub",
+      "mass_balance_twoComp"
     ],
     "limit": 50
   },
-  "input_digest": "91256708c25a1ea21dce1ca200f741a410a8b76f4b6b4b44fa1ad98f0a00e351",
+  "input_digest": "57b457d3413cd65f39d124eea7cc12274cbda19200d3c8158eeadbb7b8391e0d",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "163832d9541516652a82688c7622d35bb90c40636ce58e049c3f8109c1d8f81f",
+      "coverage_sha256": "fac705c70d4acf5ecf17c0f584bd9866037844684f6239a923755bdb05ea39a0",
       "skipped": 0,
       "hits": [
-        "44 higher_Hb_higher_CaO₂",
-        "304 BaseExcess.oxygenation_bounds",
+        "159 plasmaUnboundFraction_def",
+        "789 UnboundFraction.as_level",
+        "810 UnboundFraction.site_dependence",
         "1359 FetalSaturation.mix_bounds",
         "1376 FetalSaturation.strict_mono",
-        "2761 PhosphateCharge.hydrogen_antitone"
+        "68 log_exp_identity",
+        "129 lognormal_ratio"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -37,59 +39,61 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
-      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
-      "skipped": 12,
+    ".lake/packages/mathlib/Mathlib/Analysis/Complex/Exponential.lean": {
+      "coverage_sha256": "e6f38902d3e3b7400aad1554c714c2257a139336eb67a32f85864768296289a3",
+      "skipped": 1,
       "hits": [
-        "1473 div_lt_div_iff₀"
+        "167 exp_sub",
+        "239 exp_sub",
+        "436 norm_exp_sub_one_le",
+        "443 norm_exp_sub_one_sub_id_le",
+        "452 _root_.Real.norm_exp_sub_one_sub_id_le",
+        "459 norm_exp_sub_sum_le_exp_norm_sub_sum",
+        "479 norm_exp_sub_sum_le_norm_mul_exp",
+        "529 abs_exp_sub_one_le",
+        "533 abs_exp_sub_one_sub_id_le"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean": {
-      "coverage_sha256": "76f795517eed0fd631275bb8c6f6b508dab6dfd161648a57c62dfad04323eaef",
+    ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean": {
+      "coverage_sha256": "6ad6acd26758c58d803c0d08166e0bfa12b9cb2bd6143f1a35d94878f94f1ca0",
       "skipped": 0,
       "hits": [
-        "586 intermediate_value_Icc",
-        "592 intermediate_value_Icc'"
+        "74 log_exp",
+        "142 log_inv"
       ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 兩個單檔共 9 個文字候選。GroupWithZero/Basic.lean 有 12 個未解析標頭。上游兩室守恆不涵蓋製備混合及共同張力。第五十六批審查保存在 5d48a579302df0bdcfb814ec889500ef4c0e3a17。",
+  "limitations": "固定雙索引及 Mathlib 兩個單檔共 19 個文字候選。Exponential.lean 有一個未解析標頭。上游兩室守恆未涵蓋純態配分，PopPK 的比值仍待核證，僅用相同映射與 Mathlib 指數商。第五十七批審查保存在 1e60e08e4d5b7666bf5a59d4a38059ee75d7d6b2。",
   "decisions": {
-    "VariantOxygen.adair": {
+    "ThermalCarbamate.site_constants": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#789 UnboundFraction.as_level",
+      "comparison": "獨立單質子位點可直接用既有未占位量。端胺另有三個共用分母的形態。",
+      "gap": "在正值域用同一純態比例反解三常數，獨立位點不納入端胺分母。"
+    },
+    "ThermalCarbamate.ratio": {
       "action": "adapt",
-      "candidate": "docs/proofs.tsv#2761 PhosphateCharge.hydrogen_antitone",
-      "comparison": "磷酸鹽的三次式已示範將交叉乘積差分解，但其定義域排除了零，階數與方向均不同。",
-      "gap": "證四階結合式含零端點的連續性、值域和嚴格遞增，容許二至四階係數為零。"
+      "candidate": "docs/proofs.tsv#129 lognormal_ratio",
+      "comparison": "待驗比值使用共同乘數與指數變數。此處單一純態的兩次觀測各有獨立的相水濃度與分率。",
+      "gap": "核對匯出等式和兩溫常數比值，證對調取倒數及兩個濃度的共同尺度分別消去。"
     },
-    "VariantOxygen.capacity": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#44 higher_Hb_higher_CaO₂",
-      "comparison": "既有氧含量固定單一材料常數，使用每 dL 血液，結論為固定飽和度下的單調性。",
-      "gap": "逐型記錄功能容量，以檢體體積與溶解係數還原實量，證上界、下界及沒有血紅素的情形。"
-    },
-    "VariantOxygen.weighted": {
+    "ThermalCarbamate.slope": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#1359 FetalSaturation.mix_bounds",
-      "comparison": "既有兩曲線分率在閉區間有效，未用三型功能容量還原整體分率。",
-      "gap": "分兩次代入容量占比，核對無第三型或只有第三型的邊界，避免對空庫求分率。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Complex/Exponential.lean#239 exp_sub",
+      "comparison": "正指數商已由 Mathlib 給出，不再重證一般比值律。",
+      "gap": "同一材料按溫差取指數，校準唯一的十進對數斜率，反向同值，驗中點幾何平均關係。"
     },
-    "VariantOxygen.pressure_bound": {
+    "ThermalCarbamate.degenerate": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#1376 FetalSaturation.strict_mono",
-      "comparison": "原證兩條嚴格遞增曲線的凸組合，沒有溶解項給出的最小割線斜率。",
-      "gap": "三條不減曲線即可，以固定正溶解係數與體積證總量嚴格遞增並給出張力誤差界。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean#74 log_exp",
+      "comparison": "指數的對數恆等式不能允許除零或為關閉的位點求對數。",
+      "gap": "零溶解量和零溫差分別給出全部或空解集，正溶解量零占有則只能是零係數。"
     },
-    "VariantOxygen.inverse": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean#586 intermediate_value_Icc",
-      "comparison": "介值定理已證連續函數於閉區間的中間值可達。",
-      "gap": "套入三種製備和同一張力下的一次溶解項，利用誤差界及嚴格遞增補上唯一性。"
-    },
-    "VariantOxygen.counterexample": {
+    "ThermalCarbamate.counterexample": {
       "action": "extend",
       "candidate": "docs/proofs.tsv#1359 FetalSaturation.mix_bounds",
-      "comparison": "正確的兩項凸組合不保證用質量分率能恢復結合量，亦未識別製備組成。",
-      "gap": "用三個同壓的合成 Adair 製備對照兩種權重，再驗相同總容量和總氧對應兩組不同配比。"
+      "comparison": "兩純態分率的凸組合在域內，惟不能由此決定兩端點的材料標籤。",
+      "gap": "驗半權重交換標籤不改變觀測，兩個純態的比值相反，另用中點檢查溫度內插。"
     }
   }
 }

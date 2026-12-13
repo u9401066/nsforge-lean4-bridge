@@ -133,3 +133,4 @@ topic	question	theorems	boundary
 氣體 · Parcel settlement	為何氣室和出口血批都非負，接收池仍可能透支？	HemeSettlement.feasibility,HemeSettlement.single_post,HemeSettlement.counterexample	已泵入的物質可能部分排出。須核對輸運後池量加混合出口量至少等於已泵入量。僅驗單步實數收支。
 氣體 · Transient nitrogen balance	氣室氮量改變時，能用排出氮量推回總吸入量嗎？	NitrogenBalance.washout_bounds,NitrogenBalance.species,NitrogenBalance.four_gases,NitrogenBalance.recovery,NitrogenBalance.counterexample	氮無其他轉移且入口氮分率為正時，排出氮量須加上氮庫存變化再除以入口分率。零氮入口無唯一反解。
 氣體 · Variant oxygen	三種可溶血紅素的總氧量能唯一決定氧張力與組成嗎？	VariantOxygen.adair,VariantOxygen.capacity,VariantOxygen.weighted,VariantOxygen.pressure_bound,VariantOxygen.inverse,VariantOxygen.counterexample	固定容量、體積及連續不減曲線時，區間內可達的總氧量唯一決定張力。單一張力下的總氧不足以反推組成。
+氣體 · Thermal carbamate	兩個溫度下的混合占有率能識別個別端點的溫度斜率嗎？	ThermalCarbamate.site_constants,ThermalCarbamate.ratio,ThermalCarbamate.slope,ThermalCarbamate.degenerate,ThermalCarbamate.counterexample	同一純端點在兩溫有正濃度與正占有率時，可由常數比反推斜率。半權重混合可能隱藏端點互換。僅驗合成校準。

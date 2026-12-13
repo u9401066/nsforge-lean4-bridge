@@ -5702,3 +5702,154 @@ theorem counterexample (α V : ℝ) :
   norm_num [sat, curve]
 
 end VariantOxygen
+
+/-! ## T3. Calibration from independently observed pure end members.
+    H and D are cell-water concentrations of hydrogen ions and dissolved
+    carbon dioxide. The independent proton site is outside the amine sum. -/
+namespace ThermalCarbamate
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 x6 x7 : ℝ) : ℝ := ((((x1 * x2) * x5) * x6) / (((x0 * x3) * x4) * x7))
+def admissible (x0 x1 x2 x3 x4 x5 x6 x7 : ℝ) : Prop := (x4 > (0 : ℝ)) ∧ (x5 > (0 : ℝ)) ∧ (x2 > (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x0 > (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x6 > (0 : ℝ)) ∧ (x7 > (0 : ℝ)) ∧ ((x0 + x6) ≤ (1 : ℝ)) ∧ ((x1 + x7) ≤ (1 : ℝ)) ∧ ((((x0 * x3) * x4) * x7) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 x6 x7 : ℝ) : Prop := ((((((value x0 x1 x2 x3 x4 x5 x6 x7) * x4) * x0) * x3) * x7) = (((x5 * x1) * x2) * x6))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem site_constants {H D z a c u : ℝ} (hh : 0 < H) (hd : 0 < D)
+    (hz : 0 < z) (ha : 0 < a) (hc : 0 < c) (hs : z + a + c = 1)
+    (hu : u ∈ Set.Ioo (0 : ℝ) 1) :
+    let Ka := H*z/a
+    let Kc := H*c/(D*z)
+    let Kb := H*(1-u)/u
+    0 < Ka ∧ 0 < Kc ∧ 0 < Kb ∧
+    (∀ A C B : ℝ, A*a = H*z ∧ C*(D*z) = H*c ∧ B*u = H*(1-u) ↔
+      A = Ka ∧ C = Kc ∧ B = Kb) ∧
+    z = 1 / (1 + H/Ka + Kc*D/H) ∧
+    1-u = UnboundFraction.NSForgeExport.value H Kb := by
+  intro Ka Kc Kb
+  have hka := div_pos (mul_pos hh hz) ha
+  have hkc := div_pos (mul_pos hh hc) (mul_pos hd hz)
+  have hkb : 0 < Kb := div_pos (mul_pos hh (sub_pos.mpr hu.2)) hu.1
+  refine ⟨hka, hkc, hkb, ?_, ?_, ?_⟩
+  · intro A C B
+    unfold Ka Kc Kb
+    rw [eq_div_iff ha.ne', eq_div_iff (mul_pos hd hz).ne', eq_div_iff hu.1.ne']
+  · have e1 : H/Ka = a/z := by unfold Ka; field_simp
+    have e2 : Kc*D/H = c/z := by unfold Kc; field_simp
+    rw [e1, e2, eq_div_iff (by positivity : 1 + a/z + c/z ≠ 0),
+      mul_add, mul_add, mul_one, mul_div_cancel₀ _ hz.ne', mul_div_cancel₀ _ hz.ne', hs]
+  · have e := (UnboundFraction.as_level (free := H) (kd := Kb)
+      ⟨hkb, hh.le, (add_pos hh hkb).ne'⟩).2.2.1
+    unfold UnboundFraction.NSForgeExport.satisfies at e
+    have ek : Kb*u = H*(1-u) := div_mul_cancel₀ _ hu.1.ne'
+    apply mul_right_cancel₀ (add_pos hkb hh).ne'
+    rw [e]
+    linarith only [ek]
+
+/-- Unit changes act on both observations. Hydrogen and dissolved gas may
+    use different positive scale factors. -/
+theorem ratio {a b D E H J z w : ℝ} (h : admissible a b D E H J z w) :
+    let r := value a b D E H J z w
+    satisfies a b D E H J z w ∧ 0 < r ∧ r = (J*b/(E*w))/(H*a/(D*z)) ∧
+    value b a E D J H w z = r⁻¹ ∧
+    ∀ m n : ℝ, 0 < m → 0 < n →
+      admissible a b (n*D) (n*E) (m*H) (m*J) z w ∧
+      value a b (n*D) (n*E) (m*H) (m*J) z w = r := by
+  intro r
+  obtain ⟨hh, hj, hd, he, ha, hb, hz, hw, h1, h2, hn⟩ := h
+  refine ⟨?_, by unfold r value; positivity, ?_, ?_, ?_⟩
+  · unfold satisfies value
+    field_simp
+    <;> ring
+  · unfold r value
+    field_simp
+    <;> ring
+  · unfold r value
+    rw [inv_div]
+  · intro m n hm hnp
+    refine ⟨⟨mul_pos hm hh, mul_pos hm hj, mul_pos hnp hd, mul_pos hnp he,
+      ha, hb, hz, hw, h1, h2, by positivity⟩, ?_⟩
+    unfold r value
+    field_simp
+    <;> ring
+
+noncomputable def adjusted (K b T : ℝ) : ℝ :=
+  K * Real.exp (Real.log 10 * b * (T - 37))
+
+/-- The slope uses log base ten per degree. Swapping the temperatures
+    reverses the log ratio and the interval together. -/
+theorem slope {K T U r : ℝ} (hk : 0 < K) (ht : U ≠ T) (hr : 0 < r) :
+    let m := Real.log r / (Real.log 10 * (U-T))
+    (∀ b : ℝ, adjusted K b U / adjusted K b T = r ↔ b = m) ∧
+    Real.log r⁻¹ / (Real.log 10 * (T-U)) = m ∧
+    ∀ b : ℝ, 0 < adjusted K b ((T+U)/2) ∧
+      adjusted K b ((T+U)/2)^2 = adjusted K b T * adjusted K b U := by
+  intro m
+  have hl : 0 < Real.log 10 := Real.log_pos (by norm_num)
+  have hn := mul_ne_zero hl.ne' (sub_ne_zero.mpr ht)
+  refine ⟨?_, ?_, ?_⟩
+  · intro b
+    unfold adjusted m
+    rw [mul_div_mul_left _ _ hk.ne', ← Real.exp_sub, eq_div_iff hn]
+    have eq : Real.log 10 * b * (U-37) - Real.log 10 * b * (T-37) =
+        b * (Real.log 10 * (U-T)) := by ring
+    rw [eq]
+    constructor
+    · intro h
+      rw [← h, Real.log_exp]
+    · intro h
+      rw [h, Real.exp_log hr]
+  · unfold m
+    rw [Real.log_inv, ← neg_sub U T, mul_neg, neg_div_neg_eq]
+  · intro b
+    refine ⟨mul_pos hk (Real.exp_pos _), ?_⟩
+    unfold adjusted
+    rw [mul_pow, pow_two (Real.exp _), ← Real.exp_add, mul_mul_mul_comm K _ K,
+      ← Real.exp_add, pow_two K]
+    have eq : Real.log 10 * b * ((T+U)/2 - 37) + Real.log 10 * b * ((T+U)/2 - 37) =
+        Real.log 10 * b * (T-37) + Real.log 10 * b * (U-37) := by ring
+    rw [eq]
+
+theorem degenerate {H z K : ℝ} (hh : 0 < H) (hz : 0 < z) (hk : 0 < K) :
+    (∀ c C : ℝ, C*(0*z) = H*c ↔ c = 0) ∧
+    (∀ D C : ℝ, 0 < D → (C*(D*z) = H*0 ↔ C = 0)) ∧
+    (∀ T b r : ℝ, adjusted K b T / adjusted K b T = r ↔ r = 1) := by
+  refine ⟨fun c C => ?_, fun D C hd => ?_, fun T b r => ?_⟩
+  · rw [zero_mul, mul_zero, eq_comm, mul_eq_zero, or_iff_right hh.ne']
+  · rw [mul_zero, mul_eq_zero, or_iff_left (mul_pos hd hz).ne']
+  · have hp : 0 < adjusted K b T := mul_pos hk (Real.exp_pos _)
+    rw [div_self hp.ne', eq_comm]
+
+/-- Identical carbamate fractions can conceal a change in Kc. Each
+    component of a half-weight observation is unchanged by label exchange. -/
+theorem counterexample :
+    let m := Real.log 2 / (Real.log 10 * (37-27))
+    let mix := FetalSaturation.NSForgeExport.value
+    value (1/4) (1/4) 1 2 40 80 (1/2) (1/4) = 2 ∧
+    value (1/2) (1/3) 1 2 40 80 (1/4) (1/3) = 1/2 ∧
+    adjusted 40 m 27 = 20 ∧ adjusted 40 m 37 = 40 ∧
+    0 < adjusted 40 m 32 ∧ adjusted 40 m 32 ^ 2 = 20*40 ∧
+    (∀ x y : ℝ, x ∈ Set.Icc (0 : ℝ) 1 → y ∈ Set.Icc (0 : ℝ) 1 →
+      mix x y (1/2) = mix y x (1/2)) := by
+  intro m mix
+  obtain ⟨inv, _, mid⟩ := slope (K := 40) (T := 27) (U := 37) (r := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+  have high : adjusted 40 m 37 = 40 := by simp [adjusted]
+  have low : adjusted 40 m 27 = 20 := by
+    have hp : 0 < adjusted 40 m 27 := mul_pos (by norm_num) (Real.exp_pos _)
+    have eq := (div_eq_iff hp.ne').mp ((inv m).mpr rfl)
+    rw [high] at eq
+    linarith only [eq]
+  have hm := mid m
+  rw [show ((27+37)/2 : ℝ) = 32 by norm_num, low, high] at hm
+  refine ⟨by norm_num [value], by norm_num [value], low, high, hm.1, hm.2, ?_⟩
+  intro x y hx hy
+  have he (u v : ℝ) (hu : u ∈ Set.Icc (0 : ℝ) 1) (hv : v ∈ Set.Icc (0 : ℝ) 1) :
+      mix u v (1/2) = (1-1/2)*u + (1/2)*v :=
+    (FetalSaturation.mix_bounds (a := u) (b := v) (f := 1/2)
+      ⟨hu.1, hu.2, hv.1, hv.2, by norm_num, by norm_num⟩).1
+  rw [he x y hx hy, he y x hy hx]
+  ring
+
+end ThermalCarbamate
