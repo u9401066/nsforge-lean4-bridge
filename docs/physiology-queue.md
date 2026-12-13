@@ -84,6 +84,7 @@
 | R7 | 尿鉀、鈉與單份氯 | 沿用 R6 灌流界、R1 回收、O2 最小值與 C4 電荷帳 | [分鹽、遠端交換與鈉電荷收支](../lean/FluidKinetics.lean#L2867)已驗，轉運與調節另驗 |
 | C9 | 組織鉀氯同向轉運 | 沿用 W1 鬆弛比例與 L4 雙向供體界 | [兩種離子分帳、反向對稱及固定體積的驅力界](../lean/FluidKinetics.lean#L2992)已驗，移水後須重算 |
 | R8 | 腎濾過與血漿母藥濃度 | 沿用 P4 抽取、R1 回收與 R6 濾過界 | [母藥收支及總濃度變化方向](../lean/FluidKinetics.lean#L3146)已驗，藥物參數與無水排泄另驗 |
+| N5 | 終板電壓與快慢可用率 | 沿用 S1 飽和曲線及 N1 隱式步、恢復與可用率乘積 | [電流平衡與洗出後的慢態](../lean/Nociception.lean#L410)已驗，局部暴露、肌力及臨床外推另驗 |
 
 ## W1 的交付契約
 
@@ -191,7 +192,7 @@
 
 ### 第四批判讀
 
-[鬆弛與通暢度查重](../reviews/Nociception.json)和[分流查重](https://github.com/u9401066/nsforge-lean4-bridge/blob/cdf474eb73ecc45d93f3cc837b40729f134ef93f/reviews/FluidKinetics.json)分別比對 17 和 9 筆候選。等式與單位轉換須分別核對。Lean 模型使用實數，未推論數值電路誤差或組織生理效度。
+[鬆弛與通暢度查重](https://github.com/u9401066/nsforge-lean4-bridge/blob/cdf474eb73ecc45d93f3cc837b40729f134ef93f/reviews/Nociception.json)和[分流查重](https://github.com/u9401066/nsforge-lean4-bridge/blob/cdf474eb73ecc45d93f3cc837b40729f134ef93f/reviews/FluidKinetics.json)分別比對 17 和 9 筆候選。等式與單位轉換須分別核對。Lean 模型使用實數，未推論數值電路誤差或組織生理效度。
 
 - L1。原式右側取更新後的 x′。由 `implicit_step`，正步長可沿用 `StressDrive.lag_bounds`，零步時保持前值。由 `no_overshoot`，不論上升或下降，更新值介於 x 和 y 之間。剩餘差額 y − x′ = τ / (dt + τ) × (y − x)。若右側誤用 x，步長大於時間常數時就可能越過目標。
 - L2。把 1 − r 按開放比例 f 衰減，利用 `StressDrive.attenuated` 核對附加傳導，再加回 r 並乘 p。由 `bounds` 和 `endpoints`，完全塌陷留下 p × r，完全開放回到 p，上游完全阻斷時為零。
@@ -1054,3 +1055,22 @@ N5 `endplate-shift` 已預檢。核對 [Jonsson 等，PMID 16571968](https://pub
 - 優先沿用 `JunctionState.implicit_step`、`recovery_only`、`fast_product`。持續活化比例 o∈[0,1] 以 entry=k·o 驅動慢不可用率 s。以新慢態計 w=g·o·(1−s)，g≥0 為電導比。Erev−Vrest=span≥0 mV。核對電流平衡 ΔV=w(span−ΔV)，匯出式、範圍、零驅動及慢失敏增強時位移不增。查 `MixedLevel.source_bounds` 的對位，避免重證一般加權平均。
 - h(V)=1/(1+exp((V−Vhalf)/slope))，slope>0。核對相對可用率 q=h(Vrest+ΔV)/h(Vrest) 在 (0,1]，再以 q 作 fast 可用分率。若激動劑洗出、慢態仍正，膜可回到基線而 q(1−s)<1。
 - 只核對局部穩態、指定有效開放比例及離散慢態。未證明人體藥動學、刺激後肌力、臨床分期、逆轉或有限精度。
+
+### 第三十五批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/a67890389beaa711dda36bebd9ad7825d1441229/examples/formal/endplate-shift.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。gain、opening、slow、span 依序為 g、o、更新後的 s、Erev−Vrest。位移、電壓及正斜率參數共用 mV。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `endplate-shift.json` · EndplateShift (gain, opening, slow, span) | `3fb9e1fad7dedd7c2406d4a0b5f541d876b3902b296635aa4cc2ea81528c1924` | `9657fc26ace6e1c81bf5ee5d3ce6d82d74894876022f238d78f95d9db686de6c` |
+
+### 第三十五批判讀
+
+[查重審查](../reviews/Nociception.json)比對 22 個候選。取權重 1、w 及兩端值 0、span，`MixedLevel.source_bounds` 的平均可寫為 span·w/(1+w)。同一模組已有 `ChemoReserve.recruitment` 提供此界與零點，直接引用即可，無須跨檔載入另一個混合定理。
+
+- `EndplateShift.current_balance` 證匯出分母等於 −(1+w) 且非零。套上述曲線得 ΔV = w(span−ΔV)，且 0 ≤ ΔV ≤ span。當且僅當 span、g、o 任一為零或 s = 1 時位移為零。
+- `slow_attenuation` 比較相同 g、o、span 的兩個慢態。慢不可用率較高時，位移不會增加。未限制其他參數同時改變的情形。
+- `availability` 用 `JunctionState.implicit_step` 按進入率 k·o 推進慢態，k、恢復率與時間步長均非負。將更新後的 s 代入位移，以指數單調性得 0 < h(Vrest+ΔV) ≤ h(Vrest)。取比值 q 套 `JunctionState.fast_product` 得 0 ≤ q(1−s) ≤ q ≤ 1。
+- `washout` 若 o = 0，引用 `JunctionState.recovery_only` 得 s = prior/(1+dt·recovery)。先前慢態為正時，有限步後仍有 0 < s ≤ prior。此時 ΔV = 0、q = 1，但 q(1−s) < 1。
+
+局部開放比例是輸入。上述證明沒有從暴露或劑量推導開放比例，未驗證藥動學、肌力或臨床分期。精確實數的指數正性也不保證浮點直接求比值的穩定性。

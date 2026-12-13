@@ -1210,6 +1210,10 @@ topic	module	line	name	status	axioms
 藥效與麻醉模型	Nociception	331	LungRecruitment.no_overshoot	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	Nociception	362	LungPatency.bounds	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	Nociception	384	LungPatency.endpoints	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	410	EndplateShift.current_balance	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	440	EndplateShift.slow_attenuation	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	460	EndplateShift.availability	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	491	EndplateShift.washout	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	PONV	45	risk_0_lt_1	pending	""
 藥效與麻醉模型	PONV	52	risk_1_lt_2	pending	""
 藥效與麻醉模型	PONV	59	risk_2_lt_3	pending	""

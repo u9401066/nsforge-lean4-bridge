@@ -389,3 +389,128 @@ theorem endpoints (fraction patency residual : ℝ) :
   refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
 
 end LungPatency
+
+/-! ## N5. Voltage shift, fast availability and a slow unavailable state.
+The opening fraction is supplied externally. All voltages and the
+positive slope parameter use the same units. -/
+namespace EndplateShift
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := ((((x0 * x1) * x3) * (x2 - (1 : ℝ))) / ((((x0 * x1) * x2) - (x0 * x1)) - (1 : ℝ)))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x3 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (1 : ℝ)) ∧ (((((x0 * x1) * x2) - (x0 * x1)) - (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := ((value x0 x1 x2 x3) = (((x0 * x1) * ((1 : ℝ) - x2)) * (x3 - (value x0 x1 x2 x3))))
+end NSForgeExport
+
+open NSForgeExport
+
+variable {gain opening slow span dt k prior recovery slope : ℝ}
+
+/-- Map the current balance to the existing bounded recruitment curve
+with reserve span and stimulus equal to the effective conductance ratio. -/
+theorem current_balance (hg : 0 ≤ gain) (ho : opening ∈ Set.Icc (0 : ℝ) 1)
+    (hs : slow ∈ Set.Icc (0 : ℝ) 1) (hv : 0 ≤ span) :
+    let shift := value gain opening slow span
+    admissible gain opening slow span ∧ satisfies gain opening slow span ∧
+    shift ∈ Set.Icc 0 span ∧
+    (shift = 0 ↔ span = 0 ∨ gain = 0 ∨ opening = 0 ∨ slow = 1) := by
+  intro shift
+  let w := gain * opening * (1 - slow)
+  have hw : 0 ≤ w := mul_nonneg (mul_nonneg hg ho.1) (sub_nonneg.mpr hs.2)
+  have hp : 0 < w + 1 := by positivity
+  have hn : gain * opening * slow - gain * opening - 1 ≠ 0 := by
+    unfold w at hp
+    linarith
+  have eq : shift = ChemoReserve.NSForgeExport.value span w := by
+    unfold shift value ChemoReserve.NSForgeExport.value
+    rw [div_eq_div_iff hn hp.ne']
+    unfold w
+    ring
+  obtain ⟨he, hb, hz⟩ := ChemoReserve.recruitment
+    (show ChemoReserve.NSForgeExport.admissible span w from ⟨hv, hw, hp.ne'⟩)
+  unfold ChemoReserve.NSForgeExport.satisfies at he
+  rw [← eq] at he hb hz
+  refine ⟨⟨hv, hg, ho.1, ho.2, hs.1, hs.2, hn⟩, ?_, hb, ?_⟩
+  · change shift = w * (span - shift)
+    linarith only [he]
+  · rw [hz]
+    unfold w
+    simp only [mul_eq_zero, sub_eq_zero, eq_comm (a := (1 : ℝ)), or_assoc]
+
+/-- Hold opening, span and gain fixed when comparing slow states. -/
+theorem slow_attenuation (hg : 0 ≤ gain) (ho : opening ∈ Set.Icc (0 : ℝ) 1)
+    {s t : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) (ht : t ∈ Set.Icc (0 : ℝ) 1)
+    (hst : s ≤ t) (hv : 0 ≤ span) :
+    value gain opening t span ≤ value gain opening s span := by
+  obtain ⟨_, es, _⟩ := current_balance hg ho hs hv
+  obtain ⟨_, et, bt, _⟩ := current_balance hg ho ht hv
+  unfold satisfies at es et
+  have hw := mul_nonneg hg ho.1
+  have ht' := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (sub_le_sub_left hst 1) hw) (sub_nonneg.mpr bt.2)
+  by_contra! hlt
+  have hs' := mul_le_mul_of_nonneg_left (sub_le_sub_left hlt.le span)
+    (mul_nonneg hw (sub_nonneg.mpr hs.2))
+  exact hlt.not_ge (et.le.trans (ht'.trans (hs'.trans es.ge)))
+
+noncomputable def gate (voltage half slope : ℝ) : ℝ :=
+  1 / (1 + Real.exp ((voltage - half) / slope))
+
+/-- First advance the slow state, then evaluate the voltage shift and
+the fast gate relative to its strictly positive resting value. -/
+theorem availability (hg : 0 ≤ gain) (ho : opening ∈ Set.Icc (0 : ℝ) 1)
+    (hv : 0 ≤ span) (hd : 0 ≤ dt) (hk : 0 ≤ k) (hp : prior ∈ Set.Icc (0 : ℝ) 1)
+    (hr : 0 ≤ recovery) (hl : 0 < slope) (rest half : ℝ) :
+    let s := JunctionState.NSForgeExport.value dt (k * opening) prior recovery
+    let shift := value gain opening s span
+    let q := gate (rest + shift) half slope / gate rest half slope
+    JunctionState.NSForgeExport.satisfies dt (k * opening) prior recovery ∧
+    s ∈ Set.Icc 0 1 ∧ admissible gain opening s span ∧
+    0 < gate rest half slope ∧ q ∈ Set.Ioc 0 1 ∧
+    q * (1 - s) ∈ Set.Icc 0 q ∧ q * (1 - s) ≤ 1 := by
+  intro s shift q
+  have he := mul_nonneg hk ho.1
+  have hj := show JunctionState.NSForgeExport.admissible dt (k * opening) prior recovery
+    from ⟨hp.1, hp.2, hd, he, hr, by positivity⟩
+  obtain ⟨eq, bs, _⟩ := JunctionState.implicit_step hj
+  obtain ⟨ha, _, bv, _⟩ := current_balance hg ho bs hv
+  have pos (v : ℝ) : 0 < gate v half slope :=
+    one_div_pos.mpr (add_pos zero_lt_one (Real.exp_pos _))
+  have hm : gate (rest + shift) half slope ≤ gate rest half slope := by
+    apply div_le_div_of_nonneg_left zero_le_one (add_pos zero_lt_one (Real.exp_pos _))
+    apply add_le_add_right
+    apply Real.exp_le_exp_of_le
+    exact div_le_div_of_nonneg_right
+      (sub_le_sub_right (le_add_of_nonneg_right bv.1) half) hl.le
+  have bq : q ∈ Set.Ioc (0 : ℝ) 1 :=
+    ⟨div_pos (pos _) (pos _), (div_le_one (pos _)).mpr hm⟩
+  exact ⟨eq, bs, ha, pos _, bq, JunctionState.fast_product hj
+    (show q ∈ Set.Icc (0 : ℝ) 1 from ⟨bq.1.le, bq.2⟩)⟩
+
+/-- With zero activation the resting fast gate is restored immediately.
+A positive prior slow state remains positive at every finite step. -/
+theorem washout (hg : 0 ≤ gain) (hv : 0 ≤ span) (hd : 0 ≤ dt)
+    (hp : prior ∈ Set.Ioc (0 : ℝ) 1) (hr : 0 ≤ recovery)
+    (hl : 0 < slope) (rest half : ℝ) :
+    let s := JunctionState.NSForgeExport.value dt 0 prior recovery
+    let shift := value gain 0 s span
+    let q := gate (rest + shift) half slope / gate rest half slope
+    0 < s ∧ s ≤ prior ∧ shift = 0 ∧ q = 1 ∧ q * (1 - s) ∈ Set.Ico 0 1 := by
+  intro s shift q
+  have hj := show JunctionState.NSForgeExport.admissible dt 0 prior recovery
+    from ⟨hp.1.le, hp.2, hd, le_rfl, hr, by positivity⟩
+  obtain ⟨eq, hle, _⟩ := JunctionState.recovery_only hj
+  have hs : 0 < s := (div_pos hp.1 (show 0 < dt * recovery + 1 by positivity)).trans_eq eq.symm
+  have h1 : s ≤ 1 := hle.trans hp.2
+  have hz : shift = 0 := (current_balance hg (show (0 : ℝ) ∈ Set.Icc 0 1 from
+    ⟨le_rfl, zero_le_one⟩) ⟨hs.le, h1⟩ hv).2.2.2.mpr (Or.inr (Or.inr (Or.inl rfl)))
+  have hb : 0 < gate rest half slope := (availability hg
+    (show (0 : ℝ) ∈ Set.Icc 0 1 from ⟨le_rfl, zero_le_one⟩) hv hd
+    (show (0 : ℝ) ≤ 0 from le_rfl) ⟨hp.1.le, hp.2⟩ hr hl rest half).2.2.2.1
+  have hq : q = 1 := by
+    unfold q
+    rw [hz, add_zero, div_self hb.ne']
+  refine ⟨hs, hle, hz, hq, ?_⟩
+  rw [hq, one_mul]
+  exact ⟨sub_nonneg.mpr h1, sub_lt_self _ hs⟩
+
+end EndplateShift

@@ -1,87 +1,98 @@
 {
-  "base": "dff0a0b7ce9b387d9d19aec6c0fbc82528d3601a",
-  "source_sha256": "d248d4902945040b81ca14df27592fdbe4e1398477d663813005b5a7c402067f",
+  "base": "16008942854ef535c0617932db1090a7490fd1d8",
+  "source_sha256": "4fff0b38c9b8fd81b56b618dbee9e7a32eada61db56824afb554256323ca5c9d",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "lag_bounds",
-      "attenuated",
-      "lung_recruitment",
-      "patency",
-      "implicit_step",
-      "relaxation_fraction",
-      "positiveGradient",
-      "no_overshoot",
-      "mul_le_of_le_one_right",
-      "fast_product",
-      "div_nonneg",
-      "residual"
+      "JunctionState",
+      "MixedLevel",
+      "ChemoReserve",
+      "LungRecruitment",
+      "StressDrive",
+      "mass_balance_twoComp",
+      "endplate",
+      "exp_le_exp_of_le",
+      "exp_pos",
+      "div_le_div_of_nonneg_left",
+      "div_le_one",
+      "voltage"
     ],
     "limit": 50
   },
-  "input_digest": "b5eeac03000468d2be0304b52e4944732fc3ec88283a9ba41d08010aafacc89a",
+  "input_digest": "ad99e883cab4e8c7bc1738d8852f87697010d0a189a99cc5709c08eb93e29576",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "7b37d1f835d1333c23d99c91de00daf9d1515deb56dec56528850da4b172b612",
+      "coverage_sha256": "e9ab27be2c051f319fd87efe97935b071ae96fef8847aebe17f3ed78d69aeef8",
       "skipped": 0,
       "hits": [
-        "120 deconv_full_residual",
-        "42 effectsite_no_overshoot",
+        "410 triexp_positive",
         "149 StressDrive.attenuated",
         "158 StressDrive.lag_bounds",
+        "187 ChemoReserve.as_hill",
+        "193 ChemoReserve.recruitment",
+        "209 ChemoReserve.saturation",
         "244 JunctionState.implicit_step",
+        "277 JunctionState.recovery_only",
         "289 JunctionState.fast_product",
-        "132 residual_risk_pos",
-        "149 FlowAllocation.split_residual",
-        "205 TissueWater.relaxation_fraction",
-        "276 TissueWater.residual",
-        "126 residual_TPR_pos",
-        "99 zero_residual_perfect_match",
-        "185 char_residual_nonneg"
+        "311 LungRecruitment.implicit_step",
+        "331 LungRecruitment.no_overshoot",
+        "729 MixedLevel.balance",
+        "740 MixedLevel.source_bounds",
+        "761 MixedLevel.stock_bounds",
+        "1069 MixedLevel.shared_plasma",
+        "1185 MixedLevel.competing_exits"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "8 positiveGradient"
+        "264 mass_balance_twoComp"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Complex/Exponential.lean": {
+      "coverage_sha256": "e6f38902d3e3b7400aad1554c714c2257a139336eb67a32f85864768296289a3",
+      "skipped": 1,
+      "hits": [
+        "279 exp_pos",
+        "305 exp_le_exp_of_le"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
       "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
       "skipped": 12,
       "hits": [
-        "370 mul_le_of_le_one_right",
-        "867 one_div_nonneg",
-        "894 div_nonneg"
+        "1176 div_le_one₀",
+        "1206 div_le_one_of_le₀",
+        "1286 div_le_div_of_nonneg_left"
       ]
     }
   },
-  "limitations": "比對兩個索引及 Mathlib 單檔，GroupWithZero/Basic 有 12 個標頭未解析。外部正梯度僅為文字候選。殘差關鍵詞亦命中不相關領域。第三批原審查保留於 45171ca8eeee334e9c8b539cedfed84bbff4de4a。",
+  "limitations": "固定雙索引與 Mathlib 兩個單檔共 22 個文字候選，Complex/Exponential 與 Order/GroupWithZero/Basic 分別有一、十二個未解析標頭。上游兩室守恆不給出電壓門控。第四批審查保存在 cdf474eb73ecc45d93f3cc837b40729f134ef93f。",
   "decisions": {
-    "LungRecruitment.implicit_step": {
+    "EndplateShift.current_balance": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#158 StressDrive.lag_bounds",
-      "comparison": "舊結果要求正步長。新節點可取零步長並用隱式右端的下一步狀態表示。JunctionState.implicit_step 另以兩種轉移率決定目標。",
-      "gap": "映射到 lag_bounds 以取得正步長下的單位區間界，另驗匯出原式與零步恆等。"
+      "candidate": "docs/proofs.tsv#193 ChemoReserve.recruitment",
+      "comparison": "既有曲線以非負上限及刺激量為參數，和本題電壓範圍及有效電導比同型。",
+      "gap": "先核對帶負號的匯出分母，再對位刺激量為電導比，直接沿用界與零點並還原電流平衡。"
     },
-    "LungRecruitment.no_overshoot": {
+    "EndplateShift.slow_attenuation": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#42 effectsite_no_overshoot",
-      "comparison": "舊命題為高於輸入時的導數符號。此處是有限步更新且要同時考慮上升與下降。",
-      "gap": "在任意非負步長下，將更新後的值夾於目標與前值間，並計算剩餘差額的縮減倍數。"
-    },
-    "LungPatency.bounds": {
-      "action": "map",
       "candidate": "docs/proofs.tsv#149 StressDrive.attenuated",
-      "comparison": "既有衰減定理取非負基量與歸一化阻斷比例。新節點允許完全塌陷時仍保留部分傳導。",
-      "gap": "以 1 減剩餘傳導為基量、1 減開放比例為阻斷、分母為 1，重用衰減界，核對原式與介於殘餘和完全開放之間的範圍。"
+      "comparison": "舊定理給定阻斷率下的衰減界，未比較兩個慢態下自洽的電流平衡。",
+      "gap": "以較大慢態對應的電壓上界限制剩餘驅力，結合兩個已驗電流平衡得到位移不增。"
     },
-    "LungPatency.endpoints": {
-      "action": "extend",
+    "EndplateShift.availability": {
+      "action": "map",
       "candidate": "docs/proofs.tsv#289 JunctionState.fast_product",
-      "comparison": "先前乘積只有快速可用比例和慢態不可用比例。新式多出殘餘通路，不能直接等同於完全阻斷。",
-      "gap": "分別核對完全塌陷、完全張開、原通暢度為零及無殘餘通路的結果。"
+      "comparison": "原快速與慢速分率乘積要求快速分率已在單位區間。",
+      "gap": "將 k 乘開放比例代入慢態，再以 Real.exp_le_exp_of_le 與嚴格正的靜息值約束相對快速可用率，直接沿用原乘積界。"
+    },
+    "EndplateShift.washout": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#277 JunctionState.recovery_only",
+      "comparison": "原恢復式只處理零進入率的慢態，未聯繫恢復基線電壓時的可用率。",
+      "gap": "以正的先前慢態及零開放比例，連接恢復、電流平衡及快速門控，核對快速比值為一而兩者乘積仍小於一。"
     }
   }
 }
