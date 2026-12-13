@@ -2059,3 +2059,104 @@ theorem credit {request recovery uptake prior actual efficiency : ℝ}
     OxygenBalance.repayment_iff hp hb.1.1 ha.1 he⟩
 
 end BedRecovery
+
+/-! ## P4. A uniform positive carrier fraction in both the chamber and
+the withdrawn parcel. The full-drain endpoint has no remaining volume. -/
+namespace CarrierShare
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := ((x0 * x2) / x3)
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ x3) ∧ (x3 ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := ((((value x0 x1 x2 x3) * x1) * x3) = ((x2 * x1) * x0))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem withdrawal {draw fraction stock volume : ℝ}
+    (h : admissible draw fraction stock volume) :
+    let out := value draw fraction stock volume
+    satisfies draw fraction stock volume ∧
+    stock * (fraction * draw) / (fraction * volume) = out ∧
+    out ∈ Set.Icc 0 stock ∧ (draw = 0 → out = 0) ∧ (draw = volume → out = stock) := by
+  obtain ⟨hs, hf, _, _, hd, hu, hn⟩ := h
+  have full (he : draw = volume) : value draw fraction stock volume = stock := by
+    rw [value, he, mul_comm volume stock, mul_div_cancel_right₀ _ hn]
+  refine ⟨?_, ?_, ?_, by intro hz; simp [value, hz], full⟩
+  · unfold satisfies value
+    rw [mul_right_comm, div_mul_cancel₀ _ hn]
+    ring
+  · rw [mul_left_comm stock fraction, mul_div_mul_left _ _ hf.ne', mul_comm stock draw]
+    rfl
+  · rcases hu.eq_or_lt with he | hlt
+    · rw [full he]
+      exact ⟨hs, le_rfl⟩
+    have hm : MixedLevel.NSForgeExport.admissible stock (volume - draw) draw :=
+      ⟨hs, sub_pos.mpr hlt, hd, by rwa [sub_add_cancel]⟩
+    have hb := (MixedLevel.stock_bounds hm).1
+    unfold MixedLevel.NSForgeExport.value at hb
+    rw [sub_add_cancel, ← mul_div_assoc] at hb
+    exact hb
+
+end CarrierShare
+
+/-! ## P5. Mix the inlet before drawing from a homogeneous chamber.
+At draws above the original volume the comparison is only algebraic. -/
+namespace MixingOrder
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := (((x0 * x2) * (x1 - x3)) / (x2 + x4))
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x4 > (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ (x4 + x2)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ ((x2 + x4) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := (((value x0 x1 x2 x3 x4) * (x4 + x2)) = ((x0 * x2) * (x1 - x3)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The mixed withdrawal uses the combined inventory exactly once.
+The contrast to the opening level is a signed difference, not a transfer. -/
+theorem contrast {draw incoming inlet opening volume : ℝ}
+    (h : admissible draw incoming inlet opening volume) :
+    let stock := volume * opening + inlet * incoming
+    let mixed := MixedLevel.NSForgeExport.value stock volume inlet
+    satisfies draw incoming inlet opening volume ∧
+    mixed ∈ Set.Icc (min opening incoming) (max opening incoming) ∧
+    draw * mixed ∈ Set.Icc 0 stock ∧
+    draw * mixed - draw * opening = value draw incoming inlet opening volume := by
+  obtain ⟨hv, hf, hd, hu, hi, ho, hn⟩ := h
+  intro stock mixed
+  obtain ⟨hm, hb, _⟩ := MixedLevel.source_bounds hv hf ho hi
+    (show stock = opening * volume + incoming * inlet by unfold stock; ring)
+  have hp := add_pos_of_pos_of_nonneg hv hf
+  have hc : CarrierShare.NSForgeExport.admissible draw 1 stock (volume + inlet) :=
+    ⟨hm.1, zero_lt_one, le_rfl, hp, hd, hu, hp.ne'⟩
+  have hdraw := (CarrierShare.withdrawal hc).2.2.1
+  refine ⟨?_, hb, ?_, ?_⟩
+  · unfold satisfies value
+    rw [add_comm volume inlet, div_mul_cancel₀ _ hn]
+  · unfold mixed MixedLevel.NSForgeExport.value
+    rw [← mul_div_assoc]
+    exact hdraw
+  · unfold mixed MixedLevel.NSForgeExport.value stock value
+    rw [add_comm inlet volume]
+    field_simp
+    ring
+
+/-- Equality includes either zero volume. With both positive, only
+the ordering of the two concentrations determines the direction. -/
+theorem direction {draw incoming inlet opening volume : ℝ}
+    (h : admissible draw incoming inlet opening volume) :
+    let excess := value draw incoming inlet opening volume
+    (excess = 0 ↔ draw = 0 ∨ inlet = 0 ∨ incoming = opening) ∧
+    (0 < draw → 0 < inlet →
+      (0 < excess ↔ opening < incoming) ∧ (excess < 0 ↔ incoming < opening)) := by
+  obtain ⟨hv, hf, _, _, _, _, hn⟩ := h
+  have hp := add_pos_of_nonneg_of_pos hf hv
+  dsimp only [value]
+  constructor
+  · simp [div_eq_zero_iff, hn, mul_eq_zero, sub_eq_zero, or_assoc]
+  · intro hd hi
+    have hm := mul_pos hd hi
+    constructor
+    · rw [lt_div_iff₀ hp, zero_mul, ← mul_zero (draw * inlet), mul_lt_mul_iff_right₀ hm, sub_pos]
+    · rw [div_lt_iff₀ hp, zero_mul, ← mul_zero (draw * inlet), mul_lt_mul_iff_right₀ hm, sub_neg]
+
+end MixingOrder

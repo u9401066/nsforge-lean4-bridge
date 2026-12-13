@@ -71,6 +71,8 @@
 | M5 | ATP 淨儲存及回補 | 區分有號存量變化和 O1 的非負欠量 | [舊缺口與氧化回補界](../lean/FluidKinetics.lean#L1982)已驗，生成效率另驗 |
 | O4 | 未供恢復請求與新缺額 | 沿用 R2 的裁量與 O1 的抵扣規則 | [新缺額與回補上界](../lean/FluidKinetics.lean#L2015)已驗，實際回補氧當量另驗 |
 | O5 | 動靜脈兩庫氣體殘差 | 沿用 Mathlib 最大值與絕對差恆等式 | [最大絕對誤差及相消反例](../lean/BloodGas.lean#L176)已驗，預期回流位置另驗 |
+| P4 | 共同血漿分率與抽取量 | 沿用 P2 的供體界及 Mathlib 同因數消去 | [等價抽取量與兩端](../lean/FluidKinetics.lean#L2075)已驗，均勻性另驗 |
+| P5 | 混合與抽取順序 | 沿用 D2 濃度界和 P4 抽取量界 | [順序差、零值與正負方向](../lean/FluidKinetics.lean#L2116)已驗，腔內實際混勻另驗 |
 
 ## W1 的交付契約
 
@@ -708,7 +710,7 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 
 ### 第二十二批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 27 個候選。O2 和 G4 處理各區可取得的氧與葡萄糖，本批的輸入須改用同期間實際發生的轉移量。不得以供應上限或未用餘量自動抵銷舊欠。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/276d8787ad97aff0b827dfcd2dee9e47cfd346d6/reviews/FluidKinetics.json)比對 27 個候選。O2 和 G4 處理各區可取得的氧與葡萄糖，本批的輸入須改用同期間實際發生的轉移量。不得以供應上限或未用餘量自動抵銷舊欠。
 
 - M4。給定肌肉需求份額 m ∈ [0,1]，其餘權重 wᵢ 非負且總和 S > 0。`MuscleShare.allocation` 以 wᵢ/S 套用 `BedGrant.regional_cap`，每個非肌肉區取得 wᵢ(1−m)/S，落在 [0,1−m]。這些份額合計恰為 1−m，加上 m 後為一。權重不必是血流份額。
 - M5。以 mmol 計的 O、G、H 分別為氧化生成、糖解生成及水解的 ATP 量。`AtpRecovery.storage` 給出有號變化 Δ = O+G−H。若舊缺額 P ≥ 0 且 O+G ≤ H+P，則 0 ≤ max(Δ,0) ≤ P。採取氧化生成先支付當期水解的分配規則時，氧化回補 max(O−H,0) 不超過 O 及總回補 max(Δ,0)。未驗 ATP 生成效率或水解所用的供體是否足夠。
@@ -747,3 +749,21 @@ NSForge 已預檢兩式。已知 `MixedLevel.stock_bounds` 涵蓋混勻後取出
 |---|---|---|
 | P4 `carrier-share` | 同一均勻腔，總量 X 非負，0 < f ≤ 1，0 ≤ Q ≤ V 且 V > 0。驗 X·(fQ)/(fV) = XQ/V 及供體界，完整排空與零抽取。 | 僅適用腔內與抽取血有相同正血漿分率 f。不能拿總血量取代局部異質的血漿供體。 |
 | P5 `mixing-order` | V > 0，入口 F 非負，0 ≤ Q ≤ V+F，入口濃度 I 與原濃度 C 非負。驗 Q·(VC+FI)/(V+F) − QC = QF(I−C)/(V+F)，判定零差和正負方向。 | Q > V 時 QC 只是比較基準。排程差不作第二次轉移，不能由差值反推實際生物轉運。 |
+
+### 第二十四批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/b2638af5e1a31bbd1be7a81eb06c4658bb008408/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要及 `formal.lean` 的 NSForgeExport。體積均用 L，量用 mmol。P4 的血漿體積與全血體積須先區分，P5 的兩個濃度都要換算到每 L 全血。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `carrier-share.json` · CarrierShare (draw, fraction, stock, volume) | `6cf5601d1db7dd5a8714e3a471998d5d2ecf5959bc95df41e2c68e767236d8df` | `7c2adcbc28a227378e5da70e0ee202109979d6921113fd1a57e3b3d0f5f40615` |
+| `mixing-order.json` · MixingOrder (draw, incoming, inlet, opening, volume) | `26c4cb2c0b57102a5f9b3fef04415af8ec2932bec10d5b2c82062d45b29f0ef0` | `acdc4dcda7dffc2144362a98281fe85eff466d92df228bf485739ccb4259063b` |
+
+### 第二十四批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 25 個候選。先由既有混合定理取得濃度及非空餘量的供體界，另補全量排空及順序差。
+
+- P4。若溶質存量 X ≥ 0，均勻腔體積 V > 0，抽取 Q ∈ [0,V]，腔內與抽取血的血漿分率同為 f ∈ (0,1]，`CarrierShare.withdrawal` 以 Mathlib 的 `mul_div_mul_left` 得 X(fQ)/(fV) = XQ/V。若 Q < V，取剩餘量 V−Q 和流出量 Q，直接沿用 `MixedLevel.stock_bounds` 得移出量在 [0,X]。Q = 0 時移出量為零，Q = V 時移出全量，不計算空腔濃度。若兩側血漿分率不同或為零，這個消去條件不成立。
+- P5。腔內原有體積 V > 0、濃度 C，加入體積 F ≥ 0、濃度 I。取 0 ≤ Q ≤ V+F。`MixingOrder.contrast` 由 `MixedLevel.source_bounds` 得混合濃度 M = (VC+FI)/(V+F) 介於 C 和 I 之間，再以 P4 證明 0 ≤ QM ≤ VC+FI。與按期初濃度計算的差為 QM−QC = QF(I−C)/(V+F)。`direction` 證明差為零當且僅當 Q = 0、F = 0 或 I = C。若 Q、F 都嚴格正，差的正負與 I−C 一致。Q > V 時 QC 只用作代數比較。實際出帳僅記 QM，順序差不另作物質轉移。
+
+兩式無法單獨確認混勻速度、血漿分率、抽取位置或跨膜選擇性。數值後端仍須分別核對體積和溶質庫的實際邊界收支。

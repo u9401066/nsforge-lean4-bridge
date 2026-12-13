@@ -1,47 +1,41 @@
 {
-  "base": "ea43eca78276aebeb7bbc10901074214f47b7e05",
-  "source_sha256": "3f03371d27ae720b5431662a8b4d899365554f0ad02ac150096deae17c135d98",
+  "base": "bc7eadc500e2e556c0868276d5ade6b4c9d1ac08",
+  "source_sha256": "c866cb78c035e21225313f04f0a8a573cfebd96c1c2dd4d1d2351fb521373590",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "BedGrant",
-      "BedGlycolysis",
-      "BedUptake",
-      "OxygenBalance",
-      "RenalGlucose",
-      "LactateRecycling",
+      "MixedLevel",
+      "MixingReservoir",
+      "scale_ambiguity",
+      "transfer_direction",
       "mass_balance_twoComp",
-      "mul_sum",
-      "sum_mul",
-      "sum_div",
-      "muscle",
-      "atp_"
+      "mul_div_mul_left",
+      "mul_lt_mul_iff",
+      "div_lt_iff",
+      "lt_div_iff",
+      "div_eq_zero_iff",
+      "carrier",
+      "mixing_order"
     ],
     "limit": 50
   },
-  "input_digest": "eff7febe780a1560c6082c6e348220f6da109705c7cb1988e345e37f88fca0a3",
+  "input_digest": "fb564fbeefde636fe72a775cc8962669b36c5e81b1b46f6282884381239bf4e6",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "c5bab4f95362e39906ee8ba8636b907a00d62feb3babbea500091ac19c6fd9e6",
+      "coverage_sha256": "187633c37378638c104fc2d2abdea26db477345d9d8dd7b0c1bd03d912dbcc02",
       "skipped": 0,
       "hits": [
-        "109 mat_pos",
-        "120 dose_ratio_at_pA2",
-        "87 fu_acid_half_at_pKa",
-        "97 fu_base_half_at_pKa",
-        "401 OxygenBalance.step",
-        "410 OxygenBalance.capped_credit",
-        "418 OxygenBalance.repayment_iff",
-        "488 BedGrant.regional_cap",
-        "497 BedGrant.total_budget",
-        "514 BedGrant.bank_balance",
-        "583 RenalGlucose.donor_balance",
-        "599 RenalGlucose.threshold",
-        "628 LactateRecycling.allocation",
-        "646 LactateRecycling.carbon_balance",
-        "1796 BedUptake.minimum",
-        "1881 BedGlycolysis.local_bounds",
-        "1898 BedGlycolysis.proportional"
+        "139 MixingReservoir.output_bounds",
+        "149 MixingReservoir.capped_step",
+        "158 MixingReservoir.sensor_area",
+        "168 MixingReservoir.window_area",
+        "257 TissueWater.transfer_direction",
+        "729 MixedLevel.balance",
+        "740 MixedLevel.source_bounds",
+        "761 MixedLevel.stock_bounds",
+        "1069 MixedLevel.shared_plasma",
+        "1185 MixedLevel.competing_exits",
+        "48 PulseExport.scale_ambiguity"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -51,53 +45,57 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Field.lean": {
-      "coverage_sha256": "4f870fb3edb7a45406513b28ee8f2808ef45a874b13384435fb4c35e25fe8d1d",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
       "hits": [
-        "25 Finset.sum_div"
+        "291 div_eq_zero_iff",
+        "465 mul_div_mul_left"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean": {
-      "coverage_sha256": "19156f9e80a8e96e95814e2c305bf3ee02bda3715ea923bfc259f45575248f7d",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
+      "hits": [
+        "1153 lt_div_iff₀",
+        "1157 div_lt_iff₀",
+        "1163 div_lt_div_iff_of_pos_right",
+        "1281 div_lt_div_iff_of_pos_left",
+        "1406 mul_div_mul_left_le",
+        "1412 le_mul_div_mul_left",
+        "1473 div_lt_div_iff₀",
+        "1477 lt_div_iff₀'",
+        "1481 div_lt_iff₀'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "15e02ed061b1edfee17a0bfacc425ce9d642b5f10cac4be5f64742219c1ef535",
       "skipped": 0,
       "hits": [
-        "59 sum_mul",
-        "62 mul_sum",
-        "65 sum_mul_sum",
-        "69 _root_.Fintype.sum_mul_sum",
-        "83 sum_range_succ_mul_sum_range_succ",
-        "102 sum_mul_boole",
-        "319 sum_div",
-        "358 sum_div"
+        "285 mul_lt_mul_iff_right₀",
+        "291 mul_lt_mul_iff_left₀"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 兩單檔的文字檢索，沒有未解析標頭。上游兩室收支不足以判定回補量和氧當量。第二十一批審查保存在 ba2ef935f3bb69fa6c158b31d64db70f03f7b3c6。",
+  "limitations": "固定雙索引與 Mathlib 三單檔的文字檢索。Units/Basic 有兩個未解析標頭，Order/GroupWithZero/Basic 有十二個。上游兩室質量平衡未處理腔內實際混勻順序及共同正載體比例。第二十二批審查保存在 276d8787ad97aff0b827dfcd2dee9e47cfd346d6。",
   "decisions": {
-    "MuscleShare.allocation": {
+    "CarrierShare.withdrawal": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#488 BedGrant.regional_cap",
-      "comparison": "原分配界使用已知份額。新輸入是非負權重、正權重和及事先保留的肌肉份額。",
-      "gap": "用 Finset.sum_div 按正總和歸一化，引用 regional_cap 證各床不超過剩餘預算，並驗合計恰為一。"
+      "candidate": "docs/proofs.tsv#761 MixedLevel.stock_bounds",
+      "comparison": "舊式已界定剩餘容積嚴格正時的抽取量。新式另含共同正載體及完整排空端點。",
+      "gap": "以 mul_div_mul_left 消去共同載體。對部分抽取沿用 stock_bounds，完整排空獨立核對，不以零剩餘容積計算濃度。"
     },
-    "AtpRecovery.storage": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#401 OxygenBalance.step",
-      "comparison": "舊欠餘額要求扣除不超過期初供體，不能直接套到有號的 ATP 淨儲存。糖解的共同庫上界只限制糖來源。",
-      "gap": "分開淨變化及正向回補。在生成量有上限時，驗證總回補不超過期初缺額、氧化回補不超過總回補及氧化生成。"
-    },
-    "BedRecovery.fresh_deficit": {
+    "MixingOrder.contrast": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#599 RenalGlucose.threshold",
-      "comparison": "BedUptake.minimum 給當步攝取量。未供部分含重複請求，直接當成新缺額會重複入帳。",
-      "gap": "以 threshold 將延後部分限制在回補請求和未供量之內，再驗證新缺額等於扣除回補需求後的未供正部，以及已服務回補不超實耗。"
+      "candidate": "docs/proofs.tsv#740 MixedLevel.source_bounds",
+      "comparison": "舊式給出混合濃度範圍，尚未比較以原始濃度計算的同量抽取。",
+      "gap": "依 source_bounds 保留濃度界，用 withdrawal 核對實際抽取不超過合併供體，證明兩種次序之差等於匯出值。"
     },
-    "BedRecovery.credit": {
+    "MixingOrder.direction": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#410 OxygenBalance.capped_credit",
-      "comparison": "原政策要求獨立給定可抵銷量，未限制同一時段可服務的回補量。",
-      "gap": "結合 fresh_deficit 的上界，引用 capped_credit、step、repayment_iff，限制抵扣於已實現的氧當量及期初欠量，重用全償條件。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean#285 mul_lt_mul_iff_right₀",
+      "comparison": "TissueWater.transfer_direction 方向取決於兩個濃度，要求正容積與正鬆弛。此處容許零抽取或零入口。",
+      "gap": "先用 div_eq_zero_iff 分離三種零差原因，再以正分母和正乘數消去比較，保留雙向嚴格不等式。"
     }
   }
 }

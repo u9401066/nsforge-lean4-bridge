@@ -1484,6 +1484,9 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	1982	AtpRecovery.storage	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2015	BedRecovery.fresh_deficit	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2045	BedRecovery.credit	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2075	CarrierShare.withdrawal	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2116	MixingOrder.contrast	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2145	MixingOrder.direction	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""
