@@ -1803,3 +1803,11 @@ D.1 區域肌肉耗氧、D.5 鈣釋放與整體代謝、F.8 神經輔助藥物�
 - NSForge `infer` 合成預檢摘要 `56cd4677ca58baa6309a743787e243486355a6836298057b4451acbb2b627e0e`。同窗淨呼吸輸入 30 mL STPD O₂，假設沒有其他外部轉移，總庫增加 4。肌肉實耗 m、其他耗量 o 非負，故 m+o=26。獨立區域淨輸入 6，包含有號局部庫變化 d，故 m+d=6。局部庫已在總庫中，不重複扣除。預檢兩解 (m,o,d)=(5,21,1) 與 (4,22,2) 都成立。若有獨立證據 d=1 才能由此區域量得 m=5。不能把模型零局部庫的假設當成外部觀測。
 - 查重 GasLedger.oxygen_four_stores 的同一筆內轉兩端相消，沒有另設局部肌肉氧庫。MuscleShare.allocation、PoolingBias.identity、BedUptake.minimum、AtpRecovery.storage、BedRecovery.fresh_deficit 及 credit 分別限於其分配、攝取與恢復條件。HeatLedger.balance 不能由熱反應標定鈣通道速率。UnboundFraction.as_level、MixedLevel.competing_exits、ReceptorReserve.single_ligand 及 JunctionState.implicit_step 不涵蓋製劑及臨床個體外推。使用既有有理線性推論，暫無須新增定理。
 - 對照時分開開啟分率與同窗實際轉移量、游離與總濃度、不同對映體與途徑、指定刺激的序位反應與腦電指標。相同累積暴露要注明是實送量或哪一種積分。先取段首觀察，再推進該段，保留無適應基準。沒有時序與獨立量測時不從單一結果反推細胞歷程。
+
+## 第六十九批預作清單
+
+D.2 與 L.4 的多站位供氧協定，以及 J.8 與 K.4 的斷線讀值。兩者都要核對事件的實際發生窗、顯示時刻及最後一個有效窗。
+
+- NSForge `infer` 合成摘要 `4972c9774a0ff261b6593d075a88339e3c981e2ce82c01ea9d5810e30302bfa0`。在完整 0.25 秒內，已知各互斥部位合計送達 5 mL STPD O₂。某站位 a、其餘部位 b 皆非負，a+b=5。該站位平均輸送率 q=240a mL/min。僅憑總量不能判定 q 是否達合成研究界 240。預檢 (a,b,q)=(1,4,240)、(239/240,961/240,239) 均成立。短缺面積各為 0 和 1/240 mL。不得從外部灌流與病人血流的重複總和推算站位量，不能把攝取量當輸送量。
+- 重用 OxygenBalance.step、capped_credit、repayment_iff。各站先有非負期初欠量、短缺與餘量，回補效率介於 0 與 1，只能抵銷該站期初欠量。完整清償還需要本期沒有新增短缺。BedUptake.minimum 與 PoolingBias.identity 限定攝取前提，不證明供氧達標。逐站獨立保留不可回減的累積短缺和有條件可抵銷的餘額。研究界值須由呼叫者提供，跨界不表示已發生臨床損傷。
+- OpticalSpan.span_bounds、inverse_iff 只核證有效雙點內插，不能從失聯的透光資料推論病人濃度。失聯與有流量但無同向轉移時，依延遲到達的樣本標記缺測，不能合併缺口兩側的半口呼氣。另列連線靜止、單通道超量程及重接。時序與來源屬整合核對，現有命題與固定時間窗有理推論足以支持本批數學部分。
