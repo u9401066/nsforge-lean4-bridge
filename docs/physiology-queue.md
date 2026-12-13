@@ -6038,3 +6038,177 @@ example {u r q : ℝ} (hu : 0 ≤ u) (hr : 0 ≤ r) :
 
 - NSForge infer 預檢摘要 `8b350404576efff980b6cd81886d51797321f5507eba7828d26222aaedbba22c`。合成單步 H=1/4、n=0、1/16≤O≤3/16，指定每 mmol 氧化合成對應的呼吸熱恰等於每 mmol ATP 儲能 E，實測局部熱 Q 滿足 Q/E=O+G−n=1/4 mmol。O≤1/8 仍未定。另核熱係數不同且 H 已知或未知的情況，限定局部氧量與 O 的產率已知且未截斷。
 - 查重 NSForge 的 atp-recovery、divalent-sites、muscle-share 和 Bridge `54094db5acfb1c66a032f4376cb7d8b18ed7ae58` 的 AtpRecovery.storage、DivalentSites.sites。總鎂作共用池，ATP 與 ADP 以游離濃度代入。僅重用代數，不據此判定配位迭代、熱量測量精度或臨床病程。
+
+### 第一百零八批處置與重播
+
+**三庫與鎂配位皆不變時，氧化與糖解仍可同時供應 ATP。熱能否辨別來源，要看水解量是否已知及每 mmol 的熱係數。** [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/17945aed74a09eaf0e2aacba5473e28a36cf65bc/examples/infer/muscle-turnover.json)與預檢摘要一致。查詢 O≤1/8 mmol 回傳 `underdetermined`。兩組見證 (O,G)=(1/16,3/16)、(3/16,1/16) 的水解量 H 皆為 1/4 mmol，淨儲存量 n 皆為零。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/17945aed74a09eaf0e2aacba5473e28a36cf65bc/tests/test_muscle_turnover_inference.py)核對此合成觀測模型。
+
+- **實付與回補。** 第 1 例先以庫量 A 限制水解請求，得到 H。再取 C=min(A₀−A+H,D+H,P+H)，先給氧化，糖解僅用剩餘額度。第 2 例代入 [AtpRecovery.storage](https://github.com/u9401066/nsforge-lean4-bridge/blob/54094db5acfb1c66a032f4376cb7d8b18ed7ae58/lean/FluidKinetics.lean#L1982-L1999) 的 (glycolytic,hydrolysis,oxidative,prior)=(G,H,O,A₀−A)。A≤A₀ 且兩路合成不超過 C，則 A+n 位於 [0,A₀]，D−n、P−n 非負。n 的正部不超過原有缺額。它只描述同一筆儲量變化。
+- **基團收支。** 第 2、3 例同時保留 A+D、A+P、3A+2D+P，後者等於前兩者的兩倍與一倍之和。若 ATP、ADP、無機磷酸逐庫偏差為 (e,−e,−e)，則腺苷酸和磷酸基團總額都能通過。因此仍需逐庫核實同一步實付額。
+- **熱與兩條來源。** 第 4、5 例以 E>0 及 L 表示每 mmol ATP 的儲能與指定條件下的氧化熱，單位 J/mmol。若 Q=LO+E(G−n)，則 Q=EH+(L−E)O。L=E 時 Q/E 只量到 H，整段 1/16≤O≤3/16 皆符合合成觀察。已知 H 且 L≠E 時才可用 (Q−EH)/(L−E)；另有 G 和 n 時可用 H+n−G。第 7 例改取 L=2E，沒有量 H，兩組 (O,G,H)=(1/16,1/8,3/16)、(1/8,0,1/8) 皆滿足 n=0、Q/E=1/4，氧化合成量不同。第 12 例核對此時仍必有 O≤1/8，恰在 G=0 時取等號，改問 O≤1/16 才能用這一對分辨。
+- **限量與氧量。** 第 6、11 例令 v 為同區間肌肉實耗氧 mL STPD、y>0 為每 mmol 氧對應的 ATP 毫莫耳數。未截斷時 O=yv/22.414。若供應超過 C，O 只剩上限，不能依 O 反推出 v。另取 y=8、同窗二氧化碳量恰等於 v，指定 E=22.414×4.184×(3.941+1.106)/8，則 Q/E=H，O≤1/8 等價於 v≤22.414/64。這項熱式要求呼吸熱和已受理 O 對應，不能外推至截斷後的氧量或用全身氣量替代局部觀察。
+- **兩個鎂複合物。** 第 8 至 10 例重用 [DivalentSites.sites](https://github.com/u9401066/nsforge-lean4-bridge/blob/54094db5acfb1c66a032f4376cb7d8b18ed7ae58/lean/FluidKinetics.lean#L3245-L3307)。以同一水相中的總鎂為位點總量，游離 ATP、ADP 濃度 a、d 代入兩種配體。記 m 為游離鎂，x、y 為兩個複合物，全部以 mmol/L 計。m+x+y 等於總鎂，Kₐx−ma、Kᴅy−md 各為零，殘差單位為 (mmol/L)²。以零容量第二池套用 [unique_solution](https://github.com/u9401066/nsforge-lean4-bridge/blob/54094db5acfb1c66a032f4376cb7d8b18ed7ae58/lean/FluidKinetics.lean#L3396-L3409)，給定 ATP、ADP 總濃度及正解離常數後，非負精確解若存在則唯一，且游離濃度誤差之和受兩個總濃度絕對殘差之和限制。這裡的兩個總濃度各為游離加結合。取總鎂 7/2、ATP 4、ADP 1、兩常數皆 1，精確 (m,x,y)=(1,2,1/2)。錯置為 (1,7/4,3/4) 仍保留總鎂，即使用錯置後的游離配體重算游離鎂也同得 1。若把 ATP 和 ADP 的總量濃度當成游離濃度，則錯得 7/12。錯置後兩條質量作用殘差卻為 −1/2、1/2，合計剛好抵銷。
+
+查過臨床索引、清冊、外部候選及 Mathlib。對應 [atp-recovery](https://github.com/u9401066/nsforge-mcp/blob/17945aed74a09eaf0e2aacba5473e28a36cf65bc/examples/formal/atp-recovery.json) 與 [divalent-sites](https://github.com/u9401066/nsforge-mcp/blob/17945aed74a09eaf0e2aacba5473e28a36cf65bc/examples/formal/divalent-sites.json) 的量綱與前提。[muscle-share](https://github.com/u9401066/nsforge-mcp/blob/17945aed74a09eaf0e2aacba5473e28a36cf65bc/examples/formal/muscle-share.json) 只分配需求，沒有給出實耗氧。以下十二例存成 `/tmp/muscle-turnover.lean` 後，在上述固定版 Bridge 執行 `{ sed -n '1p;390,407p;434p;571,597p;614p;719,736p;773p;777,806p;818p;1476,1499p;1521p;1972,2001p;3218,3411p' lean/FluidKinetics.lean; cat /tmp/muscle-turnover.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。摘錄的既有 `DivalentSites.sites` 有一處 `<;>` 可簡化的提示。
+
+```lean
+example {A D P A₀ request ox gly : ℝ} (ha : 0 ≤ A) (hd : 0 ≤ D) (hp : 0 ≤ P)
+    (hu : A ≤ A₀) (hr : 0 ≤ request) (ho : 0 ≤ ox) (hg : 0 ≤ gly) :
+    let H := min request A
+    let C := min (A₀-A+H) (min (D+H) (P+H))
+    let O := min C ox
+    let G := min (C-O) gly
+    H ∈ Set.Icc 0 A ∧ H ≤ request ∧ 0 ≤ O ∧ 0 ≤ G ∧ O+G ≤ C ∧
+    (C ≤ ox → O = C ∧ G = 0) ∧ (A < request → H < request) := by
+  intro H C O G
+  have hh : 0 ≤ H := le_min hr ha
+  have hc : 0 ≤ C := by unfold C; exact le_min (by linarith) (by positivity)
+  have oc : O ≤ C := min_le_left _ _
+  refine ⟨⟨hh,min_le_right _ _⟩,min_le_left _ _,le_min hc ho,
+    le_min (sub_nonneg.mpr oc) hg,?_,?_,?_⟩
+  · exact (le_sub_iff_add_le'.mp (show G ≤ C-O from min_le_left _ _))
+  · intro h
+    have e : O = C := min_eq_left h
+    exact ⟨e,by simp [G,e,min_eq_left hg]⟩
+  · exact fun h => (min_le_right request A).trans_lt h
+
+example {A D P A₀ H O G : ℝ} (hh : H ∈ Set.Icc 0 A) (ho : 0 ≤ O) (hg : 0 ≤ G)
+    (hu : A ≤ A₀) (hc : O+G ≤ min (A₀-A+H) (min (D+H) (P+H))) :
+    let n := AtpRecovery.NSForgeExport.value G H O
+    let a := A+n
+    let d := D-n
+    let p := P-n
+    n = O+G-H ∧ max n 0 ∈ Set.Icc 0 (A₀-A) ∧
+    a ∈ Set.Icc 0 A₀ ∧ 0 ≤ d ∧ 0 ≤ p ∧ a+d = A+D ∧ a+p = A+P ∧
+    3*a+2*d+p = 3*A+2*D+P := by
+  intro n a d p
+  obtain ⟨hc₁,hc₂,hc₃⟩ := show O+G ≤ A₀-A+H ∧ O+G ≤ D+H ∧ O+G ≤ P+H by
+    simpa only [le_min_iff] using hc
+  obtain ⟨_,e,b,_⟩ := AtpRecovery.storage
+    (show AtpRecovery.NSForgeExport.admissible G H O from ⟨ho,hg,hh.1⟩)
+    (sub_nonneg.mpr hu) (by linarith only [hc₁])
+  change n = O+G-H at e
+  refine ⟨e,b,⟨?_,?_⟩,?_,?_,?_,?_,?_⟩ <;> simp only [a,d,p] <;> linarith [hh.2]
+
+example (δA δD δP H O G : ℝ) :
+    let n := O+G-H
+    let rA := δA-n
+    let rD := δD+n
+    let rP := δP+n
+    δA+δD = rA+rD ∧ 3*δA+2*δD+δP = 3*rA+2*rD+rP ∧
+    (δA+δD = 0 ∧ 3*δA+2*δD+δP = 0 ↔ rD = -rA ∧ rP = -rA) := by
+  dsimp
+  refine ⟨by ring,by ring,?_⟩
+  constructor <;> rintro ⟨h₁,h₂⟩ <;> constructor <;> linarith
+
+example {O G H n : ℝ} :
+    (4*H = 1 ∧ O+G-H = n ∧ n = 0 ∧ 4*(O+G-n) = 1 ∧
+      1 ≤ 16*O ∧ 16*O ≤ 3 ∧ 0 ≤ G) ↔
+    O ∈ Set.Icc (1/16:ℝ) (3/16) ∧ G = 1/4-O ∧ H = 1/4 ∧ n = 0 := by
+  constructor
+  · rintro ⟨hh,hs,hn,_,hl,hu,_⟩
+    refine ⟨⟨?_,?_⟩,?_,?_,hn⟩ <;> linarith
+  · rintro ⟨⟨hl,hu⟩,hg,hh,hn⟩
+    refine ⟨?_,?_,hn,?_,?_,?_,?_⟩ <;> linarith
+
+example {E L H O G n Q : ℝ} (he : 0 < E) (hs : n = O+G-H)
+    (hq : Q = L*O+E*(G-n)) :
+    Q = E*H+(L-E)*O ∧ (L = E → Q/E = H) ∧
+    (L ≠ E → O = (Q-E*H)/(L-E)) ∧ O = H+n-G := by
+  have e : Q = E*H+(L-E)*O := by rw [hq,hs]; ring
+  refine ⟨e,?_,?_,by linarith⟩
+  · intro h
+    rw [e,h,sub_self,zero_mul,add_zero,mul_div_cancel_left₀ _ he.ne']
+  · intro h
+    rw [eq_div_iff (sub_ne_zero.mpr h),e]
+    ring
+
+example {v y C : ℝ} (hv : 0 ≤ v) (hy : 0 < y) (hc : 0 ≤ C) :
+    let ox := y*v/(22.414:ℝ)
+    let O := min C ox
+    (O < C → v = 22.414*O/y) ∧ (C ≤ ox → O = C) ∧
+      0 ≤ O ∧ (O = ox → (O ≤ 1/8 ↔ 8*y*v ≤ 22.414)) := by
+  intro ox O
+  refine ⟨?_,min_eq_left,le_min hc (by unfold ox; positivity),?_⟩
+  · intro h
+    have e : O = ox := min_eq_right (by
+      by_contra! h'
+      exact h.ne (min_eq_left h'.le))
+    rw [e]
+    unfold ox
+    field_simp
+  · intro h
+    rw [h]
+    unfold ox
+    rw [div_le_iff₀ (by norm_num : (0:ℝ) < 22.414)]
+    constructor <;> intro e <;> linarith
+
+example :
+    let row := fun O G H : ℝ => O+G-H = 0 ∧ 2*O+G = 1/4
+    row (1/16) (1/8) (3/16) ∧ row (1/8) 0 (1/8) ∧
+    (1/16:ℝ) ≤ 1/8 ∧ ¬(3/16:ℝ) ≤ 1/8 ∧
+    min (1/8:ℝ) (1/4) = min (1/8:ℝ) (3/8) := by
+  norm_num [min_def]
+
+open DivalentSites
+
+example (S : Pool) {a d : ℝ} (ha : 0 ≤ a) (hd : 0 ≤ d) :
+    let m := vacant S a d
+    let x := ca S a d
+    let y := mg S a d
+    m+x+y = S.total ∧ S.kc*x-m*a = 0 ∧ S.km*y-m*d = 0 ∧
+    (S.total = 0 → m = 0 ∧ x = 0 ∧ y = 0) ∧
+    (a = 0 → x = 0) ∧ (d = 0 → y = 0) := by
+  intro m x y
+  obtain ⟨_,_,_,_,_,_,_,_,ht,hx,hy,hz,ha₀,hd₀,_⟩ := sites S ha hd
+  exact ⟨ht,sub_eq_zero.mpr ((mul_comm S.kc x).trans hx),
+    sub_eq_zero.mpr ((mul_comm S.km y).trans hy),hz,ha₀,hd₀⟩
+
+example (S : Pool) {a d u v A D : ℝ} (ha : 0 ≤ a) (hd : 0 ≤ d)
+    (hu : 0 ≤ u) (hv : 0 ≤ v) (hA : u+ca S u v = A) (hD : v+mg S u v = D) :
+    |a-u|+|d-v| ≤ |a+ca S a d-A|+|d+mg S a d-D| ∧
+    (a+ca S a d = A → d+mg S a d = D → a = u ∧ d = v) := by
+  let Q : Pool := ⟨0,1,1,le_rfl,zero_lt_one,zero_lt_one⟩
+  have zero {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+      ca Q x y = 0 ∧ mg Q x y = 0 := by
+    obtain ⟨_,_,_,_,_,_,_,_,_,_,_,hz,_⟩ := sites Q hx hy
+    exact (hz rfl).2
+  have ca₀ := (zero ha hd).1
+  have mg₀ := (zero ha hd).2
+  have hc : residualCa S Q A u v = 0 := by simp [residualCa,(zero hu hv).1,hA]
+  have hm : residualMg S Q D u v = 0 := by simp [residualMg,(zero hu hv).2,hD]
+  simpa only [residualCa,residualMg,ca₀,mg₀,add_zero,sub_eq_zero] using
+    unique_solution S Q A D ha hd hu hv hc hm
+
+example :
+    let S : Pool := ⟨7/2,1,1,by norm_num,zero_lt_one,zero_lt_one⟩
+    let x : ℝ := 7/4
+    let y : ℝ := 3/4
+    vacant S 2 (1/2) = 1 ∧ ca S 2 (1/2) = 2 ∧ mg S 2 (1/2) = 1/2 ∧
+    vacant S (4-x) (1-y) = 1 ∧ vacant S 4 1 = 7/12 ∧
+    1+x+y = S.total ∧ x-(4-x) = -1/2 ∧ y-(1-y) = 1/2 ∧
+    (x-(4-x))+(y-(1-y)) = 0 := by
+  norm_num [ca,mg,vacant,NSForgeExport.value]
+
+example {O G n H : ℝ} (h : n = O+G-H) :
+    let E : ℝ := 22.414*4.184*(3.941+1.106)/8
+    let v := 22.414*O/8
+    let Q := 4.184*(3.941*v+1.106*v)+E*(G-n)
+    0 < E ∧ Q/E = H ∧ (O ≤ 1/8 ↔ v ≤ 22.414/64) := by
+  intro E v Q
+  have he : 0 < E := by unfold E; norm_num
+  refine ⟨he,?_,?_⟩
+  · rw [div_eq_iff he.ne']
+    unfold Q E v
+    rw [h]
+    ring
+  · unfold v
+    norm_num
+    constructor <;> intro h' <;> linarith
+
+example {O G : ℝ} (hg : 0 ≤ G) (h : 2*O+G = 1/4) :
+    O ≤ 1/8 ∧ (O = 1/8 ↔ G = 0) := by
+  refine ⟨?_,⟨?_,?_⟩⟩ <;> intros <;> linarith
+```
+
+**適用邊界**　僅限單步基團與局部合成熱量代數、同時點條件配位。未核完整底物、碳、電荷或反應焓收支，也未驗證迭代收斂、浮點容差、量測準確度或患者病程。
