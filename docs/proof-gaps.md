@@ -11,3 +11,7 @@
 | 熱稀釋 | 有限窗積分需感測端點修正 | 正面積下界、基線漂移、截尾及倒數近似的誤差界 |
 
 pending 表示缺少和當前原始碼及環境相符的檢查報告，不能視為證明失敗或未有人處理。先重播已有證明，再考慮新增定理。GitHub Issues 或 Projects 可追蹤負責人、優先級與驗收進度。驗證狀態由 Lean 報告及版本化清冊記錄。
+
+## PPV 的代入與重用
+
+[固定推導輸入](https://github.com/u9401066/nsforge-mcp/blob/c72e9e7ba1dbe53fb424e78dca0955723b3ff3ab/examples/formal/ppv.json) 的摘要是 `217d5849751ef39bc308e1971ab39b8d5c21dce553f465f177ea0c30d0a44548`。以該版本的 `nsforge derive` 讀取 JSON。審查模型摘要後，在 [PulseVariation](../lean/PulseVariation.lean) 的 PulseExport 命名空間保留輸出的定義，沿用檔案開頭的 import。查重命中既有界限定理。新增的連結檢查原式代入和與既有定義的相等性。數值誤差、量測可靠性及參數可識別性另驗。來源搜尋未涵蓋所有 Lean 語法，無法宣稱首證。
