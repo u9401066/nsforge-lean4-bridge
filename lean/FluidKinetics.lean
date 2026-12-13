@@ -4139,3 +4139,130 @@ theorem window (n : ℕ) (stock supplied delivered direct : ℕ → ℝ)
   ring
 
 end DeliveryOffset
+
+/-! E.11. One ideal aqueous probe. The retained solid does not leave the line. -/
+namespace LinePrecipitate
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((x1 * x2) / ((x0 + x2) + (1 : ℝ)))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (((x0 + x2) + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) * (((1 : ℝ) + x0) + x2)) = (x2 * x1))
+end NSForgeExport
+
+open NSForgeExport
+
+noncomputable def excess (A H d : ℝ) : ℝ := max (A - (1 + d) * H) 0
+
+/-- The removable pool is the excess in the pre-outflow volume. -/
+theorem bounds {d E h : ℝ} (ha : admissible d E h) :
+    let P := value d E h
+    satisfies d E h ∧ P ∈ Set.Icc 0 E ∧ (P = 0 ↔ E = 0 ∨ h = 0) ∧
+    (0 < E → P < E) := by
+  obtain ⟨he, hd, hh, hn⟩ := ha
+  intro P
+  have hp : 0 < 1 + d := by positivity
+  obtain ⟨hs, hb, hz⟩ := SaturablePass.removal_bounds
+    (available := E) (drive := h) (load := 1 + d) ⟨he, hp, hh, by positivity⟩
+  unfold SaturablePass.NSForgeExport.satisfies at hs
+  have eq : SaturablePass.NSForgeExport.value E h (1 + d) = P := by
+    unfold P value SaturablePass.NSForgeExport.value
+    rw [show h + (1 + d) = d + h + 1 by ring]
+  rw [eq] at hs hb hz
+  refine ⟨?_, hb, hz, ?_⟩
+  · change P * (1 + d + h) = h * E
+    linarith only [hs]
+  · intro he'
+    rcases hb.2.eq_or_lt with hpeq | hlt
+    · rw [hpeq, sub_self, mul_zero] at hs
+      exact False.elim ((mul_pos hp he').ne' hs)
+    · exact hlt
+
+/-- The mixed pool after solid retention discharges only once.
+Both branches solve the same strictly increasing inventory equation. -/
+theorem unique_step {A H d h : ℝ} (ha : 0 ≤ A) (hc : 0 ≤ H)
+    (hd : 0 ≤ d) (hh : 0 ≤ h) :
+    let E := excess A H d
+    let P := value d E h
+    let X := (A - P) / (1 + d)
+    let O := d * X
+    admissible d E h ∧ P ∈ Set.Icc 0 A ∧ 0 ≤ X ∧ O ∈ Set.Icc 0 (A - P) ∧
+    X + O + P = A ∧ P = h * max (X - H) 0 ∧
+    (A ≤ (1 + d) * H → X ≤ H ∧ P = 0) ∧
+    ((1 + d) * H < A → H < X ∧ P = h * (X - H)) ∧
+    ∀ x o p : ℝ, x + o + p = A → o = d * x → p = h * max (x - H) 0 →
+      x = X ∧ o = O ∧ p = P := by
+  intro E P X O
+  have hp : 0 < 1 + d := by positivity
+  have hv : admissible d E h := ⟨le_max_right _ _, hd, hh, by positivity⟩
+  obtain ⟨hs, hb, hz, hlt⟩ := bounds hv
+  change P * (1 + d + h) = h * E at hs
+  have he : E ≤ A := max_le (sub_le_self _ (mul_nonneg hp.le hc)) ha
+  have hpa : P ≤ A := hb.2.trans he
+  have hn := sub_nonneg.mpr hpa
+  have hx : X * (1 + d) = A - P := div_mul_cancel₀ _ hp.ne'
+  have ho : O ∈ Set.Icc 0 (A - P) := MixingReservoir.output_bounds hn zero_lt_one hd
+  have hbal : X + O + P = A := by unfold O; linarith only [hx]
+  have left (hle : A ≤ (1 + d) * H) : X ≤ H ∧ P = 0 := by
+    have heq : E = 0 := max_eq_right (sub_nonpos.mpr hle)
+    have hz' := hz.mpr (Or.inl heq)
+    refine ⟨?_, hz'⟩
+    apply (mul_le_mul_iff_left₀ hp).mp
+    linarith only [hx, hle, show P = 0 from hz']
+  have right (hgt : (1 + d) * H < A) : H < X ∧ P = h * (X - H) := by
+    have heq : E = A - (1 + d) * H := max_eq_left (sub_nonneg.mpr hgt.le)
+    have hpe : P < E := hlt (by rw [heq]; exact sub_pos.mpr hgt)
+    have hgap : (X - H) * (1 + d) = E - P := by linarith only [hx, heq]
+    refine ⟨?_, ?_⟩
+    · apply (mul_lt_mul_iff_left₀ hp).mp
+      linarith only [hgap, hpe]
+    · apply mul_right_cancel₀ hp.ne'
+      rw [mul_assoc h (X - H), hgap]
+      linarith only [hs]
+  have hsolid : P = h * max (X - H) 0 := by
+    rcases le_or_gt A ((1 + d) * H) with hle | hgt
+    · obtain ⟨hx', hz'⟩ := left hle
+      rw [max_eq_right (sub_nonpos.mpr hx'), mul_zero, hz']
+    · obtain ⟨hx', heq⟩ := right hgt
+      rw [max_eq_left (sub_nonneg.mpr hx'.le), heq]
+  refine ⟨hv, ⟨hb.1, hpa⟩, div_nonneg hn hp.le, ho, hbal, hsolid, left, right, ?_⟩
+  intro x o p hsum hout hprec
+  have mono : StrictMono (fun y : ℝ => y + d * y + h * max (y - H) 0) := by
+    intro y z hyz
+    exact add_lt_add_of_lt_of_le (add_lt_add_of_lt_of_le hyz
+      (mul_le_mul_of_nonneg_left hyz.le hd)) (mul_le_mul_of_nonneg_left
+        (max_le_max_right 0 (sub_le_sub_right hyz.le H)) hh)
+  rw [hout, hprec] at hsum
+  rw [hsolid] at hbal
+  have eq : x = X := mono.injective (hsum.trans hbal.symm)
+  exact ⟨eq, by rw [hout, eq] <;> rfl, by rw [hprec, eq, ← hsolid]⟩
+
+/-- The inlet amount, solubility and contact exposure are held fixed. -/
+theorem displacement_antitone {A H h d₁ d₂ : ℝ} (hc : 0 ≤ H) (hh : 0 ≤ h)
+    (hd : 0 ≤ d₁) (h₁₂ : d₁ ≤ d₂) :
+    value d₂ (excess A H d₂) h ≤ value d₁ (excess A H d₁) h := by
+  have he : excess A H d₂ ≤ excess A H d₁ :=
+    max_le_max_right 0 (sub_le_sub_left
+      (mul_le_mul_of_nonneg_right (add_le_add_right h₁₂ 1) hc) A)
+  exact div_le_div₀ (mul_nonneg (le_max_right _ _) hh) (mul_le_mul_of_nonneg_right he hh)
+    (by positivity) (by linarith)
+
+/-- Zero excess makes distinct exposures observationally identical. -/
+theorem inverse {d E h : ℝ} (ha : admissible d E h) :
+    let P := value d E h
+    (0 < E → 0 < E - P ∧ h = P * (1 + d) / (E - P)) ∧
+    (E = 0 → ∀ k : ℝ, 0 ≤ k → admissible d E k ∧ value d E k = P) ∧
+    (E = 0 → value d E 0 = value d E 1) := by
+  intro P
+  obtain ⟨hs, _, _, hlt⟩ := bounds ha
+  change P * (1 + d + h) = h * E at hs
+  refine ⟨?_, ?_, ?_⟩
+  · intro he
+    have hp : 0 < E - P := sub_pos.mpr (hlt he)
+    exact ⟨hp, (eq_div_iff hp.ne').mpr (by linarith only [hs])⟩
+  · intro he k hk
+    have hd := ha.2.1
+    exact ⟨⟨ha.1, hd, hk, by positivity⟩, by simp [he, P, value]⟩
+  · intro he
+    simp [he, value]
+
+end LinePrecipitate

@@ -93,6 +93,7 @@
 | M8 | 固定氧張力的封閉 CO 平衡檢體 | 沿用 C6 可行根唯一性及 M6 位點帳 | [判別式、唯一解、反解與兩相收支](../lean/FluidKinetics.lean#L3840)已驗，親和參數與動態交換另驗 |
 | A4 | 肺膜與血側串聯導通量 | 沿用 M2 單側上界，交換兩側再用一次 | [共同縮放、正值倒數、分母限幅偏差](../lean/FluidKinetics.lean#L4007)已驗，灌流分配與交換參數另驗 |
 | E.8 | 離線均混管路的實送與供應差額 | 沿用混合槽流出界與封頂收支 | [精確差額、估計入帳及任意有限窗首尾差](../lean/FluidKinetics.lean#L4082)已驗，控制器與目標濃度另驗 |
+| E.11 | 單一水性探針的管路固化與流出 | 以超額套用 M2，再以扣除固相後的量套用混合槽界 | [門檻分支、唯一性、排液單調性及反解條件](../lean/FluidKinetics.lean#L4157)已驗，溶解度和實際製劑相容性另驗 |
 
 ## W1 的交付契約
 
@@ -1291,7 +1292,7 @@ E.8 `delivery-offset` 已預檢。固定體積 V>0 的理想均混管路，期�
 
 ### 第四十三批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 45 個候選。P4 可限制抽取量，P5 用期初濃度比較混合順序。這次基準量是本步新供應的質量，分開記錄流出量與兩者的有號差。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/b1742f575e0cfa867cf7892e637555db7cc08263/reviews/FluidKinetics.json)比對 45 個候選。P4 可限制抽取量，P5 用期初濃度比較混合順序。這次基準量是本步新供應的質量，分開記錄流出量與兩者的有號差。
 
 - `DeliveryOffset.exact_step` 以 `MixingReservoir.output_bounds` 得 0 ≤ O ≤ A+I。核對原式及 −I ≤ δ = O−I = A−A′ ≤ A。由 V+D > 0，δ 與 DA−IV 同號。若本步 I = 0 但 D、A 皆正，庫存仍會流出。
 - `capped_balance` 對任意非負估計 E 取實際入帳量 O = min(A+I,E)。沿用 `MixingReservoir.capped_step` 得 A′ ≥ 0、O ≥ 0 和相同的差額界。此時不要求 O 滿足精確混合式，亦不能只用 DA−IV 推論實送差額的符號。
@@ -1306,3 +1307,22 @@ E.11 `line-precipitate` 已預檢。單一理想水性探針，固定體積 V>0�
 - 查重 `SaturablePass.removal_bounds`、`MixingReservoir.output_bounds`、`MixedLevel.competing_exits` 及 `DeliveryOffset.exact_step`。令 available=E、drive=h、load=1+d，直接重用既有界。以 A−P 作均混可用量，只抽取一次。核對 X′=(A−P)/(1+d)、O=dX′、P=h max(X′−H,0) 和 X′+O+P=A。驗證兩分支與唯一性。
 - 固定 A、H、h 時，增加 d 不應增加留置固相。若改變載液使 A 也跟著變，不能套用此結論。E>0 時驗證由 P(1+d)/(E−P) 反解 h 的適用域與 E=0 時的不可識別性。當 A=3H、d=h=1 時，P=H/3，O=X′=4H/3。d=0 可固化但無出流，h=0 回到原均混無反應邊界。
 - 獨立指定混合液 pH、溶解度、速率及溫度。未涵蓋真實製劑相容性、顆粒輸送、堵塞、再溶解、蛋白結合迭代、人體效應與臨床操作。
+
+### 第四十四批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/84cfa765864adda8d1901439c31c525c8299cfb4/examples/formal/line-precipitate.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。依序輸入排液比 d、超額 E、接觸量 h。E 與新增固相 P 以 μmol 計，d 與 h 無因次。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `line-precipitate.json` · LinePrecipitate (displacement, excess, exposure) | `966693be9f71a25fb1e2d6e4f8eb3261e589152bc7c8a741836957d60cd01e79` | `ad443dcf12249135981abe19531ddafc89ca2881a8ba25bf4d1ce078e10988ca` |
+
+### 第四十四批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 24 個候選。`MixedLevel.competing_exits` 可處理兩個等比例去向，但固化只作用於超額。`DeliveryOffset.exact_step` 只記溶解相庫存變化和流出，這裡還需扣留固相。
+
+- `LinePrecipitate.bounds` 直接套用 `SaturablePass.removal_bounds`。P(1+d+h) = hE，0 ≤ P ≤ E。P = 0 恰在 E = 0 或 h = 0 時成立。若 E > 0，則 P < E。
+- `unique_step` 取 E = max(A−(1+d)H,0)。對 A−P 套用 `MixingReservoir.output_bounds`，得到非負溶解量 X′、排液帶走量 O 與固相增量 P，三者合計 A。若 A ≤ (1+d)H 則 X′ ≤ H 且 P = 0。否則 X′ > H 且 P = h(X′−H)。函數 x ↦ x+dx+h max(x−H,0) 嚴格遞增，所以同時滿足三筆帳的解唯一。
+- `displacement_antitone` 先比較兩步各自的 E。固定 A、H、h 時，排液比增大使超額非增、分母增大，故 P 非增。若新載液帶入額外物質而改變 A，須重算。
+- `inverse` 在 E > 0 時得到 h = P(1+d)/(E−P)。E = 0 時任何非負 h 皆可行並產生相同結果，取 h = 0 與 h = 1 即構成反例。即使能反解 h，也需另知時間才能識別速率。
+
+若追蹤管路總庫存，當步 P 要併入期末固相。單看溶解量會將留置固相誤算為已交付。本項未驗實際藥物相容性、顆粒移動、再溶解或人體效應。

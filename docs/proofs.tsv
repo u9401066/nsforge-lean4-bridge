@@ -1558,6 +1558,10 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	4082	DeliveryOffset.exact_step	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	4117	DeliveryOffset.capped_balance	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	4131	DeliveryOffset.window	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4157	LinePrecipitate.bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4182	LinePrecipitate.unique_step	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4240	LinePrecipitate.displacement_antitone	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4250	LinePrecipitate.inverse	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

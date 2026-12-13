@@ -1,66 +1,40 @@
 {
-  "base": "98d2c78b3b089f0a90432a9957a73d378186a510",
-  "source_sha256": "29e16b5e19034dba1f9830110aff2b67a275330644d5f7f3f720b810c1d16ece",
+  "base": "6c9ace34c168b1408baa52aa15cadbc8b626e69d",
+  "source_sha256": "f5c07f4875e52a8f35c6741acd9e969791ef5d3284601cd584348e333f7cf497",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "CarrierShare",
+      "SaturablePass",
       "MixingReservoir",
-      "MixingOrder",
-      "infusion",
-      "delivery_offset",
-      "reservoir",
-      "prod_range_div",
-      "div_pos_iff_of_pos_right",
+      "competing_exits",
+      "DeliveryOffset",
+      "precipitat",
+      "solubility",
+      "div_le_div",
+      "max_le_max",
+      "div_eq_iff",
       "mass_balance_twoComp"
     ],
     "limit": 50
   },
-  "input_digest": "86ef28fc6e67cb6db1a2568ff80ed0c033fa3f403fafde7062b1c579a98c6fdf",
+  "input_digest": "e5ac11faaa260c20acf1ea404a9f6f273893c0bef093a4efa8600a317b24422c",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "52e92373afdfbe3c90557649b9e4a157d9ff1329c5d8e61d307ede22564ba2d1",
+      "coverage_sha256": "06e35da1195c81fdfe0000d162df33bcfca9fce611026200dfdaeba221c8ccc7",
       "skipped": 0,
       "hits": [
-        "61 infusionGap_eq",
-        "136 ce_infusion_lt_css",
-        "49 ce_infusion_zero_at_start",
-        "57 ce_infusion_nonneg",
-        "70 ce_infusion_monotone",
-        "83 ce_infusion_lt_css",
-        "128 infusion_steady_state_Ce_eq_C1",
-        "64 zero_infusion_no_expansion",
-        "111 no_infusion_baseline_vol",
-        "119 volume_linear_in_infusion",
+        "68 higher_solubility_faster_dissolution",
+        "160 bcs_product_monotone_solubility",
         "139 MixingReservoir.output_bounds",
         "149 MixingReservoir.capped_step",
         "158 MixingReservoir.sensor_area",
         "168 MixingReservoir.window_area",
-        "2075 CarrierShare.withdrawal",
-        "2116 MixingOrder.contrast",
-        "2145 MixingOrder.direction",
-        "122 post_infusion_central_decreasing_2",
-        "135 post_infusion_mass_conservation_2",
-        "141 post_infusion_mass_conservation_3",
-        "80 mass_balance_infusion_2comp",
-        "176 mass_balance_infusion_3comp",
-        "254 required_infusion_rate",
-        "267 infusion_zero_is_bolus_2comp",
-        "272 infusion_zero_is_bolus_3comp",
-        "287 infusion_initially_increasing_2comp",
-        "291 infusion_initially_increasing_3comp",
-        "97 infusion_increases",
-        "103 no_infusion_decreases",
-        "94 cp_infusion_nonneg",
-        "106 pipeline_positive_infusion",
-        "115 pipeline_zero_infusion",
-        "185 pipeline_infusion_linear",
-        "194 pipeline_infusion_scale",
-        "84 more_infusion_higher_ss",
-        "50 ClinicalReuse.RepeatedDosing.infusionConc_zero",
-        "55 ClinicalReuse.RepeatedDosing.hasDerivAt_infusionConc",
-        "69 ClinicalReuse.RepeatedDosing.infusion_unique",
-        "94 ClinicalReuse.RepeatedDosing.tendsto_infusionConc"
+        "1029 SaturablePass.removal_bounds",
+        "1043 SaturablePass.products",
+        "1185 MixedLevel.competing_exits",
+        "4082 DeliveryOffset.exact_step",
+        "4117 DeliveryOffset.capped_balance",
+        "4131 DeliveryOffset.window"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -70,43 +44,61 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean": {
-      "coverage_sha256": "54ca4b75946bf893c51f08859b50df97218fe413c6e475e1aa15823d333e6a48",
-      "skipped": 1,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "928 prod_range_div",
-        "935 prod_range_div'",
-        "942 eq_prod_range_div",
-        "946 eq_prod_range_div'"
+        "1160 div_le_div_iff_of_pos_right",
+        "1210 div_le_div_of_nonneg_right",
+        "1277 div_le_div_iff_of_pos_left",
+        "1286 div_le_div_of_nonneg_left",
+        "1295 div_le_div₀",
+        "1440 div_le_div_iff₀"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
-      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
+    ".lake/packages/mathlib/Mathlib/Order/MinMax.lean": {
+      "coverage_sha256": "b017fe022ddaaa805d13223357b2510dcbd9dc849b8adac3df48e07e4f4f45f5",
       "skipped": 0,
       "hits": [
-        "154 div_pos_iff_of_pos_right"
+        "41 max_le_max",
+        "45 max_le_max_left",
+        "48 max_le_max_right"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
+      "hits": [
+        "350 div_eq_iff",
+        "355 div_eq_iff_mul_eq"
       ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 兩個單檔共 45 個文字候選，Finset/Basic 有一個未解析標頭。上游兩室守恆與恆速輸注解沒有管路期初存量。第四十二批審查保存在 93fc2ad70a17006c4daeecbe23e92f0e77685f9f。",
+  "limitations": "固定雙索引及 Mathlib 三個單檔共 24 個文字候選，兩個 Basic.lean 分別有 12、2 個未解析標頭。上游兩室守恆無溶解門檻。第四十三批審查保存在 b1742f575e0cfa867cf7892e637555db7cc08263。",
   "decisions": {
-    "DeliveryOffset.exact_step": {
+    "LinePrecipitate.bounds": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#1029 SaturablePass.removal_bounds",
+      "comparison": "既有有理式以正負荷調節非負可用量。MixedLevel.competing_exits 兩項都取自同一庫，沒有調整固化門檻。",
+      "gap": "以混合後超額為可用量，負荷換成一加排液比。直接引用上下界及零端，再證正超額時嚴格小於可用量。"
+    },
+    "LinePrecipitate.unique_step": {
       "action": "extend",
       "candidate": "docs/proofs.tsv#139 MixingReservoir.output_bounds",
-      "comparison": "原命題給出理想混合流出量的上下界。CarrierShare.withdrawal 亦可給出流出界，MixingOrder.contrast 比較的是先後次序，與扣除本步供應量不同。",
-      "gap": "直接以期初加供應作為可用量，核對交付差額、上界與下界、符號及停供後正流出條件。"
+      "comparison": "原式可核對扣除固化後的流出界。DeliveryOffset.exact_step 未處理留置固相。",
+      "gap": "分兩支核對溶解量、固化量與流出量的共同收支，透過嚴格遞增的總量函數證明唯一性。"
     },
-    "DeliveryOffset.capped_balance": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#149 MixingReservoir.capped_step",
-      "comparison": "原命題核對封頂後期末庫存與累計收支，未要求估計非負。",
-      "gap": "加入非負估計並套用既有收支，得到非負交付及當步實際差額界，與精確推導分開。"
-    },
-    "DeliveryOffset.window": {
+    "LinePrecipitate.displacement_antitone": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean#935 prod_range_div'",
-      "comparison": "用 to_additive 產生的 Finset.sum_range_sub' 可抵消相鄰庫存。原式無直接注入與兩臂比較。",
-      "gap": "將兩臂相同的直接注入抵消，再以每步庫存更新改寫差額。不限定精確或估計流出模型。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1295 div_le_div₀",
+      "comparison": "正分母下可由分子分母各自的界比較兩個固化量。",
+      "gap": "在可用量、溶解上限及接觸量不變時證超額隨排液比非增，再套用商的比較。"
+    },
+    "LinePrecipitate.inverse": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#1029 SaturablePass.removal_bounds",
+      "comparison": "原零輸出條件未確認能否由觀察到的固相增量反推接觸量。",
+      "gap": "正超額時由嚴格上界保障反解分母為正。零超額時所有非負接觸量有相同輸出，取零與一為反例。"
     }
   }
 }

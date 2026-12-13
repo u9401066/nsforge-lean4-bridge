@@ -124,6 +124,7 @@
 | 氣體 · Heme competition | 在固定氧張力的封閉檢體中，給定總 CO 能否唯一決定結合量？ | [`HemeCompetition.exchange_map`](../lean/FluidKinetics.lean#L3840) · [`HemeCompetition.unique_solution`](../lean/FluidKinetics.lean#L3879) · [`HemeCompetition.inverse`](../lean/FluidKinetics.lean#L3916) · [`HemeCompetition.specimen_balance`](../lean/FluidKinetics.lean#L3942) | 正氧張力、正未結合容量及已知條件氧合程度下有唯一可行解。僅驗平衡代數，未驗人體參數、動態或暴露。 |
 | 氣體 · Series capacity | 膜側和血側的導通量共用交換分率時，串聯結果如何改變？ | [`SeriesCapacity.bounds`](../lean/FluidKinetics.lean#L4007) · [`SeriesCapacity.common_scale`](../lean/FluidKinetics.lean#L4031) · [`SeriesCapacity.resistance`](../lean/FluidKinetics.lean#L4051) · [`SeriesCapacity.floor_bias`](../lean/FluidKinetics.lean#L4059) | 兩側非負且單位相同時，共同分率乘一次。僅正值能取阻力倒數，雙零以閉合延拓。未驗參數與灌流分配。 |
 | 輸液 · Delivery offset | 離線重播時，為何停供後管口仍有流出，累積實送量如何核對？ | [`DeliveryOffset.exact_step`](../lean/FluidKinetics.lean#L4082) · [`DeliveryOffset.capped_balance`](../lean/FluidKinetics.lean#L4117) · [`DeliveryOffset.window`](../lean/FluidKinetics.lean#L4131) | 非負庫存、正體積的理想均混管路可由舊庫存流出。跨步差額由首尾庫存決定。未驗實際供應、控制或濃度。 |
+| 輸液 · Line precipitation | 均混探針的固相增量能否唯一決定接觸量？ | [`LinePrecipitate.bounds`](../lean/FluidKinetics.lean#L4157) · [`LinePrecipitate.unique_step`](../lean/FluidKinetics.lean#L4182) · [`LinePrecipitate.displacement_antitone`](../lean/FluidKinetics.lean#L4240) · [`LinePrecipitate.inverse`](../lean/FluidKinetics.lean#L4250) | 固定溶解上限下分帳唯一。已知排液比及正超額時能反解接觸量，零超額時不可識別。未驗實際製劑相容性。 |
 
 ## 尚未採用的外部來源
 
