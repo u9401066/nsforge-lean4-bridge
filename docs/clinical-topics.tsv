@@ -72,3 +72,6 @@ topic	question	theorems	boundary
 神經 · GABA gate	固定正開態權重後，增加閉態權重會如何改變開態比例？	UnboundFraction.as_level,UnboundFraction.site_dependence	兩態權重無因次，閉態權重非負。歸一後的開態比例隨閉態權重嚴格遞減，未驗電流或鎮靜作用。
 藥動 · Coronary site	單步效應室濃度會越過游離血漿濃度嗎？	CapillaryHydration.mixed_step,CapillaryHydration.residual	目標濃度固定，灌流量非負，有效容積正。更新值介於兩者之間。未驗冠脈流量與藥效。
 生理 · Fetal saturation	功能性血紅素的飽和度混合後，氧分壓次序會保留嗎？	FetalSaturation.mix_bounds,FetalSaturation.strict_mono	容量分率固定，兩條曲線在同一區間嚴格遞增，包含純組分。未驗曲線本身、目標可達性或反解精度。
+監測 · Optical span	在兩個校正點之間，是否只有一個乾分率能還原吸光度？	OpticalSpan.span_bounds,OpticalSpan.inverse_iff	跨度與標準氣分率必須嚴格正。僅驗線性內插、兩端和唯一性，未驗交叉干擾或實機校正。
+氣體 · HME release	被動式熱濕交換器的單步可釋水量會超過額外蓄水嗎？	SaturablePass.removal_bounds,SaturablePass.products	負載一，驅動為吸氣量除以正交換容積。此上界適用於需求截斷前，冷凝、熱量與壓降另驗。
+監測 · Baseline drift	線性溫度漂移如何影響有限窗面積與反比估計？	BaselineDrift.sample_window,BaselineDrift.inverse_bounds	樣本時刻與寬度非負。校正面積整段嚴格正且分子正才給反比區間。背景漂移、感測延遲與窗外尾面積須分別確認。

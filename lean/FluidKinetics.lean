@@ -1387,3 +1387,86 @@ theorem strict_mono {a b : ℝ → ℝ} {domain : Set ℝ} {f : ℝ}
   linarith only [gap]
 
 end FetalSaturation
+
+/-! ## I1. Interpolate between an independently measured zero and span.
+The reference dry fraction is strictly positive. -/
+namespace OpticalSpan
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := ((x1 * (x0 - x3)) / (x2 - x3))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x3 ≥ (0 : ℝ)) ∧ (x2 > x3) ∧ (x0 ≥ x3) ∧ (x0 ≤ x2) ∧ (x1 > (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ)) ∧ ((x2 - x3) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (((value x0 x1 x2 x3) * (x2 - x3)) = (x1 * (x0 - x3)))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem span_bounds {y r s z : ℝ} (h : admissible y r s z) :
+    satisfies y r s z ∧ value y r s z ∈ Set.Icc 0 r ∧
+    (y = z → value y r s z = 0) ∧ (y = s → value y r s z = r) := by
+  obtain ⟨_, hs, hy, hu, hr, _, hn⟩ := h
+  have hd := sub_pos.mpr hs
+  exact ⟨div_mul_cancel₀ _ hn, ⟨div_nonneg (mul_nonneg hr.le (sub_nonneg.mpr hy)) hd.le,
+    (div_le_iff₀ hd).mpr (mul_le_mul_of_nonneg_left (sub_le_sub_right hu z) hr.le)⟩,
+    by intro hz; simp [value, hz], by intro he; rw [value, he, mul_div_cancel_right₀ _ hn]⟩
+
+/-- A candidate fraction reproduces the observation exactly when it
+is the value recovered from the two calibration points. -/
+theorem inverse_iff {y r s z : ℝ} (h : admissible y r s z) (fraction : ℝ) :
+    z + fraction * (s - z) / r = y ↔ fraction = value y r s z := by
+  obtain ⟨_, _, _, _, hr, _, hn⟩ := h
+  rw [add_comm, ← eq_sub_iff_add_eq, div_eq_iff hr.ne', value, eq_div_iff hn, mul_comm (y - z)]
+
+end OpticalSpan
+
+/-! ## T2. Remove a signed linear baseline drift from a sampled
+temperature decrement. The sampling intervals can have unequal widths. -/
+namespace BaselineDrift
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((((0 : ℝ) - x0) * x2) + x1)
+def admissible (x0 x1 x2 : ℝ) : Prop := (x0 ≥ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (x1 = ((value x0 x1 x2) + (x2 * x0)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- At the supplied right-end sample times, subtracting rate times
+the time moment recovers the finite area of the undrifted samples. -/
+theorem sample_window {n : ℕ} (clean time dt : Fin n → ℝ) (rate : ℝ)
+    (ht : ∀ i, 0 ≤ time i) (hd : ∀ i, 0 ≤ dt i) :
+    let moment := ∑ i, time i * dt i
+    let observed := ∑ i, (clean i + rate * time i) * dt i
+    admissible moment observed rate ∧ satisfies moment observed rate ∧
+    value moment observed rate = ∑ i, clean i * dt i := by
+  have eq : (∑ i, (clean i + rate * time i) * dt i) =
+      (∑ i, clean i * dt i) + rate * ∑ i, time i * dt i := by
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  refine ⟨Finset.sum_nonneg (fun i _ => mul_nonneg (ht i) (hd i)), ?_, ?_⟩
+  · unfold satisfies value
+    ring
+  · unfold value
+    rw [eq]
+    ring
+
+/-- The entire area interval is valid even when it straddles zero.
+Only a strictly positive lower endpoint permits the inverse-area bounds. -/
+theorem inverse_bounds {moment observed rate lower upper : ℝ}
+    (h : admissible moment observed rate) (hr : rate ∈ Set.Icc lower upper) :
+    let corrected := value moment observed rate
+    let low := value moment observed upper
+    let high := value moment observed lower
+    satisfies moment observed rate ∧ corrected ∈ Set.Icc low high ∧
+    ∀ k : ℝ, 0 < k → 0 < low → 0 < corrected ∧ k / corrected ∈ Set.Icc (k / high) (k / low) := by
+  have hb : value moment observed rate ∈
+      Set.Icc (value moment observed upper) (value moment observed lower) := by
+    have hm : 0 ≤ moment := h
+    unfold value
+    exact ⟨add_le_add_left (mul_le_mul_of_nonpos_left hr.2 (sub_nonpos.mpr hm)) _,
+      add_le_add_left (mul_le_mul_of_nonpos_left hr.1 (sub_nonpos.mpr hm)) _⟩
+  refine ⟨by unfold satisfies value; ring, hb, ?_⟩
+  intro k hk hl
+  have hc := hl.trans_le hb.1
+  exact ⟨hc, div_le_div_of_nonneg_left hk.le hc hb.2, div_le_div_of_nonneg_left hk.le hl hb.1⟩
+
+end BaselineDrift

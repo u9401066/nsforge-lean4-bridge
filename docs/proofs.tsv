@@ -1459,6 +1459,10 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	1320	VaporSplit.outlet_iff	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1359	FetalSaturation.mix_bounds	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1376	FetalSaturation.strict_mono	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1403	OpticalSpan.span_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1414	OpticalSpan.inverse_iff	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1435	BaselineDrift.sample_window	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1454	BaselineDrift.inverse_bounds	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

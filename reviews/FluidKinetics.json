@@ -1,39 +1,43 @@
 {
-  "base": "f8990aa8af2a03588cdfa16378c6a0b37d047002",
-  "source_sha256": "5530d66dafc86e2d59645b1ea2a23a3c95c70c8fbc3d912c9b1e2fe6a1731d32",
+  "base": "31f34b61315abc0bb715b88bb5d1ca819e2087b0",
+  "source_sha256": "102fe918ba1f47962fc6466320315ad2c15c699fd483988fa21d49fade851b80",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "MixedLevel",
-      "UnboundFraction",
-      "CapillaryHydration",
+      "SaturablePass",
+      "ThermalBias",
+      "window_area",
+      "BedGrant",
+      "FetalSaturation",
       "dose_response_monotone",
-      "fetal",
-      "saturation",
-      "convex_Icc",
-      "convex_Ioi",
-      "StrictMonoOn",
-      "strictMonoOn_id"
+      "eq_div_iff",
+      "div_le_iff",
+      "div_le_div_of_nonneg_left",
+      "mul_sum",
+      "calibr",
+      "drift"
     ],
     "limit": 50
   },
-  "input_digest": "de2e8326ad01482240d9dba32768512be2e13cb512fda0ba08f074fce94429ce",
+  "input_digest": "64a0e04be47d125ceda1064a1faeeacd35f662221fd934ed3ae084e9be5f1329",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "826f9405c0aa92d879dc7d7edb2b75b3966476f66d4498bf6c23a35a3c1fc435",
+      "coverage_sha256": "cce18decaed6c7705c64d2eaa3350987b221ed2f5fe910678b6ded6ea8b4289c",
       "skipped": 0,
       "hits": [
-        "159 plasmaUnboundFraction_def",
-        "209 ChemoReserve.saturation",
-        "729 MixedLevel.balance",
-        "740 MixedLevel.source_bounds",
-        "761 MixedLevel.stock_bounds",
-        "789 UnboundFraction.as_level",
-        "810 UnboundFraction.site_dependence",
-        "892 CapillaryHydration.mixed_step",
-        "911 CapillaryHydration.residual",
-        "1069 MixedLevel.shared_plasma",
-        "1185 MixedLevel.competing_exits"
+        "168 MixingReservoir.window_area",
+        "354 ThermalBias.relative_bias",
+        "368 ThermalBias.bias_bounds",
+        "376 ThermalBias.corrected_window",
+        "488 BedGrant.regional_cap",
+        "497 BedGrant.total_budget",
+        "514 BedGrant.bank_balance",
+        "1029 SaturablePass.removal_bounds",
+        "1043 SaturablePass.products",
+        "1359 FetalSaturation.mix_bounds",
+        "1376 FetalSaturation.strict_mono",
+        "90 ito_drift_deterministic",
+        "147 ito_drift_sigma_symmetric"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -43,43 +47,61 @@
         "822 dose_response_monotone"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Convex/Basic.lean": {
-      "coverage_sha256": "aab91b3ebb1720b736d6fdaa9c8a68951d7d158f8f66982b7a351d99da6cc00b",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
       "hits": [
-        "257 convex_Icc",
-        "286 convex_Ioi"
+        "352 eq_div_iff",
+        "357 eq_div_iff_mul_eq",
+        "472 div_eq_div_iff",
+        "484 div_eq_div_iff_div_eq_div'"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Order/Monotone/Defs.lean": {
-      "coverage_sha256": "78c2fc2a72bf1cb04e7238aa2ddbd2b962628b895aa295b594fc7b2d2dcd39a9",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
+      "hits": [
+        "1149 div_le_iff₀",
+        "1286 div_le_div_of_nonneg_left",
+        "1448 div_le_iff₀'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean": {
+      "coverage_sha256": "19156f9e80a8e96e95814e2c305bf3ee02bda3715ea923bfc259f45575248f7d",
       "skipped": 0,
       "hits": [
-        "220 StrictMono.strictMonoOn",
-        "226 strictMonoOn_univ",
-        "276 StrictMonoOn.monotoneOn",
-        "326 strictMonoOn_id",
-        "411 StrictMono.comp_strictMonoOn",
-        "423 StrictAnti.comp_strictMonoOn",
-        "441 StrictMonoOn.comp",
-        "444 StrictMonoOn.comp_strictAntiOn",
-        "451 StrictAntiOn.comp_strictMonoOn"
+        "62 mul_sum",
+        "65 sum_mul_sum",
+        "69 _root_.Fintype.sum_mul_sum",
+        "83 sum_range_succ_mul_sum_range_succ"
       ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 凸集與單調性兩個單檔的文字檢索。上游劑量反應候選沒有涵蓋兩條曲線在固定配比下混合的保序。G3、C3 匯出分別沿用 L3、C2。第十四批審查保存在 28819f4f025810a28558cc2f740e350d1df6f796。",
+  "limitations": "固定雙索引及 Mathlib 三單檔的文字檢索，Units/Basic 有兩個未解析標頭，Order/GroupWithZero/Basic 有十二個。上游劑量反應單調性無法提供光學二點校正。H4 與 K1 匯出及模型摘要相同。第十五批審查保存在 d3b0c967646f6d8c3526137bf4cc267208354c87。",
   "decisions": {
-    "FetalSaturation.mix_bounds": {
+    "OpticalSpan.span_bounds": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Convex/Basic.lean#257 convex_Icc",
-      "comparison": "MixedLevel.source_bounds 要求第一權重嚴格正，直接取 1−f 會排除 f=1。Mathlib 閉區間凸性只要求兩個非負權重和為一。",
-      "gap": "將匯出式化為凸組合，引用 convex_Icc 取得兩個組分之間的界，再核對歸一範圍與兩端。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1149 div_le_iff₀",
+      "comparison": "FetalSaturation.mix_bounds 處理已知權重的凸組合，光學式的權重則須由零點和跨度讀值還原。",
+      "gap": "核對跨度嚴格正，使用 div_le_iff₀ 將乾分率上界還原成觀測不超標準讀值，補原式與兩校正端點。"
     },
-    "FetalSaturation.strict_mono": {
+    "OpticalSpan.inverse_iff": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Convex/Basic.lean#286 convex_Ioi",
-      "comparison": "StrictMonoOn.comp 僅處理函數合成。固定配比混合後的增量等於兩條曲線正增量的凸組合，可沿用開正半軸的凸性。",
-      "gap": "由共同定義域的嚴格遞增取得兩個正增量，引用 convex_Ioi，將結果換回匯出式的嚴格遞增。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#352 eq_div_iff",
+      "comparison": "上界未能保證分率反推觀測的一致性。線性反算另外需要正參考分率和正跨度。",
+      "gap": "利用雙向比例等價式證候選分率能還原觀測當且僅當等於匯出值。"
+    },
+    "BaselineDrift.sample_window": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean#62 mul_sum",
+      "comparison": "MixingReservoir.window_area 表示固定步長感測延遲端點校正，和線性基線偏移的有限矩不同。",
+      "gap": "使用 Finset.mul_sum 按樣本拆開漂移項，對非負時刻和寬度證時間矩非負並還原乾淨取樣面積。"
+    },
+    "BaselineDrift.inverse_bounds": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1286 div_le_div_of_nonneg_left",
+      "comparison": "ThermalBias 的窗外尾面積須非負。基線漂移率可正可負，扣除後的最小面積可能非正。",
+      "gap": "由時間矩非負證面積區間，限制下界嚴格正後用除法反序定理給定正分子的反比估計界。"
     }
   }
 }

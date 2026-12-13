@@ -48,6 +48,9 @@
 | G3 | GABA 兩態歸一化 | 直接重用 L3 的比例定理 | [開態比例界及遞減性](../lean/FluidKinetics.lean#L789)已驗，配分權重及電流另驗 |
 | C3 | 冠脈效應室 | 直接重用 C2 的隱式更新 | [單步濃度界及殘差](../lean/FluidKinetics.lean#L892)已驗，組織分配與藥效另驗 |
 | H3 | 功能性血紅素混合飽和度 | 引用 Mathlib 閉區間及開正半軸的凸性 | [含端點的界與保序](../lean/FluidKinetics.lean#L1359)已驗，曲線形狀及數值反解另驗 |
+| I1 | 吸光度兩點校正 | 引用 Mathlib 正跨度除法與反解等價式 | [內插範圍、端點與唯一性](../lean/FluidKinetics.lean#L1403)已驗，交叉干擾與實機校正另驗 |
+| H4 | 熱濕交換器釋水 | 直接重用 M2、K1 的移除與分配界 | [需求截斷前的可釋量](../lean/FluidKinetics.lean#L1029)已驗，熱量和壓降另驗 |
+| T2 | 線性基線漂移 | 引用 Mathlib 有限和分配律與除法反序 | [有限窗校正與反比界](../lean/FluidKinetics.lean#L1435)已驗，漂移率和窗外尾面積另驗 |
 
 ## W1 的交付契約
 
@@ -478,7 +481,7 @@
 
 ### 第十五批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 23 個候選。原 `MixedLevel.source_bounds` 要求第一個權重嚴格為正，直接取 1−f 會遺漏純 HbF。Mathlib 的 `convex_Icc` 和 `convex_Ioi` 均容許一個權重為零。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/d3b0c967646f6d8c3526137bf4cc267208354c87/reviews/FluidKinetics.json)比對 23 個候選。原 `MixedLevel.source_bounds` 要求第一個權重嚴格為正，直接取 1−f 會遺漏純 HbF。Mathlib 的 `convex_Icc` 和 `convex_Ioi` 均容許一個權重為零。
 
 - G3。以非負閉態權重及正開態權重分別填入 free、kd。`UnboundFraction.as_level` 給出開態比例在 (0,1]，閉態權重為零時等於一。`site_dependence` 在開態權重固定下證得隨閉態權重增加而嚴格下降。兩個權重皆無因次，未涵蓋電流、通道數或藥物作用。
 - C3。令 e 為冠脈血流量乘時間後除以有效容積。對非負的效應室濃度 P 及固定游離血漿濃度 T，`CapillaryHydration.mixed_step` 保證 P′ 介於 P、T 之間。零灌流時 P′ = P。`residual` 給出 T−P′ = (T−P)/(1+e)，固定 P、T 且 e 趨向無窮時，P′ 趨向 T。濃度均以 µmol/L 計。效應室只更新讀值，母藥存量另由藥動模型核對。
@@ -495,3 +498,21 @@
 | T2 `baseline-drift` | 量測溫降上疊加線性漂移率 d，右端取樣時間矩 M=Σ tᵢΔtᵢ ≥ 0。校正面積為 A−dM，核對漂移率上下界對應面積區間及正面積下反算次序 | 先查 ThermalBias 與既有有限窗恆等式。漂移不等同窗外尾面積，也不保證正面積，未知背景需獨立來源 |
 
 逐項固定來源、輸出單位、定理及未證條件。不能從實數結論推定設備校準或人體驗證完成。
+
+### 第十六批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/46cd3190f47079be1f25129d4c2ba016b92d311f/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要與 `formal.lean` 的 NSForgeExport。H4 與 K1 的模型及匯出相同，應以輸入摘要辨別用途。I1 和 T2 各加入一份匯出。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `optical-span.json` · OpticalSpan (observed, reference, span, zero) | `50381134154e5e2ae2ddde158bad276a785651ee69cd8f22b3d4e72f5eda9f5f` | `21d614fe541c7a07ad50d69f316ced40a90185758ccbd7a9413b1bd29062a8a9` |
+| `hme-release.json` · SaturablePass (available, drive, load) | `b6b992563d6da7ae74341510db82a12b28d703145417831a65c792f9d07e22ba` | `ceee09e2d3134a849b89bfb7392c4c17ec4a1e3a34ee0f2d9dcf3c5bc6d5ac0c` |
+| `baseline-drift.json` · BaselineDrift (moment, observed, rate) | `1afd7bab92101842386c45e5a72f062daddb71f7d8b8fdee55d9c16c9593cb3e` | `8a647d35f3d64caad230603e4ce8359a85987fa8558f9509367f19321c197f79` |
+
+### 第十六批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 25 個候選。混合界只接受已知配比。感測延遲的端點校正、窗外缺失面積、線性漂移分屬三項誤差，各自需要量測前提。
+
+- I1。讀值 y 位於零點 z 和標準氣讀值 s 之間，z < s，標準氣乾分率 r 嚴格正且至多為一。`OpticalSpan.span_bounds` 給出 x = r(y−z)/(s−z) 在 [0,r]，兩個校正點分別回傳 0 和 r。`inverse_iff` 證明滿足 z + x(s−z)/r = y 的 x 唯一。未涵蓋外插、非線性、飽和或校準誤差。
+- H4。令額外蓄水 A 以 mg 計，驅動 d 為吸氣量除以正交換容積，負載為一。`SaturablePass.removal_bounds` 給出可釋量 R = Ad/(1+d) 位於 [0,A]，無吸氣或無額外蓄水時為零。若以實際需求決定份額 q ∈ [0,1]，`products` 可將 R 分為 qR 和 (1−q)R，加回 A−R 即為 A。未使用的釋量仍須記回存量。證明本身不推定需求、冷凝與熱量。
+- T2。以秒計的右端時刻 tᵢ、寬度 Δtᵢ 均非負。若各筆溫降量測為未漂移訊號加上 d × tᵢ，其中 d 是固定漂移率 K/s，`BaselineDrift.sample_window` 證明扣除 dM 可精確還原未漂移樣本的有限和，M = Σ tᵢΔtᵢ 以 s² 計。若 d ∈ [l,u]，觀測面積為 A，`inverse_bounds` 給出校正面積 C ∈ [A−uM,A−lM]，面積單位為 K·s。僅在 A−uM > 0 且 k > 0 時，才有 k/C ∈ [k/(A−lM),k/(A−uM)]。這裡僅核對取樣和，未保證連續曲線的積分精度或漂移率可從訊號本身辨識。
