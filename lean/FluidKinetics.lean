@@ -2,6 +2,7 @@ import Mathlib.Tactic
 import Mathlib.Analysis.Convex.Basic
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Experiment 039: Fluid Kinetics & Volume Kinetics
 
@@ -16,7 +17,6 @@ Formal verification of IV fluid distribution and elimination (Hahn's volume kine
 -/
 
 -- Core Definitions
-
 /-- Plasma volume expansion from crystalloid (distributes ~25% stays intravascular) -/
 noncomputable def crystalloidExpansion (volume : ℝ) (ratio : ℝ) : ℝ :=
   volume * ratio
@@ -5401,3 +5401,133 @@ theorem counterexample :
   norm_num [J, R, M, P, T, admissible, value, HemePerfusion.NSForgeExport.value]
 
 end HemeSettlement
+
+/-! ## M14. One dry gas chamber, prior to any blood contact.
+    Only the nitrogen inverse assumes no transfers through another port. -/
+namespace NitrogenBalance
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((x0 + x1) - x3) / x2)
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x3 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x2 > (0 : ℝ)) ∧ (x2 ≤ (1 : ℝ)) ∧ ((x0 + x1) ≥ x3) ∧ (x2 ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := ((x3 + ((value x0 x1 x2 x3) * x2)) = (x1 + x0))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem washout_bounds {D V : ℝ} (hd : 0 < D) (hv : 0 ≤ V) :
+    let x := D * (1 - Real.exp (-(V / D)))
+    x ∈ Set.Icc 0 (min D V) ∧ x < D ∧ (V = 0 → x = 0) := by
+  intro x
+  have hu : Real.exp (-(V / D)) ≤ 1 :=
+    Real.exp_le_one_iff.mpr (neg_nonpos.mpr (div_nonneg hv hd.le))
+  have hx : x < D := by
+    have ht := mul_pos hd (Real.exp_pos (-(V / D)))
+    unfold x
+    linarith only [ht]
+  refine ⟨⟨mul_nonneg hd.le (sub_nonneg.mpr hu), le_min hx.le ?_⟩, hx, ?_⟩
+  · have h : 1 - Real.exp (-(V / D)) ≤ V / D := by
+      linarith only [Real.add_one_le_exp (-(V / D))]
+    exact (mul_le_mul_of_nonneg_left h hd.le).trans_eq (mul_div_cancel₀ _ hd.ne')
+  · intro hz
+    simp [x, hz]
+
+/-- Old gas and fresh gas contribute separately to the exhaust and to the chamber. -/
+theorem species {D V x g q : ℝ} (hd : 0 < D) (hx : x ∈ Set.Icc 0 (min D V))
+    (hg : 0 ≤ g) (hq : 0 ≤ q) :
+    let E := x * g / D + (V - x) * q
+    let A := (D - x) * g / D + x * q
+    0 ≤ E ∧ 0 ≤ A ∧ E + A = g + V * q ∧ (V = 0 → E = 0 ∧ A = g) := by
+  intro E A
+  obtain ⟨hdx, hvx⟩ := le_min_iff.mp hx.2
+  have hold : CarrierShare.NSForgeExport.admissible x 1 g D :=
+    ⟨hg, zero_lt_one, le_rfl, hd, hx.1, hdx, hd.ne'⟩
+  have ho : x * g / D ∈ Set.Icc 0 g := (CarrierShare.withdrawal hold).2.2.1
+  have left : (D - x) * g / D = g - x * g / D := by
+    rw [sub_mul, sub_div, mul_comm D g, mul_div_cancel_right₀ _ hd.ne']
+  refine ⟨add_nonneg ho.1 (mul_nonneg (sub_nonneg.mpr hvx) hq), ?_, ?_, ?_⟩
+  · unfold A
+    rw [left]
+    exact add_nonneg (sub_nonneg.mpr ho.2) (mul_nonneg hx.1 hq)
+  · unfold E A
+    rw [left]
+    ring
+  · intro hz
+    have h0 := le_antisymm (hvx.trans_eq hz) hx.1
+    unfold A E
+    rw [left]
+    simp [hz, h0]
+
+theorem four_gases {D V : ℝ} (g q : Fin 4 → ℝ) (hd : 0 < D) (hv : 0 ≤ V)
+    (hg : ∀ i, 0 ≤ g i) (hq : ∀ i, 0 ≤ q i)
+    (hD : ∑ i, g i = D) (h1 : ∑ i, q i = 1) :
+    let x := D * (1 - Real.exp (-(V / D)))
+    let E := fun i => x * g i / D + (V - x) * q i
+    let A := fun i => (D - x) * g i / D + x * q i
+    (∀ i, 0 ≤ E i ∧ 0 ≤ A i ∧ E i + A i = g i + V * q i) ∧
+    (∑ i, E i) = V ∧ (∑ i, A i) = D ∧
+    ∀ p r s t w : ℝ, WetVolume.NSForgeExport.admissible D p r s t w →
+      let wet := WetVolume.NSForgeExport.value D p r s t w
+      (∑ i, A i * s * t / (wet * r)) + w = p := by
+  intro x E A
+  have each (i : Fin 4) := species hd (washout_bounds hd hv).1 (hg i) (hq i)
+  have ha : ∑ i, A i = D := by
+    unfold A
+    rw [Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.mul_sum, ← Finset.mul_sum,
+      hD, h1, mul_div_cancel_right₀ _ hd.ne', mul_one, sub_add_cancel]
+  refine ⟨fun i => ⟨(each i).1, (each i).2.1, (each i).2.2.1⟩, ?_, ha, ?_⟩
+  · unfold E
+    rw [Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.mul_sum, ← Finset.mul_sum,
+      hD, h1, mul_div_cancel_right₀ _ hd.ne', mul_one]
+    ring
+  · intro p r s t w h
+    exact (WetVolume.partial_pressures A h hd (fun i => (each i).2.1) ha).2
+
+/-- For zero inlet nitrogen the equation either holds for every admitted
+    volume or fails for every volume. No inverse is evaluated in that case. -/
+theorem recovery {A E f B : ℝ} (ha : 0 ≤ A) (he : 0 ≤ E) (hb : 0 ≤ B) (hu : f ≤ 1) :
+    (0 < f →
+      satisfies A E f B ∧ (∀ V : ℝ, B + V * f = E + A ↔ V = value A E f B) ∧
+      (0 ≤ value A E f B ↔ B ≤ A + E) ∧ (admissible A E f B ↔ B ≤ A + E) ∧
+      (A = B → value A E f B = E / f)) ∧
+    (f = 0 → ∀ V : ℝ, B + V * f = E + A ↔ B = E + A) := by
+  refine ⟨fun hf => ?_, by intro hz V; simp [hz]⟩
+  have eq (V : ℝ) : B + V * f = E + A ↔ V = value A E f B := by
+    rw [value, eq_div_iff hf.ne']
+    constructor <;> intro h <;> linarith only [h]
+  refine ⟨(eq _).mpr rfl, eq, ?_, ?_, ?_⟩
+  · rw [value, le_div_iff₀ hf, zero_mul, sub_nonneg]
+  · exact ⟨fun h => h.2.2.2.2.2.1, fun h => ⟨hb, ha, he, hf, hu, h, hf.ne'⟩⟩
+  · intro h
+    rw [value, h, add_comm B E, add_sub_cancel_right]
+
+theorem counterexample :
+    let V := 4 * Real.log 2
+    let x := 4 * (1 - Real.exp (-(V / 4)))
+    let E := x * 2 / 4 + (V - x) * (1/4)
+    let A := (4 - x) * 2 / 4 + x * (1/4)
+    0 < V ∧ x = 2 ∧ E = 1/2 + Real.log 2 ∧ A = 3/2 ∧
+    admissible A E (1/4) 2 ∧ value A E (1/4) 2 = V ∧ E / (1/4) = V + 2 ∧
+    (∀ U : ℝ, (2 : ℝ) + U * 0 = 1/2 + 3/2) := by
+  intro V x E A
+  have hl : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hx : x = 2 := by
+    have h : V / 4 = Real.log 2 := by unfold V; ring
+    unfold x
+    rw [h, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+    norm_num
+  have he : E = 1/2 + Real.log 2 := by unfold E V; rw [hx]; ring
+  have ha : A = 3/2 := by unfold A; rw [hx]; norm_num
+  have hz := (recovery (A := 3/2) (E := 1/2) (B := 2) (f := 0)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2 rfl
+  refine ⟨mul_pos (by norm_num) hl, hx, he, ha, ?_, ?_, ?_, fun U => (hz U).mpr (by norm_num)⟩
+  · rw [admissible, he, ha]
+    refine ⟨by norm_num, by norm_num, ?_, by norm_num, by norm_num, ?_, by norm_num⟩ <;>
+      linarith only [hl]
+  · rw [value, he, ha]
+    unfold V
+    ring
+  · rw [he]
+    unfold V
+    ring
+
+end NitrogenBalance

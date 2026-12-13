@@ -105,6 +105,7 @@
 | M11 | 輸運後單一血池的 CO 重分配 | 沿用 M10 殘差分解及 M8 可行根，分池換算再加總 | [供體界、方向、體積與克當量收支、配對反例](../lean/FluidKinetics.lean#L5087)已驗，跨池輸運與外部氣體另驗 |
 | M12 | 單一血批、旁路與有限氣室 | 正接觸血量沿用 M9 的雙向帳，氧與二氧化碳各用 A4 有效容量 | [兩形態收支、分流、零流與合成反例](../lean/FluidKinetics.lean#L5213)已驗，跨步氣路及聯立求解另驗 |
 | M13 | 輸運後以混合出口替換已泵入的血批 | 直接重用 M5 的有號實數式，接回 M12 的有限氣室和接觸支 | [接收池可行性、單次入帳與負庫反例](../lean/FluidKinetics.lean#L5335)已驗，逐物種非負與數值積分另驗 |
+| M14 | 四種乾氣的等量進出與暫態氮平衡 | 重用 P4 的比例提取、A2 的非空分壓與 Mathlib 指數界 | [洗出量、收支、氮反推及反例](../lean/FluidKinetics.lean#L5417)已驗，氮的其他轉移與數值穩定性另驗 |
 
 ## W1 的交付契約
 
@@ -1628,7 +1629,7 @@ C.8 `heme-settlement` 已預檢。M12 接觸後，必須先核對能否把混合
 
 ### 第五十五批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 17 個候選。M12 檢查氣室和出口血批。若泵入的物質已部分排出接收池，即使這兩端都可行，替換仍可能使接收池變負。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/1845ac3b93ca94cc6c4c184ed76900fa6c364639/reviews/FluidKinetics.json)比對 17 個候選。M12 檢查氣室和出口血批。若泵入的物質已部分排出接收池，即使這兩端都可行，替換仍可能使接收池變負。
 
 - `HemeSettlement.feasibility` 取 `AtpRecovery.storage` 的 prior = T+M，重用原式 R+P = T+M。設 Q 為期初池量，L 為排走量，若 T = Q+P−L，則 R = Q+M−L。非負等價於 P ≤ T+M，也等價於 L ≤ Q+M。等號表示剛好歸零，M = P 時池量維持 T。負值應拒絕，取正部會破壞守恆。
 - `single_post` 由 `HemePerfusion.parcel` 取 J = M−P。M12 的 `finite_contact` 可給出 J ≤ G，保證末氣庫 G−J 非負。接收池另需 −T ≤ J。把同一筆 J 加到 T、從 G 減去，則 (G−J)+R = G+T。即使合計可行，各形態仍要分開查驗。
@@ -1644,3 +1645,23 @@ C.8 `nitrogen-balance` 已預檢。M14 在單一剛性氣室引入四種乾氣�
 - NSForge 以期初氮量 B、期末氮量 A、呼出氮量 E、吸入氮分率 f，解 B+Vf=E+A。f>0 時 V=(E+A−B)/f，且 E+A≥B 才有非負解。驗唯一性、定庫邊界 A=B 及 f=0 時反推不唯一或無解。零氮供氣仍能正向計算。這是暫態氮平衡，與血液的 Haldane 效應分開。
 - 氣室原有 D>0，整步通過 V≥0。對任一氣種，初量 g≥0、吸入分率 q≥0。設 x 是被洗出的舊氣體積，0≤x≤min(D,V)。重用 `CarrierShare.withdrawal` 及 Mathlib 指數界，核對 x=D(1−exp(−V/D))。驗呼出 Eᵢ=xg/D+(V−x)q，期末 Aᵢ=(D−x)g/D+xq，兩者皆非負且合計 g+Vq。四種氣的初量總和為 D、分率和為一時，呼出總量為 V，通氣後的總量仍為 D。後續肺血接觸另記一次。
 - 合成反例取 D=4、V=4 ln(2)、B=2、f=1/4。此時 x=2，A=3/2，E=1/2+ln(2)。忽略氣室庫存改變會多報 2 mL。另驗 f=0、B=A+E 時不只一個入量可行。以不除 f 的原式檢核極低氮分率，不能把病態的反推結果當作真值。未涵蓋多區肺、氮溶解或臨床資料。
+
+### 第五十六批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/0a193eab7a8dc7daac4c2c474d63653efec09474/examples/formal/nitrogen-balance.json) 交給同版 `nsforge derive`。核對以下兩個摘要與 `formal.lean` 的 NSForgeExport。位置參數依序為末氮量 A、排出氮量 E、入口氮分率 f 和初氮量 B。只有 f 無因次，其餘與輸出 V 均以 mL STPD 計。V 是總吸入量。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `nitrogen-balance.json` · NitrogenBalance (ending, expired, fraction, opening) | `6f819fd0b2c1b3dd6b2ba43a273c9e999d102c7f9243edaab92cf3fc915e1b4f` | `8dcd7b4aa2b1e5727fd7895259b4cf2a73adb257e074022303cbe49fdc8e8799` |
+
+### 第五十六批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 24 個候選。給定連續均勻混合的指數洗出式，已有的先混後抽或先抽後混公式不能取代它。
+
+- `NitrogenBalance.washout_bounds` 以 `Real.exp_le_one_iff`、`Real.exp_pos` 及 `Real.add_one_le_exp` 證 0 ≤ x ≤ V 且 x < D。V = 0 時 x = 0。V 可以大於 D。
+- `species` 用 `CarrierShare.withdrawal` 取 fraction = 1，確保舊氣排出量介於零與初庫之間。另計進氣直接穿過及留存部分，逐種證非負和守恆。零流時無排出、庫存不變。
+- `four_gases` 對同一 x 的四項求和，證總排出量為 V、總末量為 D。以非空末庫直接套用 `WetVolume.partial_pressures`，各項分壓加水汽壓為總壓。此處的末量是血液接觸前的乾氣庫，之後才依 M12 和 M13 結算每一氣體。
+- `recovery` 以 B+Vf=E+A 驗證反推。當 0 < f ≤ 1，任何實數解都等於匯出值，非負恰等價於 B ≤ A+E。A=B 時得到 E/f。若 f=0，B=E+A 時所有入量都符合，否則無解。當 f 很小，直接用原式驗算已知入量，避免誤差被除法放大。
+- `counterexample` 以 `Real.exp_log` 核實舊氣恰剩一半。暫態式還原 4 ln(2) mL，將末氮量誤設為初氮量則多報 2 mL。另取 f=0、B=2、E=1/2、A=3/2，任意總入量都符合同一氮平衡式。
+
+前提為單一步驟的固定入口組成，氮量反推另假定氮無其他轉移。未從微分方程推導洗出式，也未驗浮點誤差、多區通氣、血液結合效應或臨床適用性。

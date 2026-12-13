@@ -1602,6 +1602,11 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	5335	HemeSettlement.feasibility	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	5357	HemeSettlement.single_post	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	5381	HemeSettlement.counterexample	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5417	NitrogenBalance.washout_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5435	NitrogenBalance.species	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5460	NitrogenBalance.four_gases	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5487	NitrogenBalance.recovery	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	5503	NitrogenBalance.counterexample	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

@@ -1,42 +1,37 @@
 {
-  "base": "bd1284fd65b64729aeadc52a216eb6c203eb80c8",
-  "source_sha256": "f2d4891de4c5731a11d635cc1934c283886f686d73a339fac7a8130c9466411d",
+  "base": "cda1111ff1ee69c8134623fbd5dcf20899e09a1c",
+  "source_sha256": "f3b0f3a810ee2f09d82bf2f36feeb955bd980d7b19e7be83465108e93ef2501b",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "HemePerfusion",
-      "AtpRecovery",
-      "HemeRedistribution",
+      "CarrierShare",
+      "WetVolume",
+      "MixingOrder",
       "GasLedger",
-      "RouteResidual",
-      "OxygenBalance",
-      "sub_nonneg",
+      "washout",
+      "nitrogen",
+      "exp_le_one_iff",
+      "add_one_le_exp",
+      "exp_log",
+      "log_pos",
       "mass_balance_twoComp"
     ],
     "limit": 50
   },
-  "input_digest": "d2a28883853fd5caf579a5f6bf51d4ee17e36c706dcd7004910a61683474866b",
+  "input_digest": "46886be975cff677678e3295ee5edf521a7608fa29c31d1c5bc67db540847705",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "1fd72fbc504a242416714a3bbdecb00bb76fe8fb49e23fdc2e8c949b4d974984",
+      "coverage_sha256": "05a1d5c451622138960ebf71934f715f4304b1d77faf3a8f9a2473018f9257f6",
       "skipped": 0,
       "hits": [
+        "491 EndplateShift.washout",
         "142 GasLedger.oxygen_four_stores",
         "151 GasLedger.absorption_zero_iff",
-        "176 RouteResidual.worst",
-        "212 RouteResidual.cancellation",
-        "401 OxygenBalance.step",
-        "410 OxygenBalance.capped_credit",
-        "418 OxygenBalance.repayment_iff",
-        "1982 AtpRecovery.storage",
-        "5087 HemeRedistribution.rebalance",
-        "5125 HemeRedistribution.direction",
-        "5153 HemeRedistribution.amount_balance",
-        "5179 HemeRedistribution.counterexample",
-        "5213 HemePerfusion.parcel",
-        "5245 HemePerfusion.finite_contact",
-        "5289 HemePerfusion.membrane",
-        "5317 HemePerfusion.counterexample"
+        "836 WetVolume.roundtrip",
+        "859 WetVolume.partial_pressures",
+        "2075 CarrierShare.withdrawal",
+        "2116 MixingOrder.contrast",
+        "2145 MixingOrder.direction"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -46,36 +41,65 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Basic.lean": {
-      "coverage_sha256": "9b4c56517873093586f33625f9dc46b5d44c573cc6950bce7874a6171b3badcd",
-      "skipped": 0,
-      "hits": []
+    ".lake/packages/mathlib/Mathlib/Analysis/Complex/Exponential.lean": {
+      "coverage_sha256": "e6f38902d3e3b7400aad1554c714c2257a139336eb67a32f85864768296289a3",
+      "skipped": 1,
+      "hits": [
+        "271 add_one_le_exp_of_nonneg",
+        "335 exp_le_one_iff",
+        "628 add_one_le_exp"
+      ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Basic.lean": {
-      "coverage_sha256": "231ba01a34ae13d2719953edd8bcc42ca5549fd6a18c00bee433511d55b18d14",
+    ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean": {
+      "coverage_sha256": "6ad6acd26758c58d803c0d08166e0bfa12b9cb2bd6143f1a35d94878f94f1ca0",
       "skipped": 0,
-      "hits": []
+      "hits": [
+        "55 exp_log_eq_abs",
+        "58 exp_log",
+        "62 exp_log_of_neg",
+        "66 le_exp_log",
+        "180 log_pos_iff",
+        "187 log_pos",
+        "190 log_pos_of_lt_neg_one",
+        "526 log_pos",
+        "595 log_pos_of_isNat",
+        "606 log_pos_of_isNegNat",
+        "613 log_pos_of_isNNRat",
+        "621 log_pos_of_isRat_neg"
+      ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 兩個單檔共 17 個文字候選，無未解析標頭。上游兩室守恆不能推出接收池非負，Mathlib 的加法序引理沿用於個別不等式。第五十四批審查保存在 7266def8717788c83a83c97c716f3750cf075dd8。",
+  "limitations": "固定雙索引及 Mathlib 兩個單檔共 24 個文字候選。Exponential.lean 有一個未解析標頭。上游兩室守恆不涵蓋連續進出與氮量反推。第五十五批審查保存在 1845ac3b93ca94cc6c4c184ed76900fa6c364639。",
   "decisions": {
-    "HemeSettlement.feasibility": {
+    "NitrogenBalance.washout_bounds": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#1982 AtpRecovery.storage",
-      "comparison": "M5 的輸出與三個非負前提逐字相同，可取 prior=T+M。只用有號等式，不做 ATP 回補的正部截斷。",
-      "gap": "補上已排走量與接收池關係，求兩個可行條件、恰空和無交換邊界。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Complex/Exponential.lean#628 add_one_le_exp",
+      "comparison": "指數函數有現成切線下界，對負的周轉比亦成立。",
+      "gap": "將指數下界轉為舊氣排出量對通氣量的上界，再以正值及單調性限制庫存。"
     },
-    "HemeSettlement.single_post": {
+    "NitrogenBalance.species": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#5213 HemePerfusion.parcel",
-      "comparison": "M12 已證整批交換 J 等於混合實量與泵送實量之差，未檢查輸運後的接收池。",
-      "gap": "將同一筆 J 登入氣室和接收池。合計守恆且氣室有足夠庫存時仍須檢查接收池供體界。"
+      "candidate": "docs/proofs.tsv#2075 CarrierShare.withdrawal",
+      "comparison": "已有按比例提取舊庫存的實量界。新鮮氣體中的一部分亦可在同一步直接排出。",
+      "gap": "沿用舊氣提取，核對新舊兩項的排出、留存及無通氣的邊界。"
     },
-    "HemeSettlement.counterexample": {
+    "NitrogenBalance.four_gases": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#5245 HemePerfusion.finite_contact",
-      "comparison": "M12 的非負界約束氣室與接觸血批，未涵蓋已排出的量。",
-      "gap": "精確有理數構造有限接觸成立且四庫守恆但接收池為負的例子。"
+      "candidate": "docs/proofs.tsv#859 WetVolume.partial_pressures",
+      "comparison": "已知非空氣庫和組成時可直接驗分壓加總。通氣前後的乾氣量需先核對。",
+      "gap": "四項非負氣體在共同洗出量下排出總量等於入口量，期末庫存不變，沿用正乾氣分壓式。"
+    },
+    "NitrogenBalance.recovery": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#142 GasLedger.oxygen_four_stores",
+      "comparison": "外端的吸入和呼出增減已有四庫守恆式。氮無其他轉移時可單獨使用氣室一項。",
+      "gap": "由氮收支反推總通氣量，核對非負域、定庫邊界和零氮分率的解集。"
+    },
+    "NitrogenBalance.counterexample": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean#58 exp_log",
+      "comparison": "既有指數與對數互逆可構造舊氣保留恰好一半的周轉比。",
+      "gap": "用同一正通氣量檢驗暫態反推，展示忽略氮庫存改變造成的高估。"
     }
   }
 }

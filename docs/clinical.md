@@ -138,6 +138,7 @@
 | 氣體 · Heme redistribution | 兩池 COHb 合計沒有變化，是否能省略各池再平衡？ | [`HemeRedistribution.rebalance`](../lean/FluidKinetics.lean#L5087) · [`HemeRedistribution.direction`](../lean/FluidKinetics.lean#L5125) · [`HemeRedistribution.amount_balance`](../lean/FluidKinetics.lean#L5153) · [`HemeRedistribution.counterexample`](../lean/FluidKinetics.lean#L5179) | 同池步末體積與可行根決定有號內部轉移。等體積兩池可恰好相消。未驗跨池數值輸運及人體效應。 |
 | 氣體 · Perfused parcel | 有旁路時，如何把接觸支濃度變化換算成整批氣體交換量？ | [`HemePerfusion.parcel`](../lean/FluidKinetics.lean#L5213) · [`HemePerfusion.finite_contact`](../lean/FluidKinetics.lean#L5245) · [`HemePerfusion.membrane`](../lean/FluidKinetics.lean#L5289) · [`HemePerfusion.counterexample`](../lean/FluidKinetics.lean#L5317) | 只乘實際接觸體積，零流或全旁路時交換量為零。正體積時以同一血量換算氣庫及容量。未驗整體輸運與人體效應。 |
 | 氣體 · Parcel settlement | 為何氣室和出口血批都非負，接收池仍可能透支？ | [`HemeSettlement.feasibility`](../lean/FluidKinetics.lean#L5335) · [`HemeSettlement.single_post`](../lean/FluidKinetics.lean#L5357) · [`HemeSettlement.counterexample`](../lean/FluidKinetics.lean#L5381) | 已泵入的物質可能部分排出。須核對輸運後池量加混合出口量至少等於已泵入量。僅驗單步實數收支。 |
+| 氣體 · Transient nitrogen balance | 氣室氮量改變時，能用排出氮量推回總吸入量嗎？ | [`NitrogenBalance.washout_bounds`](../lean/FluidKinetics.lean#L5417) · [`NitrogenBalance.species`](../lean/FluidKinetics.lean#L5435) · [`NitrogenBalance.four_gases`](../lean/FluidKinetics.lean#L5460) · [`NitrogenBalance.recovery`](../lean/FluidKinetics.lean#L5487) · [`NitrogenBalance.counterexample`](../lean/FluidKinetics.lean#L5503) | 氮無其他轉移且入口氮分率為正時，排出氮量須加上氮庫存變化再除以入口分率。零氮入口無唯一反解。 |
 
 ## 尚未採用的外部來源
 
