@@ -3554,3 +3554,119 @@ example :
 - NSForge design 正單項式預檢 `51a5713b333af89ff858e86ea79c08564c2ec87be9ddff00377c2fc995010df3`。觀測 `decayTime` 使用換算後的 1000τ/60，另給定同一時點的正壓差。R 倍增，Ceq 和流量減半仍有相同觀測。已知的候選中，額外獨立取得 Ceq 或流量任一即可求 R，再給衰減率無效。若知道初始容積、外壓與非應力容積也會增加資訊。零流與逆向案例須脫離正域另驗。
 - 取外壓相等、V₀=0，一組 C₁=C₂=10、V=(110,90)、R=1，另一組 C₁=C₂=5、V=(55,45)、R=2。初壓差同為 2 mmHg，τ 均為 0.3 秒。兩條 R=2 的並聯支路等效一條 R=1。兩庫外壓同幅平移不影響被動流量。單側外壓增加可使流向改變。
 - 查重鎖版 `CRB.windkessel_scaling`、`EffectLag.rk4_gap`、第九十一批有限邊換序及 Mathlib 平方非負。映射 RK4 至 d、零目標、z=h/τ，核對 h=0.05 的一步倍率與過大步長反例。另核每條被動邊壓差乘流量非負，總耗散只適用於相符壓力和被動邊，不涵蓋主動泵、切換、外功與任意非線性網路的穩定性。
+
+### 第九十二批處置與重播
+
+**相同的壓差衰減可以對應兩倍的瞬時流量。** [選測設計](https://github.com/u9401066/nsforge-mcp/blob/9c1ee6f7f7a88c86d56dfc2452a3fb70bdd62dfa/examples/design/relaxation.json)以該版 `nsforge design` 得 `additional_measurements`，秩 3、未觀測維數 1。對 (R,Ceq,d,流量) 的 log₂ 比值為 (1,−1,0,−1)。[合成對照](https://github.com/u9401066/nsforge-mcp/blob/9c1ee6f7f7a88c86d56dfc2452a3fb70bdd62dfa/tests/test_relaxation_design.py)另列正域外的零流與逆向情形。
+
+- **兩庫與連續解。** 第一例假設兩庫容積導數分別為 −q 和 q，q=1000(d/R)/60 用 mL/s，C、D 為兩庫正順應性。固定外壓與非應力容積下，Mathlib 的微分規則給出 d′=−d/τ，τ=60 R Ceq/1000>0 秒，Ceq=CD/(C+D)。第二例將 d(0)−d(t) 代入已收錄的 [infusion_unique](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/DosingKinetics.lean#L65-L89)，取 R₀=d(0)/τ、V=1、k=1/τ，得到 d(t)=d(0)exp(−t/τ)。此處只用線性方程的數學內容。該定理要求方程在每個實數時刻成立，僅有一段量測或有限工作段時不能直接引用這個唯一性結論。
+- **縮放與補測。** 第三例在 [CRB.windkessel_scaling](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/Windkessel.lean#L6-L13) 取 C=60 Ceq/1000、Q=Pv=0、P=d。令 Ceq 乘 k>0、R 除以 k，保留壓差導數和時間常數，流量乘 k。取 k=1/2 即得設計中的方向。第四例在嚴格正域核對 R=`decayTime`/Ceq 或 R=d/流量。獨立量得 Ceq 或同時點同支路的正流量即可消除此歧義。`decayTime`=1000τ/60，`decayRate`=60/(1000τ) 僅為其倒數。物理衰減率以每秒表示為 1/τ。既知初始絕對容積與外壓等額外資料須另列觀測。
+- **方向與離散步。** 第五例核對共同平移、並聯與清單的兩組數值。兩組初流量為 2 和 1 L/min。第一組第二庫外壓若增加 2 或 4 mmHg，流量變為 0 或 −2 L/min。第六例給出每階同一帶號移量 δ mL 進出兩庫後的壓差 d−δ/Ceq。因此按相同階壓力計算兩側搬運時，可用 [EffectLag.rk4_gap](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/EffectSiteBoundedness.lean#L170-L183) 的零目標步，令 z=h/τ。第七例核對 τ=0.3 秒時，h=0.05 秒的倍率為 26329/31104，零保持零、反向取負。h=0.9 秒則倍率為 11/8，正阻力仍可能伴隨數值放大。
+- **網路耗散。** 第八例沿用[上批有限和換序](#第九十一批處置與重播)，在同一時刻用各庫壓力加權。任意有向邊可有正、零或負流量。若 q 表示 L/min、net 表示各庫淨流入 L/min，每條邊有壓差乘流量等於 Rq²≥0，故 ∑pᵢ netᵢ=−∑Rq²≤0，單位 mmHg·L/min。改用 mL/s 時兩側同乘 1000/60。這一步不要求單純圖或無平行邊。
+
+已查臨床清冊、外部來源索引與 Mathlib。`WetResistance.passive` 處理單邊阻力，未含多庫功率換序。以下八例存成 `/tmp/relaxation.lean`，於上述固定版 Bridge 執行 `{ sed -n '1,16p;32,40p;49,89p;102,103p' lean/DosingKinetics.lean; sed -n '3,15p' lean/Windkessel.lean; sed -n '170,183p;192p' lean/EffectSiteBoundedness.lean; cat /tmp/relaxation.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對上述宣告與匿名例。
+
+```lean
+
+example (v w : ℝ → ℝ) (a b x y t R C D : ℝ) (hr : 0 < R) (hc : 0 < C) (hd : 0 < D) :
+    let gap := fun s => (a + (v s - x) / C) - (b + (w s - y) / D)
+    let q := 1000 * (gap t / R) / 60
+    let τ := 60 * R * (C * D / (C + D)) / 1000
+    HasDerivAt v (-q) t → HasDerivAt w q t →
+      0 < τ ∧ HasDerivAt gap (-gap t / τ) t := by
+  intro gap q τ hv hw
+  have hs := add_pos hc hd
+  refine ⟨by unfold τ; positivity, ?_⟩
+  have h := (((hv.sub_const x).div_const C).const_add a).sub
+    (((hw.sub_const y).div_const D).const_add b)
+  have he : -gap t / τ = -q / C - q / D := by
+    unfold q τ
+    field_simp
+    ring
+  rw [he]
+  exact h
+
+open ClinicalReuse.RepeatedDosing in
+example (d : ℝ → ℝ) (τ : ℝ) (hτ : 0 < τ)
+    (h : ∀ t, HasDerivAt d (-d t / τ) t) (s : ℝ) :
+    d s = d 0 * Real.exp (-(s / τ)) := by
+  have hd (t : ℝ) : HasDerivAt (fun u => d 0 - d u)
+      ((d 0 / τ) / 1 - (1 / τ) * (d 0 - d t)) t := by
+    convert (h t).const_sub (d 0) using 1
+    ring
+  have hi := infusion_unique (R₀ := d 0 / τ) (V := 1) (k := 1 / τ)
+    (by positivity) one_ne_zero hd (sub_self _) s
+  have he : (d 0 / τ) / (1 / τ * 1) = d 0 := by field_simp
+  simp only [infusionConc, he, show 1 / τ * s = s / τ by ring] at hi
+  linarith
+
+example (R c d k slope : ℝ) (hr : 0 < R) (hk : 0 < k)
+    (h : (60 * c / 1000) * slope = -d / R) :
+    (60 * (k*c) / 1000) * slope = -d / (R/k) ∧
+      (R/k) * (k*c) = R*c ∧ d / (R/k) = k * (d/R) := by
+  have hs := CRB.windkessel_scaling (P := d) (Pv := 0) (Q := 0)
+    (C := 60*c/1000) (dP := slope) hr hk (by simpa [neg_div] using h)
+  simp only [mul_zero, sub_zero, zero_sub] at hs
+  refine ⟨?_, by field_simp, by field_simp⟩
+  rw [neg_div]
+  linear_combination hs
+
+example (R c d : ℝ) (hr : 0 < R) (hc : 0 < c) (hd : 0 < d) :
+    let τ := 60 * R * c / 1000
+    1000 * τ / 60 = R * c ∧ 1000 * τ / 60 / c = R ∧
+      d / (d/R) = R ∧ (R*c)⁻¹ = 60 / (1000 * τ) := by
+  dsimp only
+  refine ⟨by ring, ?_, ?_, ?_⟩ <;> field_simp
+
+example (p q a : ℝ) :
+    (p+a - (q+a)) = p-q ∧ (p-q)/2 + (p-q)/2 = (p-q)/1 ∧
+      ((110:ℝ)/10 - (2+90/10))/1 = 0 ∧ ((110:ℝ)/10 - (4+90/10))/1 = -2 ∧
+      ((110:ℝ)/10 - 90/10)/1 = 2 ∧ ((55:ℝ)/5 - 45/5)/2 = 1 ∧
+      60 * (1:ℝ) * (10*10/(10+10))/1000 = 3/10 ∧
+      60 * (2:ℝ) * (5*5/(5+5))/1000 = 3/10 := by
+  norm_num
+
+example (p q V W a b C D δ : ℝ) (hc : 0 < C) (hd : 0 < D) :
+    (p + (V-δ-a)/C) - (q + (W+δ-b)/D) =
+      ((p + (V-a)/C) - (q + (W-b)/D)) - δ/(C*D/(C+D)) := by
+  have hs := add_pos hc hd
+  field_simp
+  ring
+
+example (d : ℝ) :
+    EffectLag.step d 0 ((1/20)/(3/10)) = d * (26329/31104) ∧
+    EffectLag.step d 0 ((9/10)/(3/10)) = d * (11/8) ∧
+    EffectLag.step (-d) 0 ((1/20)/(3/10)) = -EffectLag.step d 0 ((1/20)/(3/10)) ∧
+    EffectLag.step 0 0 ((1/20)/(3/10)) = 0 := by
+  have h (x z : ℝ) := EffectLag.rk4_gap x 0 z
+  simp only [sub_zero] at h
+  simp only [h]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
+
+example {N E : Type} [Fintype N] [DecidableEq N] [Fintype E]
+    (src dst : E → N) (p : N → ℝ) (R q : E → ℝ) (hR : ∀ e, 0 < R e)
+    (hq : ∀ e, q e = (p (src e) - p (dst e)) / R e) :
+    let net := fun i => (∑ e, if dst e = i then q e else 0) -
+      (∑ e, if src e = i then q e else 0)
+    (∀ e, 0 ≤ (p (src e) - p (dst e)) * q e) ∧
+      (∑ i, p i * net i) = -(∑ e, R e * (q e)^2) ∧ (∑ i, p i * net i) ≤ 0 := by
+  intro net
+  have edge (e : E) : (p (src e) - p (dst e)) * q e = R e * (q e)^2 := by
+    rw [(eq_div_iff (hR e).ne').mp (hq e) |>.symm]
+    ring
+  have pos (e : E) := mul_nonneg (hR e).le (sq_nonneg (q e))
+  have once (f : E → N) :
+      (∑ i, p i * ∑ e, if f e = i then q e else 0) = ∑ e, p (f e) * q e := by
+    simp only [Finset.mul_sum, mul_ite, mul_zero]
+    rw [Finset.sum_comm]
+    simp
+  have h : (∑ i, p i * net i) = -(∑ e, R e * (q e)^2) := by
+    simp only [net, mul_sub, Finset.sum_sub_distrib, once]
+    simp_rw [← edge, sub_mul]
+    rw [Finset.sum_sub_distrib, neg_sub]
+  refine ⟨fun e => (edge e).symm ▸ pos e, h, ?_⟩
+  rw [h]
+  exact neg_nonpos.mpr (Finset.sum_nonneg fun e _ => pos e)
+```
+
+**適用邊界**　兩庫的微分和移量公式採線性工作段，各階均須另查庫存及工作段限制。耗散恆等式只計同組壓力驅動的被動邊，未計主動泵、切換或外功。以上不保證非線性網路穩定、任意步長可用、浮點精度或個別臨床參數可識別。
