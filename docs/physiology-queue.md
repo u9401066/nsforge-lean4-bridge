@@ -1495,3 +1495,11 @@ K.6、B.11 `shock-pressure-pair` 已預檢。令 a、v 為兩個事先指定時�
 - [RouteResidual.cancellation](../lean/BloodGas.lean#L212) 處理 a ≠ 0、v = −a。合成例取 +4 和 −4 mmHg，兩刻平均差為零，但 common = 0、contrast = 8、worst = 4 mmHg。
 
 這兩筆組間壓差無法推斷時點間的軌跡，亦無法判定每組相對同時刻控制組是否低壓、灌流量是否相同或差異的成因。
+
+## 第五十一批預作清單
+
+C.8 `heme-contact` 已預檢。在固定體積、酸鹼條件與氧張力下做單一合成檢體的有限氣室接觸。只封閉 CO 收支。T、G 分別為步首血中總量（已含結合和溶解）與氣室總量，均按每 L 全血的 mmol 計。正的血相溶解容量 B、正的氣室容量 K、非負接觸量 λ（導通量乘步長）均為 mmol/(L·mmHg)。p、pg 是步末血側游離和氣側分壓，x 為步末結合量，J 為轉入血中的有號量。
+
+- NSForge 解 J(K+λ)=λ(G−Kp)。重用 `TissueWater.relaxation_fraction` 的比例 α=λ/(K+λ)，令 T*=T+αG、κ*=B+αK。以 T* 和 κ* 沿用 `HemeCompetition.unique_solution` 與 `specimen_balance`。只用不可用位點以外的 A 求 x，x Po=M S p(A−x)。核對空位點、無血紅素與零接觸各自的前提。
+- 核對消元與實體收支。T′=Bp+x=T+J，G′=(1−α)G+αKp=G−J，pg=G′/K，J=λ(pg−p)，−T≤J≤G。差壓非零才可由 J 及末壓差還原 λ。αKp 是有效項，不能當作實際氣室存量。不得假設 T−x≥0。
+- 合成反例取 B=K=λ=1、A=2、MS/Po=1。步首 (T,G)=(0,5) 或 (5/2,0) 都有 T*=5/2、κ*=3/2、p=x=1，J 卻分別為 2 和 −1/2。僅有末結合量不識別交換方向。未涵蓋氧、碳、電荷聯立及呼吸輸運，無臨床外推。
