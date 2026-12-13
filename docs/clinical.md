@@ -67,6 +67,9 @@
 | 氣體 · Organ exchange | 組織與通過的血液可逆交換時，如何避免超出供體量？ | [`PerfusedExchange.donor_bounds`](../lean/FluidKinetics.lean#L948) · [`PerfusedExchange.regional_balance`](../lean/FluidKinetics.lean#L985) · [`PerfusedExchange.no_flow`](../lean/FluidKinetics.lean#L1004) | 以標準乾氣量配對等效血量。區域血流不可重疊。若僅血中氣量為零，仍可能由組織回流。 |
 | 藥動 · Regional pass | 分區藥物交換在有限接觸下是否守恆？ | [`PerfusedExchange.donor_bounds`](../lean/FluidKinetics.lean#L948) · [`PerfusedExchange.regional_balance`](../lean/FluidKinetics.lean#L985) · [`PerfusedExchange.no_flow`](../lean/FluidKinetics.lean#L1004) | 通過及組織藥量用 mg，過床及等效容量用 L。正容量、非負載量及 [0,1] 接觸係數。未驗實際首過分配。 |
 | 藥動 · Saturable pass | 單步代謝量與各產物的母藥當量如何核對？ | [`SaturablePass.removal_bounds`](../lean/FluidKinetics.lean#L1029) · [`SaturablePass.products`](../lean/FluidKinetics.lean#L1043) | 負荷正，驅動及母藥可用量非負，歸屬份額非負且和至多為一。未驗酵素參數或實際產物質量換算。 |
+| 藥動 · Subcutaneous release | 皮下單步釋出後如何區分到達量與其餘去向？ | [`SaturablePass.removal_bounds`](../lean/FluidKinetics.lean#L1029) · [`SaturablePass.products`](../lean/FluidKinetics.lean#L1043) | 取負荷一及無單位接觸量，可用率為外部份額。未驗局部通透性或人體吸收曲線。 |
+| 藥動 · Shared plasma | 多個局部庫同時交換時，共同血漿量是否仍非負且總量不變？ | [`MixedLevel.balance`](../lean/FluidKinetics.lean#L729) · [`MixedLevel.shared_plasma`](../lean/FluidKinetics.lean#L1069) | 所有局部庫使用同一個更新後血漿量。接觸量非負，庫存以 μmol 計。未驗解剖對應與藥效。 |
+| 藥動 · Phase transfer | 兩相可逆交換如何保留供體界，何時能消去體積倒數？ | [`PhaseTransfer.donor_bounds`](../lean/FluidKinetics.lean#L1129) · [`PhaseTransfer.scaled`](../lean/FluidKinetics.lean#L1162) | 兩接觸量分別非負。逆向含體積倒數時，縮放要求體積嚴格正。零油相與實際輸入另驗。 |
 
 ## 尚未採用的外部來源
 

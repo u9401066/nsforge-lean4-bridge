@@ -36,6 +36,9 @@
 | G2 | 分區氣體收付 | 重用 W1 正體積及單區收支 | [雙向供體界與分區守恆](../lean/FluidKinetics.lean#L936)已驗，須另驗過床量和乾氣基準 |
 | P3 | 區域藥物交換 | 與 G2 共用實數式 | [分區守恆與斷流](../lean/FluidKinetics.lean#L936)已驗，須另驗接觸係數及不重疊血流 |
 | M2 | 凍結負荷的單步轉化 | 重用儲槽上界與 W2 份額總額 | [母藥移除界與產物收支](../lean/FluidKinetics.lean#L1019)已驗，須另驗步長、游離率與產物歸屬 |
+| K1 | 皮下釋出與後續分配 | 完整重用 M2 移除上界與份額分配 | [單步釋出界及去向](../lean/FluidKinetics.lean#L1029)已驗，局部參數與可用率另驗 |
+| N2 | 多個局部庫共用血漿 | 沿用 D2 的實數式 | [聯立收支及非負性](../lean/FluidKinetics.lean#L1069)已驗，解剖對應及時間反應另驗 |
+| L4 | 雙相可逆交換 | 以 M2 兩次有界移除之差表示 | [供體界與正體積縮放](../lean/FluidKinetics.lean#L1117)已驗，零體積與實際輸入量另驗 |
 
 ## W1 的交付契約
 
@@ -344,7 +347,7 @@
 
 ### 第十一批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 13 個候選。FlowLimitedDist 的待驗攝取率只考慮單向的非負乘積，沒有涵蓋逆向回流。EnzymeKinetics 的待驗初速沒有給出單步庫存扣除量。以下使用已有通過核對的代數命題。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/08be0c352f0083c648a19219816c2439335872a6/reviews/FluidKinetics.json)比對 13 個候選。FlowLimitedDist 的待驗攝取率只考慮單向的非負乘積，沒有涵蓋逆向回流。EnzymeKinetics 的待驗初速沒有給出單步庫存扣除量。以下使用已有通過核對的代數命題。
 
 - G2 與 P3。`donor_bounds` 設 α = c(K + V) / (K + cV)，證明 α 在 [0,1]。代入 W1 時取 ne = V、ni = K、ve = B、vi = T。這個映射只用於比較代數。正載量、正組織量和正過床量下，直接沿用 `TissueWater.positive_volumes` 得到嚴格界。可為零時保留 −T ≤ Δ ≤ B。
 - 分區加總。`regional_balance` 以同一個 Δ 從通過的血液扣除並加至組織。各側非負，逐區引用 `TissueWater.water_conserved` 再加總。實際過床血流不得重複分配。`no_flow` 證明 Δ = 0 恰好在 c = 0 或 BK = VT 時成立。V 和 B 同為零即可停止交換。只有 B = 0 且 V > 0 時，若 c 和 T 仍正，物質可由組織回流。
@@ -361,3 +364,23 @@
 | K1 `subcutaneous-release` | `SaturablePass.removal_bounds`、`products` | 可用量 A 為 mg，load=1，drive=PS·dt·fu·n/V 無因次。釋出量 R=A·drive/(1+drive)。依外部可用率 F 分成 F·R 及 (1−F)·R。重用上下界和有限分配，不由此推定 pKa、局部 pH、PS、F 或人體吸收曲線 |
 | N2 `shared-plasma` | `MixedLevel.balance` | 兩段局部存量 Dᵢ 與共同血漿 P 以 µmol 計。aᵢ、bᵢ 為非負正逆向接觸量。amount=P+ΣaᵢDᵢ/(1+aᵢ)，base=1，extra=Σbᵢ/(1+aᵢ)。證 P′=amount/(1+extra) 與 Dᵢ′=(Dᵢ+bᵢP′)/(1+aᵢ) 同時非負且總量不變。局部相鄰段間直接交換共用下列式子。感覺阻斷、解剖映射及作用時間另驗 |
 | L4 `phase-transfer` | 先比對 `PerfusedExchange`、`TissueWater` | 各相 A、B 以 µmol 計。獨立非負係數 a、b。Δ=(aA−bB)/(1+a+b)，含雙向與零係數。驗證供體界及同量借貸。若 b=d/W、W>0，驗證同乘 W 的等價式以避開極小油量的倒數。無油時走無交換分支，不用定理外推。油量、失血與實送體積由下游另核對 |
+
+### 第十二批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/bc1c713c037fad57114ca3d632d2a4a546c967b3/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要與 `formal.lean` 的 NSForgeExport 區塊。K1 和 N2 分別直接使用 M2、D2 的匯出。L4 只增加一份有號轉移匯出。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `subcutaneous-release.json` · SaturablePass (available, drive, load) | `02390c328102aacbd50ece2b466fd703c712e315358630efaa3bbc523da7c958` | `ceee09e2d3134a849b89bfb7392c4c17ec4a1e3a34ee0f2d9dcf3c5bc6d5ac0c` |
+| `shared-plasma.json` · MixedLevel (amount, base, extra) | `748f44e7a8a7ce852e800c2399f67328f797e90b0ec5db3a1dd6e760578c4eec` | `502a94b525d35538846a8a1af52e3f0518f9712836c30f24e97c09caa0e28055` |
+| `phase-transfer.json` · PhaseTransfer (donor, forward, receiver, reverse) | `0ec84a6d86a3cc07341b2450e75c266eb7ff06cb283d65db7cc3e06e3863378b` | `b556ce72923542619d19db17381980dafc3fdcb6343498cd383b2f6ad7b6067a` |
+
+### 第十二批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 20 個候選。上游兩室解析解沒有直接涵蓋同一步、多庫共用的離散更新。沿用既有分母界、非負分配及有限和。
+
+- K1。取 load = 1，drive 為非負、無單位的接觸量，`SaturablePass.removal_bounds` 給出單步釋出量 R 在 0 至皮下可用量 A 之間。以 `products` 的單一份額 F ∈ [0,1] 分配 R，區分到達量 F × R、其餘釋出量 (1 − F) × R 和留存量 A − R。三者單位均為 mg。M2 原用途為轉化量，這裡的用途取決於實際去向，無法據此指定吸收或代謝參數。
+- N2。`MixedLevel.shared_plasma` 覆蓋任意有限個非負庫存，兩段模型取 n = 2。amount 以 μmol 計，base 與 extra 無單位。引用 `balance` 得到同一個非負 P′，所有局部庫都使用它更新。每庫滿足 Dᵢ′ − Dᵢ = bᵢP′ − aᵢDᵢ′ 且 Dᵢ′ ≥ 0。加總後 P′ + ΣDᵢ′ = P + ΣDᵢ。依序改寫血漿量後再餵入下一段，無法直接套用這條結論。
+- L4。令前、逆向接觸量為 a、b，兩相可用量為 A、B。`PhaseTransfer.donor_bounds` 用 M2 的移除上界兩次，分別令驅動及負荷為 (a, 1 + b)、(b, 1 + a)。同分母下取差可得 −B ≤ Δ ≤ A。兩側僅記入一次淨額，更新後非負且合計不變。若 b = d / W、d ≥ 0 且 W > 0，`scaled` 給出 Δ = (A × a × W − B × d) / ((1 + a) × W + d)。代數上可免算 1 / W，浮點穩定性仍需檢查。若 W = 0，須另走無油相分支。
+
+這些實數證明不包含輸注事件順序、實際送入的油量、失血及局部藥效或人體時間反應。

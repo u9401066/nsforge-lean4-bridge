@@ -1449,6 +1449,9 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	1004	PerfusedExchange.no_flow	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1029	SaturablePass.removal_bounds	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1043	SaturablePass.products	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1069	MixedLevel.shared_plasma	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1129	PhaseTransfer.donor_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1162	PhaseTransfer.scaled	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

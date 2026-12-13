@@ -1059,3 +1059,120 @@ theorem products {n : ℕ} (share : Fin n → ℝ) {available drive load : ℝ}
     ring
 
 end SaturablePass
+
+/-! ## N2. All depots exchange against the same updated plasma inventory.
+The two-depot model is the case n = 2. -/
+namespace MixedLevel
+
+open NSForgeExport
+
+theorem shared_plasma {n : ℕ} (depot forward backward : Fin n → ℝ) {plasma : ℝ}
+    (hp : 0 ≤ plasma) (hd : ∀ i, 0 ≤ depot i)
+    (hf : ∀ i, 0 ≤ forward i) (hb : ∀ i, 0 ≤ backward i) :
+    let amount := plasma + ∑ i, forward i * depot i / (1 + forward i)
+    let extra := ∑ i, backward i / (1 + forward i)
+    let p := value amount 1 extra
+    let d := fun i => (depot i + backward i * p) / (1 + forward i)
+    admissible amount 1 extra ∧ 0 ≤ p ∧
+    (∀ i, 0 ≤ d i ∧ d i - depot i = backward i * p - forward i * d i) ∧
+    p + (∑ i, d i) = plasma + ∑ i, depot i := by
+  let sent := fun i => forward i * depot i / (1 + forward i)
+  let weight := fun i => backward i / (1 + forward i)
+  let amount := plasma + ∑ i, sent i
+  let extra := ∑ i, weight i
+  let p := value amount 1 extra
+  let d := fun i => (depot i + backward i * p) / (1 + forward i)
+  have hpos (i) := add_pos_of_pos_of_nonneg zero_lt_one (hf i)
+  have ha : 0 ≤ amount := add_nonneg hp (Finset.sum_nonneg fun i _ =>
+    div_nonneg (mul_nonneg (hf i) (hd i)) (hpos i).le)
+  have he : 0 ≤ extra := Finset.sum_nonneg fun i _ => div_nonneg (hb i) (hpos i).le
+  have h : admissible amount 1 extra :=
+    ⟨ha, zero_lt_one, he, (add_pos_of_pos_of_nonneg zero_lt_one he).ne'⟩
+  obtain ⟨eq, hlevel, _⟩ := balance h
+  have hn : 0 ≤ p := hlevel.1
+  refine ⟨h, hn, ?_, ?_⟩
+  · intro i
+    have hi := hpos i
+    refine ⟨div_nonneg (add_nonneg (hd i) (mul_nonneg (hb i) hn)) hi.le, ?_⟩
+    change d i - depot i = backward i * p - forward i * d i
+    unfold d
+    field_simp
+    ring
+  · have heq : (∑ i, (d i + sent i)) = ∑ i, (depot i + weight i * p) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      have hi := hpos i
+      unfold d sent weight
+      field_simp
+      ring
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.sum_mul] at heq
+    change p * (1 + ∑ i, weight i) = plasma + ∑ i, sent i at eq
+    change p + (∑ i, d i) = plasma + ∑ i, depot i
+    linarith only [heq, eq]
+
+end MixedLevel
+
+/-! ## L4. Simultaneous two-way phase transfer. Both nonnegative
+exposures are independent and either one may vanish. -/
+namespace PhaseTransfer
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((x0 * x1) - (x2 * x3)) / ((x1 + x3) + (1 : ℝ)))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (((x1 + x3) + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := ((value x0 x1 x2 x3) = ((x1 * (x0 - (value x0 x1 x2 x3))) - (x3 * (x2 + (value x0 x1 x2 x3)))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Express net transfer as the difference of two bounded terms with
+the same denominator. Post the net amount only once in each phase. -/
+theorem donor_bounds {donor forward receiver backward : ℝ}
+    (h : admissible donor forward receiver backward) :
+    let delta := value donor forward receiver backward
+    satisfies donor forward receiver backward ∧
+    delta ∈ Set.Icc (-receiver) donor ∧
+    0 ≤ donor - delta ∧ 0 ≤ receiver + delta ∧
+    (donor - delta) + (receiver + delta) = donor + receiver := by
+  obtain ⟨ha, hb, hf, hr, hn⟩ := h
+  have h1 := (SaturablePass.removal_bounds
+    (show SaturablePass.NSForgeExport.admissible donor forward (backward + 1)
+      from ⟨ha, by positivity, hf, by positivity⟩)).2.1
+  have h2 := (SaturablePass.removal_bounds
+    (show SaturablePass.NSForgeExport.admissible receiver backward (forward + 1)
+      from ⟨hb, by positivity, hr, by positivity⟩)).2.1
+  have hm : value donor forward receiver backward =
+      SaturablePass.NSForgeExport.value donor forward (backward + 1) -
+      SaturablePass.NSForgeExport.value receiver backward (forward + 1) := by
+    unfold value SaturablePass.NSForgeExport.value
+    rw [← add_assoc forward backward, ← add_assoc backward forward,
+      add_comm backward forward, sub_div]
+  have lo : -receiver ≤ value donor forward receiver backward := by
+    rw [hm]
+    linarith only [h1.1, h2.2]
+  have hi : value donor forward receiver backward ≤ donor := by
+    rw [hm]
+    linarith only [h1.2, h2.1]
+  refine ⟨?_, ⟨lo, hi⟩, sub_nonneg.mpr hi, by linarith only [lo], by ring⟩
+  unfold satisfies value
+  field_simp
+  ring
+
+/-- A positive second-phase volume permits eliminating the reverse
+coefficient's reciprocal. Zero volume requires a separate branch. -/
+theorem scaled {donor forward receiver drive volume : ℝ}
+    (ha : 0 ≤ donor) (hb : 0 ≤ receiver) (hf : 0 ≤ forward)
+    (hd : 0 ≤ drive) (hv : 0 < volume) :
+    admissible donor forward receiver (drive / volume) ∧
+    0 < (1 + forward) * volume + drive ∧
+    value donor forward receiver (drive / volume) =
+      (donor * forward * volume - receiver * drive) / ((1 + forward) * volume + drive) := by
+  have hr := div_nonneg hd hv.le
+  have hp : 0 < forward + drive / volume + 1 := by positivity
+  have hs : 0 < (1 + forward) * volume + drive := by positivity
+  refine ⟨⟨ha, hb, hf, hr, hp.ne'⟩, hs, ?_⟩
+  unfold value
+  rw [div_eq_div_iff hp.ne' hs.ne']
+  field_simp
+  ring
+
+end PhaseTransfer
