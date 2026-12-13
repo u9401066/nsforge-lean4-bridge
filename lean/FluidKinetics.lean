@@ -1780,3 +1780,146 @@ theorem bounds {baseline gain tone : ℝ} (h : admissible baseline gain tone) :
     by intro he; simp [value, he], fun he => he.symm ▸ hz, hm⟩
 
 end VascularGain
+
+/-! ## O2. Demand and extractable delivery at the same integration stage. -/
+namespace BedUptake
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := (((x0 / (2 : ℝ)) + (x1 / (2 : ℝ))) - (x2 / (2 : ℝ)))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (x1 + x0)) ∧ ((2 : ℝ) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := ((((2 : ℝ) * (value x0 x1 x2)) + x2) = (x1 + x0))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The mismatch is the absolute difference, not an arbitrary bounded input. -/
+theorem minimum {capacity demand mismatch : ℝ} (hc : 0 ≤ capacity) (hd : 0 ≤ demand)
+    (hm : mismatch = |demand - capacity|) :
+    let used := value capacity demand mismatch
+    admissible capacity demand mismatch ∧ satisfies capacity demand mismatch ∧
+    used = min demand capacity ∧ 0 ≤ used ∧ used ≤ demand ∧ used ≤ capacity ∧
+    ∀ extraction flow : ℝ, extraction ∈ Set.Icc 0 1 → 0 ≤ flow →
+      capacity = extraction * flow → 0 ≤ flow - used := by
+  have hmin := two_nsmul_inf_eq_add_sub_abs_sub capacity demand
+  rw [two_smul, ← hm] at hmin
+  change min capacity demand + min capacity demand = capacity + demand - mismatch at hmin
+  rw [min_comm] at hmin
+  have hpos := le_min hd hc
+  have eq : value capacity demand mismatch = min demand capacity := by
+    unfold value
+    linarith only [hmin]
+  refine ⟨⟨hd, hc, hm.symm ▸ abs_nonneg _, by linarith only [hmin, hpos], by norm_num⟩,
+    by unfold satisfies value; ring, eq, hpos.trans eq.ge, eq.le.trans (min_le_left _ _),
+    eq.le.trans (min_le_right _ _), ?_⟩
+  intro extraction flow he hf heq
+  exact sub_nonneg.mpr ((eq.le.trans (min_le_right _ _)).trans
+    (heq.le.trans (mul_le_of_le_one_left hf he.2)))
+
+end BedUptake
+
+/-! ## O3. Pooling delivery before applying individual demand limits
+can transfer unused capacity between beds that do not share it. -/
+namespace PoolingBias
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := (((0 : ℝ) - x0) + x1)
+def admissible (x0 x1 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ x1)
+def satisfies (x0 x1 : ℝ) : Prop := (x1 = (x0 + (value x0 x1)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- At a single instant the bias is the smaller of total unmet demand
+and total spare delivery. Both must occur for a strictly positive bias. -/
+theorem identity {n : ℕ} (d c : Fin n → ℝ) (hd : ∀ i, 0 ≤ d i) (hc : ∀ i, 0 ≤ c i) :
+    let regional := ∑ i, min (d i) (c i)
+    let pooled := min (∑ i, d i) (∑ i, c i)
+    let bias := value regional pooled
+    admissible regional pooled ∧ satisfies regional pooled ∧ 0 ≤ bias ∧
+    bias = min (∑ i, max (d i - c i) 0) (∑ i, max (c i - d i) 0) ∧
+    (0 < bias ↔ (∃ i, c i < d i) ∧ (∃ j, d j < c j)) := by
+  intro regional pooled bias
+  have hr : 0 ≤ regional := Finset.sum_nonneg fun i _ => le_min (hd i) (hc i)
+  have hp : regional ≤ pooled := le_min
+    (Finset.sum_le_sum fun i _ => min_le_left (d i) (c i))
+    (Finset.sum_le_sum fun i _ => min_le_right (d i) (c i))
+  have ha : admissible regional pooled := ⟨hr.trans hp, hr, hp⟩
+  obtain ⟨eq, _, hb, _⟩ := CitratePair.unpaired_bounds
+    (show CitratePair.NSForgeExport.admissible regional pooled from ha)
+  have diff : bias = pooled - regional := eq
+  have gap (a b : ℝ) : a - min a b = max (a - b) 0 := by
+    rcases le_total a b with h | h
+    · rw [min_eq_left h, sub_self, max_eq_right (sub_nonpos.mpr h)]
+    · rw [min_eq_right h, max_eq_left (sub_nonneg.mpr h)]
+  have he : bias = min (∑ i, max (d i - c i) 0) (∑ i, max (c i - d i) 0) := by
+    rw [diff]
+    unfold pooled regional
+    rw [← min_sub_sub_right, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+    congr 1
+    · exact Finset.sum_congr rfl fun i _ => gap (d i) (c i)
+    · exact Finset.sum_congr rfl fun i _ => by rw [min_comm, gap]
+  have pos (a b : Fin n → ℝ) :
+      0 < ∑ i, max (a i - b i) 0 ↔ ∃ i, b i < a i := by
+    rw [Finset.sum_pos_iff_of_nonneg (fun i _ => le_max_right _ _)]
+    simp [lt_max_iff]
+  refine ⟨ha, by unfold satisfies value; ring, hb.1, he, ?_⟩
+  rw [he, lt_min_iff, pos, pos]
+
+end PoolingBias
+
+/-! ## G4. Circulating glucose available during the given plasma transit. -/
+namespace BedGlycolysis
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((x0 * x1) * x2)
+def admissible (x0 x1 x2 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := ((value x0 x1 x2) = ((x2 * x0) * x1))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem local_bounds {concentration extraction plasma : ℝ}
+    (h : admissible concentration extraction plasma) :
+    satisfies concentration extraction plasma ∧
+    value concentration extraction plasma ∈ Set.Icc 0 (plasma * concentration) ∧
+    (plasma = 0 → value concentration extraction plasma = 0) := by
+  obtain ⟨hc, hp, he, hu⟩ := h
+  have eq : value concentration extraction plasma = plasma * concentration * extraction := by
+    unfold value
+    ring
+  exact ⟨eq, eq.symm ▸ (show plasma * concentration * extraction ∈
+    Set.Icc 0 (plasma * concentration) from
+      ⟨mul_nonneg (mul_nonneg hp hc) he, mul_le_of_le_one_right (mul_nonneg hp hc) hu⟩),
+    by intro hz; simp [value, hz]⟩
+
+/-- First clip each request to its own supply. If their sum exceeds
+the shared stock, every clipped request receives the same proportional cut.
+The no-request case takes the first branch, with no division by zero. -/
+theorem proportional {n : ℕ} (need supply : Fin n → ℝ) {stock : ℝ}
+    (hn : ∀ i, 0 ≤ need i) (hs : ∀ i, 0 ≤ supply i) (ha : 0 ≤ stock) :
+    let request := fun i => min (need i) (supply i)
+    let total := ∑ i, request i
+    let scale := if total ≤ stock then (1 : ℝ) else stock / total
+    let used := fun i => scale * request i
+    scale ∈ Set.Icc 0 1 ∧
+    (∀ i, 0 ≤ used i ∧ used i ≤ need i ∧ used i ≤ supply i) ∧
+    (∑ i, used i) = min total stock ∧ 0 ≤ stock - ∑ i, used i := by
+  intro request total scale used
+  have hr (i : Fin n) : 0 ≤ request i := (RenalGlucose.threshold (hn i) (hs i)).1.2.1
+  have hscale : scale ∈ Set.Icc 0 1 ∧ scale * total = min total stock := by
+    unfold scale
+    split_ifs with h
+    · exact ⟨⟨zero_le_one, le_rfl⟩, by rw [one_mul, min_eq_left h]⟩
+    · have hlt := lt_of_not_ge h
+      have ht := ha.trans_lt hlt
+      exact ⟨⟨div_nonneg ha ht.le, (div_le_one ht).mpr hlt.le⟩,
+        by rw [min_eq_right hlt.le, div_mul_cancel₀ _ ht.ne']⟩
+  have heq : (∑ i, used i) = min total stock := by
+    rw [← hscale.2]
+    exact (Finset.mul_sum _ _ _).symm
+  refine ⟨hscale.1, ?_, heq, sub_nonneg.mpr (heq.le.trans (min_le_right _ _))⟩
+  intro i
+  have hm := mul_le_of_le_one_left (hr i) hscale.1.2
+  exact ⟨mul_nonneg hscale.1.1 (hr i), hm.trans (min_le_left _ _), hm.trans (min_le_right _ _)⟩
+
+end BedGlycolysis

@@ -88,3 +88,6 @@ topic	question	theorems	boundary
 氣體 · Phase volume	定溫密閉容器內，何種總量可由飽和氣相與液相共同容納？	PhaseVolume.inventory	容積正，固定液相莫耳密度大於正氣相密度，總量位於兩純相端點之間。全液相只作數學極限。
 呼吸 · Breath load	恆流吸氣時，給定末端壓力預算最多能達到多少容積？	BreathLoad.feasible	順應性與吸氣時間嚴格正，阻力及可用壓力非負。未驗實際波形、死腔或氣體交換。
 循環 · Vascular gain	延遲後的張力如何限制一次增益後的血管阻力？	VascularGain.bounds	使用當步正基準阻力、非負增益和 [0,1] 張力，只放大一次。未驗個別反射方向或效應大小。
+氧供 · Bed uptake	單一區域的需氧量和可提取供給同時受限時，攝取量的上限是多少？	BedUptake.minimum	差距必須是同一時刻的需求與容量之差的絕對值。提取比例在 [0,1] 時，移除後輸送量非負。
+氧供 · Pooling bias	先合併各區的氧供需再算攝取量，何時會高估？	PoolingBias.identity	各區獨立、同一時刻且需求與容量非負。同時存在缺額與餘裕時，偏差嚴格為正。未推定氧債。
+代謝 · Bed glycolysis	有限葡萄糖由多區共同使用時，如何限制各區提取量？	BedGlycolysis.local_bounds,BedGlycolysis.proportional	各區先取需求和可提取上限的較小值，總量超過共同庫才等比例縮小。未驗細胞內庫及實際反應。

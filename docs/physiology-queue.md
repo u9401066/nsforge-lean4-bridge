@@ -64,6 +64,9 @@
 | N4 | 定溫兩相存量 | 套用 I1 的單位內插 | [液量界、兩端與莫耳守恆](../lean/FluidKinetics.lean#L1688)已驗，單氣相及降溫另驗 |
 | V7 | 恆流吸氣負荷 | 沿用 D2 的正分母比例界 | [末壓預算、可行界及零阻力](../lean/FluidKinetics.lean#L1728)已驗，實際吸氣波形另驗 |
 | S4 | 延遲張力與血管增益 | 引用 Mathlib 左乘保序 | [單次增益界與零增益](../lean/FluidKinetics.lean#L1767)已驗，反射方向與強度另驗 |
+| O2 | 分區氧攝取 | 引用 Mathlib 最小值的絕對差恆等式 | [攝取界與剩餘輸送量](../lean/FluidKinetics.lean#L1796)已驗，需求及提取分率另驗 |
+| O3 | 合併供需的高估量 | 沿用 C5 差量界及 Mathlib 有限和正值條件 | [偏差公式與嚴格正條件](../lean/FluidKinetics.lean#L1834)已驗，跨時段聚合另驗 |
+| G4 | 共同葡萄糖庫限量 | 引用 R2 局部裁量和有限和分配律 | [各床上限與等比例分配](../lean/FluidKinetics.lean#L1881)已驗，實際扣帳與細胞內代謝另驗 |
 
 ## W1 的交付契約
 
@@ -645,7 +648,7 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 
 ### 第二十批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 21 個候選。兩相存量可以映射到單位內插，恆流負荷可以映射到單一正分母的混合式。張力已由上游提供，這裡只核對阻力增益。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/bac40f0245a342d1e050410f6d33dd515ce20d5c/reviews/FluidKinetics.json)比對 21 個候選。兩相存量可以映射到單位內插，恆流負荷可以映射到單一正分母的混合式。張力已由上游提供，這裡只核對阻力增益。
 
 - N4。`PhaseVolume.inventory` 將總量 n 以純氣相 vV 及純液相 lV 為內插端點，引用 `OpticalSpan.span_bounds` 後乘以正容積 V。若 l > v > 0 且 vV ≤ n ≤ lV，液相體積 x = (n−vV)/(l−v) 落在 [0,V]，兩端分別為零及 V，並滿足 n = lx+v(V−x)。體積用 mL，密度用 mmol/mL。滿液端只表示代數極限，不能用作安全充填建議。未證單氣相、熱交換或節流行為。
 - V7。順應性 C > 0、恆流吸氣時間 T > 0、可用壓力 P ≥ 0、阻力 R ≥ 0。`BreathLoad.feasible` 取 `MixedLevel.balance` 的總量為 CTP、兩權重為 T 和 CR，得到最大容積 M = CTP/(T+CR) 屬於 [0,PC]，R = 0 時 M = PC。對候選容積 x，末壓 x/C + Rx/T 不超過 P 當且僅當 x ≤ M，取 M 時剛好等於 P。容積用 L，壓力用 cmH₂O。有效換氣仍須以實際送達量和獨立死腔資料另套 `BreathRate.dead_space` 的前提。
@@ -660,3 +663,21 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 | O2 `bed-uptake` | 另要求差距 M = abs(D − C)。驗 (D+C−M)/2 = min(D,C)，非負且受兩端限制。若 C = E·F，E 在 [0,1]，核對 F 減攝取量非負 | M 的範圍本身不保證這個解等於最小值。未證實個人的需求或提取上限 |
 | O3 `pooling-bias` | 有限多個獨立區域。驗 min(ΣD,ΣC) − Σmin(D,C) = min(Σmax(D−C,0),Σmax(C−D,0))。有不足與有餘同時出現時才嚴格為正 | 僅同一時刻，不可先跨時間平均再取最小值，也不是可償還的氧債 |
 | G4 `bed-glycolysis` | 血漿濃度 mmol/L 和通過量 L 非負，提取比例在 [0,1]。核對局部可供量上限、零流量以及和有限共用供體合用的界 | 不推論胞內存量、代謝反應方向或器官傷害，需另查實際扣帳 |
+
+### 第二十一批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/4bee974cbdba949d7558e9e3728e37bad82e7858/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要與 `formal.lean` 的 NSForgeExport。O2 額外核對絕對差來源，O3 由各區資料推出 local ≤ pooled，G4 另核對局部裁量後的共同供體限制。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `bed-uptake.json` · BedUptake (capacity, demand, mismatch) | `1d0d5e983bc13db82f3dded1f585e627b3cb24a74ba1ff04e37e6130c79dac50` | `e7d2c42269aa51f5c8bd33134c0078749f7aa36c56eeb5b2e3fbc1706d8adcb9` |
+| `pooling-bias.json` · PoolingBias (local, pooled) | `117203a93f9303b310506440482c6ec2b7b291ccddb7df3440d9d953f0b91139` | `f1db01a6c69910982e864821ac8efa6eae2a211e28fc60caf954aa5ae32bbc42` |
+| `bed-glycolysis.json` · BedGlycolysis (concentration, extraction, plasma) | `f2113ba773077e31659479b2d7f1296590c77ec55665c9ca038e993decba5856` | `edef7a4aa99157077f0bd171ffc758d68d1a5d6f08dbea8dcc3d51e2a3fab587` |
+
+### 第二十一批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 19 個候選。既有氧氣收支、乳酸碳分配各自約束轉移後的總量。局部攝取上限與分區獨立性須另行核對。
+
+- O2。`BedUptake.minimum` 要求 M = abs(D−C)。由 Mathlib 的 `two_nsmul_inf_eq_add_sub_abs_sub` 得 (D+C−M)/2 = min(D,C)。若 C = EF，提取分率 E ∈ [0,1] 且輸送量 F 非負，攝取後剩餘量非負。只要求 M 在 [0,D+C] 仍可能高估。例如 D = 1、C = 3、M = 0 時，匯出解為 2，超過需求。
+- O3。`PoolingBias.identity` 對同一時刻、有限個獨立區域，證明 min(ΣD,ΣC)−Σmin(D,C) 等於 Σmax(D−C,0) 與 Σmax(C−D,0) 的較小者。恰在至少一處需求超過供應，另有一處供應超過需求時，合併估計才嚴格偏高。例如兩區 (D,C) 分別為 (3,1)、(1,3)，局部合計 2，合併先算得 4，偏差 2。單位均為 mL STPD/s。這些量不等同於跨時間累計的氧債。
+- G4。`BedGlycolysis.local_bounds` 以血漿通過體積 L、濃度 mmol/L 和提取分率 [0,1] 求出可供量，零通過量時為零。`proportional` 先令每床請求為需求與可供量的較小者。令這些請求總量為 T，共同可用量為 A，單位均為 mmol。當 T ≤ A 時全額交付，包含 T = 0。當 T > A 時各床同乘 A/T。每床不超過需求及在地供應，總交付恰為 min(T,A)，共同庫餘量非負。此結論只約束分配，未證物種實際入帳、細胞內糖來源或傷害反應。
