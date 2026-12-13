@@ -1787,3 +1787,11 @@ A.9 低氧灌流反應、F.5 離體酵素洗出、F.6 毒蕈鹼受體器官反�
 - NSForge `infer` 合成預檢摘要 `fa9b6a7b5b22463108addeef5b83667b840d7018b358a178cb39539c8c22c124`。固定心室、收縮狀態及量法。收縮末跨壁壓 P = E max(V−V₀,0)，E ∈ [0.05,20] mmHg/mL，V₀ ∈ [−150,300] mL。已知 50 mL 時 80 mmHg，必有 V₀ < 50 mL。只在此點及更高容積的正壓支寫 P = EV+b，b = −EV₀。於 60 mL，(E,b) = (2,−20) 與 (2.1,−25) 分別預測 100 及 101 mmHg，單點無法決定。重複同一負荷也沒有新資訊。若另有 70 mL 時 120 mmHg 的精確訓練點，60 mL 時才可推出 100 mmHg。保留該點實測供留出對照。勿推至截斷支或含噪個體。
 - 已查 `VascularGain.bounds`、`ReceptorReserve.single_ligand`、`JunctionState.recovery_only`、`ChemoReserve.saturation`、`EffectLag.rk4_gap` 與 `PressureIndex.common_units`。各限於原有數學前提，均不證明心室負荷辨識、製備獨立或留出有效性。固定容積之線性問題可直接核對，無須新增 Lean 宣告。
 - 分清同人新負荷、新受試者、同製備新試次和獨立製備。低氧時間序列保留未評分的中間刺激，洗出分列定量失活比例與留出活性，M2 和 M3 各依自己的量測與對照。控氣試驗分開單藥與真實聯用，無聯用不能驗交互項。資料來源、版本、分組、預測與標籤封存次序不明者，列出缺件，不以訓練分數代替驗證。
+
+## 第六十七批預作清單
+
+A.8 笑氣切換、B.2 上下腔靜脈回流、E.4 灌流相關藥物動力學、H.1 動脈壓力反射。各自先核對同一事件的輸入、實測與預測時間窗。
+
+- NSForge `infer` 合成預檢摘要 `2999becc2aa9e9f38240065e740bbfc599b6a83a94b23a159c9b410339978290`。固定共同上游、啟用雙支路且不含動態重分布。兩支導度 u、l 均為正，合計 0.1 至 10 L/min/mmHg。有效壓降分別為 6、3 mmHg 時只知 6u+3l = 4.5 L/min。換到 4、3 mmHg，總流量 q = 4u+3l。取 (u,l) = (1/2,1/2) 或 (5/8,1/4)，可得 3.5 或 3.25 L/min。原總量不能唯一決定新窗流量。第二窗若只同比例改變壓降，仍未辨識。另有相同導度下 6、6 mmHg 時 6 L/min 的獨立訓練窗才可推出 q = 3.5。保留目標窗實測作留出。
+- 查重 `LungRecruitment.implicit_step`、`no_overshoot` 及 `RenalBalance.step`、`endpoints` 只支持其份額更新及分配前提。`PerfusedExchange.regional_balance`、`no_flow`、`SaturablePass.removal_bounds` 與 `NitrogenBalance.washout_bounds` 限各自單步交換、移除或乾氣假設。未見直接核證支路導度辨識、外壓來源及臨床留出獨立性的已鎖宣告。固定壓降用有理線性推論，不新增 Lean 命題。
+- 有效壓降需有來源，不能由單一 CVP 反推非應力容量。氣體體積須同基準，避免重計失血。全血與血漿濃度須獨立標示。壓力反射區分同一壓力輸入的回放與各自閉環的預測。不得用不同刺激或同步不足的量測評同一誤差。
