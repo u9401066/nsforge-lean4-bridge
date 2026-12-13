@@ -6665,3 +6665,185 @@ example {N E g y : ℝ} (hn : 0 ≤ N) (he : 0 ≤ E) (hg : 0 ≤ g)
 
 - NSForge infer 預檢摘要 `bcf566378500ee8514b69fc0a5921f3e83b3c2a7576502005dff6e5cf606f24e`。首次 P₁=200，50≤r₁≤200。第二次以同張力材料在已知 r₂=100 的獨立界面量 P₂。是否 P₂>200 未定。另取 M=8000000 µm³，核整數 N 的上下界與等號見證、線性可行但球數非整的例子，以及張力改變時的失效條件。
 - 重用 Mathlib 的 mul_div_mul_left、div_eq_div_iff 及非負立方單射。EuclideanSpace.volume_ball_fin_three 已有三維球體積，勿重證測度；只補理想幾何比例與辨識的代數檢核。將動態開放閾值的時間對齊問題留作獨立審查，禁止直接相加兩個壓差。
+
+### 第一百一十一批處置與重播
+
+**加入幾何總量和整球數限制，會排除線性求解器給出的 201 Pa 見證。壓差能否超過 200 Pa 仍未定，因為 400 Pa 與 200 Pa 各有合法整數解。** [固定輸入](https://github.com/u9401066/nsforge-mcp/blob/4b17c9456e89f3e4282fa17ef21261ba58dbe240/examples/infer/interface-pressure.json)與預檢摘要一致，線性查詢回傳 `underdetermined`，見證為 201 與 200 Pa。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/4b17c9456e89f3e4282fa17ef21261ba58dbe240/tests/test_interface_pressure.py)另核幾何比例、補測與材料改變。以下先保留完整線性解域，再檢查正整數條件。
+
+- **單一界面與單位。** 第 1、2 例假設一層均勻球面在靜態平衡下，氣側減液側壓差乘切面積等於張力乘圓周長。r>0 以 µm 計，γ≥0 以 mN/m 計。換成 SI 後消去 π 與半徑，得 P=2000γ/r Pa。200 Pa 按 1 cmH₂O=98.0665 Pa 換為 400000/196133 cmH₂O。若 N 個球等大且不重疊，總幾何體積 V=4πNr³/(3×10¹²) mL，M=Nr³ 以 µm³ 計。獨立測量可分別檢查 Pr−2000γ 與 3V×10¹²−4πNr³，有號殘差單位是 Pa·µm 和 µm³。壓差不乘 N。
+- **共同比例。** 第 3 至 5 例使用 Mathlib 的 [mul_div_mul_left、div_eq_div_iff](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#L465-L473) 和 [pow_left_inj₀](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#L707)。同時把 r、γ 乘 s>0，P 不變；若另有正整數 K 使 Ks³=N，改用 K 個球也保留 V。給定正 N 和 V，正半徑唯一，再由 P 決定 γ。固定正 γ、固定 N，半徑倍增使壓差減半、面積四倍、體積八倍。γ=0 時單獨的零壓差無法識別半徑。
+- **只取線性約束。** 第 6、7 例在 P₁=200 Pa、50≤r₁≤200，且兩次張力相同、r₂=100 µm 下，P₂ 的可行域恰為 [100,400] Pa。r₁=P₂/2，γ=P₂/20，將同張力的第三界面設為 200 µm，預測 P₃=P₂/2。P₂>200 等價於 r₁>100。第二界面無須有與第一界面相同的總量。
+- **另加首次的 M=8000000 µm³。** 第 8 至 10 例在上述區間內以 NP₂³=64000000 篩出可行的正整數 N。此時 1≤N≤64，P₂>200 等價於 N<8，等號恰在 N=8。不得先將 N 四捨五入。
+
+| P₂ (Pa) | r₁ (µm) | γ (mN/m) | 所需 N | 整數可行 |
+| --- | --- | --- | --- | --- |
+| 100 | 50 | 5 | 64 | 是 |
+| 400/3 | 200/3 | 20/3 | 27 | 是 |
+| 200 | 100 | 10 | 8 | 是 |
+| 201 | 201/2 | 201/20 | 介於 7、8 | 否 |
+| 300 | 150 | 15 | 64/27 | 否 |
+| 400 | 200 | 20 | 1 | 是 |
+
+- **材料變化與局部斜率。** 第 3、11 例核 P₂>P₁ 等價於 γ₂r₁>γ₁r₂。把第一次固定為 r₁=100、γ₁=10，第二次仍用 r₂=100，僅令 γ₂ 在 [5,20] 變動即可覆蓋 [100,400] Pa，故不能再用 P₂/2 還原 r₁。第 12 例在 r=100、γ=10 得壓差對半徑的偏導 −2 Pa/µm、對張力的偏導 20 Pa/(mN/m)，固定球數時體積對正半徑的導數為 3V/r。
+
+查過清冊、外部候選與 Mathlib。既有 Laplace 變換和招募滯後式都不給半球力平衡。[EuclideanSpace.volume_ball_fin_three](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean#L405-L412) 已有三維球體積的擴充非負實數測度等式。本次只取實數球體積公式作幾何前提，未另核測度轉換。將以下十二例存成 `/tmp/interface-pressure.lean` 後，在 [固定版 Bridge](https://github.com/u9401066/nsforge-lean4-bridge/tree/5d9dde31b2f735016328f0b5b14cd691be4e3b1f) 執行 `lake env lean -DautoImplicit=false /tmp/interface-pressure.lean`。本次以 Lean 4.36.0 局部核對通過。
+
+```lean
+import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+
+example {r γ P : ℝ} (hr : 0 < r) :
+    P * Real.pi * (r/10^6)^2 = γ/1000 * (2*Real.pi*(r/10^6)) ↔
+    P = 2000*γ/r := by
+  have hp := Real.pi_pos
+  field_simp
+  constructor <;> intro h <;> linarith
+
+example {r γ P V : ℝ} (N : ℕ) (hr : 0 < r) :
+    (P*r-2000*γ = 0 ↔ P = 2000*γ/r) ∧
+    (3*V*10^12-4*Real.pi*N*r^3 = 0 ↔ V = N*(4*Real.pi/3)*r^3/10^12) ∧
+    (3*V*10^12-4*Real.pi*N*r^3 = 0 ↔ 3*V*10^12/(4*Real.pi) = N*r^3) ∧
+    (200:ℝ)/98.0665 = 400000/196133 := by
+  have hp := Real.pi_pos
+  refine ⟨by rw [sub_eq_zero, eq_div_iff hr.ne'], ?_, ?_, by norm_num⟩
+  · constructor <;> intro h <;> linarith
+  · rw [div_eq_iff (by positivity : 4*Real.pi ≠ 0)]
+    constructor <;> intro h <;> linarith
+
+example {r t γ δ : ℝ} (hr : 0 < r) (ht : 0 < t) :
+    (2000*γ/r = 2000*δ/t ↔ γ*t = δ*r) ∧
+    (2000*γ/r < 2000*δ/t ↔ γ*t < δ*r) ∧
+    (0 < γ → r < t → 2000*γ/t < 2000*γ/r) ∧
+    (2000*γ/r = 0 ↔ γ = 0) := by
+  refine ⟨?_, ?_, fun hg h => div_lt_div_of_pos_left (by positivity) hr h, ?_⟩
+  · rw [div_eq_div_iff hr.ne' ht.ne']
+    constructor <;> intro h <;> linarith
+  · rw [div_lt_div_iff₀ hr ht]
+    constructor <;> intro h <;> linarith
+  · simp [div_eq_zero_iff, hr.ne']
+
+example {r γ s : ℝ} {N K : ℕ} (hs : 0 < s) (hc : (K : ℝ)*s^3 = N) :
+    2000*(s*γ)/(s*r) = 2000*γ/r ∧ (K : ℝ)*(s*r)^3 = N*r^3 ∧
+    2000*γ/(2*r) = (2000*γ/r)/2 ∧
+    4*Real.pi*(2*r)^2 = 4*(4*Real.pi*r^2) ∧
+    (N : ℝ)*(2*r)^3 = 8*(N*r^3) := by
+  refine ⟨?_,?_,?_,by ring,by ring⟩
+  · rw [show 2000*(s*γ) = s*(2000*γ) by ring, mul_div_mul_left _ _ hs.ne']
+  · rw [mul_pow, ← mul_assoc, hc]
+  · simp only [div_eq_mul_inv, mul_inv]; ring
+
+example {N : ℕ} {r t γ δ : ℝ} (hn : 0 < N) (hr : 0 < r) (ht : 0 < t)
+    (hvol : (N : ℝ)*r^3 = N*t^3) (hp : 2000*γ/r = 2000*δ/t) :
+    r = t ∧ γ = δ := by
+  have hN : 0 < (N : ℝ) := by exact_mod_cast hn
+  have h := (pow_left_inj₀ hr.le ht.le (by norm_num : 3 ≠ 0)).mp
+    (mul_left_cancel₀ hN.ne' hvol)
+  rw [h, div_eq_div_iff ht.ne' ht.ne'] at hp
+  exact ⟨h, by linarith [mul_right_cancel₀ ht.ne' hp]⟩
+
+example {r γ P : ℝ} (h : r ∈ Set.Icc (50:ℝ) 200)
+    (ha : 200*r = 2000*γ) (hb : 100*P = 2000*γ) :
+    P ∈ Set.Icc (100:ℝ) 400 ∧ r = P/2 ∧ γ = P/20 ∧
+    (200 < P ↔ 100 < r) ∧ 2000*γ/200 = P/2 := by
+  obtain ⟨lo,hi⟩ := h
+  exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith,
+    by constructor <;> intro <;> linarith, by linarith⟩
+
+example {P : ℝ} :
+    P ∈ Set.Icc (100:ℝ) 400 ↔
+    ∃ r γ : ℝ, r ∈ Set.Icc (50:ℝ) 200 ∧ 200*r = 2000*γ ∧ 100*P = 2000*γ := by
+  constructor
+  · rintro ⟨lo,hi⟩
+    exact ⟨P/2,P/20,⟨by linarith,by linarith⟩,by ring,by ring⟩
+  · rintro ⟨r,γ,⟨lo,hi⟩,ha,hb⟩
+    exact ⟨by linarith,by linarith⟩
+
+example {N : ℕ} {r P : ℝ} (hn : 0 < N) (h : r ∈ Set.Icc (50:ℝ) 200)
+    (hp : r = P/2) (hm : (N : ℝ)*r^3 = 8000000) :
+    1 ≤ N ∧ N ≤ 64 ∧ (N : ℝ)*P^3 = 64000000 ∧
+    (200 < P ↔ N < 8) ∧ (P = 200 ↔ N = 8) := by
+  obtain ⟨lo,hi⟩ := h
+  have hr : 0 < r := by linarith
+  have hn' : 0 < (N:ℝ) := by exact_mod_cast hn
+  have hmin := mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 50) lo 3) hn'.le
+  have lt : (200 < P ↔ (N : ℝ) < 8) := by
+    have hpow : (100:ℝ) < r ↔ (100:ℝ)^3 < r^3 :=
+      (pow_lt_pow_iff_left₀ (by norm_num) hr.le (by norm_num)).symm
+    rw [show (200 < P ↔ (100:ℝ) < r) by constructor <;> intro <;> linarith,
+      hpow, ← mul_lt_mul_iff_right₀ hn', hm]
+    constructor <;> intro <;> linarith
+  have eq : (P = 200 ↔ (N : ℝ) = 8) := by
+    have hpow : (r = 100 ↔ r^3 = (100:ℝ)^3) :=
+      (pow_left_inj₀ hr.le (by norm_num) (by norm_num)).symm
+    rw [show (P = 200 ↔ r = 100) by constructor <;> intro <;> linarith, hpow]
+    constructor
+    · intro h0
+      rw [h0] at hm
+      linarith
+    · intro h0
+      rw [h0] at hm
+      linarith
+  refine ⟨hn, ?_, ?_, by exact_mod_cast lt, by exact_mod_cast eq⟩
+  · exact_mod_cast (show (N:ℝ) ≤ 64 by linarith)
+  · rw [hp] at hm
+    linarith
+
+example {N : ℕ} {P : ℝ} (h : P ∈ Set.Icc (100:ℝ) 400)
+    (hc : (N:ℝ)*P^3 = 64000000) :
+    0 < N ∧ (P/2 ∈ Set.Icc (50:ℝ) 200) ∧ 200*(P/2) = 2000*(P/20) ∧
+    100*P = 2000*(P/20) ∧ (N:ℝ)*(P/2)^3 = 8000000 := by
+  obtain ⟨lo,hi⟩ := h
+  refine ⟨Nat.pos_of_ne_zero ?_, ⟨by linarith, by linarith⟩, by ring, by ring, by linarith⟩
+  intro hn
+  simp [hn] at hc
+
+example (N : ℕ) :
+    (N:ℝ)*300^3 ≠ 64000000 ∧ (N:ℝ)*201^3 ≠ 64000000 ∧
+    (64/27:ℝ)*300^3 = 64000000 ∧
+    (64:ℝ)*100^3 = 64000000 ∧ (27:ℝ)*(400/3)^3 = 64000000 ∧
+    (8:ℝ)*200^3 = 64000000 ∧ (1:ℝ)*400^3 = 64000000 := by
+  refine ⟨?_,?_,by norm_num⟩
+  · intro h
+    have lo : 2 < N := by exact_mod_cast (show (2:ℝ) < N by linarith)
+    have hi : N < 3 := by exact_mod_cast (show (N:ℝ) < 3 by linarith)
+    omega
+  · intro h
+    have lo : 7 < N := by exact_mod_cast (show (7:ℝ) < N by linarith)
+    have hi : N < 8 := by exact_mod_cast (show (N:ℝ) < 8 by linarith)
+    omega
+
+example (P : ℝ) :
+    (P ∈ Set.Icc (100:ℝ) 400 ↔
+      ∃ δ ∈ Set.Icc (5:ℝ) 20, P*100 = 2000*δ) ∧
+    2000*(10:ℝ)/100 = 200 ∧ 2000*(10:ℝ)/50 = 400 ∧
+    2000*(5:ℝ)/50 = 200 ∧ 2000*(5/2:ℝ)/50 = 100 := by
+  refine ⟨?_,by norm_num⟩
+  constructor
+  · rintro ⟨lo,hi⟩
+    exact ⟨P/20,⟨by linarith, by linarith⟩,by ring⟩
+  · rintro ⟨δ, ⟨lo,hi⟩,eq⟩
+    exact ⟨by linarith, by linarith⟩
+
+example {r : ℝ} (_hr : 0 < r) (N : ℕ) :
+    HasDerivAt (fun x : ℝ => 2000*10/x) (-2) 100 ∧
+    HasDerivAt (fun x : ℝ => 2000*x/100) 20 10 ∧
+    HasDerivAt (fun x : ℝ => (N:ℝ)*(4*Real.pi/3)*x^3/10^12)
+      (3*((N:ℝ)*(4*Real.pi/3)*r^3/10^12)/r) r := by
+  refine ⟨?_,?_,?_⟩
+  · have h := (hasDerivAt_const (100:ℝ) (2000*10:ℝ)).div
+      (hasDerivAt_id' (100:ℝ)) (by norm_num)
+    norm_num at h ⊢
+    exact h
+  · have h := ((hasDerivAt_id' (10:ℝ)).const_mul 2000).div_const 100
+    norm_num at h
+    exact h
+  · have h := (((hasDerivAt_id' r).pow 3).const_mul ((N:ℝ)*(4*Real.pi/3))).div_const (10^12)
+    convert h using 1
+    field_simp
+    ring
+```
+
+**適用邊界**　不涵蓋雙膜、非球形與共享隔壁，也未驗證觀察誤差、活性劑動態、組織回縮或開放與關閉的時序。若原壓力已包含界面力，再加入此壓差可能重複計算。
