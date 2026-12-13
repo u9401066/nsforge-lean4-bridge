@@ -468,3 +468,100 @@ theorem outage (command leak : ℝ) :
   simp [value]
 
 end RenalBalance
+
+/-! ## W2. Simultaneous regional filtration from one plasma snapshot.
+All amounts are mL. Shares need not exhaust the available amount.
+Returns are debited against regional stores before any new filtration. -/
+namespace BedGrant
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := (x0 * x1)
+def admissible (x0 x1 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := ((value x0 x1) = (x0 * x1))
+end NSForgeExport
+
+open NSForgeExport
+
+variable {n : ℕ} {available : ℝ} {share filtered returned stock : Fin n → ℝ}
+
+/-- The global share constraint discharges the upper bound at every node. -/
+theorem regional_cap (ha : 0 ≤ available) (hs : ∀ i, 0 ≤ share i)
+    (ht : ∑ i, share i ≤ 1) (i : Fin n) :
+    admissible available (share i) ∧ satisfies available (share i) ∧
+    value available (share i) ∈ Set.Icc 0 available := by
+  have hi : share i ≤ 1 :=
+    (Finset.single_le_sum (f := share) (fun j _ => hs j) (Finset.mem_univ i)).trans ht
+  exact ⟨⟨ha, hs i, hi⟩, rfl, mul_nonneg ha (hs i), mul_le_of_le_one_right ha hi⟩
+
+/-- The total withdrawal stays below the common budget, even before any returns. -/
+theorem total_budget (ha : 0 ≤ available) (hs : ∀ i, 0 ≤ share i)
+    (ht : ∑ i, share i ≤ 1)
+    (hf : ∀ i, filtered i ∈ Set.Icc 0 (value available (share i))) :
+    (∑ i, filtered i) ∈ Set.Icc 0 available ∧
+    (∑ i, value available (share i)) = available * ∑ i, share i := by
+  have eq : (∑ i, value available (share i)) = available * ∑ i, share i := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => (regional_cap ha hs ht i).2.1
+  refine ⟨⟨Finset.sum_nonneg (fun i _ => (hf i).1), ?_⟩, eq⟩
+  calc
+    (∑ i, filtered i) ≤ ∑ i, value available (share i) :=
+      Finset.sum_le_sum (fun i _ => (hf i).2)
+    _ = _ := eq
+    _ ≤ available := mul_le_of_le_one_right ha ht
+
+/-- Both sides post each edge exactly once. Incoming returns cannot
+increase the budget used to authorize filtration within the same step. -/
+theorem bank_balance {plasma : ℝ} (ha : 0 ≤ available) (hp : available ≤ plasma)
+    (hs : ∀ i, 0 ≤ share i) (ht : ∑ i, share i ≤ 1)
+    (hf : ∀ i, filtered i ∈ Set.Icc 0 (value available (share i)))
+    (hr : ∀ i, returned i ∈ Set.Icc 0 (stock i)) :
+    let bank := plasma - (∑ i, filtered i) + ∑ i, returned i
+    let region := fun i => stock i - returned i + filtered i
+    0 ≤ bank ∧ (∀ i, 0 ≤ region i) ∧ bank + (∑ i, region i) = plasma + ∑ i, stock i := by
+  have hbudget := (total_budget ha hs ht hf).1.2
+  refine ⟨add_nonneg (sub_nonneg.mpr (hbudget.trans hp))
+      (Finset.sum_nonneg fun i _ => (hr i).1),
+    fun i => add_nonneg (sub_nonneg.mpr (hr i).2) (hf i).1, ?_⟩
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  ring
+
+end BedGrant
+
+/-! ## C1. Signed change in extravascular water relative to a fixed
+reference. No intracranial pressure law is assumed. -/
+namespace CranialWater
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((x0 - x1) + x2)
+def admissible (x0 x1 x2 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) + x1) = (x2 + x0))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem signed_change {cellular initial interstitial : ℝ}
+    (h : admissible cellular initial interstitial) :
+    satisfies cellular initial interstitial ∧
+    -initial ≤ value cellular initial interstitial ∧
+    (0 < value cellular initial interstitial ↔ initial < cellular + interstitial) ∧
+    (value cellular initial interstitial = 0 ↔ initial = cellular + interstitial) ∧
+    (value cellular initial interstitial < 0 ↔ cellular + interstitial < initial) := by
+  obtain ⟨_, he, hi⟩ := h
+  unfold satisfies value
+  refine ⟨by ring, by linarith, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> intro <;> linarith
+
+/-- An admissible W1 transfer changes neither the reference nor total
+extravascular water. Both updated amounts remain in the export domain. -/
+theorem transfer_invariant {alpha ne ni ve vi initial : ℝ} (hi : 0 ≤ initial)
+    (h : TissueWater.Shift.NSForgeExport.admissible alpha ne ni ve vi) :
+    let shift := TissueWater.Shift.NSForgeExport.value alpha ne ni ve vi
+    admissible vi initial ve ∧ admissible (vi + shift) initial (ve - shift) ∧
+    value (vi + shift) initial (ve - shift) = value vi initial ve := by
+  obtain ⟨hcell, houter⟩ := TissueWater.positive_volumes h
+  have hsum := TissueWater.water_conserved alpha ne ni ve vi
+  obtain ⟨_, _, hvi, hve, _⟩ := h
+  refine ⟨⟨hi, hve.le, hvi.le⟩, ⟨hi, houter.le, hcell.le⟩, ?_⟩
+  unfold value
+  rw [sub_add_eq_add_sub, sub_add_eq_add_sub vi, hsum]
+
+end CranialWater

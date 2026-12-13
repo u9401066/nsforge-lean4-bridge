@@ -14,6 +14,9 @@
 | L1 | 肺區單步開放比例 | 沿用歸一化鬆弛界 | [隱式原式與不越界](../lean/Nociception.lean#L301)已驗，機械目標與時間常數另驗 |
 | L2 | 肺區有效通暢度 | 沿用衰減量界 | [殘餘通路與端點](../lean/Nociception.lean#L352)已驗，實際灌流與氧合另驗 |
 | D1 | 吸氣流量兩階分帳 | 連用兩次 R1 的單步比例式 | [未供與逸散](../lean/FluidKinetics.lean#L439)已驗，限壓、送達及呼出另驗 |
+| W2 | 多區血漿濾出額度 | 有限和、逐區份額上限 | [總預算與分區收支](../lean/FluidKinetics.lean#L475)已驗，份額、可用量及管路延遲另驗 |
+| S2 | 全身阻力比例降幅 | 完整重用 R1，無新增定理 | [比例界及兩端點](../lean/FluidKinetics.lean#L299)已驗，實際正阻力範圍與機制另驗 |
+| C1 | 腦區血管外水量增減 | 沿用 W1 正體積及移水守恆 | [有號增量及移水不變性](../lean/FluidKinetics.lean#L532)已驗，未推斷顱內壓 |
 
 ## W1 的交付契約
 
@@ -121,7 +124,7 @@
 
 ### 第四批判讀
 
-[鬆弛與通暢度查重](../reviews/Nociception.json)和[分流查重](../reviews/FluidKinetics.json)分別比對 17 和 9 筆候選。等式與單位轉換須分別核對。Lean 模型使用實數，未推論數值電路誤差或組織生理效度。
+[鬆弛與通暢度查重](../reviews/Nociception.json)和[分流查重](https://github.com/u9401066/nsforge-lean4-bridge/blob/cdf474eb73ecc45d93f3cc837b40729f134ef93f/reviews/FluidKinetics.json)分別比對 17 和 9 筆候選。等式與單位轉換須分別核對。Lean 模型使用實數，未推論數值電路誤差或組織生理效度。
 
 - L1。原式右側取更新後的 x′。由 `implicit_step`，正步長可沿用 `StressDrive.lag_bounds`，零步時保持前值。由 `no_overshoot`，不論上升或下降，更新值介於 x 和 y 之間。剩餘差額 y − x′ = τ / (dt + τ) × (y − x)。若右側誤用 x，步長大於時間常數時就可能越過目標。
 - L2。把 1 − r 按開放比例 f 衰減，利用 `StressDrive.attenuated` 核對附加傳導，再加回 r 並乘 p。由 `bounds` 和 `endpoints`，完全塌陷留下 p × r，完全開放回到 p，上游完全阻斷時為零。
@@ -135,4 +138,22 @@
 | S2 | 基礎血管阻力 R 乘 (1−u)，u 為介於零與一的無因次降幅。若與 RenalBalance 的實數式相同則沿用 step、endpoints | 結果介於零與 R，實際循環只取合法正阻力。靜脈非應力容量與通透性為獨立輸入，不由單一血壓推定 |
 | C1 | 腦區佔位增量為目前間質水與細胞水之和減兩者初始總量，單位 mL。查 TissueWater.water_conserved | 結果可正可負。重用區內純移水的守恆，核對只移水不改該增量。腦脊液、血管及外加佔位須分列，不能從恆等式推得顱內壓 |
 
-NSForge 能解三個純量式。多區總額與分區內部轉移不變量要在上述假設下另外核對。這些代數前提不指定臨床閾值。
+### 第五批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/b4b840b284225f5de76afaf28d12167409e49747/examples/formal) 的各檔分別交給同版 `nsforge derive`。比對輸入、模型摘要與 `formal.lean` 的 NSForgeExport 區塊。S2 和 R1 的匯出區塊逐字一致，兩者的量綱與實作單位分別在輸入中記錄。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `bed-grant.json` · BedGrant (available, share) | `24b36a4cb0191c7b7f5db3b1c32005fe941928cffed1fa90eb32cb9b774933e2` | `30b7482ea12ac055c0395bfbe607b2246da600db24c9b8dd3c9c8dc79438c6a8` |
+| `shock-resistance.json` · RenalBalance (baseline, fraction) | `23427419e931b639530bfa4f3561ceb40d75b7d2def4f0bfc38baed84a94cce8` | `62fd1d795ad7cf6e505e17186ac8f3cda79232a361223310583c8c3c2e3b4a93` |
+| `cranial-water.json` · CranialWater (cellular, initial, interstitial) | `08192b09a655bb866057e015b859d06f28de60b8720ea3e2c3b0fd5106c33879` | `c2d5af66d649c76e2bed40bf36b18bddc954bf2a80601b86099183c99a9b2342` |
+
+### 第五批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 19 個候選。Mathlib 部分加法版有限和定理由屬性生成，文字查詢未列出，已直接引用並檢查型別。
+
+- W2。每區使用步初同一可用量 D，且 D 不大於步初血漿量。分區份額非負、總和至多為一，允許留下未分配的額度。`regional_cap` 以總和約束每一份額。`total_budget` 將各區實際濾出相加，總量至多為 D。`bank_balance` 再要求每區回流介於零與該區步初存量之間。濾出及回流各在兩端收付一次，總量守恆且各庫非負。當步回流不得提高濾出上限，單區也不能支用其他區的庫存。
+- S2。以基礎阻力 R 同時代入 `RenalBalance.step` 的 available、filtered，比例降幅 u 代入 fraction。結果 R × (1 − u) 落在 [0, R]。`endpoints` 直接給出降幅零與一的兩個端點。若下游用阻力作分母，須另取 R > 0 和 u < 1。未推得靜脈容量或微血管通透性。
+- C1。`signed_change` 判別目前兩池水量之和相對基準的正負與零，保留減少量。`transfer_invariant` 結合 W1 的 `positive_volumes` 與 `water_conserved`，確認區內水移動後輸入仍有效且增量不變。不得把同一移水量另加至腦區總量。血漿交換、腦脊液、血管容積及其他佔位須逐項處理。
+
+僅核對上述假設下的精確實數運算。跨步延遲、參數、浮點額度超支及實際壓力反應另驗。

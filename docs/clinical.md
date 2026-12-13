@@ -45,6 +45,9 @@
 | 肺區 · Recruitment | 一次鬆弛會越過當期目標嗎？ | [`LungRecruitment.implicit_step`](../lean/Nociception.lean#L311) · [`LungRecruitment.no_overshoot`](../lean/Nociception.lean#L331) | 前值與目標在 [0,1]，步長非負且時間常數正。只驗證隱式步進，機械目標與時間常數另驗。 |
 | 肺區 · Patency | 完全塌陷與上游阻斷如何影響有效通暢度？ | [`LungPatency.bounds`](../lean/Nociception.lean#L362) · [`LungPatency.endpoints`](../lean/Nociception.lean#L384) | 三個比例都在 [0,1]。塌陷時可留殘餘傳導，上游阻斷時為零。灌流與氧合另驗。 |
 | 呼吸器 · Supply split | 未供流量和逸散流量如何分帳？ | [`RenalBalance.two_stage`](../lean/FluidKinetics.lean#L443) · [`RenalBalance.outage`](../lean/FluidKinetics.lean#L464) | 沿用 R1 實數分流式。指令流量非負，兩比例在 [0,1]。只就已供量計算逸散。限壓和病人端送達另驗。 |
+| 體液 · Regional filtration | 多區共用血漿額度時，何時能保證收支閉合？ | [`BedGrant.regional_cap`](../lean/FluidKinetics.lean#L488) · [`BedGrant.total_budget`](../lean/FluidKinetics.lean#L497) · [`BedGrant.bank_balance`](../lean/FluidKinetics.lean#L514) | 非負份額之和至多為一。各區濾出有上限，回流不超過該區原庫存。未驗浮點與跨步延遲。 |
+| 血流動力 · Resistance loss | 基礎阻力按比例下降後，結果在哪個範圍？ | [`RenalBalance.step`](../lean/FluidKinetics.lean#L311) · [`RenalBalance.endpoints`](../lean/FluidKinetics.lean#L328) | 沿用 R1，基礎阻力非負且降幅在 [0,1]。代入血流分母前須保持正阻力。未估計靜脈容量或通透性。 |
+| 神經 · Cranial water | 腦區細胞和間質之間移水是否改變血管外水量？ | [`CranialWater.signed_change`](../lean/FluidKinetics.lean#L542) · [`CranialWater.transfer_invariant`](../lean/FluidKinetics.lean#L555) | 固定非負基準。W1 的合法單步維持總量。外部交換、其他佔位與顱內壓另驗。 |
 
 ## 尚未採用的外部來源
 

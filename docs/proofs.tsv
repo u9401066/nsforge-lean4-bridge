@@ -1418,6 +1418,11 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	418	OxygenBalance.repayment_iff	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	443	RenalBalance.two_stage	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	464	RenalBalance.outage	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	488	BedGrant.regional_cap	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	497	BedGrant.total_budget	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	514	BedGrant.bank_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	542	CranialWater.signed_change	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	555	CranialWater.transfer_invariant	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""
