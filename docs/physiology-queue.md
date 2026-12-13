@@ -17,6 +17,10 @@
 | W2 | 多區血漿濾出額度 | 有限和、逐區份額上限 | [總預算與分區收支](../lean/FluidKinetics.lean#L475)已驗，份額、可用量及管路延遲另驗 |
 | S2 | 全身阻力比例降幅 | 完整重用 R1，無新增定理 | [比例界及兩端點](../lean/FluidKinetics.lean#L299)已驗，實際正阻力範圍與機制另驗 |
 | C1 | 腦區血管外水量增減 | 沿用 W1 正體積及移水守恆 | [有號增量及移水不變性](../lean/FluidKinetics.lean#L532)已驗，未推斷顱內壓 |
+| R2 | 濾糖的飽和回收 | 重用 O1 封頂抵銷 | [排糖條件與供體收支](../lean/FluidKinetics.lean#L571)已驗，另核對尿液載體與回收容量 |
+| G1 | 乳酸轉回葡萄糖 | 重用 W2 份額與 R1 剩餘量 | [分配界及碳當量](../lean/FluidKinetics.lean#L618)已驗，另驗代謝路徑與能量成本 |
+| H1 | 肝臟雙路入流 | 體積加權與比例歧義 | [混合與異比例同濃度反例](../lean/FluidKinetics.lean#L663)已驗，另核對採血位置、體積與時鐘 |
+| H2 | 內源胰島素首渡 | 完整重用 R1，無新增定理 | [比例界及兩端點](../lean/FluidKinetics.lean#L299)已驗，注入量和全身淨值另行入帳 |
 
 ## W1 的交付契約
 
@@ -150,7 +154,7 @@
 
 ### 第五批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 19 個候選。Mathlib 部分加法版有限和定理由屬性生成，文字查詢未列出，已直接引用並檢查型別。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/d3c484b02affd4f98df747b34dd324b87f964b5a/reviews/FluidKinetics.json)比對 19 個候選。Mathlib 部分加法版有限和定理由屬性生成，文字查詢未列出，已直接引用並檢查型別。
 
 - W2。每區使用步初同一可用量 D，且 D 不大於步初血漿量。分區份額非負、總和至多為一，允許留下未分配的額度。`regional_cap` 以總和約束每一份額。`total_budget` 將各區實際濾出相加，總量至多為 D。`bank_balance` 再要求每區回流介於零與該區步初存量之間。濾出及回流各在兩端收付一次，總量守恆且各庫非負。當步回流不得提高濾出上限，單區也不能支用其他區的庫存。
 - S2。以基礎阻力 R 同時代入 `RenalBalance.step` 的 available、filtered，比例降幅 u 代入 fraction。結果 R × (1 − u) 落在 [0, R]。`endpoints` 直接給出降幅零與一的兩個端點。若下游用阻力作分母，須另取 R > 0 和 u < 1。未推得靜脈容量或微血管通透性。
@@ -167,4 +171,24 @@
 | H1 | 兩路血漿進肝，基準濃度相同，腸道只在門脈加一筆糖。查既有流量加權與有限庫收支 | 門脈體積正、肝動脈體積非負時，驗混合濃度及糖量守恆。斷流時不定義混合濃度。這個混合問題不能識別流量比例 |
 | H2 | 內源門脈胰島素量扣除首渡比例，單位 mU。若 Lean 匯出一致，直接重用 RenalBalance.step 與 endpoints | 只對明示為首渡前的分泌量套用。靜脈注入量及已是全身淨值的來源不可再扣首渡 |
 
-NSForge 已可解出四個純量式。各自的化學計量、物質、採樣位置、體積基準與時鐘均須在下游分別核對。
+### 第六批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/01560a46d8c0f92696eda5c1f25dfe8eea7c4cbb/examples/formal) 的各檔交給同版 `nsforge derive`，核對摘要及 `formal.lean` 的 NSForgeExport 區塊。H2 直接沿用 R1 的實數匯出，來源與單位仍獨立記錄。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `renal-glucose.json` · RenalGlucose (filtered, recovered) | `5673955247d608e21386a5b16f16a4ee06bf14f572b1e257f522e6b4db1f382b` | `04478e68f7fa2cbfd731411b7998e91c8489153ebff972f7564851b6235af9a7` |
+| `lactate-recycling.json` · LactateRecycling (fraction, removed) | `2f00eddd6429a8a17fb5e800955cc45369895104639825b31c0fb5613d625fde` | `d1a50d4c7f4fcaf8be11f11b75589ba79fbb64d772a3678cd6b1a2d86454ae38` |
+| `hepatic-inlet.json` · HepaticInlet (absorbed, arterial, baseline, portal) | `6a6787aca5bd044ff7e71cbb993f2878bf6cbc7f5ad34fb20b98beec17211f40` | `9927ed0ebac6c09ff7e35493413ba7c66f9cc034ba6bf5e7afb42d1172fa7409` |
+| `insulin-pass.json` · RenalBalance (available, fraction) | `b0a39fd0868c09fc60738ab0935f7159061d37f62525e58b7abb6d21d2e75411` | `e995e54583c9718d999f33a90c697f7a69f2af500d890e330d04c02c08159a54` |
+
+### 第六批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 15 個候選。重用範圍限於代數關係。化學計量、物質、採樣位置、體積基準與時鐘仍須在下游分別核對。
+
+- R2。把濾糖量和回收量代入 O1 的 prior 和 credit，新增缺額取零。`donor_balance` 驗證扣除淨排出量一次就能閉合收支。回收取濾糖量和容量的較小值時，`threshold` 以效率一重用 O1，推出當步排糖為正恰好對應濾糖超過容量。兩者都用當步 mmol。無尿液卻出現正排糖時須拒絕這組輸入。
+- G1。以 W2 的單一份額約束來分配已扣除的乳酸。兩個三碳分子對應一個六碳分子。`allocation` 顯示葡萄糖產量最多為移除乳酸量的一半。`carbon_balance` 沿用 R1 算出未轉回部分，驗收 6 × 葡萄糖 + 3 × 未轉回乳酸當量 = 3 × 已移除乳酸。移除量不得再扣第二次。未指定其餘碳去向。
+- H1。`mixing` 假設同一步內兩路基準血漿糖濃度相同（mmol/L）。門脈另收一次吸收量（mmol），入口濃度在基準與門脈濃度之間。門脈體積必須為正。`split_ambiguity` 固定正總體積、基準及吸收量，肝動脈取總量的四分之一或二分之一都會給出同一混合濃度。只觀測入口濃度無法反推出分流比例。
+- H2。以首渡前內源胰島素量（mU）同時代入 `RenalBalance.step` 的 available 和 filtered，首渡移除比例代入 fraction。剩餘量介於零與原量間，比例零保留全部，比例一則剩零，直接引用 `endpoints`。靜脈注入與全身淨值須繞過此扣除。
+
+以上各式均為實數單步結果。未校準回收容量、糖質新生效率、吸收與首渡參數，也未驗證實際浮點累積誤差。

@@ -1423,6 +1423,12 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	514	BedGrant.bank_balance	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	542	CranialWater.signed_change	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	555	CranialWater.transfer_invariant	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	583	RenalGlucose.donor_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	599	RenalGlucose.threshold	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	628	LactateRecycling.allocation	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	646	LactateRecycling.carbon_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	673	HepaticInlet.mixing	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	700	HepaticInlet.split_ambiguity	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

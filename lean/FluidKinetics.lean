@@ -565,3 +565,150 @@ theorem transfer_invariant {alpha ne ni ve vi initial : ℝ} (hi : 0 ≤ initial
   rw [sub_add_eq_add_sub, sub_add_eq_add_sub vi, hsum]
 
 end CranialWater
+
+/-! ## R2. Filtered and recovered glucose amounts (mmol) in one interval.
+A urinary carrier is a separate downstream requirement. -/
+namespace RenalGlucose
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := (x0 - x1)
+def admissible (x0 x1 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ x0)
+def satisfies (x0 x1 : ℝ) : Prop := (((value x0 x1) + x1) = x0)
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The same arithmetic as the zero-deficit ledger, with a donor debited
+once for the unrecovered part only. -/
+theorem donor_balance {available filtered recovered : ℝ}
+    (h : admissible filtered recovered) (ha : filtered ≤ available) :
+    let out := value filtered recovered
+    satisfies filtered recovered ∧ out ∈ Set.Icc 0 filtered ∧
+    0 ≤ available - out ∧ available - out = available - filtered + recovered ∧
+    available - out + out = available := by
+  have ho : OxygenBalance.NSForgeExport.admissible recovered 0 filtered :=
+    ⟨h.1, le_rfl, h.2⟩
+  obtain ⟨eq, _, hb⟩ := OxygenBalance.step ho
+  have hm : OxygenBalance.NSForgeExport.value recovered 0 filtered = value filtered recovered := by
+    unfold OxygenBalance.NSForgeExport.value value
+    ring
+  unfold OxygenBalance.NSForgeExport.satisfies at eq
+  rw [hm, add_zero] at hb eq
+  exact ⟨eq, hb, sub_nonneg.mpr (hb.2.trans ha), by unfold value; ring, sub_add_cancel _ _⟩
+
+theorem threshold {filtered capacity : ℝ} (hf : 0 ≤ filtered) (hc : 0 ≤ capacity) :
+    let recovered := min filtered capacity
+    admissible filtered recovered ∧
+    (value filtered recovered = 0 ↔ filtered ≤ capacity) ∧
+    (0 < value filtered recovered ↔ capacity < filtered) := by
+  have he : (1 : ℝ) ∈ Set.Icc 0 1 := ⟨zero_le_one, le_rfl⟩
+  have ho := (OxygenBalance.capped_credit hf (le_refl 0) hc he).1
+  have hz := OxygenBalance.repayment_iff hf (le_refl 0) hc he
+  simp only [one_mul, OxygenBalance.NSForgeExport.admissible] at ho
+  have h : admissible filtered (min filtered capacity) := ⟨hf, ho.2.2⟩
+  have eq : value filtered (min filtered capacity) = 0 ↔ filtered ≤ capacity := by
+    simpa [value, OxygenBalance.NSForgeExport.value, sub_eq_add_neg, add_comm] using hz
+  have hn := (donor_balance h le_rfl).2.1.1
+  exact ⟨h, eq, by rw [lt_iff_le_and_ne, and_iff_right hn, ne_comm, Ne, eq, not_le]⟩
+
+end RenalGlucose
+
+/-! ## G1. An allocation of lactate already removed from its source.
+The unconverted portion is an accounting residual, not another withdrawal. -/
+namespace LactateRecycling
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := ((x0 * x1) / (2 : ℝ))
+def admissible (x0 x1 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ (1 : ℝ)) ∧ ((2 : ℝ) ≠ (0 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := (((2 : ℝ) * (value x0 x1)) = (x1 * x0))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem allocation {fraction removed : ℝ} (h : admissible fraction removed) :
+    satisfies fraction removed ∧ value fraction removed ∈ Set.Icc 0 (removed / 2) ∧
+    (fraction = 0 → value fraction removed = 0) ∧
+    (fraction = 1 → value fraction removed = removed / 2) := by
+  obtain ⟨hr, hf, hu, hn⟩ := h
+  have hb : removed * fraction ∈ Set.Icc 0 removed :=
+    (BedGrant.regional_cap (share := fun _ : Fin 1 => fraction)
+      hr (fun _ => hf) (by simpa using hu) 0).2.2
+  have eq : satisfies fraction removed := by
+    unfold satisfies value
+    rw [mul_div_cancel₀ _ hn, mul_comm]
+  refine ⟨eq, ?_, by intro hz; simp [hz, value], by intro hz; simp [hz, value]⟩
+  unfold value
+  rw [mul_comm fraction removed]
+  exact ⟨div_nonneg hb.1 (by norm_num), div_le_div_of_nonneg_right hb.2 (by norm_num)⟩
+
+/-- Three carbons per lactate and six per glucose. Only the allocated
+fraction is converted. The fate of the residual is left unspecified. -/
+theorem carbon_balance {fraction removed : ℝ} (h : admissible fraction removed) :
+    let residual := removed * (1 - fraction)
+    residual ∈ Set.Icc 0 removed ∧
+    2 * value fraction removed + residual = removed ∧
+    6 * value fraction removed + 3 * residual = 3 * removed := by
+  have eq := (allocation h).1
+  unfold satisfies at eq
+  have hsplit : RenalBalance.NSForgeExport.admissible removed fraction :=
+    ⟨h.1, h.2.1, h.2.2.1⟩
+  obtain ⟨he, hb, _⟩ := RenalBalance.step hsplit le_rfl
+  unfold RenalBalance.NSForgeExport.satisfies RenalBalance.NSForgeExport.value at he
+  exact ⟨hb, by linarith only [eq, he], by linarith only [eq, he]⟩
+
+end LactateRecycling
+
+/-! ## H1. Shared baseline concentration in two plasma inflows (L) and
+one absorbed parcel (mmol) carried by the portal inflow. -/
+namespace HepaticInlet
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((x0 + (x1 * x2)) + (x2 * x3)) / (x1 + x3))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ ((x1 + x3) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (((value x0 x1 x2 x3) * (x1 + x3)) = (((x2 * x1) + (x2 * x3)) + x0))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem mixing {absorbed arterial baseline portal : ℝ}
+    (h : admissible absorbed arterial baseline portal) :
+    let inlet := value absorbed arterial baseline portal
+    satisfies absorbed arterial baseline portal ∧
+    inlet = baseline + absorbed / (arterial + portal) ∧
+    inlet * (arterial + portal) =
+      baseline * arterial + (baseline + absorbed / portal) * portal ∧
+    inlet ∈ Set.Icc baseline (baseline + absorbed / portal) := by
+  obtain ⟨ha, hp, _, hg, hn⟩ := h
+  have eq : value absorbed arterial baseline portal = baseline + absorbed / (arterial + portal) := by
+    unfold value
+    field_simp
+    ring
+  have hc : satisfies absorbed arterial baseline portal := by
+    unfold satisfies
+    rw [eq, add_mul, div_mul_cancel₀ _ hn]
+    ring
+  refine ⟨hc, eq, ?_, ?_⟩
+  · unfold satisfies at hc
+    rw [hc, add_mul _ _ portal, div_mul_cancel₀ _ hp.ne']
+    ring
+  · rw [eq]
+    exact ⟨le_add_of_nonneg_right (div_nonneg hg (add_nonneg ha hp.le)),
+      add_le_add_right (div_le_div₀ hg le_rfl hp (le_add_of_nonneg_left ha)) _⟩
+
+/-- Even with total plasma volume known, two distinct positive arterial
+shares yield the same mixed concentration under the shared baseline. -/
+theorem split_ambiguity {absorbed total baseline : ℝ}
+    (ht : 0 < total) (hb : 0 ≤ baseline) (hg : 0 ≤ absorbed) :
+    ∃ a b : ℝ, 0 < a ∧ a < b ∧
+      admissible absorbed a baseline (total - a) ∧
+      admissible absorbed b baseline (total - b) ∧
+      value absorbed a baseline (total - a) = value absorbed b baseline (total - b) := by
+  have good (a : ℝ) (ha : 0 < a) (hu : a < total) :
+      admissible absorbed a baseline (total - a) :=
+    ⟨ha.le, sub_pos.mpr hu, hb, hg, (add_pos ha (sub_pos.mpr hu)).ne'⟩
+  have h1 := good (total / 4) (by positivity) (by linarith)
+  have h2 := good (total / 2) (by positivity) (by linarith)
+  refine ⟨total / 4, total / 2, by positivity, by linarith, h1, h2, ?_⟩
+  rw [(mixing h1).2.1, (mixing h2).2.1, add_sub_cancel, add_sub_cancel]
+
+end HepaticInlet

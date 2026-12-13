@@ -41,3 +41,7 @@ topic	question	theorems	boundary
 體液 · Regional filtration	多區共用血漿額度時，何時能保證收支閉合？	BedGrant.regional_cap,BedGrant.total_budget,BedGrant.bank_balance	非負份額之和至多為一。各區濾出有上限，回流不超過該區原庫存。未驗浮點與跨步延遲。
 血流動力 · Resistance loss	基礎阻力按比例下降後，結果在哪個範圍？	RenalBalance.step,RenalBalance.endpoints	沿用 R1，基礎阻力非負且降幅在 [0,1]。代入血流分母前須保持正阻力。未估計靜脈容量或通透性。
 神經 · Cranial water	腦區細胞和間質之間移水是否改變血管外水量？	CranialWater.signed_change,CranialWater.transfer_invariant	固定非負基準。W1 的合法單步維持總量。外部交換、其他佔位與顱內壓另驗。
+腎臟 · Glucose excretion	在指定回收容量下何時開始排糖？	RenalGlucose.donor_balance,RenalGlucose.threshold	濾糖量介於零和供體存量間。回收為濾糖與容量的較小值，均為當步 mmol。尿液載體需另驗。
+代謝 · Lactate recycling	指定回收比例時產糖上限與碳當量為何？	LactateRecycling.allocation,LactateRecycling.carbon_balance	只分配已移除的乳酸，兩分子對一分子。未校準能量代價或其餘碳去向。
+肝臟 · Hepatic inlet	只觀測混合糖濃度能判別門脈入流占比嗎？	HepaticInlet.mixing,HepaticInlet.split_ambiguity	兩路共用基準，門脈血漿量正，門脈另加一次吸收量。已知總量仍無法識別比例。未驗採樣同步。
+肝臟 · Insulin first pass	門脈胰島素經首渡後最多保留多少？	RenalBalance.step,RenalBalance.endpoints	只套用於首渡前內源分泌量，沿用 R1 實數比例界。靜脈注入及全身淨值不得再扣除。

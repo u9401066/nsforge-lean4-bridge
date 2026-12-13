@@ -1,43 +1,42 @@
 {
-  "base": "e1380542201e93a0a75e491f97957f61aa2eeecc",
-  "source_sha256": "50e4770c3a2eae28b36b2d0401f93f5b64e9c19a73469e006b0639c181ce5a01",
+  "base": "8e7a091e869c047837693ce651741dcb319e47f9",
+  "source_sha256": "c3a83aaea009118f20b1ebccb89a07b5dfdc97e75ac974390885481a1336a19d",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "exact_split",
+      "OxygenBalance",
       "capped_step",
-      "water_conserved",
-      "positive_volumes",
       "RenalBalance",
-      "cranial",
-      "filtration",
+      "regional_cap",
+      "portal",
+      "glucose",
+      "lactate",
+      "hepatic_clearance_eq_flow",
       "mass_balance_twoComp",
-      "mul_sum",
-      "single_le_sum",
-      "sum_le_sum",
-      "resistance"
+      "exact_split",
+      "div_mul_cancel₀",
+      "mul_le_of_le_one_right"
     ],
     "limit": 50
   },
-  "input_digest": "1253f1abbb56f4fd45daf7d9da3c32761fc6789b3f5a6ac1fdc761e521593c2d",
+  "input_digest": "b04f6214b431551a06652dc4a84e7cd2b3131dcb6c3e77fb90c48f0868f9e39e",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "5d60f1b2399450f7bbb22bf4deeb95078d1f52ba25cee49724eb6b9ead90dbfd",
+      "coverage_sha256": "a91a58b78f2c27da7a524d39403e1d3f7f92a8df6b405500121be37accc8f719",
       "skipped": 0,
       "hits": [
+        "72 hepatic_clearance_eq_flow_times_extraction",
         "154 FlowAllocation.exact_split",
-        "58 higher_Pc_more_filtration",
-        "68 higher_oncotic_less_filtration",
-        "122 low_albumin_more_filtration",
-        "100 higher_Pc_more_filtration",
         "149 MixingReservoir.capped_step",
-        "234 TissueWater.water_conserved",
-        "241 TissueWater.positive_volumes",
         "311 RenalBalance.step",
         "328 RenalBalance.endpoints",
         "333 RenalBalance.filtration_ambiguous",
+        "401 OxygenBalance.step",
+        "410 OxygenBalance.capped_credit",
+        "418 OxygenBalance.repayment_iff",
         "443 RenalBalance.two_stage",
-        "464 RenalBalance.outage"
+        "464 RenalBalance.outage",
+        "488 BedGrant.regional_cap"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -47,55 +46,58 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean": {
-      "coverage_sha256": "19156f9e80a8e96e95814e2c305bf3ee02bda3715ea923bfc259f45575248f7d",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
       "hits": [
-        "62 mul_sum",
-        "65 sum_mul_sum",
-        "69 _root_.Fintype.sum_mul_sum",
-        "83 sum_range_succ_mul_sum_range_succ"
+        "339 div_mul_cancel₀"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/BigOperators/Group/Finset.lean": {
-      "coverage_sha256": "fe5a6e59ea4bba2439e32ac0dee1d73d8ffd31fda981565c3de2743a4d6307d3",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "374 abs_sum_le_sum_abs"
+        "370 mul_le_of_le_one_right"
       ]
     }
   },
-  "limitations": "僅檢索固定雙索引與 Mathlib 的兩個求和檔。文字索引未列出由 to_additive 產生的 Finset.single_le_sum、sum_nonneg 與 sum_le_sum，已以 Lean 實際型別覆核。上游兩室藥物平衡沒有作為區域濾出證明。S2 匯出與 R1 相同，直接沿用 step 及 endpoints。第四批審查保留於 cdf474eb73ecc45d93f3cc837b40729f134ef93f。",
+  "limitations": "檢索前版清冊、外部索引及兩個 Mathlib 單檔，Units/Basic 與 GroupWithZero/Basic 分別有 2 及 12 個標頭未解析。上游兩室收支僅作文字比較。H2 匯出與 R1 逐字相同，直接沿用 step 和 endpoints。第五批審查保存於 d3c484b02affd4f98df747b34dd324b87f964b5a。",
   "decisions": {
-    "BedGrant.regional_cap": {
+    "RenalGlucose.donor_balance": {
       "action": "map",
+      "candidate": "docs/proofs.tsv#401 OxygenBalance.step",
+      "comparison": "氧欠量節點容許當期新增缺額。濾糖量先給定，回收以該量為上限，可把新增缺額設為零。",
+      "gap": "重用零缺額時的界與收支，再核對單一供體扣帳後非負及只扣一次。"
+    },
+    "RenalGlucose.threshold": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#418 OxygenBalance.repayment_iff",
+      "comparison": "原式以效率折減可抵額後封頂。糖回收的容量已給定，取效率一及新增缺額零。",
+      "gap": "重用 capped_credit 與 repayment_iff 驗收封頂後的輸入域、零排出與嚴格排出條件。"
+    },
+    "LactateRecycling.allocation": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#488 BedGrant.regional_cap",
+      "comparison": "舊式乘上各區份額分配同一可用量。新式只取一個份額，並以兩個三碳分子配一個六碳分子。",
+      "gap": "用 Fin 1 分配已移除量並除以二，驗收匯出原式、葡萄糖上限及兩個端點。"
+    },
+    "LactateRecycling.carbon_balance": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
+      "comparison": "舊式依比例移出部分來源並保留餘量。此處的餘量表示未轉回葡萄糖的乳酸當量。",
+      "gap": "結合轉回份額與剩餘量，核對三碳、六碳的碳原子當量收支。"
+    },
+    "HepaticInlet.mixing": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#339 div_mul_cancel₀",
+      "comparison": "門脈量必須為正，肝動脈量可為零。既有肝清除率乘積沒有涵蓋門脈另加的吸收量。",
+      "gap": "利用正分母消去體積，核對入口濃度、兩路糖量守恆及基準至門脈的濃度界。"
+    },
+    "HepaticInlet.split_ambiguity": {
+      "action": "extend",
       "candidate": "docs/proofs.tsv#154 FlowAllocation.exact_split",
-      "comparison": "既有精確分配用共同倒數完成全額分流。新分區可只用部分額度，沒有正總導度假設。",
-      "gap": "由非負份額與份額總和不超過一，透過 Finset.single_le_sum 確認各筆輸入域與各自上限。"
-    },
-    "BedGrant.total_budget": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean#62 mul_sum",
-      "comparison": "同一筆可用量可藉分配律提出有限和。另需限制各區實際濾出與份額總和。",
-      "gap": "把同一時間點的額度相加，藉 Finset.sum_le_sum 確認實際總濾出不超過共同可用量。"
-    },
-    "BedGrant.bank_balance": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#149 MixingReservoir.capped_step",
-      "comparison": "舊式在單槽以當期輸入增加可供量後再封頂。此處各區回流只由原地存量支應，並使用同一份期初血漿額度。",
-      "gap": "引用總額上界，驗證各庫更新後非負且共享血漿庫與全部區域的總量不變。"
-    },
-    "CranialWater.signed_change": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#234 TissueWater.water_conserved",
-      "comparison": "既有水量守恆關心更新前後的兩池總和。新匯出相對固定初始總水量，需區分正負及零增量。",
-      "gap": "驗收相對基準的原式、下界與三種符號各自的充要條件。"
-    },
-    "CranialWater.transfer_invariant": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#234 TissueWater.water_conserved",
-      "comparison": "原式以同一水量作兩池相反收付。C1 另有非負初始基準及新舊體積的輸入域。",
-      "gap": "引用 TissueWater.positive_volumes 取得更新後定義域，重用水量守恆驗證區內移水不改增量。"
+      "comparison": "既有按導度分配的正向等式保留總流量，無法判定固定總量後混合濃度是否足以辨識比例。",
+      "gap": "在共同基準和固定吸收量下構造兩組不同的正動脈分量，推得相同入口濃度。"
     }
   }
 }
