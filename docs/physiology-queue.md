@@ -1243,3 +1243,11 @@ M8 `heme-competition` 已預檢。單一平衡檢體封閉的是 CO 總量，外
 - 若 MetHb 位點量為 B 且總位點 A+B > 0，則以 c = x/(A+B)、m = B/(A+B) 代入 `HemeWeight.site_balance`。氧合、去氧、COHb、MetHb 分別為 (A−x)S、(A−x)(1−S)、x、B，合計 A+B。總位點為零時，主方程仍適用，但不能計位點分率。
 
 本項只處理 PO₂ > 0 且 S 已給定的單一平衡檢體。未驗證親和參數、肺部動力學、暴露過程、變 pH 聯立或有限精度。
+
+## 第四十二批預作清單
+
+A4 `series-capacity` 已預檢。同一氣體與路徑，D 為膜導通量，B=θ Vc 為血側導通量，f∈[0,1] 為兩側共用的交換比例。以相同的氣體體積、時間與壓力單位表示 D、B、K。採 Roughton–Forster 串聯阻力形式（doi:10.1152/jappl.1957.11.2.290），額外的共同縮放是假設。
+
+- 先查重 `SaturablePass.removal_bounds`、`MixingReservoir.output_bounds` 和 `FlowLimitedDist.lean` 的 wellStirredCL。直接沿用已核對的第一條。D>0 時令 available=D、drive=B、load=D 得未縮放的 D B/(D+B)。交換 D、B 可得另一上界。單側閉合以零延拓，D=B=0 時不把零分母代入匯出的正和方程。
+- 核對 0≤K≤f min(D,B)、兩側同乘 f 等價於串聯結果乘一次 f，含 f=0；f,D,B>0 時才使用阻力倒數。固定下限 ε>0 會在 0<D+B<ε 且兩側和 f 皆正時低估，需明示其比例。小正值合成反例 D=B=10⁻⁹、f=1、ε=10⁻⁸，正確 5×10⁻¹⁰，限幅後 10⁻¹⁰。
+- f 不等於血流比例。共同縮放不推論毛細血管幾何容積或灌流也須縮放，不能同時重扣。未涵蓋生理參數校準、通氣與灌流再分配、軸向接觸積分、浮點或人體驗收。
