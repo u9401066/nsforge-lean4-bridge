@@ -650,3 +650,13 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 - N4。`PhaseVolume.inventory` 將總量 n 以純氣相 vV 及純液相 lV 為內插端點，引用 `OpticalSpan.span_bounds` 後乘以正容積 V。若 l > v > 0 且 vV ≤ n ≤ lV，液相體積 x = (n−vV)/(l−v) 落在 [0,V]，兩端分別為零及 V，並滿足 n = lx+v(V−x)。體積用 mL，密度用 mmol/mL。滿液端只表示代數極限，不能用作安全充填建議。未證單氣相、熱交換或節流行為。
 - V7。順應性 C > 0、恆流吸氣時間 T > 0、可用壓力 P ≥ 0、阻力 R ≥ 0。`BreathLoad.feasible` 取 `MixedLevel.balance` 的總量為 CTP、兩權重為 T 和 CR，得到最大容積 M = CTP/(T+CR) 屬於 [0,PC]，R = 0 時 M = PC。對候選容積 x，末壓 x/C + Rx/T 不超過 P 當且僅當 x ≤ M，取 M 時剛好等於 P。容積用 L，壓力用 cmH₂O。有效換氣仍須以實際送達量和獨立死腔資料另套 `BreathRate.dead_space` 的前提。
 - S4。若刺激先用 `ChemoReserve.recruitment` 限幅，再以 `LungRecruitment.implicit_step` 和 `no_overshoot` 的無因次更新處理延遲，須先核對歸一化及時間單位。`VascularGain.bounds` 僅要求輸入張力 z ∈ [0,1]、當步基準 B > 0 與增益 g ≥ 0。輸出 B(1+gz) 隨張力不減且在 [B,B(1+g)] 內，零增益或零張力時回到 B。阻力用 mmHg·min/L。不可把前步已放大的阻力當作新基準，臨床反應方向與增益須獨立驗證。
+
+## 第二十一批預作清單
+
+先核對 `BedGrant.total_budget`、`RenalGlucose.threshold`、`GasLedger.oxygen_four_stores`、`LactateRecycling.carbon_balance`、既有形式匯出，再查 Mathlib 及外部索引。NSForge 已預檢下列實數式。分區攝取不能預設等於合併後的上限。O2、O3 同一積分級使用非負需求 D、可提取供應 C，單位為 mL STPD/s。
+
+| 模型 | 前提與待驗結論 | 不涵蓋 |
+|---|---|---|
+| O2 `bed-uptake` | 另要求差距 M = abs(D − C)。驗 (D+C−M)/2 = min(D,C)，非負且受兩端限制。若 C = E·F，E 在 [0,1]，核對 F 減攝取量非負 | M 的範圍本身不保證這個解等於最小值。未證實個人的需求或提取上限 |
+| O3 `pooling-bias` | 有限多個獨立區域。驗 min(ΣD,ΣC) − Σmin(D,C) = min(Σmax(D−C,0),Σmax(C−D,0))。有不足與有餘同時出現時才嚴格為正 | 僅同一時刻，不可先跨時間平均再取最小值，也不是可償還的氧債 |
+| G4 `bed-glycolysis` | 血漿濃度 mmol/L 和通過量 L 非負，提取比例在 [0,1]。核對局部可供量上限、零流量以及和有限共用供體合用的界 | 不推論胞內存量、代謝反應方向或器官傷害，需另查實際扣帳 |
