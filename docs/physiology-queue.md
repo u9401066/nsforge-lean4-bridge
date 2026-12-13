@@ -7078,3 +7078,211 @@ example :
 
 - NSForge infer 預檢 `a8b46903531b9392730a2aa0cf678f7db8d8924f73d9e6dc5dcdcd9179354071`。四個 0.25 秒窗，首尾各 2 mg，合計 16 mg，皆非負。第二窗超過 8 mg 未定。另查任一窗超過與最早達峰的差異，重複最大值、皆零、單窗及矛盾輸入。
 - 重用既有 sweat-loss 分流、等窗收支與 mathlib Finset 的求和和最大值。以質量除以窗長得到窗平均速率，分開汗液本身與全部皮膚及呼吸道失水。同峰取最早窗。沒有窗內瞬時峰值、病人生理參數推論或由稀疏樣本內插。
+
+### 第一百一十三批處置與重播
+
+**首末窗各 2 mg，四窗合計 16 mg，最大窗平均速率仍可取 24 至 48 mg/s 的任一實數。峰值相同時，最早達峰的時刻也可能不同。** [固定輸入](https://github.com/u9401066/nsforge-mcp/blob/ef7304d6d4c68c3479282cd487ef76b8fa67b187/examples/infer/sweat-peak.json)與預檢摘要相符。第二窗是否超過 8 mg 的線性查詢回傳 `underdetermined`，兩個見證的中間兩窗為 (12,0) 與 (8,4) mg。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/ef7304d6d4c68c3479282cd487ef76b8fa67b187/tests/test_sweat_peak.py)另核跨窗越界、最早達峰及總量守恆。
+
+- **完整等長窗。** 第 1 至 5 例對任意非空有限序列，取相同正窗長 t 秒、各窗分泌量 mᵢ mg。以 Mathlib [Finset.exists_max_image](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Max.lean#L386-L391) 取得最大率，再在同值索引集合用 `min'` 找唯一最早窗。按時間順序比較時，只在新值嚴格較大才換窗。單窗及全零序列都取第 1 窗。若 mᵢ≥0、窗數 k、總量 S，則 S/(kt)≤峰值≤S/t。峰值大於 z 等價於存在一窗 mᵢ>zt。不同窗長不可用質量排序，例如 3 mg/1 s 的速率低於 2 mg/0.25 s。
+- **任一窗與指定窗。** 第 6 至 8 例取 t=1/4 秒，中間兩窗 a+b=12。必有 max(a,b)≥6，且兩端都只有 2。峰值超過 32 mg/s 等價於 a>8 或 b>8。第二窗最早達峰則等價於 a≥6。對任意指定峰值 p∈[24,48]，令 a=p/4、b=12−a 就能達到；p>24 時互換兩窗會改變峰窗。若總量改為 S，非負可行恰需 S≥4；兩個內窗都不超過 8 的可行條件為 4≤S≤20。故 S=3 無解，S=21 必有一窗越界，但 (9,8) 與 (8,9) 仍給不同的越界時刻。
+
+以下第 12 例按段首為零列出峰窗起點。兩個內窗相同時採較早者。
+
+| 四窗分泌量 (mg) | 峰值 (mg/s) | 峰窗起點 (s) | 第二窗 >8 mg | 任一窗 >8 mg |
+| --- | --- | --- | --- | --- |
+| 2、6、6、2 | 24 | 0.25 | 否 | 否 |
+| 2、8、4、2 | 32 | 0.25 | 否 | 否 |
+| 2、4、8、2 | 32 | 0.50 | 否 | 否 |
+| 2、10、2、2 | 40 | 0.25 | 是 | 是 |
+| 2、2、10、2 | 40 | 0.50 | 否 | 是 |
+| 2、12、0、2 | 48 | 0.25 | 是 | 是 |
+| 2、0、12、2 | 48 | 0.50 | 否 | 是 |
+
+- **總鹽、熱與水仍相同。** 第 9 至 11 例重用 [RenalBalance.step](https://github.com/u9401066/nsforge-lean4-bridge/blob/de846b9760a589ce71fe9457d7fef43b8da85ec3/lean/FluidKinetics.lean#L311-L326) 的非負份額分流與 [UrinaryPotassium.charge_balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/de846b9760a589ce71fe9457d7fef43b8da85ec3/lean/FluidKinetics.lean#L2867-L2885) 的單價鹽特例。分流時 fraction 取當窗蒸發比，剩餘部分為流走量。各窗 Na+K=Cl 則累積量也閉合。對照[汗液分流](https://github.com/u9401066/nsforge-mcp/blob/ef7304d6d4c68c3479282cd487ef76b8fa67b187/examples/infer/sweat-loss.json)時，將整秒汗量上限明示改為 16 mg。假設水密度 1000 mg/mL、每窗四分之一蒸發，整秒顯汗蒸發 4 mg、流走 12 mg。另有基礎皮膚及呼吸道蒸發 6 mg，故失水共 22 µL，潛熱 24.2 J。鹽按完整 16 mg 分泌量計，50、5、55 mmol/L 對應 Na、K、Cl 各 4/5、2/25、22/25 µmol。此時顯汗蒸發峰率為分泌峰率的四分之一。蒸發比若逐窗改變，仍有分流守恆，但不能沿用固定倍率。
+
+查過清冊、臨床索引、外部候選與 Mathlib。事件間距給出的計數界不直接適用於質量序列。將以下十二例存成 `/tmp/sweat-peak.lean` 後，在上述固定版 Bridge 執行 `{ sed -n '1p;299,330p;339p;390,407p;434p;571,597p;614p;1476,1521p;1525,1569p;2855,2885p;2966p' lean/FluidKinetics.lean; cat /tmp/sweat-peak.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。
+
+```lean
+example {n : ℕ} (mass : Fin (n+1) → ℝ) {t : ℝ} (ht : 0 < t) :
+    ∃! i, (∀ j, mass j / t ≤ mass i / t) ∧
+      ∀ j, mass j / t = mass i / t → i ≤ j := by
+  let f := fun j => mass j / t
+  obtain ⟨k, _, hmax⟩ := Finset.exists_max_image Finset.univ f Finset.univ_nonempty
+  let ties := Finset.univ.filter (fun j => mass j = mass k)
+  have nonempty : ties.Nonempty := ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩⟩
+  let i := ties.min' nonempty
+  have hi : mass i = mass k := (Finset.mem_filter.mp (ties.min'_mem nonempty)).2
+  have first (j) (hj : f j = f i) : i ≤ j := by
+    have eq : mass j = mass i := (div_left_inj₀ ht.ne').mp hj
+    exact ties.min'_le j (Finset.mem_filter.mpr ⟨Finset.mem_univ _, eq.trans hi⟩)
+  have top (j) : f j ≤ f i := by
+    change mass j / t ≤ mass i / t
+    rw [hi]
+    exact hmax j (Finset.mem_univ _)
+  refine ⟨i, ⟨top,first⟩, ?_⟩
+  rintro j ⟨hj,earliest⟩
+  have eq : f j = f i := le_antisymm (top j) (hj i)
+  exact le_antisymm (earliest i eq.symm) (first j eq)
+
+example {n : ℕ} (mass : Fin (n+1) → ℝ) {t : ℝ} (ht : 0 < t)
+    (hn : ∀ j, 0 ≤ mass j) (i : Fin (n+1))
+    (top : ∀ j, mass j / t ≤ mass i / t) (z : ℝ) :
+    let total := ∑ j, mass j
+    total / (((n:ℝ)+1)*t) ≤ mass i / t ∧ mass i / t ≤ total / t ∧
+    (mass i / t > z ↔ ∃ j, mass j > z*t) ∧
+    (total = 0 ↔ ∀ j, mass j = 0) := by
+  intro total
+  have h j : mass j ≤ mass i := (div_le_div_iff_of_pos_right ht).mp (top j)
+  have bound : total ≤ ((n:ℝ)+1)*mass i := by
+    simpa [nsmul_eq_mul] using
+      Finset.sum_le_card_nsmul Finset.univ mass (mass i) (fun j _ => h j)
+  have single (j) : mass j ≤ total :=
+    Finset.single_le_sum (f := mass) (fun k _ => hn k) (Finset.mem_univ j)
+  refine ⟨?_, (div_le_div_iff_of_pos_right ht).mpr (single i), ?_, ?_⟩
+  · rw [div_le_div_iff₀ (by positivity) ht]
+    linarith only [mul_le_mul_of_nonneg_right bound ht.le]
+  · exact ⟨fun hz => ⟨i,(lt_div_iff₀ ht).mp hz⟩, fun ⟨j,hj⟩ =>
+      lt_of_lt_of_le ((lt_div_iff₀ ht).mpr hj) (top j)⟩
+  · exact ⟨fun hz j => le_antisymm ((single j).trans hz.le) (hn j),
+      fun hz => by simp [total,hz]⟩
+
+example {n : ℕ} (mass : Fin (n+1) → ℝ) (i : Fin (n+1)) {t : ℝ}
+    (earliest : ∀ j, mass j / t = mass i / t → i ≤ j)
+    (flat : ∀ j, mass j = mass 0) : i = 0 := by
+  exact le_antisymm (earliest 0 (by rw [flat i])) (Fin.zero_le _)
+
+example (x : Fin 1 → ℝ) (t : ℝ) :
+    (∑ i, x i) = x 0 ∧ (∀ i, x i / t = x 0 / t) := by
+  exact ⟨by simp, fun i => by rw [Subsingleton.elim i 0]⟩
+
+example {x y t : ℝ} (ht : 0 < t) :
+    let chosen := if x/t < y/t then y else x
+    chosen / t = max (x/t) (y/t) ∧
+    (x/t < y/t ↔ x < y) ∧ (x = y → chosen = x) ∧
+    (max x y)/t = max (x/t) (y/t) := by
+  intro chosen
+  have ord := div_lt_div_iff_of_pos_right (a := x) (b := y) ht
+  refine ⟨?_,ord,fun he => by simp [chosen,he],?_⟩
+  · unfold chosen
+    split
+    · exact (max_eq_right (by linarith)).symm
+    · exact (max_eq_left (by linarith)).symm
+  · rcases le_total x y with h | h
+    · rw [max_eq_right h, max_eq_right ((div_le_div_iff_of_pos_right ht).mpr h)]
+    · rw [max_eq_left h, max_eq_left ((div_le_div_iff_of_pos_right ht).mpr h)]
+
+example {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : 2+a+b+2 = 16) :
+    let peak := max (max 2 a) (max b 2)
+    peak = max a b ∧ peak ∈ Set.Icc (6:ℝ) 12 ∧
+    (peak > 8 ↔ a > 8 ∨ b > 8) ∧
+    (peak = 6 ↔ a = 6 ∧ b = 6) ∧
+    (a ≥ b ↔ 6 ≤ a) ∧ (peak / (1/4) ∈ Set.Icc (24:ℝ) 48) := by
+  intro peak
+  have low : 6 ≤ max a b := by linarith [le_max_left a b,le_max_right a b]
+  have high : max a b ≤ 12 := max_le (by linarith) (by linarith)
+  have eq : peak = max a b := by
+    refine le_antisymm (max_le (max_le (by linarith) (le_max_left _ _))
+      (max_le (le_max_right _ _) (by linarith))) ?_
+    exact max_le ((le_max_right _ _).trans (le_max_left _ _))
+      ((le_max_left _ _).trans (le_max_right _ _))
+  rw [eq]
+  refine ⟨rfl,⟨low,high⟩,lt_max_iff,?_,?_,⟨by linarith,by linarith⟩⟩
+  · constructor
+    · intro e
+      constructor <;> linarith [le_max_left a b,le_max_right a b]
+    · rintro ⟨rfl,rfl⟩
+      simp
+  · constructor <;> intro <;> linarith
+
+example (S : ℝ) :
+    ((∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 2+a+b+2 = S) ↔ 4 ≤ S) ∧
+    ((∃ a b : ℝ, a ∈ Set.Icc (0:ℝ) 8 ∧ b ∈ Set.Icc (0:ℝ) 8 ∧ 2+a+b+2 = S) ↔
+      S ∈ Set.Icc (4:ℝ) 20) := by
+  constructor
+  · constructor
+    · rintro ⟨a,b,ha,hb,h⟩
+      linarith
+    · intro h
+      exact ⟨S-4,0,by linarith,le_rfl,by ring⟩
+  · constructor
+    · rintro ⟨a,b,⟨ha,ua⟩,⟨hb,ub⟩,h⟩
+      exact ⟨by linarith,by linarith⟩
+    · rintro ⟨hl,hu⟩
+      exact ⟨(S-4)/2,(S-4)/2,⟨by linarith,by linarith⟩,⟨by linarith,by linarith⟩,by ring⟩
+
+example {rate : ℝ} (h : rate ∈ Set.Icc (24:ℝ) 48) :
+    let a := rate/4
+    let b := 12-a
+    0 ≤ a ∧ 0 ≤ b ∧ 2+a+b+2 = 16 ∧
+    max a b/(1/4) = rate ∧ max b a/(1/4) = rate ∧
+    (b < a ↔ 24 < rate) := by
+  obtain ⟨hl,hu⟩ := h
+  intro a b
+  have hba : b ≤ a := by unfold b a; linarith
+  rw [max_eq_left hba,max_eq_right hba]
+  unfold b a
+  exact ⟨by linarith,by linarith,by ring,by ring,by ring,
+    by constructor <;> intro <;> linarith⟩
+
+example {n : ℕ} (mass η : Fin n → ℝ)
+    (hm : ∀ i, 0 ≤ mass i) (hf : ∀ i, η i ∈ Set.Icc (0:ℝ) 1) (c : ℝ) :
+    let runoff := fun i => RenalBalance.NSForgeExport.value (mass i) (η i)
+    (∀ i, runoff i ∈ Set.Icc 0 (mass i)) ∧
+    (∑ i, runoff i) + (∑ i, η i * mass i) = ∑ i, mass i ∧
+    (∑ i, c * mass i / 1000) = c * (∑ i, mass i) / 1000 := by
+  intro runoff
+  have split i := RenalBalance.step (filtered := mass i) (fraction := η i)
+    ⟨hm i,hf i⟩ le_rfl
+  refine ⟨fun i => (split i).2.1,?_,?_⟩
+  · rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => (split i).1
+  · rw [Finset.mul_sum,Finset.sum_div]
+
+example {n : ℕ} (na k cl : Fin n → ℝ) (hk : ∀ i, k i ∈ Set.Icc 0 (cl i))
+    (hn : ∀ i, na i = UrinaryPotassium.NSForgeExport.value 0 (cl i) 0 0 (k i)) :
+    (∑ i, na i) + (∑ i, k i) = ∑ i, cl i := by
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have h := (UrinaryPotassium.charge_balance
+    (show UrinaryPotassium.NSForgeExport.admissible 0 (cl i) 0 0 (k i) from
+      ⟨(hk i).1.trans (hk i).2, (hk i).1, (hk i).2, le_rfl, le_rfl, le_rfl⟩)).1
+  rw [hn i]
+  simpa [UrinaryPotassium.NSForgeExport.satisfies] using h
+
+example (mass : Fin 4 → ℝ) (hs : (∑ i, mass i) = 16)
+    (i : Fin 4) (hp : ∀ j, mass j ≤ mass i) :
+    (∑ j, mass j / 4) = 4 ∧
+    (∑ j, (mass j - mass j / 4)) = 12 ∧
+    2.42*(6 + ∑ j, mass j / 4) = 24.2 ∧
+    (6 + (∑ j, mass j))/1000 = 22/1000 ∧
+    (∑ j, mass j * 50/1000) = 4/5 ∧
+    (∑ j, mass j * 5/1000) = 2/25 ∧
+    (∑ j, mass j * 55/1000) = 22/25 ∧
+    (∀ j, (mass j/4)/(1/4) ≤ (mass i/4)/(1/4)) ∧
+    4*((mass i/4)/(1/4)) = mass i/(1/4) := by
+  have hw : (∑ j, mass j / 4) = 4 := by rw [← Finset.sum_div,hs]; norm_num
+  refine ⟨hw,?_,?_,?_,?_,?_,?_,?_,by ring⟩
+  · rw [Finset.sum_sub_distrib,hs,hw]
+    norm_num
+  · rw [hw]; norm_num
+  · rw [hs]; norm_num
+  · rw [← Finset.sum_div,← Finset.sum_mul,hs]; norm_num
+  · rw [← Finset.sum_div,← Finset.sum_mul,hs]; norm_num
+  · rw [← Finset.sum_div,← Finset.sum_mul,hs]; norm_num
+  · intro j
+    linarith only [hp j]
+
+example :
+    let t : ℝ := 1/4
+    let peak := fun a b : ℝ => max (max 2 a) (max b 2)/t
+    let start := fun a b : ℝ => if a < b then 2*t else t
+    peak 6 6 = 24 ∧ start 6 6 = t ∧
+    peak 10 2 = 40 ∧ peak 2 10 = 40 ∧ start 10 2 = t ∧ start 2 10 = 2*t ∧
+    peak 12 0 = 48 ∧ peak 0 12 = 48 ∧ peak 8 4 = 32 ∧ peak 4 8 = 32 ∧
+    peak (7/2) (17/2) = 34 ∧ start (7/2) (17/2) = 2*t ∧
+    peak 9 8 > 32 ∧ peak 8 9 > 32 ∧ 2+9+8+2 = (21:ℝ) ∧
+    (5/2:ℝ)/t = 10 ∧ ((3:ℝ) > 2 ∧ (3:ℝ)/1 < 2/t) := by
+  norm_num [max_def]
+```
+
+**適用邊界**　僅限已完整觀察的非空等長窗與精確比較。缺窗時無法用零量代替，也未核對窗內瞬時峰值、稀疏觀察內插、浮點近似相等或人體參數。
