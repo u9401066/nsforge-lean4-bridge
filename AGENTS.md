@@ -11,6 +11,7 @@
 
 先讀[分工與相依原則](docs/responsibilities.md)。
 
+- 新命名的定理或引理要附[查重審查](docs/reuse-review.md)。先查舊清冊、上游索引與 Mathlib，再記錄命題差異、剩餘義務及查詢侷限。外掛回饋用去識別查詢與固定版本重播。
 - 在 Mathlib 與 [清冊](docs/proof-catalog.md) 搜尋等價命題。先核對假設和型別，再決定引用、補映射、一般化或新證。新定理使用 namespace。
 - 每項缺口寫出前提、結論、適用模型、無法保證的部分與驗收方式。維護 docs/proof-topics.json 和 docs/proof-gaps.md，清冊與 TSV 一律由腳本產生。
 - 禁止用 sorry、admit 或新增公理填補缺口。修改後逐模組重驗並檢查公理，涉及工具鏈時以具代表性的模組選測，將舊版清冊標為歷史紀錄。跨模組使用需另測共同 import。

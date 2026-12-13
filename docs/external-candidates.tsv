@@ -5,6 +5,11 @@ hwenchi/mediLEAN	Urgency.rank_le_three	license-review	https://github.com/hwenchi
 lyb2901624346-ui/open-physiology-lean	radiusRatioReverse	compare	https://github.com/lyb2901624346-ui/open-physiology-lean/blob/1cd1ac22e859d3586e678318c3c256277d510e93/physiology-pilot/proofs/Circulation.lean#L150
 lyb2901624346-ui/open-physiology-lean	equalPressure	compare	https://github.com/lyb2901624346-ui/open-physiology-lean/blob/1cd1ac22e859d3586e678318c3c256277d510e93/physiology-pilot/proofs/Respiration.lean#L7
 lyb2901624346-ui/open-physiology-lean	positiveGradient	compare	https://github.com/lyb2901624346-ui/open-physiology-lean/blob/1cd1ac22e859d3586e678318c3c256277d510e93/physiology-pilot/proofs/Respiration.lean#L8
+mark-hallam/stoodfast-lean	alpha_add_beta	compare	https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L98
+mark-hallam/stoodfast-lean	alpha_mul_beta	compare	https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L103
+mark-hallam/stoodfast-lean	biexp_hasDerivAt	compare	https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L134
+mark-hallam/stoodfast-lean	twoComp_solves	compare	https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L153
+mark-hallam/stoodfast-lean	conc_biexp	compare	https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L224
 mark-hallam/stoodfast-lean	twoComp_unique	compare	https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L177
 mark-hallam/stoodfast-lean	auc_twoComp	compare	https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L258
 mark-hallam/stoodfast-lean	mass_balance_twoComp	compare	https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L264

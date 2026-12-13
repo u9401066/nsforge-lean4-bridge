@@ -31,9 +31,9 @@
 | 監測 · Thermodilution | 有限窗熱稀釋面積受滯後影響多少？ | [`MixingReservoir.sensor_area`](../lean/FluidKinetics.lean#L158) · [`MixingReservoir.window_area`](../lean/FluidKinetics.lean#L168) | 正固定步長與時間常數，端點差需修正。流量反算仍缺正面積下界與尾端誤差。 |
 | 刺激 · Attenuation | 阻斷與衰減能否放大刺激？ | [`StressDrive.attenuated`](../lean/Nociception.lean#L149) | 原刺激非負、阻斷在 [0,1]、分母至少 1。沒有保證排程正確。 |
 | 通氣 · Airway events | 相位重設與停頓連通性有哪些不變量？ | [`BreathTiming.phase_next`](../lean/Ventilation.lean#L174) · [`BreathTiming.hold_continuity`](../lean/Ventilation.lean#L189) | 有效週期和布林連通狀態。未證明實際端口或控制器。 |
-| 藥動 · Biexponential | 兩速率濃度是否符合原式並保持正值？ | [`BiexpExport.as_curve`](../lean/TwoCompAnalytical.lean#L235) · [`BiexpExport.solves_curve`](../lean/TwoCompAnalytical.lean#L239) | 振幅與速率為正、快慢有序、時間非負。沿用既有濃度定義與正值證明。 |
-| 藥動 · Exchange | 雙指數能滿足兩室物質交換嗎？ | [`BiexpExport.peripheral_initial`](../lean/TwoCompAnalytical.lean#L277) · [`BiexpExport.exchange_ode`](../lean/TwoCompAnalytical.lean#L285) | 假設特徵根的和與積符合微觀速率，另需初始斜率匹配使周邊起點為零。兩室量均除以中央容積。 |
-| 藥動 · Identification | 等距四點能辨認兩個衰減分量嗎？ | [`BiexpExport.contrast`](../lean/TwoCompAnalytical.lean#L250) · [`BiexpExport.samples`](../lean/TwoCompAnalytical.lean#L308) · [`BiexpExport.recurrence`](../lean/TwoCompAnalytical.lean#L265) | 正振幅、異速率、正間距使行列式為正。幾何序列給出根和與根積的交叉乘式。未保證帶噪估計。 |
+| 藥動 · Biexponential | 兩速率濃度是否符合原式並保持正值？ | [`BiexpExport.as_curve`](../lean/TwoCompAnalytical.lean#L215) · [`BiexpExport.solves_curve`](../lean/TwoCompAnalytical.lean#L219) | 振幅與速率為正、快慢有序、時間非負。沿用既有濃度定義與正值證明。 |
+| 藥動 · Exchange | 雙指數能滿足兩室物質交換嗎？ | [`BiexpExport.peripheral_initial`](../lean/TwoCompAnalytical.lean#L257) · [`BiexpExport.exchange_ode`](../lean/TwoCompAnalytical.lean#L265) | 假設特徵根的和與積符合微觀速率，另需初始斜率匹配使周邊起點為零。兩室量均除以中央容積。 |
+| 藥動 · Identification | 等距四點能辨認兩個衰減分量嗎？ | [`BiexpExport.contrast`](../lean/TwoCompAnalytical.lean#L230) · [`BiexpExport.samples`](../lean/TwoCompAnalytical.lean#L288) · [`BiexpExport.recurrence`](../lean/TwoCompAnalytical.lean#L245) | 正振幅、異速率、正間距使行列式為正。幾何序列給出根和與根積的交叉乘式。未保證帶噪估計。 |
 
 ## 尚未採用的外部來源
 
@@ -45,6 +45,11 @@ compare 表示待核對前提，其餘標記表示用途或授權待釐清。均
 - [lyb2901624346-ui/open-physiology-lean · radiusRatioReverse](https://github.com/lyb2901624346-ui/open-physiology-lean/blob/1cd1ac22e859d3586e678318c3c256277d510e93/physiology-pilot/proofs/Circulation.lean#L150) — compare
 - [lyb2901624346-ui/open-physiology-lean · equalPressure](https://github.com/lyb2901624346-ui/open-physiology-lean/blob/1cd1ac22e859d3586e678318c3c256277d510e93/physiology-pilot/proofs/Respiration.lean#L7) — compare
 - [lyb2901624346-ui/open-physiology-lean · positiveGradient](https://github.com/lyb2901624346-ui/open-physiology-lean/blob/1cd1ac22e859d3586e678318c3c256277d510e93/physiology-pilot/proofs/Respiration.lean#L8) — compare
+- [mark-hallam/stoodfast-lean · alpha_add_beta](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L98) — compare
+- [mark-hallam/stoodfast-lean · alpha_mul_beta](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L103) — compare
+- [mark-hallam/stoodfast-lean · biexp_hasDerivAt](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L134) — compare
+- [mark-hallam/stoodfast-lean · twoComp_solves](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L153) — compare
+- [mark-hallam/stoodfast-lean · conc_biexp](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L224) — compare
 - [mark-hallam/stoodfast-lean · twoComp_unique](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L177) — compare
 - [mark-hallam/stoodfast-lean · auc_twoComp](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L258) — compare
 - [mark-hallam/stoodfast-lean · mass_balance_twoComp](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean#L264) — compare

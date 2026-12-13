@@ -1,0 +1,107 @@
+{
+  "base": "bd11fcae7b0b1458b58e6bbe95155279dc9ef73e",
+  "source_sha256": "2bf1fc3e1bf24da16fa0aaf4e07526a79ff14a9b1189d1b3b9ac2a477da0ca2a",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "query": {
+    "terms": [
+      "兩室",
+      "alpha_add_beta",
+      "alpha_mul_beta",
+      "hasDerivAt_exp",
+      "prony"
+    ],
+    "limit": 50
+  },
+  "input_digest": "e14c5e87c66916ba3e24a2b5f7d7619bbd320079f7a1d3efa90907959249a2c3",
+  "sources": {
+    "docs/proofs.tsv": {
+      "coverage_sha256": "e3011263121386a1900864cb60421bfb41d0104f020107bf17bf28c1ffcb46bd",
+      "skipped": 0,
+      "hits": [
+        "81 biexpUIR_at_zero",
+        "92 biexpUIR_reduces_to_mono",
+        "102 biexpUIR_positive",
+        "204 biexpUIR_swap",
+        "235 BiexpExport.as_curve",
+        "239 BiexpExport.solves_curve",
+        "250 BiexpExport.contrast",
+        "265 BiexpExport.recurrence",
+        "277 BiexpExport.peripheral_initial",
+        "285 BiexpExport.exchange_ode",
+        "308 BiexpExport.samples",
+        "51 biexp_term1_pos",
+        "59 biexp_conc_pos",
+        "75 two_component_is_mixture",
+        "99 mgf_two_comp_at_zero",
+        "184 two_comp_discriminant_nonneg"
+      ]
+    },
+    "docs/external-proofs.tsv": {
+      "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
+      "skipped": 0,
+      "hits": [
+        "98 alpha_add_beta",
+        "103 alpha_mul_beta",
+        "134 biexp_hasDerivAt",
+        "153 twoComp_solves",
+        "224 conc_biexp",
+        "177 twoComp_unique",
+        "258 auc_twoComp",
+        "264 mass_balance_twoComp"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/ExpDeriv.lean": {
+      "coverage_sha256": "fc904b8c6dbe5f4520d5872b8781cef267f363b4aa0ad98e021c51a94360ad40",
+      "skipped": 2,
+      "hits": [
+        "87 hasDerivAt_exp",
+        "267 hasDerivAt_exp"
+      ]
+    }
+  },
+  "limitations": "回顧性審查。Mathlib 的 ExpDeriv 有兩個標頭未解析。第 267 行是實數版本，第 87 行是複數。僅審讀上游原始碼，沒有匯入或重編上游，也未查遍所有套件。移除 trace_identity 及 det_identity 兩條前提重述。",
+  "decisions": {
+    "BiexpExport.exchange_ode": {
+      "action": "retain",
+      "candidate": "docs/external-proofs.tsv#153 twoComp_solves",
+      "comparison": "上游固定微觀速率和起始量，證明兩室總量的初值與導數。本庫保留自由振幅並以中央容積正規化。",
+      "gap": "需證明巨觀參數與上游係數、狀態的映射。保留條件式導數結論，避免再證解析解。"
+    },
+    "BiexpExport.as_curve": {
+      "action": "retain",
+      "candidate": "docs/external-proofs.tsv#224 conc_biexp",
+      "comparison": "上游振幅由劑量、容積和速率決定，匯出式的兩個振幅為自由輸入。",
+      "gap": "保留輸出樹與本地濃度的等式，未證上游定義映射。"
+    },
+    "BiexpExport.solves_curve": {
+      "action": "retain",
+      "candidate": "docs/external-proofs.tsv#224 conc_biexp",
+      "comparison": "上游給濃度閉式，本庫驗的是推導輸入、定義域與正值的合取。",
+      "gap": "需維持特定輸入方程與匯出式的對應。"
+    },
+    "BiexpExport.peripheral_initial": {
+      "action": "retain",
+      "candidate": "docs/external-proofs.tsv#153 twoComp_solves",
+      "comparison": "上游預先固定周邊起點，本庫需用初始斜率條件連接自由振幅。",
+      "gap": "缺從任意擬合解判定此斜率條件成立的證據。"
+    },
+    "BiexpExport.contrast": {
+      "action": "retain",
+      "candidate": "docs/external-proofs.tsv#177 twoComp_unique",
+      "comparison": "微觀參數已知時軌跡唯一，未回答稀疏採樣能否分離兩個分量。",
+      "gap": "保留等距採樣行列式正值，無測量誤差保證。"
+    },
+    "BiexpExport.recurrence": {
+      "action": "retain",
+      "candidate": "docs/external-proofs.tsv#177 twoComp_unique",
+      "comparison": "正向解唯一與反向恢復根和、根積的交叉乘式不同。",
+      "gap": "四個精確樣本仍需與具誤差的反解區別。"
+    },
+    "BiexpExport.samples": {
+      "action": "retain",
+      "candidate": "docs/external-proofs.tsv#224 conc_biexp",
+      "comparison": "閉式濃度沒有直接表達等距取樣的幾何序列。",
+      "gap": "維持與反解遞推式的銜接。"
+    }
+  }
+}

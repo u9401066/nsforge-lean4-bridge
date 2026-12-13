@@ -16,6 +16,6 @@
 
 [來源表](external-sources.tsv)的 12 個 GitHub 專案為 2026-12-12 抽樣。靜態解析 648 個 Lean 檔得 7,374 項宣告與 45 個未解析標頭。數目含其他科學領域與輔助定理。medlib 引用同一版本的四個庫，沒有重算。該數目不能當成全世界的醫學證明數量。
 
-[逐條表](external-candidates.tsv)中 adapted 已改編。compare 的 9 個項目尚待比對，另 3 項因授權或用途暫緩。優先比對 stoodfast-lean 的連續二室模型、初值與無窮積分。上游 AUC 積分等式、瞬時導數平衡及離散數值解各有不同義務。
+[逐條表](external-candidates.tsv)中 adapted 已改編。compare 的 14 個項目尚待比對，另 3 項因授權或用途暫緩。已就 stoodfast-lean 的兩室模型做[首次比對](reuse-review.md)，尚待形式映射與積分前提核對。上游 AUC 積分等式、瞬時導數平衡及離散數值解各有不同義務。
 
 搜尋過 GitHub language:Lean 搭配 medical、medicine、clinical、physiology、pharmacokinetics、cardiovascular、epidemiology、bayesian、healthcare、pharmacology。名稱和文字查重會漏掉別名及等價改寫。審查上游來源、授權、型別和前提後才決定引用、摘錄或新證。Mathlib 的一般算術和單調性引理直接匯入即可。

@@ -64,6 +64,6 @@ if __name__ == "__main__":
         help="optional local owner/repo trees at pinned commits",
     )
     entries = list(export(parser.parse_args().checkouts))
-    writer = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
+    writer = csv.writer(sys.stdout, quoting=csv.QUOTE_ALL, delimiter="\t", lineterminator="\n")
     writer.writerow(["topic", "module", "line", "name", "status", "axioms"])
     writer.writerows(entries)

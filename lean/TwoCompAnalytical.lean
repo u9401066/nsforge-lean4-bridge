@@ -84,27 +84,7 @@ noncomputable def halfLife (k : ℝ) : ℝ :=
   Real.log 2 / k
 
 -- ============================================================
--- Theorem 1: Trace identity (α + β = k₁₂ + k₂₁ + k₁₀)
--- ============================================================
-
-/-- The sum of macro rate constants equals the trace of the rate matrix -/
-theorem trace_identity (p : MicroParams) (α β : ℝ)
-    (h : α + β = p.k₁₂ + p.k₂₁ + p.k₁₀) :
-    α + β = traceSum p := by
-  exact h
-
--- ============================================================
--- Theorem 2: Determinant identity (α · β = k₂₁ · k₁₀)
--- ============================================================
-
-/-- The product of macro rate constants equals the determinant -/
-theorem det_identity (p : MicroParams) (α β : ℝ)
-    (h : α * β = p.k₂₁ * p.k₁₀) :
-    α * β = detProduct p := by
-  exact h
-
--- ============================================================
--- Theorem 3: Initial condition (C(0) = A + B)
+-- Theorem 1: Initial condition (C(0) = A + B)
 -- ============================================================
 
 /-- At t = 0, biexponential concentration equals A + B -/
@@ -113,7 +93,7 @@ theorem conc_at_zero (m : MacroParams) :
   simp [biexpConc, mul_zero, Real.exp_zero]
 
 -- ============================================================
--- Theorem 4: Initial condition matches Dose/V₁
+-- Theorem 2: Initial condition matches Dose/V₁
 -- ============================================================
 
 /-- Initial concentration equals Dose / V₁ -/
@@ -124,7 +104,7 @@ theorem initial_condition (m : MacroParams) (D V₁ : ℝ) (_hV₁ : V₁ > 0)
   exact h
 
 -- ============================================================
--- Theorem 5: Concentration is positive for t ≥ 0
+-- Theorem 3: Concentration is positive for t ≥ 0
 -- ============================================================
 
 /-- Biexponential concentration is positive for all t ≥ 0 -/
@@ -138,7 +118,7 @@ theorem conc_pos (m : MacroParams) (t : ℝ) (_ht : t ≥ 0) :
   linarith
 
 -- ============================================================
--- Theorem 6: AUC is positive
+-- Theorem 4: AUC is positive
 -- ============================================================
 
 /-- AUC is strictly positive -/
@@ -149,7 +129,7 @@ theorem auc_pos (m : MacroParams) : auc m > 0 := by
   linarith
 
 -- ============================================================
--- Theorem 7: Half-life ordering (t½α < t½β when α > β)
+-- Theorem 5: Half-life ordering (t½α < t½β when α > β)
 -- ============================================================
 
 /-- Distribution half-life is shorter than elimination half-life -/
@@ -160,7 +140,7 @@ theorem halflife_ordering (m : MacroParams) :
   exact div_lt_div_of_pos_left hlog2 m.hβ m.hαβ
 
 -- ============================================================
--- Theorem 8: Vss > V₁ (steady-state volume exceeds central volume)
+-- Theorem 6: Vss > V₁ (steady-state volume exceeds central volume)
 -- ============================================================
 
 /-- Volume of distribution at steady state exceeds central volume -/
@@ -172,7 +152,7 @@ theorem vss_gt_v1 (p : MicroParams) : vss p > p.V₁ := by
     _ < p.V₁ * (1 + p.k₁₂ / p.k₂₁) := by exact mul_lt_mul_of_pos_left h1 p.hV₁
 
 -- ============================================================
--- Theorem 9: Trace sum is positive
+-- Theorem 7: Trace sum is positive
 -- ============================================================
 
 /-- The trace (sum of micro constants) is positive -/
@@ -181,7 +161,7 @@ theorem trace_pos (p : MicroParams) : traceSum p > 0 := by
   linarith [p.hk₁₂, p.hk₂₁, p.hk₁₀]
 
 -- ============================================================
--- Theorem 10: Determinant product is positive
+-- Theorem 8: Determinant product is positive
 -- ============================================================
 
 /-- The determinant (k₂₁ · k₁₀) is positive -/
@@ -190,7 +170,7 @@ theorem det_pos (p : MicroParams) : detProduct p > 0 := by
   exact mul_pos p.hk₂₁ p.hk₁₀
 
 -- ============================================================
--- Theorem 11: Vss ratio formula
+-- Theorem 9: Vss ratio formula
 -- ============================================================
 
 /-- Vss / V₁ = 1 + k₁₂/k₂₁ -/
@@ -200,7 +180,7 @@ theorem vss_ratio (p : MicroParams) :
   exact mul_div_cancel_left₀ _ (ne_of_gt p.hV₁)
 
 -- ============================================================
--- Theorem 12: Concentration decreasing property
+-- Theorem 10: Concentration decreasing property
 --   If α > 0, β > 0, then e^{-αt₂} < e^{-αt₁} for t₁ < t₂
 --   Implies biexponential is decreasing
 -- ============================================================
@@ -297,7 +277,7 @@ theorem exchange_ode (m : MacroParams) (p : MicroParams) (t : ℝ)
   · unfold biexpConc peripheral
     convert ((de m.α).const_mul m.A).add ((de m.β).const_mul m.B) using 1
     field_simp
-    <;> ring
+    ring
   · unfold biexpConc peripheral
     convert (((de m.α).const_mul (m.A*(p.k₁₀+p.k₁₂-m.α))).add
       ((de m.β).const_mul (m.B*(p.k₁₀+p.k₁₂-m.β)))).div_const p.k₂₁ using 1

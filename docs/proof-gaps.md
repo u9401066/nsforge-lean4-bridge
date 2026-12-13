@@ -37,3 +37,5 @@ MacroParams、biexpConc、conc_at_zero 和 conc_pos。DeconvolutionInputRate
 給定 α+β、αβ 與微觀常數的關係，兩條導數方程成立。初始中央濃度另需 A+B = D/V₁，
 周邊量起點為零另需初始斜率。未證明全域唯一性、
 有限精度反解、實際藥物符合假設或電路編譯保真。
+
+[上游比較與重播](reuse-review.md) 追蹤 Stoodfast 的兩室初值問題與本地條件式導數。已移除把前提換成定義名稱的 trace_identity 和 det_identity。保留 traceSum、detProduct 與實際使用它們的推論。
