@@ -61,6 +61,9 @@
 | H6 | 含水阻力與有向壓降 | 套用 Mathlib 平方非負與乘法保序 | [耗散、端點與單調性](../lean/FluidKinetics.lean#L1582)已驗，含水狀態及實測另驗 |
 | V6 | 有限閥流量與壓力殘差 | 引用 Mathlib 保序與嚴格單調函數的單射性 | [截頂與至多一根](../lean/FluidKinetics.lean#L1609)已驗，零點存在性及數值誤差另驗 |
 | D3 | 接點位移與漏氣 | 沿用 Mathlib 加法群反解 | [位移平衡與唯一性](../lean/FluidKinetics.lean#L1658)已驗，物種和斷線邊界另驗 |
+| N4 | 定溫兩相存量 | 套用 I1 的單位內插 | [液量界、兩端與莫耳守恆](../lean/FluidKinetics.lean#L1688)已驗，單氣相及降溫另驗 |
+| V7 | 恆流吸氣負荷 | 沿用 D2 的正分母比例界 | [末壓預算、可行界及零阻力](../lean/FluidKinetics.lean#L1728)已驗，實際吸氣波形另驗 |
+| S4 | 延遲張力與血管增益 | 引用 Mathlib 左乘保序 | [單次增益界與零增益](../lean/FluidKinetics.lean#L1767)已驗，反射方向與強度另驗 |
 
 ## W1 的交付契約
 
@@ -614,7 +617,7 @@ NSForge 預檢可解出下列實數式。既有比例分流與獨立儲腔卸壓
 
 ### 第十九批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 39 個候選。既有 D1 處理非負供應命令的兩段比例扣除，A3 處理單一儲腔的排量。接點問題另需有向位移及共用壓力的解條件。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/35d98170af5796c59d0e99c27ec8ef7427fb1c3b/reviews/FluidKinetics.json)比對 39 個候選。既有 D1 處理非負供應命令的兩段比例扣除，A3 處理單一儲腔的排量。接點問題另需有向位移及共用壓力的解條件。
 
 - H6。`WetResistance.passive` 取乾阻 R₀ ≥ 0、增益 g ≥ 0、步初含水比例 w ∈ [0,1]。對任何有向流量 q，ΔP = R₀(1+gw)q，故 ΔP·q ≥ 0。固定上述參數時壓降隨 q 不減，乾阻或流量為零時壓降為零。壓力採 cmH₂O，流量採 L/s。含水更新和熱量另計。
 - V6。`ValveFlow.capped` 對有效正向壓差 h ≥ 0 和導通度 G ≥ 0 給出 Q = Gh ≥ 0。上限 L ≥ 0 固定時，min(L,Q) 在 [0,L] 內且不超過 Q，隨 h 不減，零壓差時為零。若順應性 C > 0、步長 Δt ≥ 0，且病人、漏氣及回流各項對壓力 P 非減，供應項非增，`residual_strict` 證明 C(P−P₀)+Δt(Q病人+Q漏+Q回−Q入) 在指定域嚴格遞增。此式各項以 L 計。零點至多一個，仍須另驗各支路的方向假設、是否跨越零及數值求解精度。
@@ -629,3 +632,21 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 | N4 `phase-volume` | 定溫定容 V > 0，液相莫耳密度 l > 氣相密度 v > 0，vV ≤ n ≤ lV。驗 (n−vV)/(l−v) 在 [0,V]、兩相總量、端點 | 滿液端僅數學極限。單氣相壓力、降溫、節流與安全充填量另需資料 |
 | V7 `breath-load` | 恆流吸氣時間 T > 0，順應性 C > 0，阻力 R 及可用壓 P 非負。驗最大容積 PCT/(T+RC) 的壓力等式與可行上界、零阻力極限 | 未證實恆壓波形、呼吸驅動、死腔量或氣體交換 |
 | S4 `vascular-gain` | 基準阻力 B > 0，增益 g ≥ 0，延遲後張力 z 在 [0,1]。驗 B(1+gz) 的界與零增益退化 | 不能回用上步已放大的阻力。不同於分布性休克的阻力降低，未驗證臨床反應方向 |
+
+### 第二十批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/65b2ad128c56a1bec97a321e4625ee7aae856f22/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要及 `formal.lean` 的 NSForgeExport。三個子式各有獨立輸入與定義域。所用舊定理只重用實數關係。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `phase-volume.json` · PhaseVolume (amount, capacity, liquid, vapor) | `a38012b7cfce1323c5c18920c597c030f34374b512848f0ee11c2a94c27bb3ce` | `ce2ae2abdb85bb999792ee264e9867a7880cb354f332c59a08035d8b812cd131` |
+| `breath-load.json` · BreathLoad (compliance, duration, pressure, resistance) | `6c4b294bd80b4e25df5ccb16d3f73d0bb2781c0d89ff61474169fb9b3696fe3d` | `1ac7e55dce34ff690d8ac07b86fbc00359bb6f84143e3ec833c6956190094bf5` |
+| `vascular-gain.json` · VascularGain (baseline, gain, tone) | `1f6ed0693a2dbeb88cf3a74d349c71577e2459ac13ed16c88a1e262d137f84a3` | `b2b2ce9cbcd4c8c5430b9d7e3ab13f9ddbfab19a913304b251a975382e9a2c73` |
+
+### 第二十批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 21 個候選。兩相存量可以映射到單位內插，恆流負荷可以映射到單一正分母的混合式。張力已由上游提供，這裡只核對阻力增益。
+
+- N4。`PhaseVolume.inventory` 將總量 n 以純氣相 vV 及純液相 lV 為內插端點，引用 `OpticalSpan.span_bounds` 後乘以正容積 V。若 l > v > 0 且 vV ≤ n ≤ lV，液相體積 x = (n−vV)/(l−v) 落在 [0,V]，兩端分別為零及 V，並滿足 n = lx+v(V−x)。體積用 mL，密度用 mmol/mL。滿液端只表示代數極限，不能用作安全充填建議。未證單氣相、熱交換或節流行為。
+- V7。順應性 C > 0、恆流吸氣時間 T > 0、可用壓力 P ≥ 0、阻力 R ≥ 0。`BreathLoad.feasible` 取 `MixedLevel.balance` 的總量為 CTP、兩權重為 T 和 CR，得到最大容積 M = CTP/(T+CR) 屬於 [0,PC]，R = 0 時 M = PC。對候選容積 x，末壓 x/C + Rx/T 不超過 P 當且僅當 x ≤ M，取 M 時剛好等於 P。容積用 L，壓力用 cmH₂O。有效換氣仍須以實際送達量和獨立死腔資料另套 `BreathRate.dead_space` 的前提。
+- S4。若刺激先用 `ChemoReserve.recruitment` 限幅，再以 `LungRecruitment.implicit_step` 和 `no_overshoot` 的無因次更新處理延遲，須先核對歸一化及時間單位。`VascularGain.bounds` 僅要求輸入張力 z ∈ [0,1]、當步基準 B > 0 與增益 g ≥ 0。輸出 B(1+gz) 隨張力不減且在 [B,B(1+g)] 內，零增益或零張力時回到 B。阻力用 mmHg·min/L。不可把前步已放大的阻力當作新基準，臨床反應方向與增益須獨立驗證。

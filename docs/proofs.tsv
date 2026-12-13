@@ -1471,6 +1471,9 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	1609	ValveFlow.capped	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1626	ValveFlow.residual_strict	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1658	JunctionLeak.balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1688	PhaseVolume.inventory	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1728	BreathLoad.feasible	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1767	VascularGain.bounds	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

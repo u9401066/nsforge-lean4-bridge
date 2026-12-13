@@ -1670,3 +1670,113 @@ theorem balance {leak patient stored : ℝ} (h : admissible leak patient stored)
     rw [sub_eq_iff_eq_add, he, show stored + leak + patient = patient + stored + leak by ring]
 
 end JunctionLeak
+
+/-! ## N4. Isothermal inventory at fixed saturated molar densities.
+The fully liquid endpoint is only a mathematical limit. -/
+namespace PhaseVolume
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := ((x0 - (x1 * x3)) / (x2 - x3))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x1 > (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x2 > x3) ∧ (x0 ≥ (x3 * x1)) ∧ (x0 ≤ (x2 * x1)) ∧ ((x2 - x3) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (x0 = ((x2 * (value x0 x1 x2 x3)) + (x3 * (x1 - (value x0 x1 x2 x3)))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Normalize inventory between the all-vapor and all-liquid endpoints,
+then scale the unit interpolation back to the vessel volume. -/
+theorem inventory {amount capacity liquid vapor : ℝ} (h : admissible amount capacity liquid vapor) :
+    let filled := value amount capacity liquid vapor
+    satisfies amount capacity liquid vapor ∧ filled ∈ Set.Icc 0 capacity ∧
+    (amount = vapor * capacity → filled = 0) ∧
+    (amount = liquid * capacity → filled = capacity) := by
+  obtain ⟨hc, hv, hl, ha, hu, hn⟩ := h
+  have hs := mul_lt_mul_of_pos_right hl hc
+  have hi : OpticalSpan.NSForgeExport.admissible amount 1 (liquid * capacity) (vapor * capacity) :=
+    ⟨(mul_pos hv hc).le, hs, ha, hu, zero_lt_one, le_rfl, (sub_pos.mpr hs).ne'⟩
+  obtain ⟨_, hb, hz, hf⟩ := OpticalSpan.span_bounds hi
+  have eq : value amount capacity liquid vapor =
+      capacity * OpticalSpan.NSForgeExport.value amount 1 (liquid * capacity) (vapor * capacity) := by
+    unfold value OpticalSpan.NSForgeExport.value
+    rw [← sub_mul, mul_comm vapor capacity, one_mul]
+    field_simp
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · unfold satisfies value
+    linarith only [div_mul_cancel₀ (amount - capacity * vapor) hn]
+  · rw [eq]
+    exact ⟨mul_nonneg hc.le hb.1, mul_le_of_le_one_right hc.le hb.2⟩
+  · intro he
+    rw [eq, hz he, mul_zero]
+  · intro he
+    rw [eq, hf he, mul_one]
+
+end PhaseVolume
+
+/-! ## V7. End-inspiratory pressure with flow fixed at volume / duration. -/
+namespace BreathLoad
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((x0 * x1) * x2) / ((x0 * x3) + x1))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x0 > (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (((x0 * x3) + x1) ≠ (0 : ℝ)) ∧ (x0 ≠ (0 : ℝ)) ∧ (x1 ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (x2 = (((value x0 x1 x2 x3) / x0) + ((x3 * (value x0 x1 x2 x3)) / x1)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- A volume meets the pressure budget exactly when it does not exceed
+the exported maximum. With no resistance only the elastic load remains. -/
+theorem feasible {c t p r : ℝ} (h : admissible c t p r) :
+    let limit := value c t p r
+    satisfies c t p r ∧ limit ∈ Set.Icc 0 (p * c) ∧
+    (r = 0 → limit = p * c) ∧
+    ∀ volume : ℝ, volume / c + r * volume / t ≤ p ↔ volume ≤ limit := by
+  obtain ⟨hp, hc, ht, hr, hn, _, _⟩ := h
+  have hd := add_pos_of_nonneg_of_pos (mul_nonneg hc.le hr) ht
+  have hm : MixedLevel.NSForgeExport.admissible (c * t * p) t (c * r) :=
+    ⟨by positivity, ht, mul_nonneg hc.le hr, by positivity⟩
+  obtain ⟨_, hb, hz⟩ := MixedLevel.balance hm
+  have eq : value c t p r = MixedLevel.NSForgeExport.value (c * t * p) t (c * r) := by
+    unfold value MixedLevel.NSForgeExport.value
+    rw [add_comm (c * r)]
+  have he : c * t * p / t = p * c := by field_simp
+  rw [he] at hb hz
+  refine ⟨?_, eq.symm ▸ hb, fun hr0 => eq.trans (hz (by rw [hr0, mul_zero])), ?_⟩
+  · unfold satisfies value
+    field_simp
+    ring
+  · intro volume
+    rw [value, le_div_iff₀ hd]
+    field_simp
+    constructor <;> intro hineq <;> linarith only [hineq]
+
+end BreathLoad
+
+/-! ## S4. Apply a fixed nonnegative gain once to the current baseline. -/
+namespace VascularGain
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := (x0 * ((x1 * x2) + (1 : ℝ)))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x0 > (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (1 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) - x0) = ((x0 * x1) * x2))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The delayed tone is supplied independently and is held in the unit
+interval. A previously amplified resistance must not replace the baseline. -/
+theorem bounds {baseline gain tone : ℝ} (h : admissible baseline gain tone) :
+    satisfies baseline gain tone ∧ value baseline gain tone ∈ Set.Icc baseline (baseline * (1 + gain)) ∧
+    (gain = 0 → value baseline gain tone = baseline) ∧
+    (tone = 0 → value baseline gain tone = baseline) ∧ Monotone (value baseline gain) := by
+  obtain ⟨hb, hg, ht, hu⟩ := h
+  have hm : Monotone (value baseline gain) := by
+    intro x y hxy
+    exact mul_le_mul_of_nonneg_left
+      (add_le_add_left (mul_le_mul_of_nonneg_left hxy hg) 1) hb.le
+  have hz : value baseline gain 0 = baseline := by simp [value]
+  have hf : value baseline gain 1 = baseline * (1 + gain) := by simp [value, add_comm]
+  exact ⟨by unfold satisfies value; ring,
+    ⟨hz.ge.trans (hm ht), (hm hu).trans_eq hf⟩,
+    by intro he; simp [value, he], fun he => he.symm ▸ hz, hm⟩
+
+end VascularGain

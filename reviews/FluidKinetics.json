@@ -1,74 +1,61 @@
 {
-  "base": "63a1bee294ace4fcda7a26f341084473998b596b",
-  "source_sha256": "33bc433aec6128225f99f2c7cdd58c42c4c2aa24c1aa4b6b6fe3c1454973401f",
+  "base": "ffc9b2effae74484c10ab0fff39f462be87ffca2",
+  "source_sha256": "1782081e1fcd61596fb842a8a3c0a68d8bb0260bbb83eef65243e85ec51d32d1",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "RenalBalance",
-      "BedGrant",
-      "SaturablePass",
-      "MixingReservoir",
+      "OpticalSpan",
+      "MixedLevel",
+      "WetResistance",
+      "LungRecruitment",
+      "ChemoReserve",
+      "dead_space",
+      "peak_pressure",
       "positiveGradient",
-      "pressure",
-      "StrictMonoOn",
-      "mul_self_nonneg",
+      "div_le_iff",
       "mul_le_mul_of_nonneg_left",
-      "div_eq_iff_eq_mul",
-      "valve",
-      "leak"
+      "convex_Icc",
+      "phase_volume"
     ],
     "limit": 50
   },
-  "input_digest": "ec1a513cf4148b90614ba2d59d8f49f2589e7097e05ba20f0125e8ce8475f0a0",
+  "input_digest": "68b84d3cea54225209c1032af5bd73c05deb45954ba273945e96b4e22ba2f610",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "12e17d825f1754d84e78c11e333284ebb4134adf361fb0db5d1f2e06ff97a6cd",
+      "coverage_sha256": "96f2a39cf4299d2718710fa63c35fa55a8a391d3aebb9204e498bba2c0097350",
       "skipped": 0,
       "hits": [
-        "151 PressureIndex.common_units",
-        "50 equal_pressures_zero_flux",
-        "78 leaky_membrane_no_oncotic",
-        "139 MixingReservoir.output_bounds",
-        "149 MixingReservoir.capped_step",
-        "158 MixingReservoir.sensor_area",
-        "168 MixingReservoir.window_area",
-        "311 RenalBalance.step",
-        "328 RenalBalance.endpoints",
-        "333 RenalBalance.filtration_ambiguous",
-        "443 RenalBalance.two_stage",
-        "464 RenalBalance.outage",
-        "488 BedGrant.regional_cap",
-        "497 BedGrant.total_budget",
-        "514 BedGrant.bank_balance",
-        "859 WetVolume.partial_pressures",
-        "1029 SaturablePass.removal_bounds",
-        "1043 SaturablePass.products",
+        "187 ChemoReserve.as_hill",
+        "193 ChemoReserve.recruitment",
+        "209 ChemoReserve.saturation",
+        "311 LungRecruitment.implicit_step",
+        "331 LungRecruitment.no_overshoot",
+        "729 MixedLevel.balance",
+        "740 MixedLevel.source_bounds",
+        "761 MixedLevel.stock_bounds",
+        "1069 MixedLevel.shared_plasma",
+        "1185 MixedLevel.competing_exits",
+        "1403 OpticalSpan.span_bounds",
+        "1414 OpticalSpan.inverse_iff",
+        "1582 WetResistance.passive",
+        "104 dead_space_ratio",
         "131 peak_pressure_increases_with_VT",
-        "143 lower_compliance_higher_pressure",
-        "156 PEEP_increases_pressure"
+        "233 BreathRate.dead_space"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "7 equalPressure",
         "8 positiveGradient"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Group/Basic.lean": {
-      "coverage_sha256": "eb2743167b32b1952b86dac6e26d61541cabd34d803da79095cc948572813820",
-      "skipped": 13,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "773 div_eq_iff_eq_mul",
-        "953 div_eq_iff_eq_mul'"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Unbundled/Basic.lean": {
-      "coverage_sha256": "49564b50dd7cb7444542cf654c459cfbaa4d395a948416cc327c3a92dd0519f1",
-      "skipped": 0,
-      "hits": [
-        "630 mul_self_nonneg"
+        "1149 div_le_iff₀",
+        "1448 div_le_iff₀'"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean": {
@@ -78,50 +65,33 @@
         "225 mul_le_mul_of_nonneg_left"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Order/Monotone/Basic.lean": {
-      "coverage_sha256": "5d1c9f03e28db7aa2eb09baf605ced44266f9e789b9d17045060190de300ffef",
-      "skipped": 1,
+    ".lake/packages/mathlib/Mathlib/Analysis/Convex/Basic.lean": {
+      "coverage_sha256": "aab91b3ebb1720b736d6fdaa9c8a68951d7d158f8f66982b7a351d99da6cc00b",
+      "skipped": 0,
       "hits": [
-        "134 strictMonoOn_comp_ofDual_iff",
-        "142 strictMonoOn_toDual_comp_iff",
-        "170 strictMonoOn_dual_iff",
-        "249 MonotoneOn.strictMonoOn_of_injOn",
-        "349 StrictMonoOn.le_iff_le",
-        "359 StrictMonoOn.eq_iff_eq",
-        "370 StrictMonoOn.lt_iff_lt",
-        "395 StrictMonoOn.compares",
-        "420 StrictMonoOn.injOn",
-        "447 MonotoneOn.strictMonoOn_iff_injOn",
-        "494 StrictMonoOn.cmp_map_eq",
-        "625 pow_self_strictMonoOn"
+        "257 convex_Icc"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 四單檔的文字檢索，Algebra/Group/Basic 有十三個未解析標頭，Order/Monotone/Basic 有一個。上游壓力及正梯度候選未涵蓋含儲量、回流和漏氣的壓力殘差。第十八批審查保存在 454860b28119214453eaade09959ec9414285260。",
+  "limitations": "固定雙索引與 Mathlib 三單檔的文字檢索，Order/GroupWithZero/Basic 有十二個未解析標頭。上游壓差方向候選未涵蓋有限吸氣時間的壓力上限。通氣死腔和張力時序由已驗入口另行核對，沒有在此假設其生理適用性。第十九批審查保存在 35d98170af5796c59d0e99c27ec8ef7427fb1c3b。",
   "decisions": {
-    "WetResistance.passive": {
+    "PhaseVolume.inventory": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Unbundled/Basic.lean#630 mul_self_nonneg",
-      "comparison": "既有通氣峰壓與容積單調性未處理可正可負的流量及含水系數。",
-      "gap": "引用平方非負與非負乘法保序，核對有向壓降與流量的乘積、零阻、零流和固定含水時保序。"
+      "candidate": "docs/proofs.tsv#1403 OpticalSpan.span_bounds",
+      "comparison": "純氣相及純液相總量給出兩個嚴格分離的內插點，參考分率取一。光學式的輸出為無單位的內插比例。",
+      "gap": "引用 span_bounds 後乘正容積，得到液相體積與兩端點，並驗證兩相莫耳數相加回到原始總量。"
     },
-    "ValveFlow.capped": {
+    "BreathLoad.feasible": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#729 MixedLevel.balance",
+      "comparison": "分母是時間及阻力乘順應性之和。既有固定流量峰壓定理不含流量跟隨候選容積改變，dead_space 處理的是下游換氣。",
+      "gap": "沿用 balance 的非負上界及零額外權重極限，再由正分母核對壓力等式及任意候選容積的可行充要條件。"
+    },
+    "VascularGain.bounds": {
       "action": "map",
       "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean#225 mul_le_mul_of_nonneg_left",
-      "comparison": "BedGrant 要求比例不超過一。閥的有效壓差無此限制。MixingReservoir.capped_step 處理截頂後的存量與累計，未核對閥流量的方向。",
-      "gap": "引用非負乘法保序及最小值界，得到正向流量、固定上限與截頂後的保序。"
-    },
-    "ValveFlow.residual_strict": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Order/Monotone/Basic.lean#420 StrictMonoOn.injOn",
-      "comparison": "既有單庫移除界未給出共用壓力的被動邊界解。StrictMonoOn 的單射性可直接給出零點至多一個。",
-      "gap": "由正順應性與各端流量的方向性證明殘差嚴格遞增，再引用 injOn 消去相同的殘差。可行解存在性未涵蓋。"
-    },
-    "JunctionLeak.balance": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Group/Basic.lean#773 div_eq_iff_eq_mul",
-      "comparison": "RenalBalance.two_stage 要求非負的命令和兩個比例，無法直接表示可正可負的病人位移與儲量改變。",
-      "gap": "使用 div_eq_iff_eq_mul 的加法版本 sub_eq_iff_eq_add 核對有號位移的唯一解、封閉機器端及無漏極限。"
+      "comparison": "ChemoReserve 與 LungRecruitment 分別涵蓋輸入飽和與延遲更新。WetResistance 的流量單調性固定含水量，這裡要比較的是不同張力。",
+      "gap": "引用非負左乘保序兩次，配合兩端值給出相對新基準的輸出界，並核對零增益及原式。"
     }
   }
 }
