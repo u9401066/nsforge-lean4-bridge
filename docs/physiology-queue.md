@@ -7447,3 +7447,139 @@ example : (100 : ℝ) * (1/8) < 20 ∧ (20 : ℝ) ≤ 100 * (2/8) ∧
 
 - NSForge infer 預檢 `77dfdcef9d43cb54b254dadb6e074b0ab7207553b400d1d3eab5a85046205755`。環境壓 760 mmHg、水蒸氣 47 mmHg、乾氣分率 0.02 和 0.4，k 為實際乾氣量除以含容積下限的有效量，0<k≤1。50s=713k、5n=1426k。只知乾氣組成無法判定 s>14 mmHg，但同一拍兩分壓之比固定。另核低容積、無氣體、不同壓力、未指定參考與不一致例。
 - 重用 VolatileAnesthetic 的 PressureIndex.common_units、FluidKinetics 的 partial_pressures、既有油相與氣體分配對照。壓力單位相消不能消去不同的濕度、分母或族群假設。此處核量綱及資訊邊界，不驗證兩劑臨床效果可加性。
+### 第一百一十五批處置與重播
+
+**同一拍的兩個分壓比固定為 20，但第一種氣體的分壓可能剛好 14 mmHg，也可能高於 14 mmHg。** [固定輸入](https://github.com/u9401066/nsforge-mcp/blob/ab2fe61b792b8e710f61707e3ca0d17b49ea2dc1/examples/infer/carrier-pressure.json)與預檢逐字一致。查詢 s>14 得 `underdetermined`。兩個見證 (k,s,n) 分別為 (1413/1426,1413/100,1413/5) 與 (700/713,14,280)。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/ab2fe61b792b8e710f61707e3ca0d17b49ea2dc1/tests/test_carrier_pressure.py)另核空樣本、錯窗及不同參考壓。
+
+- **共同分母。** 第 1 至 3、10 例。以相同標準乾氣量單位記實際總量 D≥0、正下限 H 及 E=max(D,H)，令 k=D/E。非空時 k∈(0,1] 且每個值都能由 D=kH 達到。對同一庫全部乾氣成分 xᵢ≥0、Σxᵢ=D，環境壓 P>水蒸氣壓 W≥0，標準壓和絕對溫度均正。重用 [WetVolume.partial_pressures](https://github.com/u9401066/nsforge-lean4-bridge/blob/d7d330c3ab13d8fa607ca488a47fecb2ca90340a/lean/FluidKinetics.lean#L822-L876) 核實際體積，再將分母換為由 E 算出的含水體積。第 2 例對任意 E≥D>0 得 pᵢ=(xᵢ/D)k(P−W)，且 P−W−Σpᵢ=(1−k)(P−W)，故加回水氣後恰等於 P 當且僅當 E=D。下限造成的差額不代表額外氣體。空樣本的各 xᵢ 都是零，有正下限時各氣體對應的量換算為零；乾氣分率與分壓比無定義。
+- **同一步與不同步。** 第 4、5、9、12 例。分率為 1/50、2/5，餘下 29/50 屬其他成分，P=760、W=47 mmHg 時 n=20s，s 正好遍及 (0,713/50]。因此 s>14 等價於 k>700/713，也等價於 n>280。線性樣本要求 0<k≤1，指定 k=0 或 1.01 會產生矛盾。若 n 取 k=1/2 的樣本而 s 取 k=1 的樣本，所得比為 10。
+- **單位和參考分開核對。** 第 6 至 9、11、12 例。重用 [PressureIndex.common_units](https://github.com/u9401066/nsforge-lean4-bridge/blob/d7d330c3ab13d8fa607ca488a47fecb2ca90340a/lean/VolatileAnesthetic.lean#L147-L159)，以正參考分率 m,n 和各自正參考壓 r,t 組成兩個分母。分子與分母的壓力同乘正數，兩項比值和不變。如果只將分子的 P 改為 k(P−W)，比值和則乘 k(P−W)/P。正分率 f 下，f·k(P−W)/(m·r)=f/m 恰需 r=k(P−W)。例如 14.26 mmHg 配 2% 和 713 mmHg 得 1，配 2% 和 760 mmHg 得 713/760。沿用[油相測量設計](https://github.com/u9401066/nsforge-mcp/blob/ab2fe61b792b8e710f61707e3ca0d17b49ea2dc1/examples/design/oil.json)對缺失壓比的限制。只給成人濃度錨點時，另列乾氣分率、環境壓指標與分壓，不擅自補入參考壓、含水條件或族群關係。
+
+| P (mmHg) | W (mmHg) | k | 乾氣分率各乘 P (mmHg) | 採共同有效量的 s,n (mmHg) |
+| --- | --- | --- | --- | --- |
+| 760 | 47 | 1 | 15.2、304 | 14.26、285.2 |
+| 760 | 47 | 1/2 | 15.2、304 | 7.13、142.6 |
+| 760 | 47 | 700/713 | 15.2、304 | 14、280 |
+| 700 | 47 | 1 | 14、280 | 13.06、261.2 |
+
+固定 W=47、k=1 時，兩種環境壓下 s 的比是 653/713，小於 700/760。一般而言，對 P,Q>W>0，(P−W)/(Q−W)=P/Q 恰需 P=Q。
+
+查過清冊、臨床索引、外部候選及 Mathlib 的正分母比較式。將以下十二例存成 `/tmp/carrier-pressure.lean`，在上述固定版 Bridge 執行 `{ sed -n '1p;822,876p' lean/FluidKinetics.lean; sed -n '44p;90,93p;147,159p' lean/VolatileAnesthetic.lean; cat /tmp/carrier-pressure.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。
+
+```lean
+example {D H : ℝ} (hd : 0 ≤ D) (hh : 0 < H) :
+    let k := D / max D H
+    k ∈ Set.Icc 0 1 ∧ (k = 1 ↔ H ≤ D) ∧ (k = 0 ↔ D = 0) ∧
+    (0 < k ↔ 0 < D) := by
+  have he := hh.trans_le (le_max_right D H)
+  exact ⟨⟨div_nonneg hd he.le, (div_le_one he).mpr (le_max_left D H)⟩,
+    by rw [div_eq_one_iff_eq he.ne', eq_comm, max_eq_left_iff],
+    by simp [div_eq_zero_iff, he.ne'], div_pos_iff_of_pos_right he⟩
+
+open WetVolume.NSForgeExport in
+example {n : ℕ} (x : Fin n → ℝ) {D E P r s t W : ℝ}
+    (h : admissible D P r s t W) (hd : 0 < D) (he : D ≤ E)
+    (hx : ∀ i, 0 ≤ x i) (hsum : ∑ i, x i = D) :
+    let p := fun i => x i * s * t / (value E P r s t W * r)
+    (∀ i, p i = x i / D * (D / E) * (P - W)) ∧
+    P - (W + ∑ i, p i) = (1 - D / E) * (P - W) ∧
+    (W + ∑ i, p i = P ↔ D = E) := by
+  intro p
+  have ht := (WetVolume.partial_pressures x h hd hx hsum).2
+  have hE := hd.trans_le he
+  have hw := sub_pos.mpr h.2.1
+  obtain ⟨_, _, _, ht', hs, hr, _⟩ := h
+  have eq : ∀ i, p i = D / E * (x i * s * t / (value D P r s t W * r)) := by
+    intro i
+    unfold p value
+    field_simp
+  have heq : (∑ i, p i) = D / E * (P - W) := by
+    rw [← eq_sub_iff_add_eq.mpr ht, Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun i _ => eq i)
+  refine ⟨?_, ?_, ?_⟩
+  · intro i
+    unfold p value
+    field_simp
+  · rw [heq]; ring
+  · rw [heq, add_comm W, ← eq_sub_iff_add_eq, mul_eq_right₀ hw.ne',
+        div_eq_one_iff_eq hE.ne']
+
+example {n : ℕ} (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = 0) :
+    ∀ i, x i = 0 := by
+  intro i
+  exact le_antisymm ((Finset.single_le_sum (f := x) (fun j _ => hx j)
+    (Finset.mem_univ i)).trans_eq hs) (hx i)
+
+example {k s n : ℝ} (hk : 0 < k) (hu : k ≤ 1)
+    (hs : 50 * s = 713 * k) (hn : 5 * n = 1426 * k) :
+    s ∈ Set.Ioc (0 : ℝ) (713/50) ∧ n / s = 20 ∧
+    (s > 14 ↔ k > 700/713) ∧ (s > 14 ↔ n > 280) := by
+  have hp : 0 < s := by linarith
+  exact ⟨⟨hp, by linarith⟩, (div_eq_iff hp.ne').mpr (by linarith),
+    by constructor <;> intro <;> linarith, by constructor <;> intro <;> linarith⟩
+
+example {s : ℝ} :
+    (∃ k n : ℝ, 0 < k ∧ k ≤ 1 ∧ 50*s = 713*k ∧ 5*n = 1426*k) ↔
+    s ∈ Set.Ioc (0 : ℝ) (713/50) := by
+  constructor
+  · rintro ⟨k, n, hk, hu, he, _⟩
+    exact ⟨by linarith, by linarith⟩
+  · rintro ⟨hp, hu⟩
+    exact ⟨50*s/713, 20*s, by linarith, by linarith, by ring, by ring⟩
+
+example {P W k a b m n r t u : ℝ} (hu : 0 < u) (hp : 0 < P) :
+    let p := k * (P - W)
+    let index := fun x => macFraction (a * x) (m * r) + macFraction (b * x) (n * t)
+    (macFraction (a * (u*p)) (m * (u*r)) +
+      macFraction (b * (u*p)) (n * (u*t)) = index p) ∧
+    index p = p / P * index P := by
+  intro p index
+  refine ⟨PressureIndex.common_units a b p m n r t hu, ?_⟩
+  unfold index
+  rw [mac_additive, mac_additive, mul_add, ← mul_div_assoc, ← mul_div_assoc,
+    mul_left_comm (p / P) a P, mul_left_comm (p / P) b P, div_mul_cancel₀ _ hp.ne']
+
+example {P Q W : ℝ} (hq : W < Q) (hw : 0 < W) :
+    ((P-W)/(Q-W) = P/Q ↔ P = Q) ∧
+    ((P-W)/(Q-W) < P/Q ↔ P < Q) := by
+  have hv := sub_pos.mpr hq
+  have ht := hw.trans hq
+  rw [div_eq_div_iff hv.ne' ht.ne', div_lt_div_iff₀ hv ht,
+      ← mul_left_inj' hw.ne' (a := P) (b := Q),
+      ← mul_lt_mul_iff_right₀ hw (b := P) (c := Q)]
+  constructor <;> constructor <;> intro <;> linarith
+
+example {a m p r t : ℝ} (ha : 0 < a) (hm : 0 < m) (hp : 0 < p)
+    (hr : 0 < r) (ht : 0 < t) :
+    macFraction (a*p) (m*r) = macFraction (a*p) (m*t) ↔ r = t := by
+  unfold macFraction
+  rw [div_eq_div_iff (mul_pos hm hr).ne' (mul_pos hm ht).ne',
+    mul_right_inj' (mul_pos ha hp).ne', mul_right_inj' hm.ne', eq_comm]
+
+example :
+    (1413 : ℝ)/100 > 14 ∧ 50 * (1413/100 : ℝ) = 713 * (1413/1426) ∧
+    5 * (1413/5 : ℝ) = 1426 * (1413/1426) ∧
+    (50 : ℝ)*14 = 713*(700/713) ∧ (5 : ℝ)*280 = 1426*(700/713) ∧
+    (713 : ℝ)/50 > 14 ∧ (713 : ℝ)/100 < 14 ∧
+    (700-47 : ℝ)/50 < 14 ∧ (653 : ℝ)/713 < 700/760 ∧
+    (760 : ℝ)/50 > 713/50 ∧ (760 : ℝ)*2/5 > 713*2/5 := by norm_num
+
+example {H k : ℝ} (hh : 0 < H) (hk : k ∈ Set.Ioc (0 : ℝ) 1) :
+    ∃ D : ℝ, 0 < D ∧ D / max D H = k := by
+  refine ⟨k*H, mul_pos hk.1 hh, ?_⟩
+  rw [max_eq_right (mul_le_of_le_one_left hh.le hk.2), mul_div_cancel_right₀ _ hh.ne']
+
+example {P W k r m f : ℝ} (hr : 0 < r)
+    (hm : 0 < m) (hf : 0 < f) :
+    (f * (k * (P-W))) / (m * r) = f / m ↔ k * (P-W) = r := by
+  rw [div_eq_div_iff (mul_pos hm hr).ne' hm.ne', mul_assoc,
+    mul_right_inj' hf.ne', mul_comm m, mul_left_inj' hm.ne']
+
+example :
+    ((2/5 : ℝ)*713/2) / ((1/50 : ℝ)*713) = 10 ∧
+    ((1/50 : ℝ)*713) / ((1/50 : ℝ)*713) = 1 ∧
+    ((1/50 : ℝ)*713) / ((1/50 : ℝ)*760) = 713/760 ∧ (713 : ℝ)/760 < 1 := by
+  norm_num
+```
+
+**適用邊界**　只核共同樣本的換算、嚴格閾值及指標的代數關係。低容積的量換算依賴所設下限，未驗證肺泡實測值、跨時間配對、儀器誤差、藥效加成或臨床閾值。
