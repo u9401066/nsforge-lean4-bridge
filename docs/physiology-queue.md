@@ -3824,3 +3824,11 @@ example (y : ℝ) :
 ```
 
 **適用邊界**　濃度積是理想平衡假設。固定電荷當量不決定不可透粒子數。以上未推斷滲透壓、淨水流、達平衡時間或臨床作用，也未涵蓋自由水量、多價鹽、主動輸運、活度修正或浮點溢位。
+
+## 第九十四批預作清單
+
+量得體重及一個消失速率，能否還原基準清除率？以 [Anderson 與 Holford 2008](https://doi.org/10.1146/annurev.pharmtox.48.113006.094708) 摘要明列的 70 kg、清除率次方 0.75 及容積次方 1 作體型單因子假設。所有參數為正。沒有套用於特定人、藥物或成熟度校正。
+
+- 令 s=W/Wref，CL=CLref·s^(3/4)，V=Vref·s，單室 k=CL/V=kref·s^(−1/4)。單位分別為 kg、L/min、L、1/min。正四次根 t 對應 s=t⁴，故 CL/CLref=t³，V/Vref=t⁴，k/kref=1/t。檢查正根唯一、基準還原、兩體型比及根實作等價性。只在單室一階消失模型下將 k 當成可直接觀測的速率，不套用到多室終末斜率。
+- NSForge design 正單項式預檢 `54ede065a720d48490fcfa61bd6938f0a62cc8a2a0cd46f85d2773382537bf39`，秩 5，保留一維。以 s 與 k 為觀測，同時將兩個基準與兩個現值加倍並不改變 k。候選中獨立取得現值 CL、現值 V、基準 V 任一有用。再取得時間常數 1/k 無用。若基準參數由外部給定，則不屬於此反求問題。
+- 查重固定版 `cc9ce5e861badbe74ec6e0fae39327dad1f16fb9` 的 CovariateModelBuilding.powerModel、powerModel_pos、powerModel_mono、powerModel_at_ref，以及 OrganOnChipPKScaling 同型冪律。優先局部核對前者與 Mathlib 正實數冪，避免重證單調性。單一體型假設不能驗證體重可用區間、兒童成熟度、脂肪比例或任何用藥方案。
