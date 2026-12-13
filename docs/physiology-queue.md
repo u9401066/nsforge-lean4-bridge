@@ -6391,3 +6391,270 @@ example (c : ℝ) :
 
 - NSForge infer 預檢摘要 `2fd4dc1f74782190a30e1aea39033c1c52b0e3c4bfa95a141082a4d826705fe3`。由 (1,1,1,0,0) 到 (113/128,7/8,1,15/128,1/8)。兩段 d+c 各限於 [1/5,1/4]、[1/4,1/3]，僅用線性收支及供體條件，2B>1 仍未定。再核同一拍兩個半步共享速率時，是否仍有可達反例，以及哪些中間觀察可識別。
 - 查重 NSForge examples/formal/heme-competition.json 及 Bridge `0ca81af558cd7a9010e54e9c5e921cf477f0049f` 的 HemeCompetition.unique_solution、HemeSensitivity.residual_bound 與 NitrogenBalance.washout_bounds。中間 B=g(N₁−B)(E₁−B)，g=kₒₙ Δt/(60V)，以兩個半步間的游離量代入。只借用代數，不等同兩種物質或將合成速率外推到人體。
+
+### 第一百一十批處置與重播
+
+**即使每組製備在兩個半步都使用同一組速率，五個末量仍不能判定捕獲量 B 是否大於 1/2 µmol。** [固定輸入](https://github.com/u9401066/nsforge-mcp/blob/a6cfea78b2d6c2ac6f909994b445f97183e240af/examples/infer/esterase-cycle.json)與預檢摘要一致，線性查詢回傳 `underdetermined`，兩個見證的 B 為 31/60 與 1/2 µmol。這些見證只滿足線性條件。以下另構造能用共同半步速率達到的解，對照[同版測例](https://github.com/u9401066/nsforge-mcp/blob/a6cfea78b2d6c2ac6f909994b445f97183e240af/tests/test_esterase_cycle_inference.py)。
+
+- **供體與七筆移轉。** 第 1、4 例以 u、v、w 表示每分鐘解離、轉化、再活化速率。一步 Δt 秒，每半步 t=Δt/120 分鐘，q=exp(−t(u+v))、γ=1−exp(−tw)。以 [NitrogenBalance.washout_bounds](https://github.com/u9401066/nsforge-lean4-bridge/blob/0ca81af558cd7a9010e54e9c5e921cf477f0049f/lean/FluidKinetics.lean#L5417-L5432) 的 D=1 核半步消失分率。α、β 按 u、v 的比例分掉 1−q。u+v=0 時兩者明定為零，Lean 的零分母總化約定在此給同值。對各半步起始庫算 (d,c,h)=(αC,βC,γM)，同步更新 (E+d+h,N+d,C−d−c,M−h+c,P+c)。兩半步間只付一次 B，從游離 E、N 各扣 B 並向 C 加 B。末半步的三筆量在第 4 例記為 (D,L,H)。每次恢復只可用該半步開始時的 M。兩帳 E+C+M 和 N+C+P 逐段守恆，P 已計轉化的母藥，再活化不退回完整母藥。
+- **中間的有限供體。** 第 2、3 例把首半步後的 N₁、E₁ 代入 [HemeCompetition.unique_solution 與 inverse](https://github.com/u9401066/nsforge-lean4-bridge/blob/0ca81af558cd7a9010e54e9c5e921cf477f0049f/lean/FluidKinetics.lean#L3892-L3947)。以 µmol 計時 g=kₒₙΔt/(60V)，V 為正的 L 數，kₒₙ 單位為 L/(µmol·min)。B=g(N₁−B)(E₁−B) 在 [0,min(N₁,E₁)] 唯一。B=0 當且僅當 g 或任一供體為零，兩供體都正才可由 B 反解 g。用[原濃度匯出](https://github.com/u9401066/nsforge-mcp/blob/a6cfea78b2d6c2ac6f909994b445f97183e240af/examples/formal/heme-competition.json)時，兩供體均除以 1000V 換為 mmol/L，係數改用 1000kₒₙΔt/60 L/mmol，輸出再乘 1000V。此處只重用方程及其判別式。
+- **可識別的組合。** 第 5 例的端點約束給 B=d+D+1/8，9/20≤B≤7/12。量到總解離即可改問 8(d+D)>3，等號時原問題為否。只測首半步總出口 s₁=1/5，線性條件下仍可有不同的末半步總出口 s₂。若再要求共同速率，因捕獲後 C*=1+s₂，必須有 (1−s₁)(1+s₂)=1，且 dL=Dc。第 11 例核前式使 s₂=1/4，故 B=9/20。
+- **同率可達性。** 第 6 至 10 例取指定初量、V=1 L、Δt=1/4 秒，q∈[3/4,4/5]。由 q(q+B)=1、β(1+1/q)=1/8、γβ=1/128 得 B=1/q−q、β=q/[8(1+q)]、α=1−q−β、γ=1/(128β)。B 隨 q 嚴格遞減。在這一族，另測 C₁=q、C*=1/q 或 c=β 即可識別，q=8β/(1−8β)。令 ℓ=−480 log q，則 (u,v)=ℓ(α,β)/(1−q)，w=−480 log(1−γ)，kₒₙ=240B/(1+α−B)²。每組 u、v、w 都在 (0,120)，kₒₙ 在 (0,1000)。不同列可以有不同速率。
+
+| q | α | β | γ | B (µmol) | 2B>1 |
+| --- | --- | --- | --- | --- | --- |
+| 3/4 | 11/56 | 3/56 | 7/48 | 7/12 | 成立 |
+| 4/5 | 13/90 | 1/18 | 9/64 | 9/20 | 不成立 |
+
+- **錯置與補測。** 第 12、14 例取 q=7/9，B=32/63，將末半步的 1/144 µmol 解離移到首半步。兩帳和末量不變，供體上限仍通過，但 (1−s₁)(1+s₂)≠1 且 dL−Dc=1/(144×8)。對新中間供體保持 g 不變，舊 B 對應的殘差 R=B−g(N₁−B)(E₁−B) 為負。[HemeSensitivity.residual_bound](https://github.com/u9401066/nsforge-lean4-bridge/blob/0ca81af558cd7a9010e54e9c5e921cf477f0049f/lean/FluidKinetics.lean#L4939-L4952) 給正確捕獲量 x 滿足 0<x−B≤|R|。
+- **七筆全正的另一製備。** 第 13 例另取期初 M=P=40/2807 µmol，保留表中的 q、α、β，γ 分別改成 1/6、13/80。首半步有 h=γM，須依新的 E₁=1+α+h 計 kₒₙ。兩例總恢復 h+H 相等，總轉化同為 1/8，末 C 同為 1，配合兩帳得到相同末量。此例不符合原輸入的首半步恢復為零條件。
+
+查過臨床索引、清冊、外部候選及 Mathlib。`MixedLevel.competing_exits` 以末庫做有理隱式更新，不能直接替代本題半步的指數消失。以下十四個匿名例存成 `/tmp/esterase-cycle.lean` 後，在上述固定版 Bridge 執行 `{ sed -n '1p;5p;2273,2385p;2415p;3820,3947p;3999p;4882p;4896p;4939,4952p;5071p;5407p;5417,5432p;5533p' lean/FluidKinetics.lean; cat /tmp/esterase-cycle.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過，既有 `inverse` 的 `or_assoc` 有一處未使用提示。
+
+```lean
+example {u v w t C M : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w)
+    (ht : 0 ≤ t) (hc : 0 ≤ C) (hm : 0 ≤ M) :
+    let q := Real.exp (-(t*(u+v)))
+    let α := (1-q)*u/(u+v)
+    let β := (1-q)*v/(u+v)
+    let γ := 1-Real.exp (-(t*w))
+    0 < q ∧ α ≥ 0 ∧ β ≥ 0 ∧ α+β = 1-q ∧
+    α*C+β*C ≤ C ∧ γ*M ∈ Set.Icc 0 M ∧ γ < 1 := by
+  intro q α β γ
+  have wash (x : ℝ) (hx : 0 ≤ x) : 0 ≤ 1-Real.exp (-x) ∧ 1-Real.exp (-x) < 1 := by
+    obtain ⟨⟨lo, _⟩, hi, _⟩ := NitrogenBalance.washout_bounds zero_lt_one hx
+    simpa using And.intro lo hi
+  have hq : 0 < q := Real.exp_pos _
+  obtain ⟨hl, hh⟩ := wash (t*w) (by positivity)
+  have hs : 0 ≤ 1-q := (wash (t*(u+v)) (by positivity)).1
+  have he : α+β = 1-q := by
+    by_cases h : u+v = 0
+    · simp [α, β, q, h]
+    · unfold α β
+      field_simp
+  refine ⟨hq, by unfold α; positivity, by unfold β; positivity, he, ?_,
+    ⟨mul_nonneg hl hm, mul_le_of_le_one_left hm hh.le⟩, hh⟩
+  rw [← add_mul, he]
+  exact mul_le_of_le_one_left hc (by linarith)
+
+open HemeCompetition
+
+example {N E g : ℝ} (hn : 0 ≤ N) (he : 0 ≤ E) (hg : 0 ≤ g) :
+    let B := NSForgeExport.value (root N E g) g E N
+    physical N E g B ∧ (∀ y, physical N E g y → y = B) ∧
+    (B = 0 ↔ g = 0 ∨ N = 0 ∨ E = 0) ∧
+    (0 < N → 0 < E → g = B/((N-B)*(E-B))) ∧
+    ∀ y ∈ Set.Icc 0 (min N E), |y-B| ≤ |y-g*(N-y)*(E-y)| := by
+  obtain ⟨_, _, _, _, ok, uniq⟩ := unique_solution hn he hg
+  obtain ⟨zero, inv⟩ := inverse hn he hg
+  exact ⟨ok, uniq, zero, fun hp hq => (inv hp hq).2.2,
+    fun _ hy => (HemeSensitivity.residual_bound hg ok hy).2⟩
+
+example {N E B V k t : ℝ} (hv : 0 < V) :
+    B/(1000*V) = (1000*k*t/60)*(N/(1000*V)-B/(1000*V))*(E/(1000*V)-B/(1000*V)) ↔
+    B = (k*t/(60*V))*(N-B)*(E-B) := by
+  field_simp
+
+example {E N C M P d c h B D L H : ℝ}
+    (hd : 0 ≤ d) (hc : 0 ≤ c) (hh : 0 ≤ h) (hb : 0 ≤ B)
+    (hD : 0 ≤ D) (hL : 0 ≤ L) (hH : 0 ≤ H) (hp : 0 ≤ P)
+    (s : d+c ≤ C) (r : h ≤ M) (z : B ≤ min (E+d+h) (N+d))
+    (s' : D+L ≤ C-d-c+B) (r' : H ≤ M-h+c) :
+    let e := E+d+h-B+D+H
+    let n := N+d-B+D
+    let x := C-d-c+B-D-L
+    let m := M-h+c-H+L
+    let p := P+c+L
+    0 ≤ C-d-c ∧ 0 ≤ M-h ∧ 0 ≤ E+d+h-B ∧ 0 ≤ N+d-B ∧
+    0 ≤ e ∧ 0 ≤ n ∧ 0 ≤ x ∧ 0 ≤ m ∧ 0 ≤ p ∧ e+x+m = E+C+M ∧ n+x+p = N+C+P ∧
+    0 ≤ C-d-c+B ∧ E ≤ E+d+h ∧ M ≤ M+c ∧
+    (E+d+h)+(C-d-c)+(M-h+c) = E+C+M ∧ (N+d)+(C-d-c)+(P+c) = N+C+P ∧
+    (E+d+h-B)+(C-d-c+B)+(M-h+c) = E+C+M ∧
+    (N+d-B)+(C-d-c+B)+(P+c) = N+C+P := by
+  obtain ⟨hE,hN⟩ := le_min_iff.mp z
+  dsimp
+  (repeat' apply And.intro) <;> linarith
+
+example {d c D L B : ℝ} (h : d+c+D+L = B) (k : c+L = 1/8)
+    (h₁ : d+c ∈ Set.Icc (1/5 : ℝ) (1/4)) (h₂ : D+L ∈ Set.Icc (1/4 : ℝ) (1/3)) :
+    B ∈ Set.Icc (9/20 : ℝ) (7/12) ∧ B = d+D+1/8 ∧
+    (2*B > 1 ↔ 8*(d+D) > 3) ∧ 8*(d+D-B) = -1 ∧
+    128*(d+D+1/128-B) = -15 := by
+  obtain ⟨a,b⟩ := h₁
+  obtain ⟨e,f⟩ := h₂
+  exact ⟨⟨by linarith, by linarith⟩, by linarith, by constructor <;> intro <;> linarith,
+    by linarith, by linarith⟩
+
+example {q β B γ : ℝ} (hq : 0 < q) (hp : 0 < β)
+    (cx : q*(q+B) = 1) (cp : β+β*(q+B) = 1/8) (hr : γ*β = 1/128) :
+    q+B = 1/q ∧ B = 1/q-q ∧ β = q/(8*(1+q)) ∧
+    γ = 1/(128*β) ∧ 1-8*β > 0 ∧ q = 8*β/(1-8*β) := by
+  have ha : q+B = 1/q := (eq_div_iff hq.ne').mpr (by linarith)
+  rw [ha] at cp
+  field_simp at cp
+  have h : 0 < 1-8*β := pos_of_mul_pos_left
+    (show 0 < (1-8*β)*q by linarith) hq.le
+  exact ⟨ha, by linarith, by field_simp; linarith, by field_simp; linarith, h,
+    by field_simp; linarith⟩
+
+example {q t : ℝ} (hq : 0 < q) (ht : q < t) : 1/t-t < 1/q-q := by
+  linarith [one_div_lt_one_div_of_lt hq ht]
+
+example {q : ℝ} (h : q ∈ Set.Icc (3/4 : ℝ) (4/5)) :
+    let β := q/(8*(1+q))
+    let α := 1-q-β
+    let γ := 1/(128*β)
+    let B := 1/q-q
+    let k := 240*B/(1+α-B)^2
+    0 < α ∧ 0 < β ∧ 0 < γ ∧ γ ≤ 7/48 ∧
+    0 < k ∧ k < 1000 ∧ physical (1+α) (1+α) (k/240) B ∧
+    α+β ∈ Set.Icc (1/5 : ℝ) (1/4) ∧
+    α/q+β/q ∈ Set.Icc (1/4 : ℝ) (1/3) ∧
+    q*(q+B) = 1 ∧ β+β/q = 1/8 ∧ γ*β = 1/128 ∧
+    α*(β/q) = α/q*β ∧ 0 < 1+α-B ∧
+    6*α ≤ 5*(1-q) ∧ 6*β ≤ 5*(1-q) := by
+  intro β α γ B k
+  obtain ⟨hl,hu⟩ := h
+  have hq : 0 < q := by linarith
+  have hp : 0 < 8*(1+q) := by positivity
+  have bl : 3/56 ≤ β := (le_div_iff₀ hp).mpr (by linarith)
+  have bu : β ≤ 1/18 := (div_le_iff₀ hp).mpr (by linarith)
+  have hb : 0 < β := by linarith
+  have ha : 0 < α := by unfold α; linarith
+  have hg : 0 < γ := by unfold γ; positivity
+  have hγ : γ ≤ 7/48 := (div_le_iff₀ (by positivity : 0 < 128*β)).mpr (by linarith)
+  have rl : 5/4 ≤ 1/q := (le_div_iff₀ hq).mpr (by linarith)
+  have ru : 1/q ≤ 4/3 := (div_le_iff₀ hq).mpr (by linarith)
+  have hB : 0 < B := by unfold B; linarith
+  have bmax : B ≤ 7/12 := by unfold B; linarith
+  have z : 1/2 < 1+α-B := by unfold α; linarith
+  have hz : 0 < 1+α-B := by linarith
+  have hsq : 1/4 ≤ (1+α-B)^2 := by nlinarith only [z]
+  have hk : 0 < k := by unfold k; positivity
+  refine ⟨ha,hb,hg,hγ,hk,?_,⟨⟨hB.le, le_min (by linarith) (by linarith)⟩, ?_⟩,
+    ?_,?_,?_,?_,?_,by ring,hz,?_,?_⟩
+  · exact (div_lt_iff₀ (by positivity : 0 < (1+α-B)^2)).mpr (by linarith)
+  · unfold k
+    field_simp
+  · unfold α
+    constructor <;> linarith
+  · rw [← add_div]
+    unfold α
+    exact ⟨(le_div_iff₀ hq).mpr (by linarith), (div_le_iff₀ hq).mpr (by linarith)⟩
+  · unfold B
+    field_simp
+    ring
+  · unfold β
+    field_simp
+    ring
+  · unfold γ
+    field_simp
+  · unfold α
+    linarith
+  · linarith
+
+example {q x γ : ℝ} (h : q ∈ Set.Icc (3/4 : ℝ) (4/5)) (hx : 0 < x)
+    (hs : 6*x ≤ 5*(1-q)) (hg : 0 < γ) (hh : γ ≤ 1/6) :
+    let l := -480*Real.log q
+    let k := -480*Real.log (1-γ)
+    Real.exp (-(l/480)) = q ∧ 1-Real.exp (-(k/480)) = γ ∧
+    0 < l*x/(1-q) ∧ l*x/(1-q) < 120 ∧ 0 < k ∧ k < 120 := by
+  intro l k
+  obtain ⟨lo,hi⟩ := h
+  have hp : 0 < q := by linarith
+  have hu : 0 < 1-q := by linarith
+  have hv : 0 < 1-γ := by linarith
+  have hl : Real.log q < 0 := Real.log_neg hp (by linarith)
+  have hk : Real.log (1-γ) < 0 := Real.log_neg hv (by linarith)
+  have hlog : Real.log q > -(3/10) := by
+    have h1 := Real.add_one_le_exp (3/40)
+    have h2 := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 3/40+1) h1 4
+    rw [← Real.exp_nat_mul] at h2
+    norm_num at h2
+    have e : 1/q < Real.exp (3/10) := by
+      rw [show (3:ℝ)/10 = 4*(3/40) by norm_num]
+      exact lt_of_le_of_lt ((div_le_iff₀ hp).mpr (show 1 ≤ 4/3*q by linarith)) (by linarith)
+    rw [← Real.exp_log hp, one_div, ← Real.exp_neg, Real.exp_lt_exp] at e
+    linarith
+  have hrec := Real.log_le_sub_one_of_pos (inv_pos.mpr hv)
+  rw [Real.log_inv, ← one_div] at hrec
+  have hr : 1/(1-γ) ≤ 6/5 := (div_le_iff₀ hv).mpr (by linarith)
+  unfold l k
+  refine ⟨?_, ?_, div_pos (mul_pos (by linarith) hx) hu,
+    (div_lt_iff₀ hu).mpr ?_, by linarith, by linarith⟩
+  · rw [show -(-480*Real.log q /480) = Real.log q by ring, Real.exp_log hp]
+  · rw [show -(-480*Real.log (1-γ)/480) = Real.log (1-γ) by ring, Real.exp_log hv]
+    ring
+  · linarith [mul_lt_mul_of_pos_right hlog hx]
+
+example {q l α β : ℝ} (h : α+β = 1-q) (hp : 0 < l) (hq : q < 1) :
+    let u := l*α/(1-q)
+    let v := l*β/(1-q)
+    u+v = l ∧ (1-q)*u/(u+v) = α ∧ (1-q)*v/(u+v) = β := by
+  intro u v
+  have hz : 0 < 1-q := by linarith
+  have he : u+v = l := by
+    unfold u v
+    rw [← add_div, ← mul_add, h]
+    field_simp
+  rw [he]
+  unfold u v
+  exact ⟨rfl, by field_simp, by field_simp⟩
+
+example {u v : ℝ} (hu : u = 1/5) (h : (1-u)*(1+v) = 1) :
+    v = 1/4 ∧ u+v = 9/20 := by
+  rw [hu] at h
+  constructor <;> linarith
+
+example :
+    let q : ℝ := 7/9
+    let c := 7/128
+    let d := 1-q-c
+    let B := 32/63
+    let L := c/q
+    let δ := 1/144
+    let g := B/(1+d-B)^2
+    let u := d+δ
+    let v := d/q-δ
+    0 < u ∧ 0 < v ∧ u+c ∈ Set.Icc (1/5 : ℝ) (1/4) ∧
+    v+L ∈ Set.Icc (1/4 : ℝ) (1/3) ∧ u+c+v+L = B ∧ c+L = 1/8 ∧
+    B < 1+u ∧ 1/128 ≤ c ∧ v+L ≤ 1-u-c+B ∧
+    (1-u-c)*(1+v+L) ≠ 1 ∧ u*L-v*c = δ/8 ∧
+    B = g*(1+d-B)^2 ∧ B < g*(1+u-B)^2 := by
+  norm_num [Set.mem_Icc]
+
+example :
+    let z : ℝ := 40/2807
+    let ok := fun q γ : ℝ =>
+      let c := q/(8*(1+q))
+      let d := 1-q-c
+      let B := 1/q-q
+      let h := γ*z
+      let H := γ*(z-h+c)
+      let k := 240*B/((1+d+h-B)*(1+d-B))
+      0 < d ∧ 0 < c ∧ 0 < h ∧ h ≤ z ∧ 0 < B ∧ B ≤ 1+d ∧
+      0 < d/q ∧ 0 < c/q ∧ 0 < H ∧ H ≤ z-h+c ∧
+      0 < k ∧ k < 1000 ∧ B = k/240*(1+d-B)*(1+d+h-B) ∧
+      q*(q+B) = 1 ∧ c+c/q = 1/8 ∧ h+H = (1/6)*(2-1/6)*z+(1/6)*(3/56)
+    ok (3/4) (1/6) ∧ ok (4/5) (13/80) ∧
+    2*(1/(3/4 : ℝ)-3/4) > 1 ∧ 2*(1/(4/5 : ℝ)-4/5) < 1 := by
+  norm_num
+
+example {N E g y : ℝ} (hn : 0 ≤ N) (he : 0 ≤ E) (hg : 0 ≤ g)
+    (hy : y ∈ Set.Icc 0 (min N E)) (h : y < g*(N-y)*(E-y)) :
+    let x := NSForgeExport.value (root N E g) g E N
+    0 < x-y ∧ x-y ≤ |y-g*(N-y)*(E-y)| := by
+  intro x
+  obtain ⟨_, _, _, _, ok, _⟩ := unique_solution hn he hg
+  obtain ⟨eq,hb⟩ := HemeSensitivity.residual_bound hg ok hy
+  have hf : 0 ≤ 1+g*((N-y)+(E-x)) := by
+    have h₁ := sub_nonneg.mpr (le_min_iff.mp hy.2).1
+    have h₂ : 0 ≤ E-x := sub_nonneg.mpr (le_min_iff.mp ok.1.2).2
+    positivity
+  refine ⟨?_, le_trans (le_abs_self (x-y)) ((abs_sub_comm x y).le.trans hb)⟩
+  by_contra! hz
+  have hx : 0 ≤ y-x := by linarith
+  exact (sub_neg.mpr h).not_ge (eq.symm ▸ mul_nonneg hx hf)
+```
+
+**適用邊界**　僅核對合成、固定接觸體積和閉合單步的酵素位點及母藥當量，未驗完整產物化學計量、血液運送、浮點近似、人體參數或臨床反應。
