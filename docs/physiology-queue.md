@@ -1046,3 +1046,11 @@ R8 `renal-parent` 已預檢。核對 [Li 等，式 1](https://doi.org/10.1002/ps
 - `direction` 當 M > 0 時，若 W 大於、等於、小於 f(1−r)F，總濃度依序上升、不變、下降。若 M = 0，濃度變化恆為零。即使母藥量下降，總濃度也可能因失水而上升。
 
 W = 0 時不能報告 U/W。血漿差式在此仍有定義，但實際尿液載體必須排除 W = 0 且 U > 0 的組合。未驗證藥物回收參數、主動分泌、pH 依賴、代謝物及臨床效度。
+
+## 第三十五批預作清單
+
+N5 `endplate-shift` 已預檢。核對 [Jonsson 等，PMID 16571968](https://pubmed.ncbi.nlm.nih.gov/16571968/) 的肌型受體活化與失敏，以及[骨骼肌鈉通道穩態失活](https://pmc.ncbi.nlm.nih.gov/articles/PMC1464511/)。局部游離暴露為外給。實驗 EC50 不能直接填入單位點 Kd。
+
+- 優先沿用 `JunctionState.implicit_step`、`recovery_only`、`fast_product`。持續活化比例 o∈[0,1] 以 entry=k·o 驅動慢不可用率 s。以新慢態計 w=g·o·(1−s)，g≥0 為電導比。Erev−Vrest=span≥0 mV。核對電流平衡 ΔV=w(span−ΔV)，匯出式、範圍、零驅動及慢失敏增強時位移不增。查 `MixedLevel.source_bounds` 的對位，避免重證一般加權平均。
+- h(V)=1/(1+exp((V−Vhalf)/slope))，slope>0。核對相對可用率 q=h(Vrest+ΔV)/h(Vrest) 在 (0,1]，再以 q 作 fast 可用分率。若激動劑洗出、慢態仍正，膜可回到基線而 q(1−s)<1。
+- 只核對局部穩態、指定有效開放比例及離散慢態。未證明人體藥動學、刺激後肌力、臨床分期、逆轉或有限精度。
