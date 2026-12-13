@@ -2290,3 +2290,60 @@ example (A S M C d : ℝ) (ha : 0 < A) (hs : 0 ≤ S) (hm : 0 ≤ M)
 - 腦、冠脈、其餘床 f=(1/8,1/4,5/8)。同質 r=(1,1,1) 應還原單床母循環。改 r=(1/2,2,1) 仍有 G=1，腦與冠脈流量互換。全取 r=2 時分率不變，等效阻力卻加倍。核對正流反例與零流極限，不以除以流量定義分率。
 - NSForge 預檢摘要 `a97470c74cd4031f7b57d521d0474dacff178596099870190659338c29f9052c`。固定 Q=6、Ca=1/5，總供氧 1200 mL/min。由獨立等阻條件得 G=1。記 (b,k,o)=8g，o=5、b+k=3、1/2≤b≤2、1≤k≤4，則腦流 q=3b/4、腦供氧 d=200q。命題 d=150 未決。另知 k=2、1、3 分別為支持、反駁、前提矛盾。
 - 直接重用既有實數定理。數值反例若需形式核對使用匿名例。未證浮點倒數與乘加誤差、逐拍歷程、調節回饋及人體灌流。
+
+### 第七十九批處置與重播
+
+用同版 `nsforge infer` 讀取[固定合成輸入](https://github.com/u9401066/nsforge-mcp/blob/b42455b113ffcf060dc9ecc6afc843ad558ba927/examples/infer/parallel-beds.json)，核對前述摘要。等效阻力等於正的基準阻力 R₀ 是獨立條件，不能從總流 Q 推得。這個條件使 G=1，因而 q=6b/8、d=150b。命題 d=150 為 `underdetermined`。[補測案例](https://github.com/u9401066/nsforge-mcp/blob/b42455b113ffcf060dc9ecc6afc843ad558ba927/tests/test_parallel_beds.py) 中，k=2 或 1 分別給 d=150 或 300。k=3 則要求 b=0，違反下界。
+
+#### 單床極限與局部反例
+
+若所有床共享壓差 ΔP，每一床的流量為 ΔP·gᵢ/R₀，相加得到 Q=ΔP·G/R₀，故等效阻力為 R₀/G。即使 Q=0，只要 G>0 仍能用 gᵢ/G 定義分率。各 gᵢ 非負才可把這些權重解讀為非負分配。下例直接使用 [FlowAllocation.split_residual 與 exact_split](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/CardiacOutput.lean#L149-L157)。
+
+- 若當步受理的動脈流出量為 V mL，步長 h>0 秒，則 Q=60V/(1000h) L/min。以步初動脈含氧量 Ca（mL O₂/mL 血）計，總供氧率為 1000QCa mL O₂/min。供氧分配既不代表實際攝取，也不另扣一次氧。Q=6、h=1/4 對應 V=25 mL。
+- 第一例把 flow 依次取為 1、Q、1000QCa。若以共同的 p 近似 G⁻¹，分率和減一為 Gp−1。一般流量殘差為 (Gp−1)·flow，因此零流不能測出倒數誤差。
+- 第二例固定 tᵢ=1 且所有倍率相同。任意正倍率 r 均保留 sᵢ=fᵢ，R*=rR₀。只有 r=1 時同時還原基準正阻力。第三例代入上列三床權重，固定總流後比較不同倍率。
+
+將下列三段存成 `/tmp/beds.lean`，在上述固定版 Bridge 執行 `cat lean/CardiacOutput.lean /tmp/beds.lean | lake env lean -DautoImplicit=false --stdin`。已用 Lean 4.36.0 局部核對，未增加具名定理。
+
+```lean
+
+example {n : ℕ} (g : Fin n → ℝ) (Q Ca p : ℝ) (hg : 0 < ∑ i, g i) :
+    let G := ∑ i, g i
+    let s := fun i => g i * G⁻¹
+    (∑ i, s i) = 1 ∧ (∑ i, s i * Q) = Q ∧
+    (∑ i, s i * (1000 * Q * Ca)) = 1000 * Q * Ca ∧
+    (∑ i, g i * p) - 1 = G * p - 1 ∧
+    (Q = 0 → ∀ i, s i * Q = 0 ∧ s i * (1000 * Q * Ca) = 0) := by
+  intro G s
+  refine ⟨?_, FlowAllocation.exact_split g Q hg,
+    FlowAllocation.exact_split g (1000 * Q * Ca) hg, ?_, ?_⟩
+  · simpa only [mul_one] using FlowAllocation.exact_split g 1 hg
+  · simpa only [mul_one] using FlowAllocation.split_residual g 1 p
+  · intro hz i
+    simp [hz]
+
+example {n : ℕ} (f : Fin n → ℝ) (R r : ℝ) (hr : 0 < r)
+    (hf : ∑ i, f i = 1) :
+    let g := fun i => f i / r
+    let G := ∑ i, g i
+    0 < G ∧ R / G = R * r ∧ ∀ i, g i * G⁻¹ = f i := by
+  intro g G
+  have he : G = 1 / r := by
+    unfold G g
+    rw [← Finset.sum_div, hf]
+  rw [he]
+  refine ⟨one_div_pos.mpr hr, by rw [div_div_eq_mul_div, div_one], ?_⟩
+  intro i
+  rw [one_div, inv_inv]
+  exact div_mul_cancel₀ _ hr.ne'
+
+example :
+    let G := fun a b c : ℝ => (1/8)/a + (1/4)/b + (5/8)/c
+    let brain := fun a b c : ℝ => (1/8)/a / G a b c * (1000*6*(1/5))
+    G 1 1 1 = 1 ∧ G (1/2) 2 1 = 1 ∧
+    brain 1 1 1 = 150 ∧ brain (1/2) 2 1 = 300 ∧
+    G 2 2 2 = 1/2 ∧ brain 2 2 2 = 150 ∧ 1 / G 2 1 1 = 16/15 := by
+  norm_num
+```
+
+**判讀**　r=(1/2,2,1) 保留等效阻力及供氧總量，卻使腦與冠脈供氧從 (150,300) 換為 (300,150)。r=(2,2,2) 保留三個分率但等效阻力加倍。即使固定第三床，r=(2,1,1) 仍可在給定相同 Q 下得到 R*/R₀=16/15，所需壓差相應改變。這些實數核對只描述給定狀態的並聯縮約，沒有驗證任意初態、調節器更新、額外壓力支路、逐拍閉環或浮點累加。
