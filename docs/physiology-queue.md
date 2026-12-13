@@ -51,6 +51,10 @@
 | I1 | 吸光度兩點校正 | 引用 Mathlib 正跨度除法與反解等價式 | [內插範圍、端點與唯一性](../lean/FluidKinetics.lean#L1403)已驗，交叉干擾與實機校正另驗 |
 | H4 | 熱濕交換器釋水 | 直接重用 M2、K1 的移除與分配界 | [需求截斷前的可釋量](../lean/FluidKinetics.lean#L1029)已驗，熱量和壓降另驗 |
 | T2 | 線性基線漂移 | 引用 Mathlib 有限和分配律與除法反序 | [有限窗校正與反比界](../lean/FluidKinetics.lean#L1435)已驗，漂移率和窗外尾面積另驗 |
+| M3 | 膜材料可逆吸附 | 重用 G2、P3 的有號轉移 | [供體量界](../lean/FluidKinetics.lean#L948)已驗，飽和容量與消除另驗 |
+| H5 | 入口混合與浴槽熱交換 | 依序套用兩次 C2 的單步混合 | [各步溫度界](../lean/FluidKinetics.lean#L892)已驗，累積能量帳另驗 |
+| X1 | 固定游離鈣下的因子 X 活化 | 重用 M2 的單步移除 | [活化量界](../lean/FluidKinetics.lean#L1029)已驗，鈣消耗及抑制另驗 |
+| W3 | 傷口封閉與再開啟 | 重用 N1 的隱式兩態更新 | [比例範圍與零步長](../lean/Nociception.lean#L244)已驗，纖維蛋白量與失血另驗 |
 
 ## W1 的交付契約
 
@@ -527,3 +531,27 @@
 | H5 `bath-exchange` | CapillaryHydration.mixed_step。絕對溫度 K，熱容量比非負。先混合入口與原膜血，再以浴槽導熱量係數乘時間和混合熱容之比作第二次接觸 | 單次混合界，未驗累積熱帳或不等量回流 |
 | X1 `calcium-activation` | SaturablePass.removal_bounds。可用因子 X 以 nmol 計，以一為負載，固定游離鈣下的非負速率乘時間為無因次驅動 | 僅界定轉為 Xa 的量，不推定鈣消耗與抑制速率 |
 | W3 `wound-seal` | JunctionState.implicit_step。封閉比例在閉區間 [0,1]，形成與再開啟率非負，步長非負 | 現象層比例界，無法由此得知纖維蛋白量或預測實際失血 |
+
+### 第十七批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/3d6a32c687de8f5f619cc04f03dfaf1ebb3a2f99/examples/formal) 的四個輸入交給同版 `nsforge derive`。比對輸入和模型摘要，再將 `formal.lean` 去除共用 import，逐字核對下列命名空間中的 NSForgeExport。四項均對到既有定義與已驗定理，本批無新增 Lean 宣告。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `membrane-sorption.json` · PerfusedExchange (blood, capacity, contact, parcel, tissue) | `f7f65eef6d19902fab0fb96f888272e9969f3d669d87eb060aa15d4076e3eebb` | `df9c368e435d0aa32a44abc5d38e506516209459728f69ad54b69370dd002993` |
+| `bath-exchange.json` · CapillaryHydration (exposure, prior, target) | `0e188cbf1a2fd2f1b7c88c6f35a5c40a1e524ecbd4fc49c96bd862567515d013` | `1cb079045c6733a26b0cf6388406f865edd91f51ed067d94b3c785f302ccb81a` |
+| `calcium-activation.json` · SaturablePass (available, drive, load) | `478b2f9c1fb99a8e62dd0e414c0dbce6f51f4d542bccebae15cceff7f880e1c9` | `88e8a53f9d76f417ab68db228e9559fb048310b8f290b0cfdb898781888eb4a1` |
+| `wound-seal.json` · JunctionState (dt, entry, prior, recovery) | `9363a8976259e27a18c432096465770aa98fd8c5ccd14eb6e24d94ee05e6d3ac` | `c4aaf84ac342270658aac078696b475c164dd6bdf00544bf91d063e4023d9a72` |
+
+### 第十七批判讀
+
+以[審查前版本](https://github.com/u9401066/nsforge-lean4-bridge/tree/ccc0417fe31f3893a8e2942b89f924be40d7a97b)的雙索引和鎖定的 Mathlib `Algebra/GroupWithZero/Units/Basic.lean`、`Algebra/Order/GroupWithZero/Basic.lean` 查重。依 [NSForge 搜尋流程](reuse-review.md) 採下列查詢，命中本庫 39 筆、上游 2 筆、Mathlib 6 筆。兩個 Mathlib 檔案分別有 2、12 個未解析標頭。選用本庫已驗的四個精確對應，無需執行外來 Lean 程式。
+
+```json
+{"terms":["PerfusedExchange","CapillaryHydration","SaturablePass","JunctionState","mass_balance_twoComp","dose_response_monotone","div_le_iff","eq_div_iff","membrane","sorption","wound","activation"],"limit":50}
+```
+
+- M3。以膜內血中藥量 B 和材料藥量 T 對應 blood、tissue，單位均為 mg。parcel 與 capacity 分別填血液容積和正的等效分配容積，均用 mL。`PerfusedExchange.donor_bounds` 在接觸分率屬於 [0,1] 時給出 −T ≤ Δ ≤ B。正值移入材料，負值釋回血中。材料庫仍保留吸附量，未驗飽和容量或不可逆損失。
+- H5。對非負接觸量 e，`CapillaryHydration.mixed_step` 將 T 更新至 (T+eU)/(1+e)，介於 T 和 U 之間。第一次以原膜血和入口血溫為 T、U，e 取入口熱容與原有正熱容之比。第二次使用混合後溫度與浴槽溫度，e 取導熱係數乘時間再除以正混合熱容。溫度均用 K。各步 e = 0 時維持當步初值。這兩次局部界未涵蓋不等量回流及整體能量帳。
+- X1。令 A 為可用因子 X 的 nmol 數，d 為固定游離鈣條件下的非負活化速率乘時間。`SaturablePass.removal_bounds` 取負載一，得新增 Xa 量 Ad/(1+d) 在 [0,A]。可用量或驅動為零時，新增量為零。游離鈣、抑制及已生成 Xa 另行追蹤。
+- W3。以形成及再開啟率對應 entry、recovery，單位為 s⁻¹，步長以 s 計。`JunctionState.implicit_step` 保證由 [0,1] 內的 prior 更新後，封閉面積比例仍在 [0,1]，零步長時維持原值。此模型直接描述比例，無法據以換算纖維蛋白量或推估實際失血。

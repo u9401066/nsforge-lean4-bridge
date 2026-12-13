@@ -75,3 +75,7 @@ topic	question	theorems	boundary
 監測 · Optical span	在兩個校正點之間，是否只有一個乾分率能還原吸光度？	OpticalSpan.span_bounds,OpticalSpan.inverse_iff	跨度與標準氣分率必須嚴格正。僅驗線性內插、兩端和唯一性，未驗交叉干擾或實機校正。
 氣體 · HME release	被動式熱濕交換器的單步可釋水量會超過額外蓄水嗎？	SaturablePass.removal_bounds,SaturablePass.products	負載一，驅動為吸氣量除以正交換容積。此上界適用於需求截斷前，冷凝、熱量與壓降另驗。
 監測 · Baseline drift	線性溫度漂移如何影響有限窗面積與反比估計？	BaselineDrift.sample_window,BaselineDrift.inverse_bounds	樣本時刻與寬度非負。校正面積整段嚴格正且分子正才給反比區間。背景漂移、感測延遲與窗外尾面積須分別確認。
+藥動 · Membrane sorption	藥物在膜內血液與材料間可逆轉移，單次會超過供體存量嗎？	PerfusedExchange.donor_bounds	兩庫用 mg，兩容積用 mL，材料等效分配容積嚴格正，接觸分率在 [0,1]。未驗材料飽和、競爭與化學消除。
+體溫 · Bath exchange	入口混合後再接觸浴槽，每一步都在當次兩個溫度之間嗎？	CapillaryHydration.mixed_step	溫度用 K，熱容比與導熱接觸量非負。兩次依序使用單步界，未驗整體能量守恆或回流。
+凝血 · Calcium activation	固定游離鈣時，單步轉成 Xa 的量會超過可用的因子 X 嗎？	SaturablePass.removal_bounds	可用量用 nmol，負載一，非負活化速率乘時間為驅動。未驗鈣消耗或抑制反應。
+凝血 · Wound seal	單步形成與再開啟同時發生時，封閉面積比例是否仍在零與一之間？	JunctionState.implicit_step	原比例在 [0,1]，速率和步長皆非負。只驗封閉比例，未驗纖維蛋白生成或實際失血。
