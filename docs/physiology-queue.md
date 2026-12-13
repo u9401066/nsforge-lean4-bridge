@@ -516,3 +516,14 @@
 - I1。讀值 y 位於零點 z 和標準氣讀值 s 之間，z < s，標準氣乾分率 r 嚴格正且至多為一。`OpticalSpan.span_bounds` 給出 x = r(y−z)/(s−z) 在 [0,r]，兩個校正點分別回傳 0 和 r。`inverse_iff` 證明滿足 z + x(s−z)/r = y 的 x 唯一。未涵蓋外插、非線性、飽和或校準誤差。
 - H4。令額外蓄水 A 以 mg 計，驅動 d 為吸氣量除以正交換容積，負載為一。`SaturablePass.removal_bounds` 給出可釋量 R = Ad/(1+d) 位於 [0,A]，無吸氣或無額外蓄水時為零。若以實際需求決定份額 q ∈ [0,1]，`products` 可將 R 分為 qR 和 (1−q)R，加回 A−R 即為 A。未使用的釋量仍須記回存量。證明本身不推定需求、冷凝與熱量。
 - T2。以秒計的右端時刻 tᵢ、寬度 Δtᵢ 均非負。若各筆溫降量測為未漂移訊號加上 d × tᵢ，其中 d 是固定漂移率 K/s，`BaselineDrift.sample_window` 證明扣除 dM 可精確還原未漂移樣本的有限和，M = Σ tᵢΔtᵢ 以 s² 計。若 d ∈ [l,u]，觀測面積為 A，`inverse_bounds` 給出校正面積 C ∈ [A−uM,A−lM]，面積單位為 K·s。僅在 A−uM > 0 且 k > 0 時，才有 k/C ∈ [k/(A−lM),k/(A−uM)]。這裡僅核對取樣和，未保證連續曲線的積分精度或漂移率可從訊號本身辨識。
+
+## 第十七批預作清單
+
+四個 NSForge 預檢輸出都比對到既有 Lean 定義，先覆核變數、單位與定理，保留新用途的獨立輸入記錄。
+
+| 編號 | 前提與可重用證明 | 適用限制 |
+|---|---|---|
+| M3 `membrane-sorption` | PerfusedExchange.donor_bounds。有限血庫與材料庫各以 mg 計，容積同用 mL、分配容積正、接觸分率在零與一之間 | 正負通量各受供體限制，未推定材料飽和容量或消除 |
+| H5 `bath-exchange` | CapillaryHydration.mixed_step。絕對溫度 K，熱容量比非負。先混合入口與原膜血，再以浴槽導熱量係數乘時間和混合熱容之比作第二次接觸 | 單次混合界，未驗累積熱帳或不等量回流 |
+| X1 `calcium-activation` | SaturablePass.removal_bounds。可用因子 X 以 nmol 計，以一為負載，固定游離鈣下的非負速率乘時間為無因次驅動 | 僅界定轉為 Xa 的量，不推定鈣消耗與抑制速率 |
+| W3 `wound-seal` | JunctionState.implicit_step。封閉比例在閉區間 [0,1]，形成與再開啟率非負，步長非負 | 現象層比例界，無法由此得知纖維蛋白量或預測實際失血 |
