@@ -39,6 +39,9 @@
 | K1 | 皮下釋出與後續分配 | 完整重用 M2 移除上界與份額分配 | [單步釋出界及去向](../lean/FluidKinetics.lean#L1029)已驗，局部參數與可用率另驗 |
 | N2 | 多個局部庫共用血漿 | 沿用 D2 的實數式 | [聯立收支及非負性](../lean/FluidKinetics.lean#L1069)已驗，解剖對應及時間反應另驗 |
 | L4 | 雙相可逆交換 | 以 M2 兩次有界移除之差表示 | [供體界與正體積縮放](../lean/FluidKinetics.lean#L1117)已驗，零體積與實際輸入量另驗 |
+| R4 | 受體儲備與反應 | 沿用 D2 的兩來源混合界 | [反應範圍與單配體半最大位置](../lean/FluidKinetics.lean#L1203)已驗，競爭和參數另驗 |
+| N3 | 轉運體可用率 | 完整重用 L3 的比例定理 | [嚴格正值與遞減性](../lean/FluidKinetics.lean#L789)已驗，暴露與轉運量另驗 |
+| S3 | 囊泡兩路流出 | 沿用 P2 的留存與合計外流界 | [分路上界與總收支](../lean/FluidKinetics.lean#L1185)已驗，合成、回收及時序另驗 |
 
 ## W1 的交付契約
 
@@ -377,7 +380,7 @@
 
 ### 第十二批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 20 個候選。上游兩室解析解沒有直接涵蓋同一步、多庫共用的離散更新。沿用既有分母界、非負分配及有限和。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/352b8006323607533a0e8d1a89d011c92100e2d4/reviews/FluidKinetics.json)比對 20 個候選。上游兩室解析解沒有直接涵蓋同一步、多庫共用的離散更新。沿用既有分母界、非負分配及有限和。
 
 - K1。取 load = 1，drive 為非負、無單位的接觸量，`SaturablePass.removal_bounds` 給出單步釋出量 R 在 0 至皮下可用量 A 之間。以 `products` 的單一份額 F ∈ [0,1] 分配 R，區分到達量 F × R、其餘釋出量 (1 − F) × R 和留存量 A − R。三者單位均為 mg。M2 原用途為轉化量，這裡的用途取決於實際去向，無法據此指定吸收或代謝參數。
 - N2。`MixedLevel.shared_plasma` 覆蓋任意有限個非負庫存，兩段模型取 n = 2。amount 以 μmol 計，base 與 extra 無單位。引用 `balance` 得到同一個非負 P′，所有局部庫都使用它更新。每庫滿足 Dᵢ′ − Dᵢ = bᵢP′ − aᵢDᵢ′ 且 Dᵢ′ ≥ 0。加總後 P′ + ΣDᵢ′ = P + ΣDᵢ。依序改寫血漿量後再餵入下一段，無法直接套用這條結論。
@@ -394,3 +397,23 @@
 | R4 `receptor-reserve` | ReceptorBinding 的單配體占據及 `MixedLevel.source_bounds` | 已按效能加權的訊號 0≤s≤1，儲備 r≥0。R=(1+r)s/(1+rs)。驗 s≤R≤1、端點及零儲備，另核單配體 s=εC/(Kd+C) 的半最大反應位置。競爭、增益及受體密度須獨立量測 |
 | N3 `net-availability` | `UnboundFraction.as_level`、`site_dependence` | 試推匯出相同。free 為游離 atomoxetine 濃度，kd 為抑制常數，均用 nmol/L。非負濃度與正 Ki 下只改變可用轉運體比例 Ki/(Ki+free)。不直接縮放去甲腎上腺素存量。藥物暴露、雙向通量與快平衡假設另驗 |
 | S3 `vesicle-retention` | `MixedLevel.balance`、`MixingReservoir.output_bounds` | 初始量 V≥0 nmol、base=1、extra=a+b。非負接觸量 a、b 是動員與神經外排速率乘步長。驗 V′=V/(1+a+b) 與 aV′、bV′ 非負且合計為 V，互不透支。直接外排進突觸間隙，動員進胞質。合成、回收、基線及分泌時序屬下游 |
+
+### 第十三批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/e22f79f16574c4dc3a4d2c0e23019646c261f6bd/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要及 `formal.lean` 的 NSForgeExport 區塊。N3 與 L3、S3 與 N2 的實數定義分別逐字相同，實際單位與參數意義由各自的輸入決定。R4 新增一份匯出。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `receptor-reserve.json` · ReceptorReserve (reserve, signal) | `3b0a5d7c8ec107613beeb5ebdeb3144a017c98dd1ea047521db13aa680ed698a` | `3bcd97de60739b1baa82c50937c811215a8d01f34b7e1a4b83d148d2b455e7f5` |
+| `net-availability.json` · UnboundFraction (free, kd) | `a52f5e8d20e21f38d7f2bf51a4717edeadb088a6329aae79aff23245d1924717` | `c20ecef401d51b052c9d2dabdc36aa493f3ea90dbf6cde5aa54a0c42e052ae4e` |
+| `vesicle-retention.json` · MixedLevel (amount, base, extra) | `4578233720d632c97f81843f6ec1234891b02f9dad023e410f9f23a9c6045d57` | `0b7c6cd71fd391c4272b228f3a0baa3409d9d11cf44efea7e863032f116deab7` |
+
+### 第十三批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 20 個候選。現有 `occupancy_half_at_Kd` 尚待重驗，處理的是配體占據率。反應還受效能和儲備影響。
+
+- R4。令 s ∈ [0,1]，r ≥ 0。把 s 與 1 依權重 1 和 rs 混合，`ReceptorReserve.response_bounds` 由 `MixedLevel.source_bounds` 得 s ≤ R ≤ 1，訊號兩端點不變，零儲備時 R = s。以單配體 s = εC/(Kd+C) 代入，要求 Kd > 0、0 < ε ≤ 1、C ≥ 0。`single_ligand` 證明高濃度極限為 ε(1+r)/(1+rε)，達到這個極限一半的唯一濃度為 Kd/(1+rε)。若 ε = 0，反應恆為零，無法指定唯一的半最大濃度。
+- N3。以游離抑制劑濃度及正 Ki 對應 `UnboundFraction.as_level` 的 free、kd。`site_dependence` 保證固定 Ki 時，比例 Ki/(Ki+free) 隨 free 嚴格遞減。零濃度下比例為一，有限非負濃度下比例保持正值。僅套用於可用轉運體，外部模型須另核對暴露量和轉運方向。
+- S3。令兩個非負接觸量 a、b 分別代表動員及外排。由 `MixedLevel.balance` 取 V′ = V/(1+a+b)，`competing_exits` 以 `stock_bounds` 取得合併流出界。更新後 V′、動員至胞質的 aV′、外排至突觸間隙的 bV′ 均在 [0,V]，且合計恰為 V。單位為 nmol，額外來源與回收須分開入帳。
+
+以上限定於實數模型。受體競爭、效能與儲備的可識別性、藥物暴露、分泌時序與人體反應均待獨立驗證。

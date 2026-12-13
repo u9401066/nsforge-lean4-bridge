@@ -1,90 +1,90 @@
 {
-  "base": "515be946ac47a24a0bbc29b70120012058a3260c",
-  "source_sha256": "b5c9c7bb9a1bc5b8761db8eae6e270c72cb8772865a67ad710a2715eb3f568b0",
+  "base": "a3c7e472bfe9dc3e1d12664ea5675edf95daab8d",
+  "source_sha256": "af75de64f662ad7eb8df3cc4eaacfe190f2df447b14b8c48195bf9033387f651",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
       "MixedLevel",
-      "SaturablePass",
-      "PerfusedExchange",
-      "water_conserved",
-      "shared_plasma",
-      "bank_balance",
-      "mass_balance_twoComp",
-      "twoComp_solves",
-      "sum_mul",
+      "UnboundFraction",
+      "occupancy_half_at_Kd",
+      "occupancy_lt_one",
+      "output_bounds",
+      "dose_response_monotone",
+      "ChemoReserve",
       "div_eq_div_iff",
-      "mul_div_mul_right",
-      "transfer_invariant"
+      "const_div_atTop",
+      "saturablepass",
+      "vesicle",
+      "receptor_reserve"
     ],
     "limit": 50
   },
-  "input_digest": "2f9c3f6705dd7ddc1b6ab82593c01ab9def94a4ad5efb4f529bffb7e2bd67955",
+  "input_digest": "5430ad00bab02a4b75b0b592e3642f49f943088eebecfaec85f749d7f818038c",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "b8ab1206474464b87f7df415b2e0b97b47275f59d83511aee5a746f2abb63fb6",
+      "coverage_sha256": "5797d36602607baccd69f8d3d12b0dc45365a949d46d95cd1645ad79161e0a25",
       "skipped": 0,
       "hits": [
-        "234 TissueWater.water_conserved",
-        "514 BedGrant.bank_balance",
-        "555 CranialWater.transfer_invariant",
+        "159 plasmaUnboundFraction_def",
+        "95 targetOccupancy_lt_one",
+        "187 ChemoReserve.as_hill",
+        "193 ChemoReserve.recruitment",
+        "209 ChemoReserve.saturation",
+        "48 occupancy_half_at_Kd",
+        "59 occupancy_lt_one",
+        "139 MixingReservoir.output_bounds",
         "729 MixedLevel.balance",
         "740 MixedLevel.source_bounds",
         "761 MixedLevel.stock_bounds",
-        "948 PerfusedExchange.donor_bounds",
-        "985 PerfusedExchange.regional_balance",
-        "1004 PerfusedExchange.no_flow",
+        "789 UnboundFraction.as_level",
+        "810 UnboundFraction.site_dependence",
         "1029 SaturablePass.removal_bounds",
-        "1043 SaturablePass.products"
+        "1043 SaturablePass.products",
+        "1069 MixedLevel.shared_plasma"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "153 twoComp_solves",
-        "264 mass_balance_twoComp"
+        "822 dose_response_monotone"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
       "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
-        "368 mul_div_mul_right",
         "472 div_eq_div_iff",
         "484 div_eq_div_iff_div_eq_div'"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean": {
-      "coverage_sha256": "19156f9e80a8e96e95814e2c305bf3ee02bda3715ea923bfc259f45575248f7d",
+    ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean": {
+      "coverage_sha256": "7e03a18769d4741cd1860dffdedc910c21e038ed037337a3b42ff974d3ff2cbd",
       "skipped": 0,
       "hits": [
-        "59 sum_mul",
-        "65 sum_mul_sum",
-        "69 _root_.Fintype.sum_mul_sum",
-        "102 sum_mul_boole"
+        "251 Filter.Tendsto.const_div_atTop"
       ]
     }
   },
-  "limitations": "檢索固定雙索引與 Mathlib 兩個單檔，Units/Basic 有兩個未解析標頭。上游兩室解析解及質量平衡僅作文字比較，未用於離散交換。K1 匯出與 M2 相同，重用兩條已有命題。第十一批審查保存於 08be0c352f0083c648a19219816c2439335872a6。",
+  "limitations": "查固定雙索引與 Mathlib 兩個單檔，Units/Basic 有兩個未解析標頭。上游劑量反應單調性無法辨別占據與反應的半最大位置。N3 與 L3 同式，沿用兩條既有定理。第十二批審查保存於 352b8006323607533a0e8d1a89d011c92100e2d4。",
   "decisions": {
-    "MixedLevel.shared_plasma": {
+    "MixedLevel.competing_exits": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#729 MixedLevel.balance",
-      "comparison": "共同輸出仍為總量除以兩權重之和。舊式沒有每一局部庫與同一個更新後血漿量的聯立回流。",
-      "gap": "引用 balance 得到血漿非負與原式，分別核對任意有限個局部庫的更新方程和非負性，再用有限和證明全體守恆。"
+      "candidate": "docs/proofs.tsv#761 MixedLevel.stock_bounds",
+      "comparison": "舊式核對保留量與合併流出量。兩個競爭出口都使用同一個步末存量，輸入改用單位權重和兩個非負接觸量之和。",
+      "gap": "引用 stock_bounds 及其使用的 balance，將合併流出量拆成兩筆，核對各筆界、總支出與留存量。"
     },
-    "PhaseTransfer.donor_bounds": {
+    "ReceptorReserve.response_bounds": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#1029 SaturablePass.removal_bounds",
-      "comparison": "PerfusedExchange 由同一接觸比例耦合兩個方向，直接映射在零前向暴露時可能需除以零。新問題容許任一速率獨立為零。",
-      "gap": "令前向及逆向項共用正分母，兩次引用 removal_bounds 取得差值的上下界。核對隱式原方程及兩側非負收支。"
+      "candidate": "docs/proofs.tsv#740 MixedLevel.source_bounds",
+      "comparison": "以現有訊號與滿反應為兩個來源，權重分別為一與儲備乘訊號。舊式未表達生效訊號與受體儲備的轉換。",
+      "gap": "核對匯出原方程，直接用 source_bounds 收斂至訊號和一之間，補零儲備及訊號兩端點。"
     },
-    "PhaseTransfer.scaled": {
+    "ReceptorReserve.single_ligand": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#472 div_eq_div_iff",
-      "comparison": "舊式允許比較非零分母下的兩個比例。逆向係數本身以正相體積作分母，零體積不適用。",
-      "gap": "先核對正相體積時的輸入域與縮放分母，再驗證等價的無體積倒數算式。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean#251 Filter.Tendsto.const_div_atTop",
+      "comparison": "occupancy_half_at_Kd 僅處理占據率且尚待驗。加入正效能與非負儲備後，半最大反應未必位於解離常數。ChemoReserve.saturation 使用同型高濃度極限。",
+      "gap": "引用常數除以趨向無窮之量的極限，核對單配體有效訊號定義域、高濃度反應上限及非負濃度下半最大位置唯一性。"
     }
   }
 }

@@ -1176,3 +1176,109 @@ theorem scaled {donor forward receiver drive volume : ℝ}
   ring
 
 end PhaseTransfer
+
+namespace MixedLevel
+open NSForgeExport
+
+/-- S3. Two competing exits use the same retained stock. Each contact
+is a nonnegative rate multiplied by the duration of this step. -/
+theorem competing_exits {amount a b : ℝ} (hv : 0 ≤ amount) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    let retained := value amount 1 (a + b)
+    admissible amount 1 (a + b) ∧ retained ∈ Set.Icc 0 amount ∧
+    a * retained ∈ Set.Icc 0 amount ∧ b * retained ∈ Set.Icc 0 amount ∧
+    retained + a * retained + b * retained = amount ∧ a * retained + b * retained ≤ amount := by
+  have h : admissible amount 1 (a + b) := ⟨hv, zero_lt_one, add_nonneg ha hb, by positivity⟩
+  obtain ⟨hs, ht, eq⟩ := stock_bounds h
+  rw [one_mul] at ht
+  rw [one_mul, add_mul] at eq
+  rw [add_mul] at hs
+  have h₁ := mul_nonneg ha ht.1
+  have h₂ := mul_nonneg hb ht.1
+  exact ⟨h, ht, ⟨h₁, (le_add_of_nonneg_right h₂).trans hs.2⟩,
+    ⟨h₂, (le_add_of_nonneg_left h₁).trans hs.2⟩, (add_assoc _ _ _).trans eq, hs.2⟩
+
+end MixedLevel
+
+/-! ## R4. Response to an efficacy-weighted signal with receptor reserve. -/
+namespace ReceptorReserve
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := ((x1 * (x0 + (1 : ℝ))) / ((x0 * x1) + (1 : ℝ)))
+def admissible (x0 x1 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (((x0 * x1) + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := (((value x0 x1) * ((1 : ℝ) + (x0 * x1))) = (x1 * ((1 : ℝ) + x0)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- A weighted mean of signal and full response. The reserve weight
+vanishes at zero signal or zero reserve. -/
+theorem response_bounds {reserve signal : ℝ} (h : admissible reserve signal) :
+    satisfies reserve signal ∧ value reserve signal ∈ Set.Icc signal 1 ∧
+    (signal = 0 → value reserve signal = 0) ∧ (signal = 1 → value reserve signal = 1) ∧
+    (reserve = 0 → value reserve signal = signal) := by
+  obtain ⟨hs, hu, hr, hn⟩ := h
+  obtain ⟨_, hb, hz⟩ := MixedLevel.source_bounds zero_lt_one (mul_nonneg hr hs) hs zero_le_one
+    (show signal * (1 + reserve) = signal * 1 + 1 * (reserve * signal) by ring)
+  rw [min_eq_left hu, max_eq_right hu] at hb
+  have eq : value reserve signal =
+      MixedLevel.NSForgeExport.value (signal * (1 + reserve)) 1 (reserve * signal) := by
+    unfold value MixedLevel.NSForgeExport.value
+    rw [add_comm reserve, add_comm (reserve * signal)]
+  refine ⟨?_, eq.symm ▸ hb, ?_, ?_, ?_⟩
+  · unfold satisfies value
+    rw [add_comm 1 (reserve * signal), div_mul_cancel₀ _ hn, add_comm reserve]
+  · intro h0
+    simp [value, h0]
+  · intro h1
+    exact (eq.trans (le_antisymm hb.2 (h1.ge.trans hb.1)))
+  · intro h0
+    exact eq.trans (hz (by rw [h0, zero_mul]))
+
+open Filter Topology
+
+/-- Positive efficacy gives a unique half-maximal concentration. The peak
+is the high-concentration limit and can be below one for a partial agonist. -/
+theorem single_ligand {reserve efficacy kd : ℝ}
+    (hr : 0 ≤ reserve) (he : 0 < efficacy) (hu : efficacy ≤ 1) (hk : 0 < kd) :
+    let response := fun c : ℝ => value reserve (efficacy * c / (kd + c))
+    let peak := efficacy * (1 + reserve) / (1 + reserve * efficacy)
+    let half := kd / (1 + reserve * efficacy)
+    Tendsto response atTop (𝓝 peak) ∧
+    ∀ c : ℝ, 0 ≤ c → admissible reserve (efficacy * c / (kd + c)) ∧
+      response c = peak * (c / (half + c)) ∧ (response c = peak / 2 ↔ c = half) := by
+  let peak := efficacy * (1 + reserve) / (1 + reserve * efficacy)
+  let half := kd / (1 + reserve * efficacy)
+  have hp : 0 < peak := by unfold peak; positivity
+  have hh : 0 < half := by unfold half; positivity
+  have form (c : ℝ) (hc : 0 ≤ c) :
+      value reserve (efficacy * c / (kd + c)) = peak * (c / (half + c)) := by
+    have hd : 0 < kd + c := by positivity
+    have hs : 0 < reserve * (efficacy * c / (kd + c)) + 1 := by positivity
+    unfold value
+    apply (div_eq_iff hs.ne').mpr
+    unfold peak half
+    field_simp
+    ring
+  constructor
+  · have ht : Tendsto (fun c : ℝ => half + c) atTop atTop :=
+      tendsto_atTop_add_const_left _ _ tendsto_id
+    have hz := (ht.const_div_atTop (peak * half)).const_sub peak
+    rw [sub_zero] at hz
+    refine hz.congr' ((eventually_ge_atTop (0 : ℝ)).mono ?_)
+    intro c hc
+    change peak - peak * half / (half + c) = value reserve (efficacy * c / (kd + c))
+    rw [form c hc]
+    have hd : 0 < half + c := by positivity
+    field_simp
+    ring
+  · intro c hc
+    have hd : 0 < kd + c := by positivity
+    have hs : efficacy * c / (kd + c) ≤ 1 := (div_le_one hd).mpr
+      ((mul_le_of_le_one_left hc hu).trans (le_add_of_nonneg_left hk.le))
+    refine ⟨⟨by positivity, hs, hr, by positivity⟩, form c hc, ?_⟩
+    change value reserve (efficacy * c / (kd + c)) = peak / 2 ↔ c = half
+    rw [form c hc, show peak / 2 = peak * (1 / 2) by ring, mul_right_inj' hp.ne',
+      div_eq_iff (add_pos_of_pos_of_nonneg hh hc).ne']
+    constructor <;> intro h <;> linarith
+
+end ReceptorReserve

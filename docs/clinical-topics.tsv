@@ -63,3 +63,6 @@ topic	question	theorems	boundary
 藥動 · Subcutaneous release	皮下單步釋出後如何區分到達量與其餘去向？	SaturablePass.removal_bounds,SaturablePass.products	取負荷一及無單位接觸量，可用率為外部份額。未驗局部通透性或人體吸收曲線。
 藥動 · Shared plasma	多個局部庫同時交換時，共同血漿量是否仍非負且總量不變？	MixedLevel.balance,MixedLevel.shared_plasma	所有局部庫使用同一個更新後血漿量。接觸量非負，庫存以 μmol 計。未驗解剖對應與藥效。
 藥動 · Phase transfer	兩相可逆交換如何保留供體界，何時能消去體積倒數？	PhaseTransfer.donor_bounds,PhaseTransfer.scaled	兩接觸量分別非負。逆向含體積倒數時，縮放要求體積嚴格正。零油相與實際輸入另驗。
+藥效 · Receptor reserve	單配體占據一半時，反應也會達到自身最大值的一半嗎？	ReceptorReserve.response_bounds,ReceptorReserve.single_ligand	儲備非負、解離常數正、效能在 (0,1]。半最大反應濃度等於解離常數除以一加儲備乘效能。未驗多配體競爭。
+神經 · NET availability	當游離抑制劑濃度上升時，可用轉運體比例如何改變？	UnboundFraction.as_level,UnboundFraction.site_dependence	抑制常數固定且為正，兩種濃度均用 nmol/L。可用比例嚴格下降，未驗神經傳遞物存量或雙向通量。
+神經 · Vesicle retention	兩條競爭的囊泡流出路徑怎樣避免重複扣除？	MixedLevel.balance,MixedLevel.competing_exits	接觸量非負，兩條路徑使用相同步末留存量。守恆限於此次分配，合成與回收另記。
