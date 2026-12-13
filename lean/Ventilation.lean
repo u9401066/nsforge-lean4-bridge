@@ -240,3 +240,40 @@ theorem dead_space (p : VentParams) {target : ℝ}
   exact ⟨hm, by rw [dead_space_ratio, hm], (VA_lt_MV p hd).trans_eq hm⟩
 
 end BreathRate
+
+namespace BreathRate
+
+open NSForgeExport
+
+/-- E1. Count the first n time stamps in a completed half-open window.
+The event type is arbitrary. A lower bound on adjacent gaps is an input,
+not a consequence of the count. An empty window of events gives rate zero. -/
+theorem event_window_bound {n : ℕ} {t window gap : ℝ} (time : ℕ → ℝ)
+    (hw : 0 < window) (hg : 0 < gap)
+    (inside : ∀ i < n, time i ∈ Set.Ioc (t - window) t)
+    (spaced : ∀ i, i + 1 < n → gap ≤ time (i + 1) - time i) :
+    ((n - 1 : ℕ) : ℝ) * gap < window ∧
+    n ≤ ⌈window / gap⌉₊ ∧
+    satisfies n window ∧
+    value n window ∈ Set.Icc 0 ((⌈window / gap⌉₊ : ℝ) / window) := by
+  have span : ((n - 1 : ℕ) : ℝ) * gap < window := by
+    cases n with
+    | zero => simpa using hw
+    | succ k =>
+      have hsum : (∑ _i ∈ Finset.range k, gap) ≤
+          ∑ i ∈ Finset.range k, (time (i + 1) - time i) :=
+        Finset.sum_le_sum fun i hi => spaced i (Nat.succ_lt_succ (Finset.mem_range.mp hi))
+      rw [Finset.sum_range_sub, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hsum
+      rw [Nat.succ_sub_one]
+      exact hsum.trans_lt (by
+        linarith only [(inside 0 (Nat.succ_pos k)).1, (inside k (Nat.lt_succ_self k)).2])
+  have cap : n ≤ ⌈window / gap⌉₊ := by
+    cases n with
+    | zero => exact Nat.zero_le _
+    | succ k =>
+      rw [Nat.succ_sub_one] at span
+      exact Nat.lt_ceil.mpr ((lt_div_iff₀ hg).mpr span)
+  obtain ⟨eq, hn, _⟩ := command (show admissible n window from ⟨Nat.cast_nonneg n, hw, hw.ne'⟩)
+  exact ⟨span, cap, eq, hn, div_le_div_of_nonneg_right (Nat.cast_le.mpr cap) hw.le⟩
+
+end BreathRate

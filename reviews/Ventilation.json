@@ -1,79 +1,80 @@
 {
-  "base": "cf5f4cbde09e8709fb86dfbf49c3269f633d64ef",
-  "source_sha256": "7de185570b3e744a060371c645266123b38644966abd04bc9c2235d77d259235",
+  "base": "0e91eb87e84025f1f6477f3d6c3b8b4f5f9af461",
+  "source_sha256": "9b7fac51b999cf6094f5ff029d672e29b1cf9062a6bf1df9eaa3bf77125d33e5",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "ventilation",
-      "minute_volume",
-      "tidal_volume",
-      "VA_lt_MV",
-      "MV_pos",
-      "dead_space",
-      "BreathTiming",
-      "positiveGradient",
-      "div_le_iff₀",
-      "min_le_left"
+      "BreathRate",
+      "JunctionState",
+      "phase_next",
+      "event_window",
+      "refractory",
+      "window_area",
+      "twoComp_unique",
+      "prod_range_div",
+      "lt_ceil",
+      "encard_le_packingNumber",
+      "spacing",
+      "event_count"
     ],
     "limit": 50
   },
-  "input_digest": "716065f63a2691aa9fa370c807b0f9b93615b72ef6e7e3b8b3b5a68001439d4e",
+  "input_digest": "ca76268025e553726118a4904232b23c1f12c1a7358c0318f0c7ebf932f79f06",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "bdb468f77b660c0a8177c6695da63464c0c0f373410a49a9f767e76ece808d77",
+      "coverage_sha256": "6977fd13a769ffd650f38bd4345831cc2e2e2f11f1cbe0ade163842c10ca7fa5",
       "skipped": 0,
       "hits": [
-        "78 MV_pos",
-        "93 VA_lt_MV",
-        "104 dead_space_ratio",
-        "168 BreathTiming.expiration_exists",
+        "244 JunctionState.implicit_step",
+        "277 JunctionState.recovery_only",
+        "289 JunctionState.fast_product",
+        "168 MixingReservoir.window_area",
         "174 BreathTiming.phase_next",
-        "182 BreathTiming.target_volume",
-        "189 BreathTiming.hold_continuity"
+        "210 BreathRate.command",
+        "217 BreathRate.capped",
+        "233 BreathRate.dead_space"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "8 positiveGradient"
+        "177 twoComp_unique"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Order/Defs/LinearOrder.lean": {
-      "coverage_sha256": "49419d55150ff1716179e240190b98b4b95621272cf78a3491b8a40ae228a84b",
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean": {
+      "coverage_sha256": "54ca4b75946bf893c51f08859b50df97218fe413c6e475e1aa15823d333e6a48",
+      "skipped": 1,
+      "hits": [
+        "928 prod_range_div",
+        "935 prod_range_div'",
+        "942 eq_prod_range_div",
+        "946 eq_prod_range_div'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Floor/Defs.lean": {
+      "coverage_sha256": "6085b2429dc1da2c9ee3c796ec1dbef7a101d9151f76f2883feca1b680967b15",
       "skipped": 0,
       "hits": [
-        "162 min_le_left"
+        "165 lt_ceil",
+        "326 lt_ceil"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
-      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
-      "skipped": 12,
+    ".lake/packages/mathlib/Mathlib/Topology/MetricSpace/CoveringNumbers.lean": {
+      "coverage_sha256": "923b300e1998b38303e3fc5dc2c1ca21810f484faf00a5e3c8200b340d339ce4",
+      "skipped": 0,
       "hits": [
-        "1149 div_le_iff₀",
-        "1448 div_le_iff₀'"
+        "135 IsSeparated.encard_le_packingNumber"
       ]
     }
   },
-  "limitations": "只查前版清冊、上游索引及兩個 Mathlib 單檔。GroupWithZero/Basic 有 12 個標頭未解析。上游壓力梯度僅為文字候選，沒有提供分鐘通氣指令。未涵蓋完整控制器或其他套件。",
+  "limitations": "固定兩個索引及 Mathlib 三個單檔。求和檔有一個標頭未解析，Finset.sum_range_sub 是 prod_range_div 的加法版，已實際引用。上游兩室唯一性與事件間隔無關。BreathTiming.phase_next 只推進時鐘，BreathRate.dead_space 另要求呼吸參數。M1、P1 原樣重用 JunctionState。V1 審查保存於 45171ca8eeee334e9c8b539cedfed84bbff4de4a。",
   "decisions": {
-    "BreathRate.command": {
+    "BreathRate.event_window_bound": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#78 MV_pos",
-      "comparison": "VentParams 要求正呼吸率。此處由非負分鐘通氣目標解出呼吸率，需處理零驅動。",
-      "gap": "核對匯出量乘潮氣量回到原目標，且呼吸率為零恰好對應零目標。"
-    },
-    "BreathRate.capped": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1149 div_le_iff₀",
-      "comparison": "除法比較可重用正分母的乘法判準。新增非負頻率上限及對應的分鐘通氣量限制。",
-      "gap": "結合 min_le_left 和除法判準，驗收限頻後有界及達標的充要條件。"
-    },
-    "BreathRate.dead_space": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#104 dead_space_ratio",
-      "comparison": "死腔扣除式已有正潮氣量、正呼吸率與較小死腔等前提。此處呼吸率來自匯出解。",
-      "gap": "重用 dead_space_ratio 及 VA_lt_MV，從呼吸率映射到分鐘通氣目標與正死腔造成的損失。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Topology/MetricSpace/CoveringNumbers.lean#135 IsSeparated.encard_le_packingNumber",
+      "comparison": "一般的分離集基數上界以 packing number 表示，未給出實數半開窗內相鄰間隔至少 r 時的整數上限。BreathRate.command 已核對非負計數除以正窗長的匯出式。",
+      "gap": "用相鄰間隔和與半開窗左端的嚴格不等式，再以 Nat.lt_ceil 取整，接到 command 得出頻率上界。涵蓋空窗，未假設計數有上限。"
     }
   }
 }

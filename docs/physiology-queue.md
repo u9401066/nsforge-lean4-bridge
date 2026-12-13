@@ -24,6 +24,9 @@
 | V2 | 腔靜脈區應力容積 | 重用 L1 的比例步進及 R1 的互補份額 | [區間與端點](../lean/Nociception.lean#L301)已驗，未驗靜水壓目標及實際回流 |
 | V3 | 室隔耦合位移 | 正順應性、雙邊限幅 | [壓差方向與參考容積收支](../lean/CardiacOutput.lean#L164)已驗，未驗心室力學 |
 | V4 | 低剪切黏度倍率 | 有序域比例界及最小值連續性 | [倍率上界、方向與交界](../lean/CardiacOutput.lean#L219)已驗，需另驗流變參數 |
+| E1 | 半開窗內心室事件頻率 | 沿用 V1 的比值式，加上有限和與整數上界 | [計數與頻率上界](../lean/Ventilation.lean#L251)已驗，間距下界與事件記錄完整性另驗 |
+| M1 | 非 COHb 中的 MetHb 比例 | 完整重用 N1 隱式步進 | [單步區間界](../lean/Nociception.lean#L244)已驗，母量、轉移與結合競爭另驗 |
+| P1 | 保存後紅血球內容保留比例 | 取 N1 初值一、進入率零 | [保留比例與非增性](../lean/Nociception.lean#L277)已驗，血袋實測及輸注反應另驗 |
 
 ## W1 的交付契約
 
@@ -105,7 +108,7 @@
 
 ### 第三批判讀
 
-[通氣查重](../reviews/Ventilation.json)與[反應曲線及鬆弛查重](https://github.com/u9401066/nsforge-lean4-bridge/blob/45171ca8eeee334e9c8b539cedfed84bbff4de4a/reviews/Nociception.json)分別比對 11、25 筆候選。可重用範圍由變數映射決定。相同反應曲線無法證明相同生理機制。
+[通氣查重](https://github.com/u9401066/nsforge-lean4-bridge/blob/45171ca8eeee334e9c8b539cedfed84bbff4de4a/reviews/Ventilation.json)與[反應曲線及鬆弛查重](https://github.com/u9401066/nsforge-lean4-bridge/blob/45171ca8eeee334e9c8b539cedfed84bbff4de4a/reviews/Nociception.json)分別比對 11、25 筆候選。可重用範圍由變數映射決定。相同反應曲線無法證明相同生理機制。
 
 - V1。先算未限頻的 rate，再取 min(rate, cap)。當 cap ≥ 0，達標條件為 target ≤ cap × volume。若目標為零，指令呼吸率為零，不能代入要求正頻率的 VentParams。正頻率且未限頻時，沿用 `dead_space_ratio` 和 `VA_lt_MV`，正死腔使肺泡通氣量嚴格低於指令目標。肌力及壓力造成的損失另計。
 - S1。令 Hill 指數與半飽和常數皆為 1，接回 `nri_le_emax`。零刺激或零儲備時增量為零。正儲備時，任意有限非負刺激下增量嚴格低於儲備，刺激趨於正無窮時才趨近儲備。此為輸入極限，沒有時間演化或心律預測。
@@ -236,3 +239,21 @@
 | P1 storage-retention | 初值一、進入速率零，依保存秒數及損失率求剩餘比例 | 重用 JunctionState.implicit_step 與 recovery_only，分別代入可流失鉀及 2,3-DPG | 血袋實測、供者差異與輸注後親和力 |
 
 查重時排除只含整數時鐘推進的 BreathTiming.phase_next 及指定呼吸死腔的 BreathRate.dead_space。兩者皆無法推得心室事件的時間間距。
+
+### 第八批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/d7e790451c7be06b2856e54dd5f4f7c8a432076c/examples/formal) 的各檔交給同版 `nsforge derive`，核對輸入、模型摘要與 `formal.lean` 的 NSForgeExport 區塊。三段匯出皆與既有定義逐字相符。M1 和 P1 與 N1 的模型摘要相同，須以輸入摘要與下方代入條件辨識用途。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `ventricular-frequency.json` · BreathRate (count, window) | `81fef9f99852bd484e5f98d8c69cf7270492fb2c9d582bea1def3f4658db8bb1` | `c8ed1b9a8878054f174ba60a1efe42844f36211a79d87bdea9876637f4e16410` |
+| `met-redox.json` · JunctionState (dt, entry, prior, recovery) | `28927101b935c28cb045985dbdd3bedc783f060e09543425fbc367ab8a8ba4dc` | `9d738cc59803ebf18a1772534631eca1616864b340cd8b1f86ab84ffbdca24b4` |
+| `storage-retention.json` · JunctionState (dt, entry, prior, recovery) | `5e626344c2ad17b7dd5a05d439685592912c7b37233c445282fb8b5f898024ad` | `9d738cc59803ebf18a1772534631eca1616864b340cd8b1f86ab84ffbdca24b4` |
+
+### 第八批判讀
+
+[查重審查](../reviews/Ventilation.json)比對 16 筆候選。三個純量式都不需另立定理。僅加上從事件間隔推得半開窗上限的通用命題。
+
+- E1。固定已完成的秒窗 (t − W, t]，W > 0。將 n 筆成功事件依時間排序，相鄰時間差至少 r > 0 秒。`BreathRate.event_window_bound` 以 `Finset.sum_range_sub` 將相鄰間隔相加。非空時 (n − 1)r 至多為末筆減首筆，嚴格小於 W。由 `Nat.lt_ceil` 可得 n ≤ ⌈W/r⌉，結合 `command` 後每秒頻率在 0 與 ⌈W/r⌉ / W 之間，空窗也成立。當 W/r 不是整數，不能直接用 1/r 當作窗內頻率上界。例若 W = 1 秒，r = 0.4 秒，(0,1] 可容納 0.1、0.5、0.9 秒三次事件。若兩端皆計入，整數比值時上限可多一筆。實作需另核對時鐘、排序、重複事件與記錄完整性。
+- M1。母量為非 COHb 血紅素，為零時跳過。氧化率與還原率（每秒）分別代入 entry 和 recovery，prior 取母量中 MetHb 比例。由 `JunctionState.implicit_step`，非負步長保持比例在 [0,1]，零步不變。若母量在庫間改變，必須另記轉入與轉出。
+- P1。對每種成分各自取 prior = 1、entry = 0、dt 為保存秒數、recovery 為該成分的非負損失率（每秒）。沿用 `JunctionState.implicit_step` 和 `recovery_only` 得到一次隱式步進保留比例 1 / (1 + dt × recovery)，以此模型計算可流失鉀或 2,3-DPG 的剩餘份額。一次長步與多次短步通常不同。此計算不提供血袋參數或輸注後療效。

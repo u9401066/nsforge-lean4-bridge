@@ -55,6 +55,9 @@
 | 靜脈 · Caval distribution | 上下腔區的應力容積如何保持非負與總額？ | [`LungRecruitment.implicit_step`](../lean/Nociception.lean#L311) · [`LungRecruitment.no_overshoot`](../lean/Nociception.lean#L331) · [`RenalBalance.step`](../lean/FluidKinetics.lean#L311) · [`RenalBalance.endpoints`](../lean/FluidKinetics.lean#L328) | 份額在 [0,1]，時間常數正，以同一時刻的非負總量分配。零總量時無法反推份額。未驗實際回流。 |
 | 心室 · Septal coupling | 右減左充盈壓差如何影響平衡容積？ | [`SeptalShift.equilibrium`](../lean/CardiacOutput.lean#L174) · [`SeptalShift.direction`](../lean/CardiacOutput.lean#L188) · [`SeptalShift.bounded_pair`](../lean/CardiacOutput.lean#L201) | 正順應性與 [0,1] 增益。位移以兩側非負參考容積限幅一次。沒有血液跨室隔流動。 |
 | 流變 · Low shear | 剪切增加時指定黏度倍率如何銜接參考值？ | [`LowShear.multiplier`](../lean/CardiacOutput.lean#L229) · [`LowShear.antitone`](../lean/CardiacOutput.lean#L253) · [`LowShear.transition`](../lean/CardiacOutput.lean#L264) | 血比容在 [0,1]，增益非負，交界剪切率正。高剪切側取一。僅證明指定曲線，未驗紅血球聚集參數。 |
+| 心律 · Event frequency | 已知相鄰事件的最短間隔，固定秒窗內的計數頻率上限為何？ | [`BreathRate.command`](../lean/Ventilation.lean#L210) · [`BreathRate.event_window_bound`](../lean/Ventilation.lean#L251) | 正窗長 W，取左開右閉，間隔至少 r > 0。每秒上界為 ⌈W/r⌉ / W。尚需核對事件記錄和間距來源。 |
+| 血紅素 · Methemoglobin | 非 COHb 中的 MetHb 比例在單步氧化還原後是否仍有界？ | [`JunctionState.implicit_step`](../lean/Nociception.lean#L244) | 母量正，前值在 [0,1]，時間與兩個速率非負。未驗庫間轉移及其他結合競爭。 |
+| 血品 · Storage retention | 保存損失模型如何限制可流失鉀與 2,3-DPG 的保留比例？ | [`JunctionState.implicit_step`](../lean/Nociception.lean#L244) · [`JunctionState.recovery_only`](../lean/Nociception.lean#L277) | 取初值一與零進入率，各成分分別給定損失率。僅驗單步比例，未驗血袋實測與輸注結果。 |
 
 ## 尚未採用的外部來源
 

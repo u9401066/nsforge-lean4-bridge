@@ -1509,6 +1509,7 @@ topic	module	line	name	status	axioms
 生理系統	Ventilation	210	BreathRate.command	checked	Classical.choice,Quot.sound,propext
 生理系統	Ventilation	217	BreathRate.capped	checked	Classical.choice,Quot.sound,propext
 生理系統	Ventilation	233	BreathRate.dead_space	checked	Classical.choice,Quot.sound,propext
+生理系統	Ventilation	251	BreathRate.event_window_bound	checked	Classical.choice,Quot.sound,propext
 監測、控制與條件限制	AlarmLogic	66	in_range_no_alarm	pending	""
 監測、控制與條件限制	AlarmLogic	77	below_lower_alarms	pending	""
 監測、控制與條件限制	AlarmLogic	86	above_upper_alarms	pending	""
