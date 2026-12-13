@@ -27,6 +27,9 @@
 | E1 | 半開窗內心室事件頻率 | 沿用 V1 的比值式，加上有限和與整數上界 | [計數與頻率上界](../lean/Ventilation.lean#L251)已驗，間距下界與事件記錄完整性另驗 |
 | M1 | 非 COHb 中的 MetHb 比例 | 完整重用 N1 隱式步進 | [單步區間界](../lean/Nociception.lean#L244)已驗，母量、轉移與結合競爭另驗 |
 | P1 | 保存後紅血球內容保留比例 | 取 N1 初值一、進入率零 | [保留比例與非增性](../lean/Nociception.lean#L277)已驗，血袋實測及輸注反應另驗 |
+| D2 | 輸血後 2,3-DPG 含量 | 共用兩項分母的混合式 | [兩來源界與零輸入](../lean/FluidKinetics.lean#L740)已驗，另驗再合成與實際親和力 |
+| P2 | 血漿磷酸鹽收支 | 重用 D2 匯出及儲槽流出上界 | [存量與流出量收支](../lean/FluidKinetics.lean#L761)已驗，另驗有效清除與組織交換 |
+| L3 | Lidocaine 游離分率 | 特化混合式的分子與基準 | [分率、位點單調性與端點](../lean/FluidKinetics.lean#L777)已驗，另驗位點競爭與解離常數 |
 
 ## W1 的交付契約
 
@@ -190,7 +193,7 @@
 
 ### 第六批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 15 個候選。重用範圍限於代數關係。化學計量、物質、採樣位置、體積基準與時鐘仍須在下游分別核對。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/3a4cd673dcda7650539f2817e520a0520d76524e/reviews/FluidKinetics.json)比對 15 個候選。重用範圍限於代數關係。化學計量、物質、採樣位置、體積基準與時鐘仍須在下游分別核對。
 
 - R2。把濾糖量和回收量代入 O1 的 prior 和 credit，新增缺額取零。`donor_balance` 驗證扣除淨排出量一次就能閉合收支。回收取濾糖量和容量的較小值時，`threshold` 以效率一重用 O1，推出當步排糖為正恰好對應濾糖超過容量。兩者都用當步 mmol。無尿液卻出現正排糖時須拒絕這組輸入。
 - G1。以 W2 的單一份額約束來分配已扣除的乳酸。兩個三碳分子對應一個六碳分子。`allocation` 顯示葡萄糖產量最多為移除乳酸量的一半。`carbon_balance` 沿用 R1 算出未轉回部分，驗收 6 × 葡萄糖 + 3 × 未轉回乳酸當量 = 3 × 已移除乳酸。移除量不得再扣第二次。未指定其餘碳去向。
@@ -267,3 +270,21 @@
 | L3 unbound-lidocaine | 解離常數正，競爭後尚未占用的位點濃度非負 | 核對 ProteinBinding 的假設。以 D2/P2 的分配式特化到解離常數和自由位點，查單調性與零位點端點 | 競爭求解器、解離常數校準及臨床毒性 |
 
 三式皆已通過符號推導與零增量端點。D2 和 P2 的 Lean 區塊相同，單位及物質不同。查重後保留一份共用定義，分開索引臨床意義。限於實數比例與守恆，沒有由此核准病人模型。
+
+### 第九批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/cc098d9d3a1bf805615c44b282242c8d74f68ef2/examples/formal) 的各檔交給同版 `nsforge derive`，核對輸入與模型摘要及 `formal.lean` 的 NSForgeExport 區塊。D2 和 P2 的三個參數依序綁定相容單位的總量、正基準和非負增量。L3 給定兩個濃度，輸出為無單位比例。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `recipient-dpg.json` · MixedLevel (amount, base, extra) | `3a90c62cf26d7930225807860414917176aee933dc72251e15bc311879c94797` | `a6e2b4d85bd5bcd6a22480ce36f43d734fd88f7b2eb111baf7fdafbda08294e0` |
+| `plasma-phosphate.json` · MixedLevel (available, final, outflow) | `fd5890e3ca9c6d444ccf79f04f4bf1a1a47d153866e8daa54723013875631594` | `391d5148ccb729014f46e899f81dc147636869ae92e25e3c26faa45b44567cd9` |
+| `unbound-lidocaine.json` · UnboundFraction (free, kd) | `5559bda8f7d586004be03b40cecf2c884d5829f4881d2f1f1cd189e3510e2037` | `c14e62eade49880f67e0f165d23cef644c98558a668eea664d6916d6c2e1b66b` |
+
+### 第九批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 15 筆候選。`MixedLevel.balance` 驗證兩個輸入檔共用的實數式。物質、單位、流出順序與混合假設分別核對。
+
+- D2。base 和 extra 分別是受者留存和實際輸入的 Hb 質量（g）。各自的 2,3-DPG 含量（μmol/g Hb）乘對應質量，加總成 amount（μmol）。由 `source_bounds`，混合值介於兩來源含量間。若輸入 Hb 為零，對應輸入量也必須為零，此時保留受者原值。此界不要求兩個含量小於一。沒有以血袋標示量取代實際輸入量。
+- P2。available（mmol）已計入當步輸入。final 是正終末血漿體積，outflow 是非負等效流出體積，均用 L。假設兩者共用同一混合濃度（mmol/L）。`stock_bounds` 直接引用 `MixingReservoir.output_bounds`，最終存量與流出量都介於零和可用量之間，合計等於可用量。流出量只扣一次。此結果不提供清除率或酸鹼推論。
+- L3。free 是競爭後未占用位點濃度，kd 是正解離常數，兩者同用 μmol/L。`as_level` 以 kd、kd、free 依序代入 `MixedLevel.balance`，得到游離比例 kd / (kd + free) 在 (0,1]，零位點時為 1。`site_dependence` 證明固定 kd 時，未占用位點增加使游離比例嚴格下降。[ProteinBinding](../lean/ProteinBinding.lean) 的 BindingParams 已假設這個分率範圍，其待驗宣告沒有在此引用。仍須獨立求解競爭、核對實際解離常數與藥物濃度，不能據此判斷毒性。

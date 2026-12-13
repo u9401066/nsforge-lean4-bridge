@@ -1435,6 +1435,11 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	646	LactateRecycling.carbon_balance	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	673	HepaticInlet.mixing	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	700	HepaticInlet.split_ambiguity	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	729	MixedLevel.balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	740	MixedLevel.source_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	761	MixedLevel.stock_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	789	UnboundFraction.as_level	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	810	UnboundFraction.site_dependence	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

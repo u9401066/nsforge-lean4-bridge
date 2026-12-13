@@ -712,3 +712,107 @@ theorem split_ambiguity {absorbed total baseline : ℝ}
   rw [(mixing h1).2.1, (mixing h2).2.1, add_sub_cancel, add_sub_cancel]
 
 end HepaticInlet
+
+/-! ## D2 / P2. One export for amount divided by the sum of two
+compatible positive/nonnegative weights. The physical interpretation and
+units of the two weights must be fixed before invoking a specialization. -/
+namespace MixedLevel
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := (x0 / (x1 + x2))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ ((x1 + x2) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) * (x1 + x2)) = x0)
+end NSForgeExport
+
+open NSForgeExport
+
+theorem balance {amount base extra : ℝ} (h : admissible amount base extra) :
+    satisfies amount base extra ∧
+    value amount base extra ∈ Set.Icc 0 (amount / base) ∧
+    (extra = 0 → value amount base extra = amount / base) := by
+  obtain ⟨ha, hb, he, hn⟩ := h
+  exact ⟨div_mul_cancel₀ _ hn,
+    ⟨div_nonneg ha (add_nonneg hb.le he), div_le_div_of_nonneg_left ha hb
+      (le_add_of_nonneg_right he)⟩, by intro hz; simp [value, hz]⟩
+
+/-- D2. Each contribution must equal the level in that source times
+its actual carrier mass. In particular a missing carrier contributes zero. -/
+theorem source_bounds {base extra retained incoming amount : ℝ}
+    (hb : 0 < base) (he : 0 ≤ extra) (hr : 0 ≤ retained) (hi : 0 ≤ incoming)
+    (ht : amount = retained * base + incoming * extra) :
+    admissible amount base extra ∧
+    value amount base extra ∈ Set.Icc (min retained incoming) (max retained incoming) ∧
+    (extra = 0 → value amount base extra = retained) := by
+  have hp := add_pos_of_pos_of_nonneg hb he
+  have h : admissible amount base extra :=
+    ⟨ht.symm ▸ add_nonneg (mul_nonneg hr hb.le) (mul_nonneg hi he), hb, he, hp.ne'⟩
+  refine ⟨h, ⟨(le_div_iff₀ hp).mpr ?_, (div_le_iff₀ hp).mpr ?_⟩, ?_⟩
+  · rw [ht, mul_add]
+    exact add_le_add (mul_le_mul_of_nonneg_right (min_le_left _ _) hb.le)
+      (mul_le_mul_of_nonneg_right (min_le_right _ _) he)
+  · rw [ht, mul_add (max retained incoming)]
+    exact add_le_add (mul_le_mul_of_nonneg_right (le_max_left _ _) hb.le)
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) he)
+  · intro hz
+    rw [(balance h).2.2 hz, ht, hz, mul_zero, add_zero, mul_div_cancel_right₀ _ hb.ne']
+
+/-- P2. The volume-equivalent outflow and the final plasma volume
+use the same mixed level. Their solute amounts add up to the available stock. -/
+theorem stock_bounds {available final outflow : ℝ} (h : admissible available final outflow) :
+    let level := value available final outflow
+    outflow * level ∈ Set.Icc 0 available ∧ final * level ∈ Set.Icc 0 available ∧
+    final * level + outflow * level = available := by
+  have ho := MixingReservoir.output_bounds h.1 h.2.1 h.2.2.1
+  have eq := (balance h).1
+  unfold satisfies at eq
+  rw [mul_comm, add_mul] at eq
+  refine ⟨ho, ⟨mul_nonneg h.2.1.le (balance h).2.1.1, ?_⟩, eq⟩
+  exact (le_add_of_nonneg_right
+    (show 0 ≤ outflow * value available final outflow from ho.1)).trans_eq eq
+
+end MixedLevel
+
+/-! ## L3. A supplied free-site concentration after competition.
+The exported free fraction is an input to a subsequent binding ledger. -/
+namespace UnboundFraction
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := (x1 / (x0 + x1))
+def admissible (x0 x1 : ℝ) : Prop := (x1 > (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ ((x0 + x1) ≠ (0 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := (((value x0 x1) * (x1 + x0)) = x1)
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Both concentrations are in the same units. The resulting fraction
+satisfies the strict lower and weak upper bounds required for protein binding. -/
+theorem as_level {free kd : ℝ} (h : admissible free kd) :
+    MixedLevel.NSForgeExport.admissible kd kd free ∧
+    value free kd = MixedLevel.NSForgeExport.value kd kd free ∧
+    satisfies free kd ∧ value free kd ∈ Set.Ioc 0 1 ∧
+    (free = 0 → value free kd = 1) := by
+  obtain ⟨hk, hf, _⟩ := h
+  have hm : MixedLevel.NSForgeExport.admissible kd kd free :=
+    ⟨hk.le, hk, hf, (add_pos_of_pos_of_nonneg hk hf).ne'⟩
+  have eq : value free kd = MixedLevel.NSForgeExport.value kd kd free := by
+    unfold value MixedLevel.NSForgeExport.value
+    rw [add_comm]
+  obtain ⟨hs, hb, hz⟩ := MixedLevel.balance hm
+  rw [div_self hk.ne'] at hb hz
+  refine ⟨hm, eq, ?_, ⟨div_pos hk (add_pos_of_nonneg_of_pos hf hk), eq.le.trans hb.2⟩, ?_⟩
+  · unfold satisfies
+    rw [eq]
+    exact hs
+  · exact fun hzero => eq.trans (hz hzero)
+
+/-- At fixed positive dissociation constant, increasing available binding
+sites strictly decreases the free fraction. -/
+theorem site_dependence {free₁ free₂ kd : ℝ}
+    (h : admissible free₁ kd) (hlt : free₁ < free₂) :
+    admissible free₂ kd ∧ value free₂ kd < value free₁ kd := by
+  obtain ⟨hk, hf, _⟩ := h
+  have hp := add_pos_of_nonneg_of_pos hf hk
+  have hs : free₁ + kd < free₂ + kd := by linarith
+  exact ⟨⟨hk, hf.trans hlt.le, (hp.trans hs).ne'⟩, div_lt_div_of_pos_left hk hp hs⟩
+
+end UnboundFraction

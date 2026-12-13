@@ -58,6 +58,9 @@
 | 心律 · Event frequency | 已知相鄰事件的最短間隔，固定秒窗內的計數頻率上限為何？ | [`BreathRate.command`](../lean/Ventilation.lean#L210) · [`BreathRate.event_window_bound`](../lean/Ventilation.lean#L251) | 正窗長 W，取左開右閉，間隔至少 r > 0。每秒上界為 ⌈W/r⌉ / W。尚需核對事件記錄和間距來源。 |
 | 血紅素 · Methemoglobin | 非 COHb 中的 MetHb 比例在單步氧化還原後是否仍有界？ | [`JunctionState.implicit_step`](../lean/Nociception.lean#L244) | 母量正，前值在 [0,1]，時間與兩個速率非負。未驗庫間轉移及其他結合競爭。 |
 | 血品 · Storage retention | 保存損失模型如何限制可流失鉀與 2,3-DPG 的保留比例？ | [`JunctionState.implicit_step`](../lean/Nociception.lean#L244) · [`JunctionState.recovery_only`](../lean/Nociception.lean#L277) | 取初值一與零進入率，各成分分別給定損失率。僅驗單步比例，未驗血袋實測與輸注結果。 |
+| 血品 · Recipient DPG | 輸血後每克 Hb 的 2,3-DPG 含量有何界限？ | [`MixedLevel.balance`](../lean/FluidKinetics.lean#L729) · [`MixedLevel.source_bounds`](../lean/FluidKinetics.lean#L740) | 以受者留存和實際輸入的 Hb 質量加權，留存質量正。無輸入 Hb 時無輸入 DPG。未驗再合成和親和力。 |
+| 體液 · Plasma phosphate | 混合濃度如何約束最終磷酸鹽存量及流出量？ | [`MixedLevel.balance`](../lean/FluidKinetics.lean#L729) · [`MixedLevel.stock_bounds`](../lean/FluidKinetics.lean#L761) | 終末血漿體積正，等效流出體積非負，採同一混合濃度。未驗腎臟調節或組織交換。 |
+| 藥動 · Unbound lidocaine | 固定解離常數時未占用位點如何影響游離比例？ | [`UnboundFraction.as_level`](../lean/FluidKinetics.lean#L789) · [`UnboundFraction.site_dependence`](../lean/FluidKinetics.lean#L810) | 解離常數為正，競爭後未占用位點濃度非負，兩者單位一致。未求解競爭或評估毒性。 |
 
 ## 尚未採用的外部來源
 

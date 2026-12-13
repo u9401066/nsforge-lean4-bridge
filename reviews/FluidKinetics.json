@@ -1,42 +1,41 @@
 {
-  "base": "8e7a091e869c047837693ce651741dcb319e47f9",
-  "source_sha256": "c3a83aaea009118f20b1ebccb89a07b5dfdc97e75ac974390885481a1336a19d",
+  "base": "145f5f601b622a651be00a7af8b3638d4f9eb6c9",
+  "source_sha256": "91279006e0b0dd20b3455d25bc689b1776a671cf70f1625d7a7899bce0e0c8b6",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "OxygenBalance",
-      "capped_step",
-      "RenalBalance",
-      "regional_cap",
-      "portal",
-      "glucose",
-      "lactate",
-      "hepatic_clearance_eq_flow",
+      "output_bounds",
+      "no_overshoot",
+      "HepaticInlet",
+      "mixture_mean",
+      "fraction_unbound",
+      "free_le_total",
+      "no_binding_all_free",
       "mass_balance_twoComp",
-      "exact_split",
+      "div_lt_div_of_pos_left",
+      "div_le_div_of_nonneg_left",
       "div_mul_cancel₀",
-      "mul_le_of_le_one_right"
+      "binding_changes_effect"
     ],
     "limit": 50
   },
-  "input_digest": "b04f6214b431551a06652dc4a84e7cd2b3131dcb6c3e77fb90c48f0868f9e39e",
+  "input_digest": "ae2b95db321553d16f770a4cd0bdd114a04bbc9f083b11cc20e7ffdebaff27b8",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "a91a58b78f2c27da7a524d39403e1d3f7f92a8df6b405500121be37accc8f719",
+      "coverage_sha256": "abd888ea31aba1a877bb531d912f940c9c5b4fd1c824aad85d00a99eb445236f",
       "skipped": 0,
       "hits": [
-        "72 hepatic_clearance_eq_flow_times_extraction",
-        "154 FlowAllocation.exact_split",
-        "149 MixingReservoir.capped_step",
-        "311 RenalBalance.step",
-        "328 RenalBalance.endpoints",
-        "333 RenalBalance.filtration_ambiguous",
-        "401 OxygenBalance.step",
-        "410 OxygenBalance.capped_credit",
-        "418 OxygenBalance.repayment_iff",
-        "443 RenalBalance.two_stage",
-        "464 RenalBalance.outage",
-        "488 BedGrant.regional_cap"
+        "63 free_le_total",
+        "92 no_binding_all_free",
+        "120 binding_changes_effect",
+        "156 fraction_unbound_le_one",
+        "42 effectsite_no_overshoot",
+        "331 LungRecruitment.no_overshoot",
+        "139 MixingReservoir.output_bounds",
+        "673 HepaticInlet.mixing",
+        "700 HepaticInlet.split_ambiguity",
+        "158 mixture_mean_lower",
+        "168 mixture_mean_upper"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -57,47 +56,42 @@
       "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
       "skipped": 12,
       "hits": [
-        "370 mul_le_of_le_one_right"
+        "1286 div_le_div_of_nonneg_left",
+        "1291 div_lt_div_of_pos_left"
       ]
     }
   },
-  "limitations": "檢索前版清冊、外部索引及兩個 Mathlib 單檔，Units/Basic 與 GroupWithZero/Basic 分別有 2 及 12 個標頭未解析。上游兩室收支僅作文字比較。H2 匯出與 R1 逐字相同，直接沿用 step 和 endpoints。第五批審查保存於 d3c484b02affd4f98df747b34dd324b87f964b5a。",
+  "limitations": "僅查前版清冊、外部索引和兩個 Mathlib 單檔。Units/Basic 與 GroupWithZero/Basic 各有 2 和 12 個未解析標頭。ProteinBinding、VdRelationships 與 MixtureModels 的 pending 宣告只比較陳述，未列為已驗。上游兩室守恆未提供本題量綱與混合假設。第六批審查保留於 3a4cd673dcda7650539f2817e520a0520d76524e。",
   "decisions": {
-    "RenalGlucose.donor_balance": {
+    "MixedLevel.balance": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#401 OxygenBalance.step",
-      "comparison": "氧欠量節點容許當期新增缺額。濾糖量先給定，回收以該量為上限，可把新增缺額設為零。",
-      "gap": "重用零缺額時的界與收支，再核對單一供體扣帳後非負及只扣一次。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1286 div_le_div_of_nonneg_left",
+      "comparison": "固定非負分子及正基準時可直接套除法單調性。D2 與 P2 匯出一致，兩種物質各有自己的單位。",
+      "gap": "核對共用匯出原式、相對只用基準分母時的上界及零增量端點。"
     },
-    "RenalGlucose.threshold": {
+    "MixedLevel.source_bounds": {
+      "action": "adapt",
+      "candidate": "docs/proofs.tsv#331 LungRecruitment.no_overshoot",
+      "comparison": "既有肺區插值的兩個來源限於 [0,1]。混合的單位含量不設此上界，也不預先排序。MixtureModels 的界使用歸一化權重，未連結實際輸入量。",
+      "gap": "用兩來源含量乘實際質量組成總量，證明混合含量介於兩者間，零輸入載體保留原值。"
+    },
+    "MixedLevel.stock_bounds": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#418 OxygenBalance.repayment_iff",
-      "comparison": "原式以效率折減可抵額後封頂。糖回收的容量已給定，取效率一及新增缺額零。",
-      "gap": "重用 capped_credit 與 repayment_iff 驗收封頂後的輸入域、零排出與嚴格排出條件。"
+      "candidate": "docs/proofs.tsv#139 MixingReservoir.output_bounds",
+      "comparison": "同一濃度決定最末存量與等效體積的流出量。既有界直接涵蓋後者。",
+      "gap": "引用 output_bounds 及匯出原式，核對最末存量的非負上界與兩筆合計守恆。"
     },
-    "LactateRecycling.allocation": {
+    "UnboundFraction.as_level": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#488 BedGrant.regional_cap",
-      "comparison": "舊式乘上各區份額分配同一可用量。新式只取一個份額，並以兩個三碳分子配一個六碳分子。",
-      "gap": "用 Fin 1 分配已移除量並除以二，驗收匯出原式、葡萄糖上限及兩個端點。"
+      "candidate": "docs/proofs.tsv#63 free_le_total",
+      "comparison": "ProteinBinding 的 BindingParams 已假設游離比例大於零且不超過一，未由濃度推得這些條件。",
+      "gap": "直接將正解離常數同時代入共用式分子及基準分母，核對 (0,1] 範圍、原式和零游離位點端點。"
     },
-    "LactateRecycling.carbon_balance": {
+    "UnboundFraction.site_dependence": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
-      "comparison": "舊式依比例移出部分來源並保留餘量。此處的餘量表示未轉回葡萄糖的乳酸當量。",
-      "gap": "結合轉回份額與剩餘量，核對三碳、六碳的碳原子當量收支。"
-    },
-    "HepaticInlet.mixing": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#339 div_mul_cancel₀",
-      "comparison": "門脈量必須為正，肝動脈量可為零。既有肝清除率乘積沒有涵蓋門脈另加的吸收量。",
-      "gap": "利用正分母消去體積，核對入口濃度、兩路糖量守恆及基準至門脈的濃度界。"
-    },
-    "HepaticInlet.split_ambiguity": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#154 FlowAllocation.exact_split",
-      "comparison": "既有按導度分配的正向等式保留總流量，無法判定固定總量後混合濃度是否足以辨識比例。",
-      "gap": "在共同基準和固定吸收量下構造兩組不同的正動脈分量，推得相同入口濃度。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1291 div_lt_div_of_pos_left",
+      "comparison": "正分子及正分母可用除法嚴格比較。游離位點的濃度須在競爭後另行取得。",
+      "gap": "固定解離常數，驗證較高未占用位點仍滿足定義域且游離比例嚴格下降。"
     }
   }
 }
