@@ -39,6 +39,9 @@
 | 體液 · Renal balance | 濾過量與重吸收比例如何限制排出和庫存？ | [`RenalBalance.step`](../lean/FluidKinetics.lean#L311) · [`RenalBalance.endpoints`](../lean/FluidKinetics.lean#L328) · [`RenalBalance.filtration_ambiguous`](../lean/FluidKinetics.lean#L333) | 濾過量介於零與原庫存間，比例在 [0,1]。水與溶質分開記帳。只知道正濾過量不能決定排出。 |
 | 監測 · Thermal bias | 端點修正後的截窗反算偏差有何上界？ | [`ThermalBias.relative_bias`](../lean/FluidKinetics.lean#L354) · [`ThermalBias.bias_bounds`](../lean/FluidKinetics.lean#L368) · [`ThermalBias.corrected_window`](../lean/FluidKinetics.lean#L376) | 同一正分子，以完整反算值作參考。截窗面積有正下界，非負尾積分有上界。未估漂移與尾積分。 |
 | 供需 · Oxygen balance | 氧欠量何時能在一步內清零？ | [`OxygenBalance.step`](../lean/FluidKinetics.lean#L401) · [`OxygenBalance.capped_credit`](../lean/FluidKinetics.lean#L410) · [`OxygenBalance.repayment_iff`](../lean/FluidKinetics.lean#L418) | 抵銷限於原欠量。選用 [0,1] 效率乘非負盈餘再封頂時，清零須無新缺額且折減盈餘足夠。未估計效率或損傷。 |
+| 通氣 · Breath rate | 自主呼吸指令在限頻後何時仍能達到分鐘通氣目標？ | [`BreathRate.command`](../lean/Ventilation.lean#L210) · [`BreathRate.capped`](../lean/Ventilation.lean#L217) · [`BreathRate.dead_space`](../lean/Ventilation.lean#L233) | 正潮氣量、非負目標及上限。死腔損失只套用於正頻率的 VentParams。未驗肌力或實際送氣。 |
+| 心率 · Chronotropic reserve | 給定化學刺激後心率增量有多大？ | [`ChemoReserve.as_hill`](../lean/Nociception.lean#L187) · [`ChemoReserve.recruitment`](../lean/Nociception.lean#L193) · [`ChemoReserve.saturation`](../lean/Nociception.lean#L209) | 非負儲備與刺激。正儲備時有限刺激只能接近上界。未驗刺激來源、時間演化或心律。 |
+| 神經肌肉 · Junction state | 隱式單步能否保留慢態比例及快慢乘積的界？ | [`JunctionState.implicit_step`](../lean/Nociception.lean#L244) · [`JunctionState.recovery_only`](../lean/Nociception.lean#L277) · [`JunctionState.fast_product`](../lean/Nociception.lean#L289) | 前值與快速可用比例在 [0,1]，步長與兩轉移率非負。未驗特定藥物或分期阻斷。 |
 
 ## 尚未採用的外部來源
 

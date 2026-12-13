@@ -8,6 +8,9 @@
 | R1 | 腎小球過濾、重吸收與排出 | 重用有序域不等式，水與溶質共用一個實數式 | [條件收支與反例](../lean/FluidKinetics.lean#L299)已驗。仍需提供各自的濾過量與重吸收比例 |
 | T1 | 有限窗熱稀釋 | 沿用感測端點修正與除法單調性 | [截窗相對偏差上界](../lean/FluidKinetics.lean#L342)已驗。仍需取得正面積下界、尾積分上界及漂移模型 |
 | O1 | 供氧與需求差額的累積 | 分開實體氧庫與供需欠量，重用 min 上界 | [條件抵銷與清零判準](../lean/FluidKinetics.lean#L390)已驗。償還機制與受損閾值仍需實證 |
+| V1 | 自主呼吸型態 | 重用分鐘通氣量與死腔扣除 | [指令與限頻](../lean/Ventilation.lean#L200)已驗，仍缺肌力及實際送氣對照 |
+| S1 | 化學性心率儲備 | 重用 Hill 曲線與正儲備上界 | [增量範圍及飽和極限](../lean/Nociception.lean#L177)已驗，刺激、交感增益與節律另驗 |
+| N1 | 接合處不可用比例 | 重用有界鬆弛及衰減量 | [隱式步進與快慢比例](../lean/Nociception.lean#L232)已驗，動力學與阻斷表型仍需實證 |
 
 ## W1 的交付契約
 
@@ -76,3 +79,21 @@
 | V1 自主呼吸型態 | Ventilation 已有分鐘通氣及死腔界，先核對正值前提 | 目標 target ≥ 0 mL/min，指令潮氣量 volume > 0 mL，rate = target / volume。證明未限頻時保留目標、限頻時不超過目標及可達判準。分開零驅動、死腔損失與肌力影響 |
 | S1 化學性心率儲備 | 先查受體飽和及比例界，區分數學形式與生理證據 | reserve ≥ 0 每分鐘，stimulus ≥ 0 無單位。extra = reserve × stimulus / (1 + stimulus)。核對增量界、零刺激及飽和。只驗收指定刺激後的增量，無交感增益與心律校準 |
 | N1 接合處慢性不可用比例 | 先查兩態動力學、鬆弛與隱式步進 | prior ∈ [0,1]，dt ≥ 0 秒，entry、recovery ≥ 0 每秒。由 slow − prior = dt × (entry × (1 − slow) − recovery × slow) 解單步比例。核對原式、比例界、零驅動恢復及與快速未阻斷比例相乘的界。此式不證明特定藥物、劑量或兩期阻斷的生理效度 |
+
+### 第三批推導與重播
+
+以 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/d2e1b2f5297419dcccbd944dc0649066967f3e1d/examples/formal) 對下列各檔執行 `nsforge derive`，比對摘要與 `formal.lean`。命名空間各自保留完整 `NSForgeExport` 區塊，共用所屬模組的匯入。N1 原式右側含待解的下一步 slow，必須先移項求解再驗收。直接把右側當成輸出會留下未解變數。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `breath-rate.json` · BreathRate (target, volume) | `4003a7e1a44efb85713ca32aab1118e03b9addbf29871894f0dbb2f49de20ebb` | `f6041c29485bd9c14bf2ce0d3e482e2d9931fc0e66e52a8a3079028fae3a98af` |
+| `chemo-reserve.json` · ChemoReserve (reserve, stimulus) | `793f90afc52f1bea563d0ae17440583a67cfcf24c6b4a26f0b0579d6390df325` | `4481cb8704e152151c0f3f749098e3166b94a4fda40c674558b73a3f5eb753ae` |
+| `junction-state.json` · JunctionState (dt, entry, prior, recovery) | `1eafc556d60bc2a982afd75d2f60b0bbc649cf3a8e8ddf6c70a06c6aa25b8ee8` | `9d738cc59803ebf18a1772534631eca1616864b340cd8b1f86ab84ffbdca24b4` |
+
+### 第三批判讀
+
+[通氣查重](../reviews/Ventilation.json)與[反應曲線及鬆弛查重](../reviews/Nociception.json)分別比對 11、25 筆候選。可重用範圍由變數映射決定。相同反應曲線無法證明相同生理機制。
+
+- V1。先算未限頻的 rate，再取 min(rate, cap)。當 cap ≥ 0，達標條件為 target ≤ cap × volume。若目標為零，指令呼吸率為零，不能代入要求正頻率的 VentParams。正頻率且未限頻時，沿用 `dead_space_ratio` 和 `VA_lt_MV`，正死腔使肺泡通氣量嚴格低於指令目標。肌力及壓力造成的損失另計。
+- S1。令 Hill 指數與半飽和常數皆為 1，接回 `nri_le_emax`。零刺激或零儲備時增量為零。正儲備時，任意有限非負刺激下增量嚴格低於儲備，刺激趨於正無窮時才趨近儲備。此為輸入極限，沒有時間演化或心律預測。
+- N1。令 x = dt × entry，y = dt × recovery。若 x + y > 0，取無單位步長 x + y、時間常數 1 及目標 x / (x + y)，套用 `StressDrive.lag_bounds`。若 x + y = 0，狀態不變。entry 為零時新值為 prior / (1 + y)。以 `StressDrive.attenuated` 的衰減分母 1 約束 fast × (1 − slow)。只在給定非負速率及歸一化比例下成立，未驗證藥物特異性、作用分期或浮點實作。

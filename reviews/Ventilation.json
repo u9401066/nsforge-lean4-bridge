@@ -1,0 +1,79 @@
+{
+  "base": "cf5f4cbde09e8709fb86dfbf49c3269f633d64ef",
+  "source_sha256": "7de185570b3e744a060371c645266123b38644966abd04bc9c2235d77d259235",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "query": {
+    "terms": [
+      "ventilation",
+      "minute_volume",
+      "tidal_volume",
+      "VA_lt_MV",
+      "MV_pos",
+      "dead_space",
+      "BreathTiming",
+      "positiveGradient",
+      "div_le_iff₀",
+      "min_le_left"
+    ],
+    "limit": 50
+  },
+  "input_digest": "716065f63a2691aa9fa370c807b0f9b93615b72ef6e7e3b8b3b5a68001439d4e",
+  "sources": {
+    "docs/proofs.tsv": {
+      "coverage_sha256": "bdb468f77b660c0a8177c6695da63464c0c0f373410a49a9f767e76ece808d77",
+      "skipped": 0,
+      "hits": [
+        "78 MV_pos",
+        "93 VA_lt_MV",
+        "104 dead_space_ratio",
+        "168 BreathTiming.expiration_exists",
+        "174 BreathTiming.phase_next",
+        "182 BreathTiming.target_volume",
+        "189 BreathTiming.hold_continuity"
+      ]
+    },
+    "docs/external-proofs.tsv": {
+      "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
+      "skipped": 0,
+      "hits": [
+        "8 positiveGradient"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Order/Defs/LinearOrder.lean": {
+      "coverage_sha256": "49419d55150ff1716179e240190b98b4b95621272cf78a3491b8a40ae228a84b",
+      "skipped": 0,
+      "hits": [
+        "162 min_le_left"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
+      "hits": [
+        "1149 div_le_iff₀",
+        "1448 div_le_iff₀'"
+      ]
+    }
+  },
+  "limitations": "只查前版清冊、上游索引及兩個 Mathlib 單檔。GroupWithZero/Basic 有 12 個標頭未解析。上游壓力梯度僅為文字候選，沒有提供分鐘通氣指令。未涵蓋完整控制器或其他套件。",
+  "decisions": {
+    "BreathRate.command": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#78 MV_pos",
+      "comparison": "VentParams 要求正呼吸率。此處由非負分鐘通氣目標解出呼吸率，需處理零驅動。",
+      "gap": "核對匯出量乘潮氣量回到原目標，且呼吸率為零恰好對應零目標。"
+    },
+    "BreathRate.capped": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1149 div_le_iff₀",
+      "comparison": "除法比較可重用正分母的乘法判準。新增非負頻率上限及對應的分鐘通氣量限制。",
+      "gap": "結合 min_le_left 和除法判準，驗收限頻後有界及達標的充要條件。"
+    },
+    "BreathRate.dead_space": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#104 dead_space_ratio",
+      "comparison": "死腔扣除式已有正潮氣量、正呼吸率與較小死腔等前提。此處呼吸率來自匯出解。",
+      "gap": "重用 dead_space_ratio 及 VA_lt_MV，從呼吸率映射到分鐘通氣目標與正死腔造成的損失。"
+    }
+  }
+}

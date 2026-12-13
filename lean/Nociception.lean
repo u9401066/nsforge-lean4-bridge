@@ -171,3 +171,127 @@ theorem lag_bounds {x y dt tau : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1)
     exact div_pos (add_pos_of_pos_of_nonneg (mul_pos ht h) hn) hp
 
 end StressDrive
+
+/-! ## S1. Only the response shape is shared with the Hill curve above.
+No identity between the two stimuli or their physiological gains is assumed. -/
+namespace ChemoReserve
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := ((x0 * x1) / (x1 + (1 : ℝ)))
+def admissible (x0 x1 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ ((x1 + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := ((((1 : ℝ) + x1) * (value x0 x1)) = (x0 * x1))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem as_hill {stimulus : ℝ} (reserve : ℝ) (hs : 0 ≤ stimulus) :
+    value reserve stimulus = nri reserve stimulus 1 1 := by
+  rcases hs.eq_or_lt with h | h
+  · simp [← h, value, nri]
+  · simp [value, nri, not_le.mpr h]
+
+theorem recruitment {reserve stimulus : ℝ} (h : admissible reserve stimulus) :
+    satisfies reserve stimulus ∧ value reserve stimulus ∈ Set.Icc 0 reserve ∧
+    (value reserve stimulus = 0 ↔ reserve = 0 ∨ stimulus = 0) := by
+  obtain ⟨hr, hs, hn⟩ := h
+  refine ⟨?_, ⟨div_nonneg (mul_nonneg hr hs) (by positivity), ?_⟩, ?_⟩
+  · unfold satisfies value
+    rw [add_comm (1 : ℝ), mul_div_cancel₀ _ hn]
+  · rcases hr.eq_or_lt with hzero | hpos
+    · simp [← hzero, value]
+    rw [as_hill reserve hs]
+    exact nri_le_emax reserve stimulus 1 1 hpos zero_lt_one le_rfl
+  · simp [value, div_eq_zero_iff, hn, mul_eq_zero]
+
+open Filter Topology
+
+/-- A positive reserve is approached from below at finite nonnegative stimulus. -/
+theorem saturation {reserve : ℝ} (hr : 0 < reserve) :
+    (∀ s : ℝ, 0 ≤ s → value reserve s < reserve) ∧
+    Tendsto (value reserve) atTop (𝓝 reserve) := by
+  have gap : ∀ s : ℝ, 0 ≤ s → reserve - reserve / (s + 1) = value reserve s := by
+    intro s hs
+    have hp : 0 < s + 1 := by positivity
+    unfold value
+    field_simp
+    ring
+  constructor
+  · intro s hs
+    rw [← gap s hs]
+    exact sub_lt_self _ (div_pos hr (by positivity))
+  · have ht : Tendsto (fun s : ℝ => s + 1) atTop atTop :=
+      tendsto_atTop_add_const_right _ _ tendsto_id
+    have hz := (ht.const_div_atTop reserve).const_sub reserve
+    rw [sub_zero] at hz
+    exact hz.congr' ((eventually_ge_atTop (0 : ℝ)).mono gap)
+
+end ChemoReserve
+
+/-! ## N1. A dimensionless slow unavailable fraction, advanced by an
+implicit two-state step. The fast factor is an independent input. -/
+namespace JunctionState
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((x0 * x1) + x2) / (((x0 * x1) + (x0 * x3)) + (1 : ℝ)))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (1 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ ((((x0 * x1) + (x0 * x3)) + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := ((value x0 x1 x2 x3) = (x2 + (x0 * ((x1 * ((1 : ℝ) - (value x0 x1 x2 x3))) - (x3 * (value x0 x1 x2 x3))))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- With positive total exposure, use the existing bounded lag at unit time
+constant and target x/(x+y). The zero-exposure case is the identity. -/
+theorem implicit_step {dt entry prior recovery : ℝ}
+    (h : admissible dt entry prior recovery) :
+    satisfies dt entry prior recovery ∧
+    value dt entry prior recovery ∈ Set.Icc 0 1 ∧
+    (dt = 0 → value dt entry prior recovery = prior) := by
+  obtain ⟨hp, hp', hd, he, hr, hn⟩ := h
+  refine ⟨?_, ?_, by intro hz; simp [hz, value]⟩
+  · unfold satisfies value
+    field_simp
+    ring
+  · have hx := mul_nonneg hd he
+    have hy := mul_nonneg hd hr
+    rcases (add_nonneg hx hy).eq_or_lt with hz | hz
+    · have hz' : dt * entry = 0 := by linarith
+      have hz'' : dt * recovery = 0 := by linarith
+      simpa [value, hz', hz''] using (show prior ∈ Set.Icc (0 : ℝ) 1 from ⟨hp, hp'⟩)
+    · have hb := StressDrive.lag_bounds (x := prior) (tau := 1) ⟨hp, hp'⟩
+        (y := dt * entry / (dt * entry + dt * recovery))
+        ⟨div_nonneg hx hz.le, (div_le_one hz).mpr (le_add_of_nonneg_right hy)⟩ hz zero_lt_one
+      have hm : prior + (dt * entry + dt * recovery) / (1 + (dt * entry + dt * recovery)) *
+          (dt * entry / (dt * entry + dt * recovery) - prior) =
+          value dt entry prior recovery := by
+        suffices ∀ a z : ℝ, 0 < z →
+            prior + z / (1 + z) * (a / z - prior) = (a + prior) / (z + 1) from
+          this (dt * entry) (dt * entry + dt * recovery) hz
+        intro a z hpos
+        have hden : 0 < z + 1 := by positivity
+        rw [add_comm (1 : ℝ)]
+        field_simp
+        ring
+      rw [← hm]
+      exact hb.1
+
+theorem recovery_only {dt prior recovery : ℝ} (h : admissible dt 0 prior recovery) :
+    value dt 0 prior recovery = prior / (dt * recovery + 1) ∧
+    value dt 0 prior recovery ≤ prior ∧
+    (0 < prior → 0 < dt → 0 < recovery → value dt 0 prior recovery < prior) := by
+  obtain ⟨hp, _, hd, _, hr, _⟩ := h
+  have ht : 0 < dt * recovery + 1 := by positivity
+  simp only [value, mul_zero, zero_add]
+  refine ⟨trivial, (div_le_iff₀ ht).mpr ?_, ?_⟩
+  · linarith [mul_nonneg hp (mul_nonneg hd hr)]
+  · intro h1 h2 h3
+    exact (div_lt_iff₀ ht).mpr (by linarith [mul_pos h1 (mul_pos h2 h3)])
+
+theorem fast_product {dt entry prior recovery fast : ℝ}
+    (h : admissible dt entry prior recovery) (hf : fast ∈ Set.Icc 0 1) :
+    fast * (1 - value dt entry prior recovery) ∈ Set.Icc 0 fast ∧
+    fast * (1 - value dt entry prior recovery) ≤ 1 := by
+  have hb := StressDrive.attenuated hf.1 (implicit_step h).2.1 (le_refl 1)
+  rw [div_one] at hb
+  exact ⟨hb, hb.2.trans hf.2⟩
+
+end JunctionState

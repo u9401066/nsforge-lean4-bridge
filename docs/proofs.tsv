@@ -1200,6 +1200,12 @@ topic	module	line	name	status	axioms
 藥效與麻醉模型	Nociception	142	equal_stimulus_analgesia	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	Nociception	149	StressDrive.attenuated	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	Nociception	158	StressDrive.lag_bounds	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	187	ChemoReserve.as_hill	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	193	ChemoReserve.recruitment	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	209	ChemoReserve.saturation	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	244	JunctionState.implicit_step	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	277	JunctionState.recovery_only	checked	Classical.choice,Quot.sound,propext
+藥效與麻醉模型	Nociception	289	JunctionState.fast_product	checked	Classical.choice,Quot.sound,propext
 藥效與麻醉模型	PONV	45	risk_0_lt_1	pending	""
 藥效與麻醉模型	PONV	52	risk_1_lt_2	pending	""
 藥效與麻醉模型	PONV	59	risk_2_lt_3	pending	""
@@ -1477,6 +1483,9 @@ topic	module	line	name	status	axioms
 生理系統	Ventilation	174	BreathTiming.phase_next	checked	Classical.choice,Quot.sound,propext
 生理系統	Ventilation	182	BreathTiming.target_volume	checked	Classical.choice,Quot.sound,propext
 生理系統	Ventilation	189	BreathTiming.hold_continuity	checked	Quot.sound,propext
+生理系統	Ventilation	210	BreathRate.command	checked	Classical.choice,Quot.sound,propext
+生理系統	Ventilation	217	BreathRate.capped	checked	Classical.choice,Quot.sound,propext
+生理系統	Ventilation	233	BreathRate.dead_space	checked	Classical.choice,Quot.sound,propext
 監測、控制與條件限制	AlarmLogic	66	in_range_no_alarm	pending	""
 監測、控制與條件限制	AlarmLogic	77	below_lower_alarms	pending	""
 監測、控制與條件限制	AlarmLogic	86	above_upper_alarms	pending	""

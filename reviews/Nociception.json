@@ -1,0 +1,113 @@
+{
+  "base": "cf5f4cbde09e8709fb86dfbf49c3269f633d64ef",
+  "source_sha256": "371360bdb13aae98ec2a84397140939f756b692576ae3dca63c3e7a472f96c14",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "query": {
+    "terms": [
+      "occupancy_lt_one",
+      "nri_le_emax",
+      "dose_response_monotone",
+      "lag_bounds",
+      "attenuated",
+      "junction",
+      "relaxation_fraction",
+      "mass_balance_twoComp",
+      "div_le_one",
+      "const_div_atTop",
+      "two_state",
+      "recovery"
+    ],
+    "limit": 50
+  },
+  "input_digest": "8bbc6a82e9305c97aeaac09d1fd7128f94e77228a20a86e5b78d384efb8ae2d1",
+  "sources": {
+    "docs/proofs.tsv": {
+      "coverage_sha256": "bdb468f77b660c0a8177c6695da63464c0c0f373410a49a9f767e76ece808d77",
+      "skipped": 0,
+      "hits": [
+        "52 cl_recovery",
+        "149 savic_mtt_recovery",
+        "95 targetOccupancy_lt_one",
+        "111 higher_BIS_better_recovery",
+        "71 nri_le_emax",
+        "149 StressDrive.attenuated",
+        "158 StressDrive.lag_bounds",
+        "59 occupancy_lt_one",
+        "205 TissueWater.relaxation_fraction",
+        "69 extubation_requires_recovery",
+        "219 adjunction_unit_nonneg",
+        "162 cl_recovery_from_auc"
+      ]
+    },
+    "docs/external-proofs.tsv": {
+      "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
+      "skipped": 0,
+      "hits": [
+        "264 mass_balance_twoComp",
+        "822 dose_response_monotone"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
+      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
+      "skipped": 0,
+      "hits": [
+        "43 div_le_one",
+        "69 one_div_le_one_div_of_le",
+        "75 le_of_one_div_le_one_div",
+        "93 one_div_le_one_div",
+        "377 div_le_one_of_ge",
+        "470 div_le_one_of_neg",
+        "491 one_div_le_one_div_of_neg_of_le",
+        "497 le_of_neg_of_one_div_le_one_div",
+        "505 one_div_le_one_div_of_neg",
+        "606 div_le_one_iff"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean": {
+      "coverage_sha256": "7e03a18769d4741cd1860dffdedc910c21e038ed037337a3b42ff974d3ff2cbd",
+      "skipped": 0,
+      "hits": [
+        "251 Filter.Tendsto.const_div_atTop"
+      ]
+    }
+  },
+  "limitations": "比對固定版清冊、上游索引與兩個 Mathlib 檔案，未做所有外部專案的型別窮舉。上游劑量反應單調及兩室質量平衡均為文字候選，未據以推得心率儲備或接合處的生理機制。關鍵詞含有與本題無關的 recovery 命中。",
+  "decisions": {
+    "ChemoReserve.as_hill": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#71 nri_le_emax",
+      "comparison": "既有 Hill 曲線含非正刺激分支與自然數指數。匯出以非負無量綱刺激代入，指數與半飽和常數皆為一。",
+      "gap": "驗證分段定義與匯出實數式在含零的刺激域相等。"
+    },
+    "ChemoReserve.recruitment": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#71 nri_le_emax",
+      "comparison": "既有上界需要正最大效應。此題允許零儲備和零刺激。",
+      "gap": "正儲備時引用既有上界，另外驗證原式、下界及增量為零的充要條件。"
+    },
+    "ChemoReserve.saturation": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean#251 Filter.Tendsto.const_div_atTop",
+      "comparison": "常數除以趨於正無窮的量可直接取零極限。匯出值是飽和曲線而非殘餘。",
+      "gap": "改寫為儲備減去殘餘，給出有限非負刺激下的嚴格界與無窮遠極限。"
+    },
+    "JunctionState.implicit_step": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#158 StressDrive.lag_bounds",
+      "comparison": "既有鬆弛步驟需要正步長與給定的目標比例。新步驟由進入及恢復動力學共同決定，允許零暴露。",
+      "gap": "正總暴露時映射到單位時間常數與進入占比，再引用 lag_bounds。零暴露另處理，核對匯出原式及零步長。"
+    },
+    "JunctionState.recovery_only": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#158 StressDrive.lag_bounds",
+      "comparison": "舊界只保證單步仍在範圍內，不能直接得出無進入時的恢復公式。",
+      "gap": "驗證零進入下的分母、不可用量不增加及正前值正步長正恢復率時嚴格下降。"
+    },
+    "JunctionState.fast_product": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#149 StressDrive.attenuated",
+      "comparison": "既有衰減上界的分母至少為一。此處取一，乘以慢態仍可用比例。",
+      "gap": "由隱式步進取得區間前提，沿用 attenuated 得到結合後的範圍及快態上界。"
+    }
+  }
+}

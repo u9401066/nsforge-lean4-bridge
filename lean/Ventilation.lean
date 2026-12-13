@@ -194,3 +194,49 @@ theorem hold_continuity (ports : List Bool) (initial : Bool) :
   | cons a rest ih => simp [ih, and_assoc]
 
 end BreathTiming
+
+/-! ## V1. Rate requested before muscle limitation. Zero drive remains
+outside VentParams, which by construction requires strictly positive RR. -/
+namespace BreathRate
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := (x0 / x1)
+def admissible (x0 x1 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x1 ≠ (0 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := (((value x0 x1) * x1) = x0)
+end NSForgeExport
+
+open NSForgeExport
+
+theorem command {target volume : ℝ} (h : admissible target volume) :
+    satisfies target volume ∧ 0 ≤ value target volume ∧
+    (value target volume = 0 ↔ target = 0) := by
+  obtain ⟨ht, hv, hn⟩ := h
+  exact ⟨div_mul_cancel₀ _ hn, div_nonneg ht hv.le, by simp [value, div_eq_zero_iff, hn]⟩
+
+/-- Bound the requested minute volume, not the realized alveolar volume. -/
+theorem capped {target volume cap : ℝ} (h : admissible target volume) (hc : 0 ≤ cap) :
+    let delivered := min (value target volume) cap * volume
+    delivered ∈ Set.Icc 0 target ∧ (delivered = target ↔ target ≤ cap * volume) := by
+  obtain ⟨eq, hr, _⟩ := command h
+  unfold satisfies at eq
+  have hv := h.2.1
+  refine ⟨⟨mul_nonneg (le_min hr hc) hv.le, ?_⟩, ?_⟩
+  · exact (mul_le_mul_of_nonneg_right (min_le_left _ _) hv.le).trans_eq eq
+  · constructor
+    · intro ht
+      exact ht.ge.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hv.le)
+    · intro ht
+      rw [min_eq_left (show value target volume ≤ cap from (div_le_iff₀ hv).mpr ht)]
+      exact eq
+
+/-- Link the positive-rate case to the previously verified dead-space loss. -/
+theorem dead_space (p : VentParams) {target : ℝ}
+    (hr : p.RR = value target p.VT) (hd : 0 < p.VD) :
+    minuteVentilation p = target ∧
+    alveolarVentilation p = target - p.VD * p.RR ∧ alveolarVentilation p < target := by
+  have hm : minuteVentilation p = target := by
+    unfold minuteVentilation
+    rw [hr, mul_comm, value, div_mul_cancel₀ _ p.hVT.ne']
+  exact ⟨hm, by rw [dead_space_ratio, hm], (VA_lt_MV p hd).trans_eq hm⟩
+
+end BreathRate

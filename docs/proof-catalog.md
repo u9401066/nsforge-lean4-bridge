@@ -1,6 +1,6 @@
 # Lean 證明清冊
 
-Lean 4.36.0。15 / 166 個模組有當前報告，184 項已驗，1827 項待驗。
+Lean 4.36.0。15 / 166 個模組有當前報告，193 項已驗，1827 項待驗。
 
 pending 僅列原始碼短名，未取得當前工具鏈的證明報告。重名分析只包含已有報告的模組。
 
@@ -135,7 +135,7 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 | [LocalAnesthetic](../lean/LocalAnesthetic.lean) | pending / 11 | `7e196929d1d6295d1c073cf70dcafdecb1d19268788ed32233a1b2336393a530` |
 | [MH](../lean/MH.lean) | pending / 10 | `0c4a45069e13bfb2ea2eca487e97579fc5c6aa8ed1f4c3b915b637d323b03e13` |
 | [NMB](../lean/NMB.lean) | pending / 12 | `0e5d3e87f65ea9268eb849b9c3b8b19e47c4672356ebb129ef8287387469d5f7` |
-| [Nociception](../lean/Nociception.lean) | 12 / 12 | `c0467f1d4c89120258790ddcbd484c61add4c27e464f4acd3c270aeedc524751` |
+| [Nociception](../lean/Nociception.lean) | 18 / 18 | `371360bdb13aae98ec2a84397140939f756b692576ae3dca63c3e7a472f96c14` |
 | [PONV](../lean/PONV.lean) | pending / 10 | `917da9ce96dc776ff09b49e37e8a8b3615963968ce22f0d9adbc3f4d4943be78` |
 | [ReceptorBinding](../lean/ReceptorBinding.lean) | pending / 12 | `20d56c0e73447d8c5d94d523d1362d39aa7cc115ac949609d1c0187eba9b2566` |
 | [RemifentanilPK](../lean/RemifentanilPK.lean) | pending / 10 | `8aad7d901c47e3327b82861259d5a8a46e50252d0caf4e0bd0a519575230ef24` |
@@ -160,7 +160,7 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 | [Hemodynamics](../lean/Hemodynamics.lean) | pending / 10 | `906b60bcf56a06114fbcc5ea3b9634941be163ae5e01614c01819b22d475bfb3` |
 | [Temperature](../lean/Temperature.lean) | pending / 10 | `1d5b698080428576c3a878b6e91af04cb3a77b965d21041201611effb38dabfd` |
 | [Thermoregulation](../lean/Thermoregulation.lean) | 13 / 13 | `918d30bf78b88e072b608c689803dd061855883c66bd517dad4c834819fafae3` |
-| [Ventilation](../lean/Ventilation.lean) | 13 / 13 | `21678244c642f9b821e99880603206952a3d952304f01727869ce4d705f594d9` |
+| [Ventilation](../lean/Ventilation.lean) | 16 / 16 | `7de185570b3e744a060371c645266123b38644966abd04bc9c2235d77d259235` |
 
 ## 監測、控制與條件限制
 
