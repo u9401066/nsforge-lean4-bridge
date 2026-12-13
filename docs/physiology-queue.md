@@ -7590,3 +7590,149 @@ example :
 
 - NSForge infer 預檢 `3bf5c2d93e8cd0ae066e41099d4bd2f001308782350c3304648e082ec2080f72`。三型總量各 1 g Hb 當量，功能量各為 0.5、0.5、1。兩種阻斷標記合計分別為 0.5。第一型的 CO 標記是否大於 0.25 未定。另核額外獨立標記、總量不符、零阻斷和邊界可達性。
 - 重用 DiagnosticTests.lean 中 Table2.p11_le_min、max_le_p11。正總量可正規化成二乘二表，零量獨立處理。既有 Adair 配分和氧容量分型採功能量，固定功能量時不可從氧張力曲線辨識阻斷標記的分型。這是條件式可行性核對，沒有引入新的疾病分型、氧化反應或位點親和力。
+### 第一百一十六批處置與重播
+
+**已知同一份檢體每型的功能量和總量，仍可能無法判斷該型有多少 CO 標記。** [固定輸入](https://github.com/u9401066/nsforge-mcp/blob/304560eae5674dfec31c26babe342a939e81ffd5/examples/infer/variant-blockade.json)與預檢逐字一致，第一型 CO 標記量是否嚴格大於 1/4 g Hb 當量回傳 `underdetermined`。三列 CO 量 (1/2,0,0) 支持，(1/4,1/4,0) 則在邊界而不支持。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/304560eae5674dfec31c26babe342a939e81ffd5/tests/test_variant_blockade.py)另核兩個端點與不同補測設計。
+
+**可行域。** 同一時點、同一質量基準，每型總量 Hᵢ、功能量 Fᵢ 滿足 0≤Fᵢ≤Hᵢ。其餘 Bᵢ=Hᵢ−Fᵢ 假設恰分成互斥的 CO 與 Met，兩欄總量 C,M 皆非負，C+M=B=ΣBᵢ。將任一指定型排在首列，記三列阻斷量為 a,b,c，CO 量為 x,y,z。第 1 至 3 例給出
+
+```text
+max(0,C+a−B) ≤ x ≤ min(C,a)
+y = min(b,C−x)
+z = C−x−y
+```
+
+- B>0 時，將「CO」與「指定型」交叉，按 (x,C−x,a−x,B−C−a+x)/B 排成 2×2 表。直接使用 [Table2.p11_le_min 與 max_le_p11](https://github.com/u9401066/nsforge-lean4-bridge/blob/0fda4440936cb8e36840821e2c929d178b71af9c/lean/DiagnosticTests.lean#L77-L128) 取得必要界。沿用 [Takashi Ogawa 的 Apache-2.0 原始材料](https://github.com/takashi-ogawa-md/diagnostic-tests-lean/tree/5a2b7c44af8c7f6a8a225870b996863957b6ce2a)，此處只用非負表格的代數，不假設兩個標記獨立。
+- 反向取界內任意 x，以上 y,z 即為一種可行填法，Met 逐列取餘量。任一指定列皆可達到兩端。區間縮為一點恰在 a=0、a=B、C=0 或 C=B。B=0 時各列及兩欄全為零，直接結算，不作正規化。
+
+**補測與同時可行性。** 第 4 至 6 例及上游逐列測例的單位均為 g Hb 當量。
+
+| 阻斷量 (a,b,c) | C、M | 第一型 CO 可達區間 | 獨立補測的資訊 |
+| --- | --- | --- | --- |
+| (1/2,1/2,0) | 1/2、1/2 | [0,1/2] | 第二型 Met 正好等於 x，給定後 y=1/2−x，z=0。讀值 3/4 無解。 |
+| (3/4,1/2,1/4) | 1、1/2 | [1/4,3/4] | 給定 x=1/2，z 仍可取 [0,1/4]，再給 y=3/8 才得 z=1/8。 |
+
+第二例的 x=3/4、y=1/2 各自可達，但合計已超過 C=1，不可同時指定。總量不符、任一阻斷量為負或任一欄總量為負都沒有可行表。這與「有多張可行表」須分開處理。
+
+**增加氧張力觀察仍有的限制。** 第 7 例直接套用 [VariantOxygen.capacity](https://github.com/u9401066/nsforge-lean4-bridge/blob/0fda4440936cb8e36840821e2c929d178b71af9c/lean/FluidKinetics.lean#L5587-L5604)。兩組標記分別為 x,y 和 u,v，各列和相同。以同一轉換係數 wᵢ 將剩餘功能質量轉成氧容量，兩組的容量向量相同。給定相同逐型飽和曲線、檢體體積及氧溶解係數，在每個可接受的氧張力下，[總氧量公式](https://github.com/u9401066/nsforge-mcp/blob/304560eae5674dfec31c26babe342a939e81ffd5/examples/formal/variant-oxygen.json)皆相同。這個不可辨識性不需要額外假設飽和曲線形狀。
+
+查過清冊、上游候選及 Mathlib。將以下七例存為 `/tmp/variant-blockade.lean`，在上述固定版 Bridge 執行 `{ sed -n '1,13p;75,128p;225,226p' lean/DiagnosticTests.lean; sed -n '5538,5546p;5587,5604p;5704p' lean/FluidKinetics.lean; cat /tmp/variant-blockade.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。
+
+```lean
+open ClinicalReuse.DiagTest in
+example {a b c B C x : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (hs : a + b + c = B) :
+    (∃ y z : ℝ, x ∈ Set.Icc 0 a ∧ y ∈ Set.Icc 0 b ∧ z ∈ Set.Icc 0 c ∧
+        x + y + z = C ∧ (a-x) + (b-y) + (c-z) = B-C) ↔
+    x ∈ Set.Icc (max 0 (C+a-B)) (min C a) := by
+  constructor
+  · rintro ⟨y, z, ⟨hx, hxa⟩, ⟨hy, hyb⟩, ⟨hz, hzc⟩, hsum, _⟩
+    by_cases hp : 0 < B
+    · let t : Table2 := ⟨x/B, (C-x)/B, (a-x)/B, (B-C-a+x)/B,
+        div_nonneg hx hp.le, div_nonneg (by linarith) hp.le,
+        div_nonneg (by linarith) hp.le, div_nonneg (by linarith) hp.le,
+        by field_simp; linarith⟩
+      have hA : t.pA = C/B := by
+        change x/B + (C-x)/B = _
+        rw [← add_div]; ring
+      have hB : t.pB = a/B := by
+        change x/B + (a-x)/B = _
+        rw [← add_div]; ring
+      have hl := t.max_le_p11
+      have hu := t.p11_le_min
+      rw [hA, hB, max_le_iff] at hl
+      rw [hA, hB, le_min_iff] at hu
+      have he : (C+a-B)/B = C/B + a/B - 1 := by field_simp
+      exact ⟨max_le hx ((div_le_div_iff_of_pos_right hp).mp (he ▸ hl.2)),
+        le_min ((div_le_div_iff_of_pos_right hp).mp hu.1)
+          ((div_le_div_iff_of_pos_right hp).mp hu.2)⟩
+    · have hzB : B = 0 := by linarith
+      have hx0 : x = 0 := by linarith
+      have hC0 : C = 0 := by linarith
+      have ha0 : a = 0 := by linarith
+      simp [hzB, hx0, hC0, ha0]
+  · rintro ⟨hL, hU⟩
+    obtain ⟨hx, hl⟩ := max_le_iff.mp hL
+    obtain ⟨hxc, hxa⟩ := le_min_iff.mp hU
+    refine ⟨min b (C-x), C-x-min b (C-x), ⟨hx,hxa⟩,
+      ⟨le_min hb (sub_nonneg.mpr hxc), min_le_left _ _⟩,
+      ⟨sub_nonneg.mpr (min_le_right _ _), ?_⟩, by ring, by linarith⟩
+    rcases min_choice b (C-x) with h|h <;> rw [h] <;> linarith
+
+example {a B C : ℝ} (ha : a ∈ Set.Icc 0 B) (hc : C ∈ Set.Icc 0 B) :
+    max 0 (C+a-B) ≤ min C a ∧
+    (max 0 (C+a-B) = min C a ↔ a = 0 ∨ a = B ∨ C = 0 ∨ C = B) := by
+  obtain ⟨h1, h2⟩ := ha
+  obtain ⟨h3, h4⟩ := hc
+  refine ⟨max_le (le_min h3 h1) (le_min (by linarith) (by linarith)), ?_⟩
+  constructor
+  · intro he
+    rcases max_choice 0 (C+a-B) with hl|hl <;> rcases min_choice C a with hu|hu
+    · exact .inr (.inr (.inl (by linarith)))
+    · exact .inl (by linarith)
+    · exact .inr (.inl (by linarith))
+    · exact .inr (.inr (.inr (by linarith)))
+  · rintro (h|h|h|h)
+    · rw [h, add_zero, max_eq_left (sub_nonpos.mpr h4), min_eq_right h3]
+    · rw [h, add_sub_cancel_right, max_eq_right h3, min_eq_left h4]
+    · rw [h, zero_add, max_eq_left (sub_nonpos.mpr h2), min_eq_left h1]
+    · rw [h, add_sub_cancel_left, max_eq_right h1, min_eq_right h2]
+
+example {a b c C M : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (hC : 0 ≤ C) (hM : 0 ≤ M) (hs : C + M = a + b + c)
+    (h0 : a + b + c = 0) :
+    a = 0 ∧ b = 0 ∧ c = 0 ∧ C = 0 ∧ M = 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> linarith
+
+example {x y z : ℝ} :
+    (x ∈ Set.Icc (0:ℝ) (1/2) ∧ y ∈ Set.Icc (0:ℝ) (1/2) ∧
+      z ∈ Set.Icc (0:ℝ) 0 ∧ x + y + z = 1/2) ↔
+    (x ∈ Set.Icc (0:ℝ) (1/2) ∧ y = 1/2-x ∧ z = 0) := by
+  constructor
+  · rintro ⟨hx, _, ⟨h1,h2⟩, he⟩
+    exact ⟨hx, by linarith, le_antisymm h2 h1⟩
+  · rintro ⟨⟨hl,hu⟩, rfl, rfl⟩
+    exact ⟨⟨hl,hu⟩, ⟨by linarith, by linarith⟩, ⟨le_rfl,le_rfl⟩, by ring⟩
+
+example :
+    max 0 ((1:ℝ) + 3/4 - 3/2) = 1/4 ∧ min (1:ℝ) (3/4) = 3/4 ∧
+    (∀ z : ℝ, z ∈ Set.Icc 0 (1/4) →
+      1/2-z ∈ Set.Icc (0:ℝ) (1/2) ∧ 1/2 + (1/2-z) + z = 1) ∧
+    (∀ z : ℝ, 1/2 + 3/8 + z = 1 → z = 1/8) := by
+  refine ⟨by norm_num, by norm_num, ?_, ?_⟩
+  · rintro z ⟨hl, hu⟩
+    exact ⟨⟨by linarith, by linarith⟩, by ring⟩
+  · intro z h
+    linarith
+
+example {a b c x y z C M : ℝ} (hx : x ∈ Set.Icc 0 a) (hy : y ∈ Set.Icc 0 b)
+    (hz : z ∈ Set.Icc 0 c) (h : x + y + z = C)
+    (hm : (a-x) + (b-y) + (c-z) = M) :
+    0 ≤ C ∧ 0 ≤ M ∧ C + M = a+b+c ∧
+    (x = 3/4 → y = 1/2 → C ≠ 1) ∧
+    (b = 1/2 → c = 0 → C = 1/2 → b-y = x) := by
+  obtain ⟨hx,ha⟩ := hx
+  obtain ⟨hy,hb⟩ := hy
+  obtain ⟨hz,hc⟩ := hz
+  refine ⟨by linarith, by linarith, by linarith, ?_, ?_⟩ <;> intros <;> linarith
+
+open VariantOxygen.NSForgeExport in
+example (H w x y u v : Fin 3 → ℝ) (s : Fin 3 → ℝ → ℝ) (α V : ℝ)
+    (he : ∀ i, x i + y i = u i + v i) :
+    let F := fun i => (H i - x i - y i) * w i
+    let G := fun i => (H i - u i - v i) * w i
+    ∀ P : ℝ, admissible (F 0) (F 1) P (s 0 P) (s 1 P) (s 2 P) α (F 2) V →
+      value (F 0) (F 1) P (s 0 P) (s 1 P) (s 2 P) α (F 2) V =
+      value (G 0) (G 1) P (s 0 P) (s 1 P) (s 2 P) α (G 2) V ∧
+      value (G 0) (G 1) P (s 0 P) (s 1 P) (s 2 P) α (G 2) V ∈
+        Set.Icc (α*V*P) (α*V*P + (G 0+G 1+G 2)) := by
+  intro F G P hp
+  have eq : F = G := by
+    funext i
+    unfold F G
+    rw [sub_sub, he, sub_sub]
+  rw [← eq]
+  exact ⟨rfl, (VariantOxygen.capacity hp).2.1⟩
+```
+
+**適用邊界**　限三種合成製備與兩個互斥、合計涵蓋所有阻斷量的標記。第三型只代表可溶製備。未檢驗真實分型、標記影響親和力、聚合狀態、反應速率、量測誤差或臨床結果。各式不把 g Hb 當量直接當作 heme 毫莫耳或氧氣體積。
