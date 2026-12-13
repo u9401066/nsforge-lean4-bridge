@@ -3094,3 +3094,113 @@ example :
 - NSForge 預檢 `7349c018c6986ce017b9eb53ef74a3e55ff604c24d9e30038bb9e3dd56becbc9`。矩形 4×12 mm，通流面積 A=48 mm²，水力直徑 D=6 mm。取同基準有號體積流量 q=Q=1/2 L/s，方向 Rohrer 係數 K₁=2 cmH₂O·s/L、K₂=4 cmH₂O·s²/L²，Δp=K₁q+K₂|q|q=2 cmH₂O。密度 ρ∈[4/5,8/5] kg/m³，動力黏度 u=20 μPa·s。以指定單位的數值算 v=1000Q/A m/s，Re=10⁶ρ|Q|D/(Au)=3125ρ。Re>3750 未決。ρ=6/5、7/5、9/5 分別臨界、成立、矛盾。3750 只取合成參照，不能標記真實流態。
 - 預檢 `4df1bae7f34992184def4488498ee0df49ce13034b68f0b1e66bdf5563a1a0a7`。u∈[15,25]，正分母下 Re>3750 化成 50ρ−3u>0。固定 ρ=6/5，比較 u=19、20、21。兩物性等比改變時 Re 不變。相同物性下流量反向、方向係數改變可以使 Re 相同但壓降幅值不同，零流時無法用壓差除流量。
 - 查重 WetResistance.passive，只在同一點取非負有效阻力 K₁+K₂|q|。SourceCapacity.unique_solution 可用於 K₁>0、K₂≥0 的單方向壓降反解，不外推到全零係數。WetVolume.roundtrip 限乾氣量與已知溫壓及水汽的換算；若體積條件不同，核對換算的正值與符號，不能直接把設定流量當局部實際流量。先重用原壓降，禁止重複施加阻力。
+
+### 第八十八批處置與重播
+
+[固定黏度](https://github.com/u9401066/nsforge-mcp/blob/38d76591b94017e586a8f2abf41c006233387b90/examples/infer/airway-reynolds.json)與[兩物性未知](https://github.com/u9401066/nsforge-mcp/blob/38d76591b94017e586a8f2abf41c006233387b90/examples/infer/airway-viscosity.json)以同版 `nsforge infer` 均得 `underdetermined`。在預作矩形管的固定點，壓降皆為 2 cmH₂O。第一組令 u=20，ρ 取 3751/3125 或 6/5，Re 分別為 3751 或 3750。第二組令 u=15，ρ 取 91/100 或 9/10，一樣分居嚴格比較的兩側。[合成對照](https://github.com/u9401066/nsforge-mcp/blob/38d76591b94017e586a8f2abf41c006233387b90/tests/test_airway_reynolds.py)另由 SI 單位檢查截面與換算。
+
+- **局部流速與物性**　Q 是物性所對應截面的有號 L/s。A 以 mm²、D 以 mm、ρ 以 kg/m³、動力黏度 u 以 μPa·s 表示，四者皆正。前兩例核對 v=1000Q/A，Re=ρ|v|(D/1000)/(u/10⁶)。氣流反向或 ρ 和 u 同乘正數時 Re 不變，僅零流時為零。A=48、D=6、Q=1/2 時，(Re−3750)u=1250(50ρ−3u)。只有在 u>0 時可直接沿用不等號；u=0 不可代入。
+- **管段壓降**　q 是校準體積基準下的流量。第三例在固定工作點以 dry=r+k|q|、flow=q、gain=wet=0 套 [WetResistance.passive](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L1572-L1596)，r、k 為該方向的非負 Rohrer 係數。Δp·q≥0，q=0 時 Δp=0，不能由 Δp/q 反推阻力。只有同一組係數的反向壓降必等幅反號。
+- **單方向反解**　第四例取 H=|Δp|、r>0，依 [SourceCapacity.unique_solution 與 endpoints](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L4558-L4644) 還原 |q|=2H/(r+√(r²+4kH))。k=0 時為 H/r。第五例改取 r=0、k>0，用 Mathlib 的 `sq_eq_sq₀` 在非負幅值上核唯一性。兩係數全零時，流量幅值 1 和 2 的壓降同為零。不能將含其他壓降的總壓頭直接代入。
+- **體積基準與方向**　第六例假設同一時段、同量乾氣，標準乾流量大小為 |q|c，c>0。以 [WetVolume.roundtrip](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L822-L855) 代入 273.15 K、760 mmHg，絕對溫度 T>0、總壓 P 與水汽分壓 e 滿足 P>e≥0。還原方向後 Q(P−e)273.15/(760T)=qc，同向且零流保持。未提供條件時，不由設定流量推測 Q。
+- **兩個反例**　第七例取 Q=q，正向與反向的 (r,k) 分別為 (2,4) 和 (4,8)。在 q=±1/2 時 Re 同為 3750，壓降卻為 2 與 −4。若兩支管各有上述流量，合流為零也不能推出任一支管的 Re 為零。
+
+以下七例存成 `/tmp/airway.lean`。於上述固定版 Bridge 執行 `{ sed -n '1p;822,855p;876p;1572,1596p;4558,4595p;4621,4644p' lean/FluidKinetics.lean; cat /tmp/airway.lean; } | lake env lean -DautoImplicit=false --stdin`。Lean 4.36.0 局部核對上述宣告與匿名例，保留既有匯出條件未引用 x1 的提示。
+
+```lean
+
+example (Q : ℝ) {A D ρ u t : ℝ} (ha : 0 < A) (hd : 0 < D)
+    (hr : 0 < ρ) (hu : 0 < u) (ht : 0 < t) :
+    let v := 1000 * Q / A
+    let re := fun q r m : ℝ => 10^6 * r * |q| * D / (A * m)
+    re Q ρ u = ρ * |v| * (D / 1000) / (u / 10^6) ∧
+    re (-Q) ρ u = re Q ρ u ∧ re Q (t*ρ) (t*u) = re Q ρ u ∧
+    0 ≤ re Q ρ u ∧ (re Q ρ u = 0 ↔ Q = 0) := by
+  intro v re
+  refine ⟨?_, by simp [re], ?_, by unfold re; positivity, ?_⟩
+  · unfold re v
+    rw [abs_div, abs_mul, abs_of_pos ha, abs_of_pos (by norm_num : (0:ℝ) < 1000)]
+    field_simp
+  · unfold re
+    field_simp
+  · simp [re, ha.ne', hd.ne', hr.ne', hu.ne']
+
+example (ρ : ℝ) {u : ℝ} (hu : 0 < u) :
+    let re := 10^6 * ρ * |(1:ℝ)/2| * 6 / (48*u)
+    (re - 3750) * u = 1250 * (50*ρ - 3*u) ∧
+    (3750 < re ↔ 0 < 50*ρ - 3*u) ∧ (u = 20 → re = 3125*ρ) := by
+  intro re
+  have eq : (re - 3750) * u = 1250 * (50*ρ - 3*u) := by
+    unfold re
+    rw [abs_of_pos (by norm_num : (0:ℝ) < 1/2)]
+    field_simp
+    ring
+  refine ⟨eq, ?_, by intro h; rw [h] at eq; linarith only [eq]⟩
+  rw [← sub_pos, ← mul_pos_iff_of_pos_right hu, eq,
+    mul_pos_iff_of_pos_left (by norm_num : (0:ℝ) < 1250)]
+
+example (q : ℝ) {r k : ℝ} (hr : 0 ≤ r) (hk : 0 ≤ k) :
+    let dp := fun x : ℝ => x * (r + k * |x|)
+    0 ≤ dp q * q ∧ dp (-q) = -dp q ∧ dp 0 = 0 ∧
+    (q ≠ 0 → dp q / q = r + k * |q|) := by
+  intro dp
+  have h : WetResistance.NSForgeExport.admissible (r+k*|q|) q 0 0 :=
+    ⟨by positivity, le_rfl, le_rfl, zero_le_one⟩
+  refine ⟨?_, by simp [dp], by simp [dp], fun hq => mul_div_cancel_left₀ _ hq⟩
+  simpa only [WetResistance.NSForgeExport.value, zero_mul, zero_add, mul_one,
+    mul_comm (r+k*|q|) q] using (WetResistance.passive h).2.1
+
+example (q : ℝ) {r k : ℝ} (hr : 0 < r) (hk : 0 ≤ k) :
+    let H := |q * (r + k * |q|)|
+    let mag := SourceCapacity.NSForgeExport.value r H (SourceCapacity.radical r k H)
+    |q| = mag ∧ (H = 0 ↔ q = 0) ∧ (k = 0 → mag = H / r) := by
+  intro H mag
+  have hh : 0 ≤ H := abs_nonneg _
+  obtain ⟨_, _, _, _, _, unique, _⟩ := SourceCapacity.unique_solution hr hk hh
+  obtain ⟨hz, linear⟩ := SourceCapacity.endpoints hr hk hh
+  have eq : |q| = mag := by
+    apply unique _ (abs_nonneg _)
+    unfold H
+    rw [abs_mul, abs_of_pos (show 0 < r + k * |q| by positivity)]
+    ring
+  exact ⟨eq, hz.symm.trans ((congrArg (· = 0) eq.symm).to_iff.trans abs_eq_zero), linear⟩
+
+example {x y k : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hk : 0 < k) :
+    (k * x^2 = k * y^2 ↔ x = y) ∧ (0:ℝ) * 1^2 = 0 * 2^2 := by
+  exact ⟨(mul_right_inj' hk.ne').trans (sq_eq_sq₀ hx hy), by norm_num⟩
+
+example (q : ℝ) {c P T e : ℝ} (hc : 0 < c) (hp : e < P) (he : 0 ≤ e) (ht : 0 < T) :
+    let wet := WetVolume.NSForgeExport.value (|q| * c) P (27315/100) 760 T e
+    let Q := if q < 0 then -wet else wet
+    Q * (P-e) * (27315/100) / (760*T) = q*c ∧
+      (q = 0 → Q = 0) ∧ (q ≠ 0 → 0 < Q*q) := by
+  intro wet Q
+  have h : WetVolume.NSForgeExport.admissible (|q| * c) P (27315/100) 760 T e :=
+    ⟨by positivity, hp, he, ht, by norm_num, by norm_num,
+     (mul_pos (by norm_num) (sub_pos.mpr hp)).ne'⟩
+  obtain ⟨_, back, pos, zero⟩ := WetVolume.roundtrip h
+  refine ⟨?_, ?_, ?_⟩
+  · change wet * (P-e) * (27315/100) / (760*T) = |q| * c at back
+    unfold Q
+    split
+    next hn => rw [abs_of_neg hn, neg_mul] at back; rw [neg_mul, neg_mul, neg_div, back, neg_neg]
+    next hn => rwa [abs_of_nonneg (le_of_not_gt hn)] at back
+  · intro hq
+    have hz : wet = 0 := zero (by simp [hq])
+    simp [Q, hz]
+  · intro hq
+    have hw : 0 < wet := pos.mpr (mul_pos (abs_pos.mpr hq) hc)
+    unfold Q
+    split
+    next hn => exact mul_pos_of_neg_of_neg (neg_lt_zero.mpr hw) hn
+    next hn => exact mul_pos hw (lt_of_le_of_ne (le_of_not_gt hn) (Ne.symm hq))
+
+example :
+    let dp := fun q r k : ℝ => q * (r + k * |q|)
+    let re := fun q : ℝ => 10^6 * (6/5) * |q| * 6 / (48*20)
+    dp (1/2) 2 4 = 2 ∧ dp (-1/2) 4 8 = -4 ∧
+    re (1/2) = 3750 ∧ re (-1/2) = 3750 ∧ re (1/2 + -1/2) = 0 := by
+  norm_num
+```
+
+**適用邊界**　只核實數代換和指定條件下的可辨識性。壓降只計一次，不能用 Re 再扣一次。3750 是合成比較值。這些例子未辨識流態、轉捩、實際管腔幾何或方向係數，也未驗證動態求根、局部流速量測或臨床適用性。
