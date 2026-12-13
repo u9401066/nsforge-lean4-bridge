@@ -79,6 +79,7 @@
 | W4 | 紅血球水量的有限接觸 | 沿用 W1 水移量、正性與守恆 | [座標等價、兩相體積與出口方向](../lean/FluidKinetics.lean#L2437)已驗，聯立解及時間常數另驗 |
 | C7 | 混勻靜脈庫的分批留存 | 沿用 P4 同庫抽取與 P5 混合時序差 | [先抽後入的兩來源分帳及守恆](../lean/FluidKinetics.lean#L2551)已驗，反應及實際時序另驗 |
 | C8 | 全血及標準鹼剩餘 | 沿用正乘數消去及比例界 | [雙重稀釋、參考點和完全氧合修正](../lean/BloodGas.lean#L239)已驗，樣本重建及臨床效度另驗 |
+| P6 | 無機磷酸鹽的負電荷增量 | 重用 P2 總量及 D2 加權平均 | [四物種配分、增量方向及氫濃度反序](../lean/FluidKinetics.lean#L2684)已驗，活度及酸鹼求解另驗 |
 
 ## W1 的交付契約
 
@@ -873,7 +874,7 @@ C7 `venous-cohorts` 已預檢。先核對 `CarrierShare.withdrawal` 的同庫抽
 
 ### 第二十八批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 20 個候選。上游兩室質量平衡未指定同一庫先抽後入時每批來源的留存。以下只適用被動混勻的同一種物質。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/3aba1e6860880de00cdcf1c706890a7d568fb999/reviews/FluidKinetics.json)比對 20 個候選。上游兩室質量平衡未指定同一庫先抽後入時每批來源的留存。以下只適用被動混勻的同一種物質。
 
 - `VenousCohorts.withdrawal_map` 取正體積 V 及實際抽取量 0 ≤ D ≤ V。令 r = 1−D/V，直接引用 `CarrierShare.withdrawal`，得 (1−r)(O+A) 等於同庫抽取量，介於 0 與 O+A。V = 0 時要求 O = A = 0，且必有 D = 0。此時用 r = 1 的空庫約定，數值實作需顯式分支。
 - `row_balance` 核對匯出原式。末量由 rO 與 rA+F 組成，兩者及移出量皆非負。若整庫抽空，僅留下 F。
@@ -916,3 +917,22 @@ P6 `phosphate-charge` 已預檢。[既有 P2](https://github.com/u9401066/nsforg
 - 氫離子濃度 h 與三個表觀解離常數 K₁、K₂、K₃ 同單位且嚴格為正。四個權重依序為 h³、K₁h²、K₁K₂h、K₁K₂K₃。令 z 為對 0、1、2、3 的加權平均。匯出值為 z·(current−baseline)，單位是 mmol 負電荷當量/L，可為負。
 - 查重後只補必要定理。核對正分母下唯一解、四個非負物種的總濃度與逐級質量作用關係、0<z<3、同濃度歸零及增量方向。若有現成加權平均引理則直接用。另確認 h 上升時 z 下降，讓同濃度不同酸度的接線可以查驗。
 - [Figge–Fencl 模型](https://acid-base.org/index.html)的固定常數只是代入例。基準及現況必須共用同一 h，避免重複計入基準緩衝。未驗證溫度校正、活度、結合、體積投影、求根收斂或臨床用途。
+
+### 第三十批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/8fff70537fa2cad33b75dd169c9590a456405f70/examples/formal/phosphate-charge.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。baseline 和 current 為 mmol/L，h 與 K₁、K₂、K₃ 皆為 nmol/L。定理用 a、b、c 依序表示三常數。匯出位置在 h 之後依序是 a、c、b。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `phosphate-charge.json` · PhosphateCharge (baseline, current, h, kone, kthree, ktwo) | `128e937b89860c5030f7d5c98213129e3b277e913208d7c69829b6e3d1b93e0e` | `9451f80cd3a4a65c23ee4122effbce6a23cd0da75e440e233dfa6982aefa1219` |
+
+### 第三十批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 20 個候選。既有 `ion_ratio_acid_pos` 僅處理單一解離比。上游兩室質量守恆不含化學配分。P2 的 `MixedLevel.balance` 可給混合後的非負總濃度，`stock_bounds` 可核對實際留存的量。須匹配體積與濃度單位才可接至 P6。
+
+- `PhosphateCharge.unique_value` 令 D 為四個權重之和，N 為各權重乘其負電荷數之和，z = N/D。由 D > 0 得原方程唯一解 z·(current−baseline)。正值代表增加的負電荷當量，不能再把基準的負電荷算入增量。
+- `speciation` 對任意非負總濃度 T 令各物種濃度 p₀ 至 p₃ 等於各自權重乘 T/D。將前三個權重之和及末權重代入 `MixedLevel.balance`，得到非負尺度及四者合計 T。另驗 h·p₁ = a·p₀、h·p₂ = b·p₁、h·p₃ = c·p₂，以及 p₁+2p₂+3p₃ = zT。這些關係也涵蓋 T = 0。
+- `charge_bounds` 用 `MixedLevel.source_bounds` 限制中間兩個物種的加權平均，再利用正的端點權重得 0 < z < 3。因此匯出值與 current−baseline 同號，且恰在兩者濃度相等時歸零。
+- `hydrogen_antitone` 固定 a、b、c，對任意 0 < x < y，將 N(x)D(y)−N(y)D(x) 分解為 y−x 與正多項式的積，得 z(y) < z(x)。在兩個不同酸度下比較同一正總濃度的絕對負電荷量，須各算一次 zT。單次 P6 增量則必須在同一候選 h 下求值。
+
+未驗常數的生理適用性、酸鹼聯立求解、體積投影、活度、結合與測量誤差。

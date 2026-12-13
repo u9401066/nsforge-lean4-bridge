@@ -1,40 +1,35 @@
 {
-  "base": "b0f298ccec027c8dd7ec30b6b08a12335333b457",
-  "source_sha256": "c919f74d65e1db637587e0edb98835f5e244a204a49b17d7b22c334471aaecaa",
+  "base": "0f26778bba6c2f1f15a5b23c2c51e16515291aec",
+  "source_sha256": "737587c2a6bfec24d71aece9cdaa2c7dabfaf7a6ecc58b605c3f6ca18f59856b",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "CarrierShare",
-      "MixingOrder",
+      "ion_ratio_acid",
+      "phosphate",
       "MixedLevel",
-      "cohort",
-      "survival",
       "mass_balance_twoComp",
-      "prod_cons",
-      "prod_map_mul",
-      "prod_append",
-      "mul_add",
-      "add_mul"
+      "mul_left_inj",
+      "div_lt_div_iff₀",
+      "div_lt_iff₀",
+      "centerMass_le_sup",
+      "inf_le_centerMass",
+      "strictAnti",
+      "source_bounds"
     ],
     "limit": 50
   },
-  "input_digest": "67c973d45431913604d628bff876d1ef84634b45db2b3affeb283b53943da4db",
+  "input_digest": "9ea84292e91624879cd56aae5b2b22d5a3f981c0c15dc177062553bf5b7bf554",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "2edc4175bfd86581450cd3cdeab74d1ad9eac56f3498399bc1092997ec3f3a92",
+      "coverage_sha256": "25d0ba0e206bf481905bf075abfaa03bf4a2a5526f862a57f26ffd88eb37e23b",
       "skipped": 0,
       "hits": [
+        "58 ion_ratio_acid_pos",
         "729 MixedLevel.balance",
         "740 MixedLevel.source_bounds",
         "761 MixedLevel.stock_bounds",
         "1069 MixedLevel.shared_plasma",
-        "1185 MixedLevel.competing_exits",
-        "2075 CarrierShare.withdrawal",
-        "2116 MixingOrder.contrast",
-        "2145 MixingOrder.direction",
-        "53 survival_in_unit_interval",
-        "75 exp_survival_at_zero",
-        "79 median_survival_exponential_def"
+        "1185 MixedLevel.competing_exits"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -44,52 +39,63 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/List/Basic.lean": {
-      "coverage_sha256": "826c9c161cd429c77ca2a37e9ae5d925c1ba7917903a01d528a27c5eab78e88e",
-      "skipped": 6,
-      "hits": [
-        "71 prod_map_mul",
-        "421 alternatingProd_cons_cons'",
-        "428 alternatingProd_cons_cons",
-        "435 alternatingProd_cons'",
-        "442 alternatingProd_cons"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean": {
-      "coverage_sha256": "72ed6571c95926da5a687c4c7a9113c29c4bd58a25e63fc8963cdbe1d74ad4eb",
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "e53f6a3b1735ff6a065517e913003f5c07c1f3549025b944c79c2b0350a5895e",
       "skipped": 0,
       "hits": [
-        "165 mul_add_one",
-        "168 one_add_mul",
-        "255 add_mul_self_eq"
+        "85 mul_left_injective₀",
+        "88 mul_left_inj'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
+      "hits": [
+        "628 pow_right_strictAnti₀",
+        "661 StrictAnti.mul_const",
+        "664 StrictAnti.const_mul",
+        "999 zpow_right_strictAnti₀",
+        "1157 div_lt_iff₀",
+        "1240 inv_strictAnti₀",
+        "1243 strictAntiOn_inv_pos",
+        "1473 div_lt_div_iff₀",
+        "1481 div_lt_iff₀'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Convex/Combination.lean": {
+      "coverage_sha256": "f43e7842b4d4222019a4e57438cf8b624ca9d5f60a2002712e46ad5c468912bb",
+      "skipped": 0,
+      "hits": [
+        "141 centerMass_le_sup",
+        "147 inf_le_centerMass"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 兩個單檔共 20 個文字候選，List/Basic 有六個未解析標頭。上游兩室總量守恆未指定多次抽取的先後次序。第二十七批審查保存在 8106b27c07a97f27840f462b7ba0e94777439200。",
+  "limitations": "固定雙索引與 Mathlib 三個單檔共 20 個文字候選，Order/GroupWithZero/Basic 有十二個未解析標頭。上游兩室質量守恆沒有逐級解離條件。第二十八批審查保存在 3aba1e6860880de00cdcf1c706890a7d568fb999。",
   "decisions": {
-    "VenousCohorts.withdrawal_map": {
+    "PhosphateCharge.unique_value": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#2075 CarrierShare.withdrawal",
-      "comparison": "原命題用正體積和載體比例求抽取量。此處給兩來源及一個共同留存比例，也允許零體積的空庫。",
-      "gap": "合併兩個來源後取載體比例一，直接沿用原抽取量的界。零體積時另要求兩來源為零，證明抽取為零及全數留存。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean#88 mul_left_inj'",
+      "comparison": "已知右乘非零純量可消去，仍須核對匯出分母與物種權重總和一致。",
+      "gap": "用嚴格正的權重總和消去分母，確認原式唯一及同一氫濃度下的平均電荷乘濃度差。"
     },
-    "VenousCohorts.row_balance": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#2075 CarrierShare.withdrawal",
-      "comparison": "原式只核對抽取，沒有分別保留開頭量、先前加入量及本列加入量。",
-      "gap": "將匯出的單列末量拆為兩個非負來源，核對本列流入不受同列抽取及完全抽空的端點。"
-    },
-    "VenousCohorts.sequence_balance": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#2075 CarrierShare.withdrawal",
-      "comparison": "單列的同庫抽取不直接給出任意長度的時序重播，也未分開每筆加入量所受的後續抽取。",
-      "gap": "對時間序列歸納，使用 List.prod_cons 及 List.sum_cons 累積留存與流入，逐列沿用 row_balance，核對雙來源與單庫匯出重播相等。"
-    },
-    "VenousCohorts.order_counterexample": {
+    "PhosphateCharge.speciation": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#2116 MixingOrder.contrast",
-      "comparison": "既有差值是混勻前後的抽取量差，尚未連到新匯出的末量。",
-      "gap": "將先抽後入的末量與共同庫量相減，直接引用原差值與 MixingOrder.direction 排除正流量、不同濃度時的相等。"
+      "candidate": "docs/proofs.tsv#729 MixedLevel.balance",
+      "comparison": "原式確認總量除以合併權重的尺度非負且可還原總量。單步酸解離比值沒有給出四種物種的聯合配分。",
+      "gap": "把前三個權重之和與末權重映到原式，沿用非負性及總量關係，補三步質量作用關係與負電荷當量。"
+    },
+    "PhosphateCharge.charge_bounds": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#740 MixedLevel.source_bounds",
+      "comparison": "一般加權平均給出非嚴格界。這裡需嚴格界及增量的三種符號。",
+      "gap": "用既有加權平均限制中間兩個物種，結合正的端點權重得到嚴格界，連回匯出增量符號。"
+    },
+    "PhosphateCharge.hydrogen_antitone": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1473 div_lt_div_iff₀",
+      "comparison": "平均電荷的分子分母都隨氫濃度改變，單獨的倒數遞減不能決定比值方向。",
+      "gap": "對兩個正分母交叉相乘，將差式分解為濃度差與正多項式之積，確認嚴格反序。"
     }
   }
 }

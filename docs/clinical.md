@@ -110,6 +110,7 @@
 | 體液 · Erythrocyte transit | 紅血球與血漿有限接觸時，水移方向如何對應出口滲透濃度差？ | [`ErythrocyteTransit.coordinate_iff`](../lean/FluidKinetics.lean#L2437) · [`ErythrocyteTransit.phase_volumes`](../lean/FluidKinetics.lean#L2486) · [`ErythrocyteTransit.outlet_direction`](../lean/FluidKinetics.lean#L2505) | 入口與候選出口相水及有效量皆正。有限正接觸時細胞內有效滲透濃度較高則吸水，兩相總水守恆。未驗人體時間常數或整體聯立解。 |
 | 循環 · Venous cohorts | 靜脈庫多次先抽後入，如何追蹤初始與各批新加入的量？ | [`VenousCohorts.withdrawal_map`](../lean/FluidKinetics.lean#L2551) · [`VenousCohorts.row_balance`](../lean/FluidKinetics.lean#L2571) · [`VenousCohorts.sequence_balance`](../lean/FluidKinetics.lean#L2606) · [`VenousCohorts.order_counterexample`](../lean/FluidKinetics.lean#L2634) | 限同一實際轉移時序下的被動混勻物質。每批流入只受後續抽取，末量加累計移出等於期初加流入。未驗分相反應。 |
 | 氣體 · Base excess | 全血和標準鹼剩餘如何共用一式，完全氧合修正又如何影響全血值？ | [`BaseExcess.unique_value`](../lean/BloodGas.lean#L239) · [`BaseExcess.factor_bounds`](../lean/BloodGas.lean#L263) · [`BaseExcess.reference_response`](../lean/BloodGas.lean#L278) · [`BaseExcess.dilution_difference`](../lean/BloodGas.lean#L291) · [`BaseExcess.oxygenation_bounds`](../lean/BloodGas.lean#L304) | 同份成人 37 °C 樣本。血紅素以鐵位點計，兩處都套用同一稀釋比例。氧合修正另用有效位點。未驗樣本重建或臨床效度。 |
+| 酸鹼 · Phosphate charge | 無機磷酸鹽如何分成四種物種，並影響負電荷當量？ | [`PhosphateCharge.unique_value`](../lean/FluidKinetics.lean#L2684) · [`PhosphateCharge.speciation`](../lean/FluidKinetics.lean#L2706) · [`PhosphateCharge.charge_bounds`](../lean/FluidKinetics.lean#L2736) · [`PhosphateCharge.hydrogen_antitone`](../lean/FluidKinetics.lean#L2761) | 氫濃度與三個解離常數皆正。平均負電荷數介於 0 與 3，隨氫濃度上升而下降。基準與現況的增量採同一氫濃度。未驗活度或整體聯立解。 |
 
 ## 尚未採用的外部來源
 

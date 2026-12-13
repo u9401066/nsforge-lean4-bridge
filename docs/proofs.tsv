@@ -1507,6 +1507,10 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	2571	VenousCohorts.row_balance	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2606	VenousCohorts.sequence_balance	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2634	VenousCohorts.order_counterexample	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2684	PhosphateCharge.unique_value	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2706	PhosphateCharge.speciation	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2736	PhosphateCharge.charge_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2761	PhosphateCharge.hydrogen_antitone	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

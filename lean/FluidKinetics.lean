@@ -2656,3 +2656,124 @@ theorem order_counterexample {D I L C V : ℝ}
   exact nz (by linarith only [eq, he])
 
 end VenousCohorts
+
+/-! ## P6. Charge change for triprotic phosphate at fixed free hydrogen.
+The mathematical order a, b, c means K₁, K₂, K₃. The exported argument
+order after h is a, c, b. Concentration is measured after mixing. -/
+namespace PhosphateCharge
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 : ℝ) : ℝ := ((x3 * ((((((((0 : ℝ) - x0) * (x2 ^ (2 : ℕ))) - ((((2 : ℝ) * x0) * x2) * x5)) - ((((3 : ℝ) * x0) * x4) * x5)) + (x1 * (x2 ^ (2 : ℕ)))) + ((((2 : ℝ) * x1) * x2) * x5)) + ((((3 : ℝ) * x1) * x4) * x5))) / ((((x2 ^ (3 : ℕ)) + ((x2 ^ (2 : ℕ)) * x3)) + ((x2 * x3) * x5)) + ((x3 * x4) * x5)))
+def admissible (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := (x2 > (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x5 > (0 : ℝ)) ∧ (x4 > (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (((((x2 ^ (3 : ℕ)) + ((x2 ^ (2 : ℕ)) * x3)) + ((x2 * x3) * x5)) + ((x3 * x4) * x5)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := (((value x0 x1 x2 x3 x4 x5) * ((((x2 ^ (3 : ℕ)) + (x3 * (x2 ^ (2 : ℕ)))) + ((x3 * x5) * x2)) + ((x3 * x5) * x4))) = ((x1 - x0) * (((x3 * (x2 ^ (2 : ℕ))) + ((((2 : ℝ) * x3) * x5) * x2)) + ((((3 : ℝ) * x3) * x5) * x4))))
+end NSForgeExport
+
+open NSForgeExport
+
+noncomputable def den (h a b c : ℝ) : ℝ :=
+  h ^ 3 + a * h ^ 2 + a * b * h + a * b * c
+
+noncomputable def num (h a b c : ℝ) : ℝ :=
+  a * h ^ 2 + 2 * a * b * h + 3 * a * b * c
+
+noncomputable def z (h a b c : ℝ) : ℝ := num h a b c / den h a b c
+
+variable {h a b c current baseline : ℝ}
+
+/-- The same hydrogen concentration determines both charge coefficients. -/
+theorem unique_value (hh : 0 < h) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (ht : 0 ≤ current) (hr : 0 ≤ baseline) :
+    admissible baseline current h a c b ∧ satisfies baseline current h a c b ∧
+    (∀ x : ℝ, x * den h a b c = (current - baseline) * num h a b c →
+      x = value baseline current h a c b) ∧
+    value baseline current h a c b = z h a b c * (current - baseline) := by
+  have hd : 0 < den h a b c := by unfold den; positivity
+  have he : value baseline current h a c b * den h a b c =
+      (current - baseline) * num h a b c := by
+    unfold value
+    rw [show h ^ 3 + h ^ 2 * a + h * a * b + a * c * b = den h a b c by unfold den; ring,
+      div_mul_cancel₀ _ hd.ne']
+    unfold num
+    ring
+  refine ⟨⟨hh, ha, hb, hc, ht, hr, by positivity⟩, he,
+    fun _ hx => (mul_left_inj' hd.ne').mp (hx.trans he.symm), ?_⟩
+  apply (mul_left_inj' hd.ne').mp
+  unfold z
+  rw [he, mul_right_comm, div_mul_cancel₀ _ hd.ne', mul_comm]
+
+/-- Distribute any nonnegative total over four species. The same
+scaling applies to all three successive mass-action equations. -/
+theorem speciation (hh : 0 < h) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    {total : ℝ} (ht : 0 ≤ total) :
+    let scale := total / den h a b c
+    let p0 := scale * h ^ 3
+    let p1 := scale * (a * h ^ 2)
+    let p2 := scale * (a * b * h)
+    let p3 := scale * (a * b * c)
+    0 ≤ p0 ∧ 0 ≤ p1 ∧ 0 ≤ p2 ∧ 0 ≤ p3 ∧ p0 + p1 + p2 + p3 = total ∧
+    h * p1 = a * p0 ∧ h * p2 = b * p1 ∧ h * p3 = c * p2 ∧
+    p1 + 2 * p2 + 3 * p3 = z h a b c * total := by
+  intro scale p0 p1 p2 p3
+  obtain ⟨he, hbounds, _⟩ := MixedLevel.balance (show
+    MixedLevel.NSForgeExport.admissible total (h ^ 3 + a * h ^ 2 + a * b * h) (a * b * c)
+    from ⟨ht, by positivity, by positivity, by positivity⟩)
+  have hs : 0 ≤ scale := hbounds.1
+  refine ⟨mul_nonneg hs (by positivity), mul_nonneg hs (by positivity),
+    mul_nonneg hs (by positivity), mul_nonneg hs (by positivity), ?_, ?_, ?_, ?_, ?_⟩
+  · change scale * den h a b c = total at he
+    unfold p0 p1 p2 p3
+    rw [← he]
+    unfold den
+    ring
+  · unfold p0 p1; ring
+  · unfold p1 p2; ring
+  · unfold p2 p3; ring
+  · unfold p1 p2 p3 scale z num
+    ring
+
+/-- Mean charge lies strictly between the endpoint charges. In
+particular, negative increments must not be clipped to zero. -/
+theorem charge_bounds (hh : 0 < h) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (ht : 0 ≤ current) (hr : 0 ≤ baseline) :
+    z h a b c ∈ Set.Ioo 0 3 ∧
+    (value baseline current h a c b = 0 ↔ current = baseline) ∧
+    (0 < value baseline current h a c b ↔ baseline < current) ∧
+    (value baseline current h a c b < 0 ↔ current < baseline) := by
+  have hd : 0 < den h a b c := by unfold den; positivity
+  have hz : 0 < z h a b c := div_pos (by unfold num; positivity) hd
+  have mid := (MixedLevel.source_bounds (show 0 < a * h ^ 2 by positivity)
+    (show 0 ≤ a * b * h by positivity) (show (0 : ℝ) ≤ 1 by norm_num)
+    (show (0 : ℝ) ≤ 2 by norm_num) rfl).2.1.2
+  rw [max_eq_right (by norm_num : (1 : ℝ) ≤ 2), MixedLevel.NSForgeExport.value,
+    div_le_iff₀ (by positivity)] at mid
+  have upper : z h a b c < 3 := by
+    apply (div_lt_iff₀ hd).mpr
+    unfold num den
+    linarith only [mid, show 0 < 3 * h ^ 3 + a * h ^ 2 + a * b * h by positivity]
+  rw [(unique_value hh ha hb hc ht hr).2.2.2]
+  refine ⟨⟨hz, upper⟩, ?_, ?_, ?_⟩
+  · rw [mul_eq_zero, or_iff_right hz.ne', sub_eq_zero]
+  · rw [← mul_zero (z h a b c), mul_lt_mul_iff_right₀ hz, sub_pos]
+  · rw [← mul_zero (z h a b c), mul_lt_mul_iff_right₀ hz, sub_neg]
+
+/-- Compare two positive hydrogen concentrations with fixed constants.
+All terms in the factored cross-product gap are positive. -/
+theorem hydrogen_antitone (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    StrictAntiOn (fun h => z h a b c) (Set.Ioi 0) := by
+  intro x hx y hy hxy
+  change 0 < x at hx
+  change 0 < y at hy
+  have dx : 0 < den x a b c := by unfold den; positivity
+  have dy : 0 < den y a b c := by unfold den; positivity
+  apply (div_lt_div_iff₀ dy dx).mpr
+  rw [← sub_pos]
+  have diff : num x a b c * den y a b c - num y a b c * den x a b c =
+      (y - x) * (a * x ^ 2 * y ^ 2 + 2 * a * b * x * y * (x + y) +
+      a ^ 2 * b * x * y + 3 * a * b * c * (x ^ 2 + x * y + y ^ 2) +
+      2 * a ^ 2 * b * c * (x + y) + a ^ 2 * b ^ 2 * c) := by
+    unfold num den
+    ring
+  rw [diff]
+  exact mul_pos (sub_pos.mpr hxy) (by positivity)
+
+end PhosphateCharge
