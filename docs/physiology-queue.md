@@ -80,6 +80,7 @@
 | C7 | 混勻靜脈庫的分批留存 | 沿用 P4 同庫抽取與 P5 混合時序差 | [先抽後入的兩來源分帳及守恆](../lean/FluidKinetics.lean#L2551)已驗，反應及實際時序另驗 |
 | C8 | 全血及標準鹼剩餘 | 沿用正乘數消去及比例界 | [雙重稀釋、參考點和完全氧合修正](../lean/BloodGas.lean#L239)已驗，樣本重建及臨床效度另驗 |
 | P6 | 無機磷酸鹽的負電荷增量 | 重用 P2 總量及 D2 加權平均 | [四物種配分、增量方向及氫濃度反序](../lean/FluidKinetics.lean#L2684)已驗，活度及酸鹼求解另驗 |
+| R6 | 同一步腎血漿供應與濾過上限 | 沿用 O2 需求與供應取小值及 R1 排出與回收 | [血漿供應界、未滿足量及排出帳](../lean/FluidKinetics.lean#L2799)已驗，灌流與濾過參數另驗 |
 
 ## W1 的交付契約
 
@@ -928,7 +929,7 @@ P6 `phosphate-charge` 已預檢。[既有 P2](https://github.com/u9401066/nsforg
 
 ### 第三十批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 20 個候選。既有 `ion_ratio_acid_pos` 僅處理單一解離比。上游兩室質量守恆不含化學配分。P2 的 `MixedLevel.balance` 可給混合後的非負總濃度，`stock_bounds` 可核對實際留存的量。須匹配體積與濃度單位才可接至 P6。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed91a497decc37c2e198de6893d933ff96baae13/reviews/FluidKinetics.json)比對 20 個候選。既有 `ion_ratio_acid_pos` 僅處理單一解離比。上游兩室質量守恆不含化學配分。P2 的 `MixedLevel.balance` 可給混合後的非負總濃度，`stock_bounds` 可核對實際留存的量。須匹配體積與濃度單位才可接至 P6。
 
 - `PhosphateCharge.unique_value` 令 D 為四個權重之和，N 為各權重乘其負電荷數之和，z = N/D。由 D > 0 得原方程唯一解 z·(current−baseline)。正值代表增加的負電荷當量，不能再把基準的負電荷算入增量。
 - `speciation` 對任意非負總濃度 T 令各物種濃度 p₀ 至 p₃ 等於各自權重乘 T/D。將前三個權重之和及末權重代入 `MixedLevel.balance`，得到非負尺度及四者合計 T。另驗 h·p₁ = a·p₀、h·p₂ = b·p₁、h·p₃ = c·p₂，以及 p₁+2p₂+3p₃ = zT。這些關係也涵蓋 T = 0。
@@ -944,3 +945,21 @@ R6 `renal-capacity` 已預檢。已有 `BedUptake.minimum` 可把非負需求與
 - 同一步實際穿過全身血管床的全血 B（mL）和總 Hb 質量 H（g），配對相同來源。MCHC 換算成 ρ（g/mL）。B≥0、ρ>0、0≤H≤ρB。腎份額 s 和指定濾過分率上限 u 皆在 [0,1]。腎血漿 Q=s·(B−H/ρ)，濾過上限 A=uQ。
 - 核對匯出式的唯一解，0≤A≤Q≤sB。令 G 是本步要求的濾過量（mL），G≥0。重用現成最小值定理取 F=min(G,A)，再連回既有腎回收定理，驗證排出≤F≤Q、零供應無濾過、要求量等於實際量加未滿足量。若已證最小值或回收端點，直接引用。
 - u 必須有來源，不給通用正常值。H 應含同一股血所有被計量的 Hb 物種。此處不驗證灌流分布、MCHC、GFR 自我調節、分泌、酸生成或臨床適用性。
+
+### 第三十一批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/ac81e00ce484f1a9e23197bc10fb86738884689d/examples/formal/renal-capacity.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。blood、density、hb、limit、share 依序為 B、ρ、H、u、s。B 以 mL 計，H 以 g 計，ρ 以 g/mL 計。若 MCHC 原為 g/dL，需除以 100 換算。B 與 H 取同一步、同一股實際通過的全血。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `renal-capacity.json` · RenalCapacity (blood, density, hb, limit, share) | `84e8788370b571e5cfc4f1fd4f1046895feb38b076ec1b2927c587d5c3445dba` | `90b4f8f57a5dddc8b3c270aaef8a491e4ef0b329876723719bad43b988a48711` |
+
+### 第三十一批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 17 個候選。既有 `renal_cl_scales_gfr` 假定 GFR 已知。上游兩室質量守恆也未提供用總 Hb 求可用血漿的關係。R6 僅新增兩個銜接命題。
+
+- `RenalCapacity.plasma_bounds` 由 H ≤ Bρ 與 ρ > 0 得 0 ≤ H/ρ ≤ B。有效腎血漿供應 Q = s(B−H/ρ)，匯出值 A = uQ 是原方程的唯一解，且 0 ≤ A ≤ Q ≤ sB。A 恰在 u = 0、s = 0 或 H = Bρ 至少一項成立時歸零。
+- `filtration_balance` 將 `BedUptake.minimum` 的需求與上限分別取為 G、A，差值取 |G−A|，得到 F = min(G,A)。未滿足量 G−F 非負，與 F 相加即為 G。若來源 G 是體積速率，必須先按同一時段積分成要求量。
+- 令回收分率 f ∈ [0,1]。直接以 Q 為可用量套入 `RenalBalance.step`，排出量 E 滿足 0 ≤ E ≤ F ≤ Q，且剩餘 Q−E = (Q−F)+fF ≥ 0。Q = 0 時 F 與 E 皆為零，全部 G 未滿足。f = 0 或 1 時的排出量沿用 `RenalBalance.endpoints`。
+
+這些收支以每步 mL 為單位。未驗灌流比例、濾過分率來源、血紅素分布、腎調節、分泌或臨床效度。

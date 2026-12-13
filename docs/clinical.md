@@ -111,6 +111,7 @@
 | 循環 · Venous cohorts | 靜脈庫多次先抽後入，如何追蹤初始與各批新加入的量？ | [`VenousCohorts.withdrawal_map`](../lean/FluidKinetics.lean#L2551) · [`VenousCohorts.row_balance`](../lean/FluidKinetics.lean#L2571) · [`VenousCohorts.sequence_balance`](../lean/FluidKinetics.lean#L2606) · [`VenousCohorts.order_counterexample`](../lean/FluidKinetics.lean#L2634) | 限同一實際轉移時序下的被動混勻物質。每批流入只受後續抽取，末量加累計移出等於期初加流入。未驗分相反應。 |
 | 氣體 · Base excess | 全血和標準鹼剩餘如何共用一式，完全氧合修正又如何影響全血值？ | [`BaseExcess.unique_value`](../lean/BloodGas.lean#L239) · [`BaseExcess.factor_bounds`](../lean/BloodGas.lean#L263) · [`BaseExcess.reference_response`](../lean/BloodGas.lean#L278) · [`BaseExcess.dilution_difference`](../lean/BloodGas.lean#L291) · [`BaseExcess.oxygenation_bounds`](../lean/BloodGas.lean#L304) | 同份成人 37 °C 樣本。血紅素以鐵位點計，兩處都套用同一稀釋比例。氧合修正另用有效位點。未驗樣本重建或臨床效度。 |
 | 酸鹼 · Phosphate charge | 無機磷酸鹽如何分成四種物種，並影響負電荷當量？ | [`PhosphateCharge.unique_value`](../lean/FluidKinetics.lean#L2684) · [`PhosphateCharge.speciation`](../lean/FluidKinetics.lean#L2706) · [`PhosphateCharge.charge_bounds`](../lean/FluidKinetics.lean#L2736) · [`PhosphateCharge.hydrogen_antitone`](../lean/FluidKinetics.lean#L2761) | 氫濃度與三個解離常數皆正。平均負電荷數介於 0 與 3，隨氫濃度上升而下降。基準與現況的增量採同一氫濃度。未驗活度或整體聯立解。 |
+| 腎臟 · Renal capacity | 實際到達的腎血漿不足時，如何限制濾過與排出量？ | [`RenalCapacity.plasma_bounds`](../lean/FluidKinetics.lean#L2799) · [`RenalCapacity.filtration_balance`](../lean/FluidKinetics.lean#L2825) | 全血體積與總 Hb 質量取同一股血。濾過量不超過供應及要求，排出不超過濾過。未驗灌流與自我調節。 |
 
 ## 尚未採用的外部來源
 

@@ -2777,3 +2777,75 @@ theorem hydrogen_antitone (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
   exact mul_pos (sub_pos.mpr hxy) (by positivity)
 
 end PhosphateCharge
+
+/-! ## R6. Plasma-limited filtration.
+B (mL) and total Hb mass H (g) must describe the same delivered parcel.
+ρ is packed-cell Hb concentration (g/mL), s the renal share, and u the
+chosen upper bound on the fraction of renal plasma filtered. -/
+namespace RenalCapacity
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := (((x3 * x4) * ((x0 * x1) - x2)) / x1)
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (x0 * x1)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x4 ≤ (1 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x3 ≤ (1 : ℝ)) ∧ (x1 ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := (((value x0 x1 x2 x3 x4) * x1) = ((x4 * x3) * ((x0 * x1) - x2)))
+end NSForgeExport
+
+open NSForgeExport
+
+variable {B ρ H u s : ℝ}
+
+/-- The cap is unique. Zero capacity is possible even with a positive
+blood supply when the entire delivered volume is packed cells. -/
+theorem plasma_bounds (h : admissible B ρ H u s) :
+    let Q := s * (B - H / ρ)
+    let A := value B ρ H u s
+    satisfies B ρ H u s ∧
+    (∀ x : ℝ, x * ρ = s * u * (B * ρ - H) → x = A) ∧
+    A = u * Q ∧ Q ∈ Set.Icc 0 (s * B) ∧ A ∈ Set.Icc 0 Q ∧
+    (A = 0 ↔ u = 0 ∨ s = 0 ∨ H = B * ρ) := by
+  obtain ⟨_, hr, hh, hh', hs, _, hu, hu', hn⟩ := h
+  intro Q A
+  have he : A * ρ = s * u * (B * ρ - H) := by
+    unfold A value
+    rw [div_mul_cancel₀ _ hn, mul_comm u s]
+  have hq : 0 ≤ Q := mul_nonneg hs (sub_nonneg.mpr ((div_le_iff₀ hr).mpr hh'))
+  have cap : A = u * Q := by
+    unfold A value Q
+    field_simp <;> ring
+  refine ⟨he, fun _ hx => (mul_left_inj' hn).mp (hx.trans he.symm), cap,
+    ⟨hq, mul_le_mul_of_nonneg_left (sub_le_self B (div_nonneg hh hr.le)) hs⟩,
+    cap.symm ▸ (show u * Q ∈ Set.Icc 0 Q from ⟨mul_nonneg hu hq, mul_le_of_le_one_left hq hu'⟩),
+    ?_⟩
+  unfold A value
+  simp only [div_eq_zero_iff, hn, or_false, mul_eq_zero, sub_eq_zero, or_assoc,
+    eq_comm (a := B * ρ)]
+
+/-- Demand, cap, filtration, return and excretion refer to the same
+step. Unmet demand never enters the filtrate or the source ledger. -/
+theorem filtration_balance (h : admissible B ρ H u s)
+    {G fraction : ℝ} (hg : 0 ≤ G) (hf : fraction ∈ Set.Icc (0 : ℝ) 1) :
+    let Q := s * (B - H / ρ)
+    let A := value B ρ H u s
+    let F := min G A
+    let out := RenalBalance.NSForgeExport.value F fraction
+    let unmet := G - F
+    F ∈ Set.Icc 0 A ∧ F ≤ Q ∧ out ∈ Set.Icc 0 F ∧
+    0 ≤ unmet ∧ G = F + unmet ∧
+    0 ≤ Q - out ∧ Q - out = (Q - F) + fraction * F ∧
+    (Q = 0 → F = 0 ∧ out = 0 ∧ unmet = G) := by
+  intro Q A F out unmet
+  obtain ⟨_, _, cap, hq, ha, _⟩ := plasma_bounds h
+  obtain ⟨_, _, he, h0, hd, hc, hflow⟩ := BedUptake.minimum ha.1 hg rfl
+  obtain ⟨_, _, _, _, _, _, hu, hu', _⟩ := h
+  have hs := hflow u Q ⟨hu, hu'⟩ hq.1 cap
+  rw [he] at h0 hd hc hs
+  have hF : F ≤ Q := sub_nonneg.mp hs
+  obtain ⟨_, hout, hrem, hret, _⟩ := RenalBalance.step
+    (show RenalBalance.NSForgeExport.admissible F fraction from ⟨h0, hf.1, hf.2⟩) hF
+  refine ⟨⟨h0, hc⟩, hF, hout, sub_nonneg.mpr hd, by unfold unmet; ring,
+    hrem, hret, ?_⟩
+  intro hz
+  have zero : F = 0 := le_antisymm (hF.trans_eq hz) h0
+  exact ⟨zero, le_antisymm (hout.2.trans_eq zero) hout.1, by unfold unmet; rw [zero, sub_zero]⟩
+
+end RenalCapacity

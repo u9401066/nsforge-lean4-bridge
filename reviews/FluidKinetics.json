@@ -1,35 +1,40 @@
 {
-  "base": "0f26778bba6c2f1f15a5b23c2c51e16515291aec",
-  "source_sha256": "737587c2a6bfec24d71aece9cdaa2c7dabfaf7a6ecc58b605c3f6ca18f59856b",
+  "base": "d4db592afecf1cdf463b783aeea8229ee24b0f3e",
+  "source_sha256": "768fcf2d623081c7dd10efe3f1007b4f1c48d7ebe3f9e89d9e2b73998f435574",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "ion_ratio_acid",
-      "phosphate",
-      "MixedLevel",
+      "BedUptake",
+      "RenalBalance",
+      "renal_cl_scales_gfr",
       "mass_balance_twoComp",
+      "packed",
+      "hemoglobin",
       "mul_left_inj",
-      "div_lt_div_iff₀",
-      "div_lt_iff₀",
-      "centerMass_le_sup",
-      "inf_le_centerMass",
-      "strictAnti",
-      "source_bounds"
+      "div_le_iff₀",
+      "mul_le_of_le_one_left",
+      "filtration",
+      "supply"
     ],
     "limit": 50
   },
-  "input_digest": "9ea84292e91624879cd56aae5b2b22d5a3f981c0c15dc177062553bf5b7bf554",
+  "input_digest": "30a330071419defad10738fb017781373e6712c73cbd585d46a9ed8741094b60",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "25d0ba0e206bf481905bf075abfaa03bf4a2a5526f862a57f26ffd88eb37e23b",
+      "coverage_sha256": "3b27504ad3700b1eee63f6a8e36ab22b0ef79b946b07843752d0ff1d5bf83ca0",
       "skipped": 0,
       "hits": [
-        "58 ion_ratio_acid_pos",
-        "729 MixedLevel.balance",
-        "740 MixedLevel.source_bounds",
-        "761 MixedLevel.stock_bounds",
-        "1069 MixedLevel.shared_plasma",
-        "1185 MixedLevel.competing_exits"
+        "118 renal_cl_scales_gfr",
+        "58 higher_Pc_more_filtration",
+        "68 higher_oncotic_less_filtration",
+        "122 low_albumin_more_filtration",
+        "100 higher_Pc_more_filtration",
+        "311 RenalBalance.step",
+        "328 RenalBalance.endpoints",
+        "333 RenalBalance.filtration_ambiguous",
+        "443 RenalBalance.two_stage",
+        "464 RenalBalance.outage",
+        "1796 BedUptake.minimum"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -51,51 +56,25 @@
       "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
       "skipped": 12,
       "hits": [
-        "628 pow_right_strictAnti₀",
-        "661 StrictAnti.mul_const",
-        "664 StrictAnti.const_mul",
-        "999 zpow_right_strictAnti₀",
-        "1157 div_lt_iff₀",
-        "1240 inv_strictAnti₀",
-        "1243 strictAntiOn_inv_pos",
-        "1473 div_lt_div_iff₀",
-        "1481 div_lt_iff₀'"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Analysis/Convex/Combination.lean": {
-      "coverage_sha256": "f43e7842b4d4222019a4e57438cf8b624ca9d5f60a2002712e46ad5c468912bb",
-      "skipped": 0,
-      "hits": [
-        "141 centerMass_le_sup",
-        "147 inf_le_centerMass"
+        "364 mul_le_of_le_one_left",
+        "1149 div_le_iff₀",
+        "1448 div_le_iff₀'"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 三個單檔共 20 個文字候選，Order/GroupWithZero/Basic 有十二個未解析標頭。上游兩室質量守恆沒有逐級解離條件。第二十八批審查保存在 3aba1e6860880de00cdcf1c706890a7d568fb999。",
+  "limitations": "固定雙索引與 Mathlib 兩個單檔共 17 個文字候選，Order/GroupWithZero/Basic 有十二個未解析標頭。既有腎清除隨 GFR 變化的命題假定 GFR 已知，未處理本步血漿供應。第三十批審查保存在 ed91a497decc37c2e198de6893d933ff96baae13。",
   "decisions": {
-    "PhosphateCharge.unique_value": {
+    "RenalCapacity.plasma_bounds": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean#88 mul_left_inj'",
-      "comparison": "已知右乘非零純量可消去，仍須核對匯出分母與物種權重總和一致。",
-      "gap": "用嚴格正的權重總和消去分母，確認原式唯一及同一氫濃度下的平均電荷乘濃度差。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1149 div_le_iff₀",
+      "comparison": "已有正分母變換與比例界，但兩室質量守恆本身無法從同股總 Hb 算出可用血漿。",
+      "gap": "先由 Hb 及正的細胞內 Hb 濃度界定紅血球體積，再用乘數消去與比例界核對匯出值唯一、供應上限及歸零條件。"
     },
-    "PhosphateCharge.speciation": {
+    "RenalCapacity.filtration_balance": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#729 MixedLevel.balance",
-      "comparison": "原式確認總量除以合併權重的尺度非負且可還原總量。單步酸解離比值沒有給出四種物種的聯合配分。",
-      "gap": "把前三個權重之和與末權重映到原式，沿用非負性及總量關係，補三步質量作用關係與負電荷當量。"
-    },
-    "PhosphateCharge.charge_bounds": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#740 MixedLevel.source_bounds",
-      "comparison": "一般加權平均給出非嚴格界。這裡需嚴格界及增量的三種符號。",
-      "gap": "用既有加權平均限制中間兩個物種，結合正的端點權重得到嚴格界，連回匯出增量符號。"
-    },
-    "PhosphateCharge.hydrogen_antitone": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1473 div_lt_div_iff₀",
-      "comparison": "平均電荷的分子分母都隨氫濃度改變，單獨的倒數遞減不能決定比值方向。",
-      "gap": "對兩個正分母交叉相乘，將差式分解為濃度差與正多項式之積，確認嚴格反序。"
+      "candidate": "docs/proofs.tsv#1796 BedUptake.minimum",
+      "comparison": "現成的最小值定理可以把實際量限制於需求與供應，另有 RenalBalance.step 給定濾過量後的排出與回收界。",
+      "gap": "將濾過上限映為同一步腎血漿乘指定比例，接上兩個定理，補未滿足量、零供應及排出與回收的聯合收支。"
     }
   }
 }
