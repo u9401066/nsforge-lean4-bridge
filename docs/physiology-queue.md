@@ -1464,3 +1464,10 @@ J.11 `source-margin` 已預檢。限抽象的合成混合氣體。兩個標示�
 - `counterexample` 取合成體積 x = 2、y = 1、A = F = 0，θ = 2/3，兩標示的 m = 0。當 s = 0 且 E = 0，G = 0。改取 s = 1、E = 0 時 G = −1。若 s = 0、E = 1 則 G = −2/3。
 
 僅核對合成流量的體積帳和抽象映射。未驗證實際供氣、器材行為、患者吸入或血液結果。
+
+## 第五十批預作清單
+
+K.6、B.11 `shock-pressure-pair` 已預檢。令 a、v 為兩個事先指定時點的組間平均動脈壓差（同一方向，mmHg），common=|a+v|，contrast=|a−v|。較大的絕對壓差 worst=(common+contrast)/2=max(|a|,|v|)。兩刻都在指定差距 ε 內，等價於 worst≤ε。ε≥0 由研究協定提供。
+
+- NSForge 的 mmHg 模型與 `route-residual`（mL）有不同輸入語意及單位。預檢匯出的實數定義與 `BloodGas.lean` 的 `RouteResidual.NSForgeExport` 完全相同。重播並核對 `RouteResidual.worst`、`RouteResidual.cancellation` 的現有證書即可，不新增同義證明。a=−v≠0 時均差可為零。
+- 上游阻力沿用 `shock-resistance` 與 `RenalBalance.step`、`endpoints`。數學端點的零阻力不代表電路允許。兩刻的差距不能保證全窗一致，也無法推出低壓、等量灌流、病因或治療。與同時刻控制組的降幅、真實事件、體液收支及混合情境均需另列。
