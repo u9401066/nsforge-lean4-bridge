@@ -681,3 +681,13 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 - O2。`BedUptake.minimum` 要求 M = abs(D−C)。由 Mathlib 的 `two_nsmul_inf_eq_add_sub_abs_sub` 得 (D+C−M)/2 = min(D,C)。若 C = EF，提取分率 E ∈ [0,1] 且輸送量 F 非負，攝取後剩餘量非負。只要求 M 在 [0,D+C] 仍可能高估。例如 D = 1、C = 3、M = 0 時，匯出解為 2，超過需求。
 - O3。`PoolingBias.identity` 對同一時刻、有限個獨立區域，證明 min(ΣD,ΣC)−Σmin(D,C) 等於 Σmax(D−C,0) 與 Σmax(C−D,0) 的較小者。恰在至少一處需求超過供應，另有一處供應超過需求時，合併估計才嚴格偏高。例如兩區 (D,C) 分別為 (3,1)、(1,3)，局部合計 2，合併先算得 4，偏差 2。單位均為 mL STPD/s。這些量不等同於跨時間累計的氧債。
 - G4。`BedGlycolysis.local_bounds` 以血漿通過體積 L、濃度 mmol/L 和提取分率 [0,1] 求出可供量，零通過量時為零。`proportional` 先令每床請求為需求與可供量的較小者。令這些請求總量為 T，共同可用量為 A，單位均為 mmol。當 T ≤ A 時全額交付，包含 T = 0。當 T > A 時各床同乘 A/T。每床不超過需求及在地供應，總交付恰為 min(T,A)，共同庫餘量非負。此結論只約束分配，未證物種實際入帳、細胞內糖來源或傷害反應。
+
+## 第二十二批預作清單
+
+預檢以 NSForge 實數式通過。單純的容量減攝取已與既有匯出重合，直接重用。另核對 `BedUptake.minimum`、`OxygenBalance.step`、`capped_credit`、`repayment_iff` 和 `BedGlycolysis.proportional`，再查 Mathlib 及外部索引。全為假設下的收支，不能確立個體參數或療效。
+
+| 模型 | 前提與待驗結論 | 不涵蓋 |
+|---|---|---|
+| M4 `muscle-share` | 指定肌肉需求份額 m 屬於 [0,1]，其他非負權重總和 S 正。各項 w(1−m)/S 非負且和為 1−m | 未證需求等於灌流或量得肌肉耗氧 |
+| M5 `atp-recovery` | 實際氧化 O、糖解 G、水解 H 均非負，單位 mmol。驗淨儲存 O+G−H、在 O+G ≤ H+舊缺額時正部不超舊缺額，優先當期水解時氧化回補 max(O−H,0) 不超總回補 | 不認定可用供體、轉換效率或熱量 |
+| O4 `bed-recovery` | 同期間請求 D 含恢復 R，實耗 U，0 ≤ R,U ≤ D，單位 mL STPD。未供的重複請求 F = min(R,D−U)。新缺額 D−U−F = max(D−R−U,0)。沿用 OxygenBalance 限制舊欠抵扣 | 未使用餘量不能視為還款，恢復請求不逐次累加為新缺額 |
