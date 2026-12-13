@@ -1,62 +1,40 @@
 {
-  "base": "e06931011f963ec120bb91b1c964bdf3ae17e5da",
-  "source_sha256": "6fb06df905817d8cb76876b42e71fe64e2859f8a8cbfcf9a01acd8e9b350b4ca",
+  "base": "0cc26aedc2775617e09d53754461baa2a4232832",
+  "source_sha256": "a9138c719c25126190b403949701882fee740739efd993d30d45983e0cf58041",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "AnionExchange",
-      "HemeWeight",
-      "mass_balance_twoComp",
-      "occupancy",
-      "competitive",
-      "sqrt_sq",
-      "discrim_eq_sq_of_quadratic_eq_zero",
-      "carbon_monoxide",
-      "heme",
-      "div_eq_iff"
+      "SaturablePass",
+      "MixingReservoir",
+      "wellStirredCL",
+      "series_capacity",
+      "harmonicMean",
+      "Roughton",
+      "diffusing_capacity",
+      "div_lt_div_of_pos_left",
+      "mul_div_mul_left",
+      "inv_div",
+      "mass_balance_twoComp"
     ],
     "limit": 50
   },
-  "input_digest": "14c487b14518a79d8b9b84187870dfb3f041ad9ed4edd08122a976693874ebc8",
+  "input_digest": "530b310181931fc9d6abb68a7e2e1bc58335a37b2d3849827987f9a183967d15",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "0f2e290320f3f6675f0b8c8726dbc23efcde0b82d1b81500ff772c97168a8534",
+      "coverage_sha256": "cecec6da044ab7ad608ce731252fd43103d655213b84298aef4ed32f41d9a6a6",
       "skipped": 0,
       "hits": [
-        "108 competitive_Km_increases",
-        "122 competitive_preserves_Vmax",
-        "135 noncompetitive_Vmax_decreases",
-        "151 noncompetitive_preserves_Km",
-        "164 competitive_higher_Km_than_noncompetitive",
-        "72 competitive_no_inhibitor",
-        "82 competitive_increases_auc",
-        "92 competitive_monotone",
-        "163 competitive_at_Ki",
-        "200 competitive_linear_increment",
-        "90 targetOccupancy_nonneg",
-        "95 targetOccupancy_lt_one",
-        "106 occupancy_half_at_kss",
-        "118 occupancy_monotone",
-        "150 free_plus_occupancy",
-        "535 HemeRedoxShare.normalized_step",
-        "580 HemeRedoxShare.reaction_ledger",
-        "615 HemeRedoxShare.denominator_bias",
-        "39 occupancy_zero",
-        "48 occupancy_half_at_Kd",
-        "59 occupancy_lt_one",
-        "69 occupancy_nonneg",
-        "78 occupancy_monotone",
-        "89 lower_Kd_higher_occupancy",
-        "142 antagonist_reduces_occupancy",
-        "2294 AnionExchange.feasible_root",
-        "2339 AnionExchange.closed_form",
-        "2366 AnionExchange.unique_solution",
-        "2389 AnionExchange.phase_balance",
-        "3697 HemeWeight.mix_bounds",
-        "3724 HemeWeight.saturation_change",
-        "3741 HemeWeight.site_balance",
-        "3775 HemeWeight.identify_weights",
-        "3798 HemeWeight.singular_ambiguity"
+        "89 wellStirredCL_pos",
+        "99 wellStirredCL_lt_flow",
+        "94 wellStirredCL_pos",
+        "107 wellStirredCL_lt_flow",
+        "122 wellStirredCL_mono_CLint",
+        "139 MixingReservoir.output_bounds",
+        "149 MixingReservoir.capped_step",
+        "158 MixingReservoir.sensor_area",
+        "168 MixingReservoir.window_area",
+        "1029 SaturablePass.removal_bounds",
+        "1043 SaturablePass.products"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -66,56 +44,61 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean": {
-      "coverage_sha256": "f5bbe93ffa89a6822836845723ddeb5561528a5273d74e2118975ce487cf0597",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/Group/Basic.lean": {
+      "coverage_sha256": "eb2743167b32b1952b86dac6e26d61541cabd34d803da79095cc948572813820",
+      "skipped": 13,
       "hits": [
-        "50 sqrt_sq",
-        "180 sqrt_sq",
-        "188 sqrt_sq_eq_abs"
+        "399 inv_div_left",
+        "402 inv_div",
+        "526 inv_div'",
+        "534 inv_div_comm",
+        "540 inv_div_inv",
+        "543 inv_inv_div_inv",
+        "923 mul_div_mul_left_eq_div"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/QuadraticDiscriminant.lean": {
-      "coverage_sha256": "548d84d4a08ec22b353e02256f039f3d78bc3c78808e3caeaf81afc8e73f18de",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "57 discrim_eq_sq_of_quadratic_eq_zero"
+        "1291 div_lt_div_of_pos_left",
+        "1406 mul_div_mul_left_le",
+        "1412 le_mul_div_mul_left"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
       "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
-        "350 div_eq_iff",
-        "355 div_eq_iff_mul_eq"
+        "465 mul_div_mul_left"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 三個單檔共 41 個文字候選，Units/Basic 有兩個未解析標頭。上游兩室總量守恆及單一受體占有率未給出本題的封閉檢體解。第三十九批審查保存在 30c8c94920c94aadb7980bb3e725ae0057f30970。",
+  "limitations": "固定雙索引與 Mathlib 三個單檔共 23 個文字候選，Mathlib 各有 13、12、2 個未解析標頭。上游兩室守恆不含串聯導通量。FlowLimitedDist 的 wellStirredCL 為正值前提，且尚待本版驗證。第四十一批審查保存在 6bb7d1a317be22613ea2bfc5c37bdcb643ac647c。",
   "decisions": {
-    "HemeCompetition.exchange_map": {
+    "SeriesCapacity.bounds": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#2366 AnionExchange.unique_solution",
-      "comparison": "已驗的四庫陰離子交換有非負可行解唯一性。此處二次項需要兩個同時消耗的庫，尚須驗證兩種可行域相容。",
-      "gap": "構造嚴格正的縮放係數，核對殘差成比例。由 CO 庫存限制及方程推出額外供體界，得到雙向等價。"
+      "candidate": "docs/proofs.tsv#1029 SaturablePass.removal_bounds",
+      "comparison": "既有可用量界直接涵蓋單側正值時未縮放的導通量，且已使用 MixingReservoir.output_bounds。",
+      "gap": "兩側分別代換，補零端點、共同縮放因子、原式和關閉條件，明確區分零延拓。"
     },
-    "HemeCompetition.unique_solution": {
+    "SeriesCapacity.common_scale": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#2366 AnionExchange.unique_solution",
-      "comparison": "既有可行根可直接使用，新的有理化匯出另含待驗的平方根輸入。",
-      "gap": "引用原唯一解，從可行根得到判別式的平方恆等與正分支，再核對新匯出及唯一性，保留零庫存與零親和情形。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#465 mul_div_mul_left",
+      "comparison": "共同非零因子可約去，交換分率為零或兩側均零時需要獨立定義。",
+      "gap": "零和時按閉合定義，否則以約分核對共同縮放恰好一次。"
     },
-    "HemeCompetition.inverse": {
+    "SeriesCapacity.resistance": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#350 div_eq_iff",
-      "comparison": "非零分母是從結合量反解親和參數的必要條件，不能只由分母非負推斷。",
-      "gap": "由正庫存及原方程排除任一庫被抽空，再引用除法消去律反解合併參數，同時列出零結合條件。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Group/Basic.lean#402 inv_div",
+      "comparison": "倒數可交換分子與分母，串聯阻力相加還需要正的兩側和分率。",
+      "gap": "確認正值輸入下容量嚴格正，再化簡為兩段已縮放阻力和。"
     },
-    "HemeCompetition.specimen_balance": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#3741 HemeWeight.site_balance",
-      "comparison": "原 M6 位點帳按全部 heme 計分率，尚未將未結合 CO 與固定體積氣室及溶解分開。",
-      "gap": "將結合量與 MetHb 除以同一正總量後直接引用位點帳，再核對 CO 分壓、未結合兩相收支及反解親和比的條件。"
+    "SeriesCapacity.floor_bias": {
+      "action": "extend",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1291 div_lt_div_of_pos_left",
+      "comparison": "分母嚴格變大會使正值商下降，還需決定偏差大小。",
+      "gap": "在總和低於固定下限時，證明限幅結果等於正確值乘以總和對下限之比。"
     }
   }
 }

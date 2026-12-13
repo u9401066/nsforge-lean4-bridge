@@ -91,6 +91,7 @@
 | M6 | 異常 heme 位點的非氧結合權重 | 沿用 H3 雙端混合與二階行列式 | [位點分帳、飽和度增量與權重辨認](../lean/FluidKinetics.lean#L3697)已驗，實際權重及臨床效度另驗 |
 | M7 | 同池 COHb 與 MetHb 分率換算 | 沿用 M1 隱式步與 M6 位點基準 | [分母換算、兩向轉移與讀值偏差](../lean/Nociception.lean#L535)已驗，跨池輸運及速率另驗 |
 | M8 | 固定氧張力的封閉 CO 平衡檢體 | 沿用 C6 可行根唯一性及 M6 位點帳 | [判別式、唯一解、反解與兩相收支](../lean/FluidKinetics.lean#L3840)已驗，親和參數與動態交換另驗 |
+| A4 | 肺膜與血側串聯導通量 | 沿用 M2 單側上界，交換兩側再用一次 | [共同縮放、正值倒數、分母限幅偏差](../lean/FluidKinetics.lean#L4007)已驗，灌流分配與交換參數另驗 |
 
 ## W1 的交付契約
 
@@ -1234,7 +1235,7 @@ M8 `heme-competition` 已預檢。單一平衡檢體封閉的是 CO 總量，外
 
 ### 第四十一批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 41 個候選。單一配體占有率通常以游離濃度為已知輸入。本題給定的是總 CO，須同時求解游離和結合部分。C6 已有可直接映射的可行根定理。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/6bb7d1a317be22613ea2bfc5c37bdcb643ac647c/reviews/FluidKinetics.json)比對 41 個候選。單一配體占有率通常以游離濃度為已知輸入。本題給定的是總 CO，須同時求解游離和結合部分。C6 已有可直接映射的可行根定理。
 
 - `HemeCompetition.exchange_map` 用預作清單的代換，舊殘差等於 2(1−a)[x−g(T−x)(A−x)]。因 0 < a < 1，兩方程同根。新式的可行根滿足 x ≤ gA(T−x)，故 x ≤ (1−2a)T ≤ R，舊式的供體界也成立。反向由舊式得 0 ≤ x ≤ min(T,A)。這只利用數學結構，與陰離子交換的生理機制無關。
 - `unique_solution` 引用 `AnionExchange.unique_solution` 取得唯一可行根 z。令 L = 1+g(T+A)，則 L−2gz = 1+g[(T−z)+(A−z)] ≥ 1。其平方等於 1+2g(T+A)+g²(T−A)²。由 `Real.sqrt_sq` 得 D = L−2gz，且 z(L+D) = 2gTA。這同時驗證匯出前提與原式，不能任取 D ≥ 1 代替真正平方根。
@@ -1251,3 +1252,22 @@ A4 `series-capacity` 已預檢。同一氣體與路徑，D 為膜導通量，B=�
 - 先查重 `SaturablePass.removal_bounds`、`MixingReservoir.output_bounds` 和 `FlowLimitedDist.lean` 的 wellStirredCL。直接沿用已核對的第一條。D>0 時令 available=D、drive=B、load=D 得未縮放的 D B/(D+B)。交換 D、B 可得另一上界。單側閉合以零延拓，D=B=0 時不把零分母代入匯出的正和方程。
 - 核對 0≤K≤f min(D,B)、兩側同乘 f 等價於串聯結果乘一次 f，含 f=0；f,D,B>0 時才使用阻力倒數。固定下限 ε>0 會在 0<D+B<ε 且兩側和 f 皆正時低估，需明示其比例。小正值合成反例 D=B=10⁻⁹、f=1、ε=10⁻⁸，正確 5×10⁻¹⁰，限幅後 10⁻¹⁰。
 - f 不等於血流比例。共同縮放不推論毛細血管幾何容積或灌流也須縮放，不能同時重扣。未涵蓋生理參數校準、通氣與灌流再分配、軸向接觸積分、浮點或人體驗收。
+
+### 第四十二批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/bb4e11757dafa8a225d660291ca139a92698d988/examples/formal/series-capacity.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。依序輸入血側 B、共同分率 f、膜側 D。B、D 和輸出 K 採相同的 L/(min·Pa)，f 無因次。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `series-capacity.json` · SeriesCapacity (blood, fraction, membrane) | `a9acfe5ba89cc0678769d16346e5570afab8a48bea37a17da92a9dadbd2c9119` | `40df9c1a6e1ea2795829a98927abe02333e997b71512b616bc2c1d3a4eca85ff` |
+
+### 第四十二批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 23 個候選。`wellStirredCL_lt_flow` 以正參數及血流上界為前提與結論，未涵蓋關閉端點。`SaturablePass.removal_bounds` 已用 `MixingReservoir.output_bounds`，可在同一模組直接引用。
+
+- `SeriesCapacity.bounds` 核對 (D+B)K = fDB。用 M2 分別取得未縮放的兩側上界，再乘以非負 f，得到 0 ≤ K ≤ f min(D,B)。在 D+B > 0 的匯出域內，K = 0 恰在 f、D、B 至少一項為零時成立。
+- `common_scale` 用 `extended` 明定兩側均關閉時 K = 0。先將兩側乘 f 再串聯，等於串聯後乘一次 f，並涵蓋 f = 0。這個延拓沒有把雙零輸入視為匯出式的合法分母。
+- `resistance` 核對 f、D、B 皆正時 K > 0 且 1/K = 1/(fD)+1/(fB)。零導通時不可沿用正值的倒數計算。
+- `floor_bias` 證明若 f、D、B 皆正且 D+B < ε，將分母取 max(D+B,ε) 會使結果降至 K·(D+B)/ε。代入預作清單的小正值例，僅保留 1/5。
+
+共同分率的作用位置須另用資料檢驗。上述代數沒有決定灌流或幾何容積，亦未驗證分區接觸、浮點誤差或人體參數。

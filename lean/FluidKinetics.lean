@@ -3988,3 +3988,81 @@ theorem specimen_balance (ht : 0 ≤ T) (ha : 0 ≤ A)
     ring
 
 end HemeCompetition
+
+/-! A4. Two series conductances with the same fraction of both sides recruited. -/
+namespace SeriesCapacity
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := (((x0 * x1) * x2) / (x0 + x2))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ)) ∧ ((x2 + x0) > (0 : ℝ)) ∧ ((x0 + x2) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) * (x2 + x0)) = ((x1 * x2) * x0))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- A closed pair has zero capacity by convention, outside the export's domain. -/
+noncomputable def extended (B f D : ℝ) : ℝ :=
+  if B + D = 0 then 0 else value B f D
+
+theorem bounds {B f D : ℝ} (h : admissible B f D) :
+    satisfies B f D ∧ extended B f D = value B f D ∧
+    value B f D ∈ Set.Icc 0 (f * min D B) ∧
+    (value B f D = 0 ↔ B = 0 ∨ f = 0 ∨ D = 0) := by
+  obtain ⟨hd, hb, hf, _, hp, hn⟩ := h
+  refine ⟨?_, if_neg hn, ?_, ?_⟩
+  · unfold satisfies value
+    rw [add_comm D B, div_mul_cancel₀ _ hn]
+    ring
+  · have oneSide (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hs : x + y ≠ 0) :
+        x * y / (x + y) ≤ y := by
+      rcases hy.eq_or_lt with rfl | hyp
+      · simp
+      have hbound := (SaturablePass.removal_bounds
+        (available := y) (drive := x) (load := y) ⟨hy, hyp, hx, hs⟩).2.1.2
+      rwa [SaturablePass.NSForgeExport.value, mul_comm y x] at hbound
+    have hD := oneSide B D hb hd hn
+    have hB := oneSide D B hd hb hp.ne'
+    rw [mul_comm D B, add_comm D B] at hB
+    refine ⟨div_nonneg (mul_nonneg (mul_nonneg hb hf) hd) (add_nonneg hb hd), ?_⟩
+    rw [value, mul_comm B f, mul_assoc, mul_div_assoc]
+    exact mul_le_mul_of_nonneg_left (le_min hD hB) hf
+  · simp [value, div_eq_zero_iff, hn, mul_eq_zero, or_assoc]
+
+theorem common_scale {B f D : ℝ} (hb : 0 ≤ B) (hd : 0 ≤ D) (hf : f ∈ Set.Icc (0 : ℝ) 1) :
+    extended (f * B) 1 (f * D) = extended B f D ∧
+    extended B f D = f * extended B 1 D ∧
+    (B + D = 0 ∨ f = 0 → extended B f D = 0) := by
+  by_cases hs : B + D = 0
+  · simp [extended, ← mul_add, hs]
+  by_cases hz : f = 0
+  · simp [hz, extended, value]
+  have hpos := lt_of_le_of_ne (add_nonneg hb hd) (Ne.symm hs)
+  have eq := (bounds (B := B) (D := D) (f := f)
+    ⟨hd, hb, hf.1, hf.2, by rwa [add_comm], hs⟩).2.1
+  rw [eq]
+  refine ⟨?_, ?_, by simp [hs, hz]⟩
+  · rw [extended, ← mul_add, if_neg (mul_ne_zero hz hs), value,
+        ← mul_add, mul_one, mul_assoc f B (f * D), ← mul_assoc B f D, mul_div_mul_left _ _ hz]
+    rfl
+  · rw [extended, if_neg hs]
+    unfold value
+    rw [mul_one, mul_comm B f, mul_assoc, mul_div_assoc]
+
+theorem resistance {B f D : ℝ} (hb : 0 < B) (hd : 0 < D) (hf : 0 < f) :
+    0 < value B f D ∧ 1 / value B f D = 1 / (f * D) + 1 / (f * B) := by
+  unfold value
+  refine ⟨by positivity, ?_⟩
+  rw [one_div, inv_div]
+  field_simp <;> ring
+
+/-- Clipping a small positive sum changes even the exact real-valued model. -/
+theorem floor_bias {B f D ε : ℝ} (hb : 0 < B) (hd : 0 < D) (hf : 0 < f)
+    (hε : B + D < ε) :
+    let clipped := B * f * D / max (B + D) ε
+    clipped = value B f D * ((B + D) / ε) ∧ clipped < value B f D := by
+  dsimp only
+  rw [max_eq_right hε.le, value]
+  refine ⟨?_, div_lt_div_of_pos_left (by positivity) (add_pos hb hd) hε⟩
+  rw [← mul_div_assoc, div_mul_cancel₀ _ (add_pos hb hd).ne']
+
+end SeriesCapacity
