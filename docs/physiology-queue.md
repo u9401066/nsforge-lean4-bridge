@@ -82,6 +82,7 @@
 | P6 | 無機磷酸鹽的負電荷增量 | 重用 P2 總量及 D2 加權平均 | [四物種配分、增量方向及氫濃度反序](../lean/FluidKinetics.lean#L2684)已驗，活度及酸鹼求解另驗 |
 | R6 | 同一步腎血漿供應與濾過上限 | 沿用 O2 需求與供應取小值及 R1 排出與回收 | [血漿供應界、未滿足量及排出帳](../lean/FluidKinetics.lean#L2799)已驗，灌流與濾過參數另驗 |
 | R7 | 尿鉀、鈉與單份氯 | 沿用 R6 灌流界、R1 回收、O2 最小值與 C4 電荷帳 | [分鹽、遠端交換與鈉電荷收支](../lean/FluidKinetics.lean#L2867)已驗，轉運與調節另驗 |
+| C9 | 組織鉀氯同向轉運 | 沿用 W1 鬆弛比例與 L4 雙向供體界 | [兩種離子分帳、反向對稱及固定體積的驅力界](../lean/FluidKinetics.lean#L2992)已驗，移水後須重算 |
 
 ## W1 的交付契約
 
@@ -983,7 +984,7 @@ R7 `urinary-potassium` 已預檢。先查 `RenalCapacity.filtration_balance`、`
 
 ### 第三十二批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 13 個候選。上游兩室總量守恆未限定離子配對與供體。本批只驗同一份尿液的電荷與物質收支。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/6bbccc9292ab51f1f60de552ae41ad83f605d5dc/reviews/FluidKinetics.json)比對 13 個候選。上游兩室總量守恆未限定離子配對與供體。本批只驗同一份尿液的電荷與物質收支。
 
 - `UrinaryPotassium.charge_balance` 得唯一的鈉量 N = L−K+b+3f+p。當 0 ≤ K ≤ L 且其他排出量非負，N 非負。對排出的枸櫞酸部分套用 `CitrateCharge.neutral_removal`，配鈣的 p 每 mmol 僅配 1 mmol 鈉。K = L 時 N 只剩 b+3f+p。
 - `filtered_split` 從 `RenalCapacity.filtration_balance` 取 0 ≤ F ≤ Q，將濾過量 F 及腎血漿量 Q 由 mL 換為 L。令鉀、氯濃度 k、l 以 mmol/L 計且 0 ≤ k ≤ l。全部濾過鉀 T = Fk，先配等量氯，僅餘 F(l−k) 可配鈉。以各自的回收分率套兩次 `RenalBalance.step`，得未回收的 U、S 非負。U+S 加兩路回收量恰為 Fl。未濾過血漿最多再供應 D = (Q−F)k。
@@ -999,3 +1000,22 @@ C9 `tissue-kcl` 已預檢。參考 [UniProt Q9UP95](https://www.uniprot.org/unip
 - 細胞內 K、Cl 量 a、b，間質 K、Cl 量 c、d 皆為非負 mmol。令 N=a+b+c+d>0，r=Ve²/(Vi²+Ve²)，q=1−r，α=dt/(τ+dt)∈[0,1)。固定體積下 D=rab−qcd，J=αD/N。正值表示由細胞轉至間質，各搬一份 J。四個庫皆空時單獨定義為零轉移。
 - 核對匯出式、兩物種各自的供體界、物質守恆與每側 K−Cl 不變。細胞與間質的理想有效滲透粒子因本步改變 −2J、+2J。核對交換內外及相應體積時 J 反號。
 - 固定體積下證明驅力不跨過平衡，且絕對值不增。後續移水使用新粒子數，體積改變後須重新求驅力。此性質不保證跨水步單調。未驗證活度係數、組織轉運參數、主動泵、器官分布、浮點精度與人體效度。
+
+### 第三十三批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/5109fdf2f357f6a5aa8b581cb80edc49d6f2e1c9/examples/formal/tissue-kcl.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。內外各自先傳入 Cl 再傳入 K，故匯出參數依序為 α、b、a、d、c、r。J 以 mmol 計，正值表示兩種離子各從細胞轉往間質 J mmol。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `tissue-kcl.json` · TissueKCl (fraction, innerCl, innerK, outerCl, outerK, weight) | `b1b9cd64087f5f40fb0476c1ce8e7a3ee49dd2d6269cd3e6e73a7887787f3869` | `d31fd03db4f2ffc5212edb77c008b25487b95326e364824bca7826891205be4e` |
+
+### 第三十三批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 26 個候選。上游兩室質量守恆沒有要求兩種物質同向等量轉移。C6 的陰離子反向交換及 R7 的尿鉀替換也不適用於此步。
+
+- `TissueKCl.geometry` 在細胞與間質體積 Vi、Ve 皆為正且同單位時，取 Ve²、Vi² 套用 `TissueWater.relaxation_fraction` 的比例界，得 0 < r < 1。交換體積後權重為 q = 1−r。同一比例定理給出非負接觸時間與正時間常數下的 0 ≤ α < 1。
+- `exchange` 以 N = a+b+c+d 區分兩種情形。N > 0 時核對匯出前提、原式及 J = αD/N。N = 0 時四庫皆空，`transfer` 明確回傳零，避開匯出的非零分母要求。對調庫與權重時 J 反號。
+- `balances` 令 B = N−α(rb+qd)。由 rb+qd ≤ N 及 α < 1 得 B > 0。取供體 a、接收庫 c 與正反向曝光 αrb/B、αqd/B，套 `PhaseTransfer.donor_bounds` 得 −c ≤ J ≤ a。交換 K、Cl 的角色再套一次得 −d ≤ J ≤ b。兩側四個末量皆非負，鉀與氯各自守恆，各側 K−Cl 不變。若將兩個離子各視為一個理想滲透粒子，細胞與間質粒子量分別改變 −2J、+2J。
+- `no_overshoot` 令 X = a+b−J、Y = c+d+J。供體界保證兩者非負且 X+Y = N。固定體積下，更新後驅力為 D·[1−α(rX+qY)/N]。括號內的係數大於零且至多為一，因此驅力保號、零點不變、絕對值不增。
+
+若接續 W1，須以更新後的完整有效粒子量核對正性，再引用 `TissueWater.water_conserved` 及 `positive_volumes`。移水後體積及權重已變，必須重新計算 D。這些定理未驗證實際轉運速率、活度、主動幫浦或跨步收斂。

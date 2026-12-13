@@ -2964,3 +2964,164 @@ theorem distal_exchange {T U S request supply stock b f p : ℝ}
     linarith only [hn]
 
 end UrinaryPotassium
+
+/-! ## C9. Signed electroneutral KCl cotransport at fixed volumes.
+The mathematical order a,b,c,d is cellular K, cellular Cl, interstitial K,
+interstitial Cl. The export takes α,b,a,d,c,r. Positive J leaves cells. -/
+namespace TissueKCl
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 : ℝ) : ℝ := ((x0 * ((((x1 * x2) * x5) + ((x3 * x4) * x5)) - (x3 * x4))) / (((x1 + x2) + x3) + x4))
+def admissible (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ ((((x2 + x1) + x4) + x3) > (0 : ℝ)) ∧ (x5 ≥ (0 : ℝ)) ∧ (x5 ≤ (1 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 < (1 : ℝ)) ∧ ((((x1 + x2) + x3) + x4) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := (((value x0 x1 x2 x3 x4 x5) * (((x2 + x1) + x4) + x3)) = (x0 * (((x5 * x2) * x1) - ((((1 : ℝ) - x5) * x4) * x3))))
+end NSForgeExport
+
+open NSForgeExport
+
+noncomputable def weight (vi ve : ℝ) : ℝ := ve ^ 2 / (vi ^ 2 + ve ^ 2)
+
+noncomputable def drive (a b c d r : ℝ) : ℝ := r * a * b - (1 - r) * c * d
+
+/-- Explicit all-empty branch outside the rational export domain. -/
+noncomputable def transfer (α a b c d r : ℝ) : ℝ :=
+  if a + b + c + d = 0 then 0 else value α b a d c r
+
+variable {a b c d α r : ℝ}
+
+/-- Positive fluid volumes and a positive time constant suffice. -/
+theorem geometry {vi ve dt tau : ℝ} (hi : 0 < vi) (he : 0 < ve)
+    (ht : 0 ≤ dt) (htau : 0 < tau) :
+    weight vi ve ∈ Set.Ioo 0 1 ∧ weight ve vi = 1 - weight vi ve ∧
+    TissueWater.Alpha.NSForgeExport.value dt tau ∈ Set.Ico 0 1 := by
+  have hp := add_pos (pow_pos hi 2) (pow_pos he 2)
+  have hr := (TissueWater.relaxation_fraction (sq_nonneg ve) (pow_pos hi 2)).2.2.1.2
+  unfold TissueWater.Alpha.NSForgeExport.value at hr
+  rw [add_comm] at hr
+  refine ⟨⟨div_pos (pow_pos he 2) hp, hr⟩, ?_,
+    (TissueWater.relaxation_fraction ht htau).2.2.1⟩
+  unfold weight
+  rw [add_comm (ve ^ 2)]
+  field_simp
+  <;> ring
+
+/-- Swap both stocks and the volume weight. No division is needed
+when all four stocks are empty. -/
+theorem exchange (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
+    (hr : r ∈ Set.Icc (0 : ℝ) 1) (ht : α ∈ Set.Ico (0 : ℝ) 1) :
+    let N := a + b + c + d
+    let J := transfer α a b c d r
+    (N = 0 → a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 ∧ J = 0) ∧
+    (0 < N → admissible α b a d c r ∧ satisfies α b a d c r ∧
+      J = value α b a d c r ∧ J = α * drive a b c d r / N) ∧
+    transfer α c d a b (1 - r) = -J := by
+  intro N J
+  have hn : b + a + d + c = N := by unfold N; ring
+  refine ⟨?_, ?_, ?_⟩
+  · intro hz
+    have hj : J = 0 := if_pos hz
+    unfold N at hz
+    exact ⟨by linarith, by linarith, by linarith, by linarith, hj⟩
+  · intro hp
+    have hj : J = value α b a d c r := if_neg hp.ne'
+    have eq : value α b a d c r = α * drive a b c d r / N := by
+      unfold value drive
+      rw [hn]
+      ring
+    refine ⟨⟨ha, hb, hc, hd, hp, hr.1, hr.2, ht.1, ht.2, hn.trans_ne hp.ne'⟩,
+      ?_, hj, hj.trans eq⟩
+    change value α b a d c r * N = α * drive a b c d r
+    rw [eq, div_mul_cancel₀ _ hp.ne']
+  · unfold J transfer value
+    rw [show c + d + a + b = a + b + c + d by ring,
+      show d + c + b + a = b + a + d + c by ring]
+    split <;> ring
+
+/-- Reuse the two-way phase bound with scaled exposures, once per ion.
+The common transfer preserves the local charge differences. -/
+theorem balances (h : admissible α b a d c r) :
+    let J := value α b a d c r
+    J ∈ Set.Icc (-c) a ∧ J ∈ Set.Icc (-d) b ∧
+    0 ≤ a - J ∧ 0 ≤ b - J ∧ 0 ≤ c + J ∧ 0 ≤ d + J ∧
+    (a - J) + (c + J) = a + c ∧ (b - J) + (d + J) = b + d ∧
+    (a - J) - (b - J) = a - b ∧ (c + J) - (d + J) = c - d ∧
+    (a - J) + (b - J) = a + b - 2 * J ∧ (c + J) + (d + J) = c + d + 2 * J := by
+  intro J
+  obtain ⟨ha, hb, hc, hd, hn, hr, hr', ht, ht', _⟩ := h
+  let N := a + b + c + d
+  have he := ((exchange ha hb hc hd ⟨hr, hr'⟩ ⟨ht, ht'⟩).2.1 hn).2.1
+  change J * N = α * (r * a * b - (1 - r) * c * d) at he
+  have pair {x y l m : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hl : 0 ≤ l) (hm : 0 ≤ m)
+      (hlm : l + m ≤ N) (eq : J * N = α * r * l * x - α * (1 - r) * m * y) :
+      J ∈ Set.Icc (-y) x ∧ 0 ≤ x - J ∧ 0 ≤ y + J ∧ (x - J) + (y + J) = x + y := by
+    let f := α * r * l
+    let g := α * (1 - r) * m
+    let B := N - (f + g)
+    have hq := sub_nonneg.mpr hr'
+    have hupper := (add_le_add (mul_le_of_le_one_left hl hr')
+      (mul_le_of_le_one_left hm (sub_le_self 1 hr))).trans hlm
+    have hB : 0 < B := by
+      apply sub_pos.mpr
+      calc
+        f + g = α * (r * l + (1 - r) * m) := by unfold f g; ring
+        _ ≤ α * N := mul_le_mul_of_nonneg_left hupper ht
+        _ < N := mul_lt_of_lt_one_left hn ht'
+    have hf : 0 ≤ f / B := div_nonneg (mul_nonneg (mul_nonneg ht hr) hl) hB.le
+    have hg : 0 ≤ g / B := div_nonneg (mul_nonneg (mul_nonneg ht hq) hm) hB.le
+    obtain ⟨hs, bounds⟩ := PhaseTransfer.donor_bounds (show
+      PhaseTransfer.NSForgeExport.admissible x (f / B) y (g / B)
+      from ⟨hx, hy, hf, hg, by positivity⟩)
+    have same : PhaseTransfer.NSForgeExport.value x (f / B) y (g / B) = J := by
+      unfold PhaseTransfer.NSForgeExport.satisfies at hs
+      rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← sub_div, eq_div_iff hB.ne'] at hs
+      apply (mul_left_inj' (show N ≠ 0 from hn.ne')).mp
+      change J * N = f * x - g * y at eq
+      unfold B at hs ⊢
+      linear_combination hs - eq
+    rw [same] at bounds
+    exact bounds
+  obtain ⟨hk, h1, h2, ek⟩ := pair ha hc hb hd (by unfold N; linarith)
+    (by linear_combination he)
+  obtain ⟨hl, h3, h4, el⟩ := pair hb hd ha hc (by unfold N; linarith)
+    (by linear_combination he)
+  exact ⟨hk, hl, h1, h3, h2, h4, ek, el, by ring, by ring, by ring, by ring⟩
+
+/-- Compare drives before any subsequent water shift. The same weight
+must be used at both ends of this step. -/
+theorem no_overshoot (h : admissible α b a d c r) :
+    let J := value α b a d c r
+    let D := drive a b c d r
+    let next := drive (a - J) (b - J) (c + J) (d + J) r
+    (0 < next ↔ 0 < D) ∧ (next < 0 ↔ D < 0) ∧ (next = 0 ↔ D = 0) ∧ |next| ≤ |D| := by
+  intro J D next
+  obtain ⟨hk, hl, _⟩ := balances h
+  obtain ⟨ha, hb, hc, hd, hn, hr, hr', ht, ht', _⟩ := h
+  let N := a + b + c + d
+  let X := a + b - J
+  let Y := c + d + J
+  let W := r * X + (1 - r) * Y
+  have hx : 0 ≤ X := by unfold X J; linarith only [hk.2, hb]
+  have hy : 0 ≤ Y := by unfold Y J; linarith only [hk.1, hd]
+  have hw : 0 ≤ W := add_nonneg (mul_nonneg hr hx) (mul_nonneg (sub_nonneg.mpr hr') hy)
+  have hu : W ≤ N := (add_le_add (mul_le_of_le_one_left hx hr')
+    (mul_le_of_le_one_left hy (sub_le_self 1 hr))).trans_eq (by unfold X Y N; ring)
+  have hlower : 0 < 1 - α * W / N := sub_pos.mpr ((div_lt_one hn).mpr
+    ((mul_le_mul_of_nonneg_left hu ht).trans_lt (mul_lt_of_lt_one_left hn ht')))
+  have hupper := sub_le_self (1 : ℝ) (div_nonneg (mul_nonneg ht hw) hn.le)
+  have eq := ((exchange ha hb hc hd ⟨hr, hr'⟩ ⟨ht, ht'⟩).2.1 hn).2.1
+  change J * N = α * D at eq
+  have factor : next = D * (1 - α * W / N) := by
+    calc
+      next = D - J * W := by unfold next D W X Y drive; ring
+      _ = _ := by
+        have hd' : N ≠ 0 := hn.ne'
+        field_simp
+        linear_combination -W * eq
+  rw [factor]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [← zero_mul (1 - α * W / N), mul_lt_mul_iff_left₀ hlower, zero_mul]
+  · rw [← zero_mul (1 - α * W / N), mul_lt_mul_iff_left₀ hlower, zero_mul]
+  · rw [mul_eq_zero, or_iff_left hlower.ne']
+  · rw [abs_mul, abs_of_pos hlower]
+    exact mul_le_of_le_one_right (abs_nonneg _) hupper
+
+end TissueKCl

@@ -1,39 +1,48 @@
 {
-  "base": "b5893b8eaf531a8f58b22020d476827ffafa70eb",
-  "source_sha256": "79a393a3dcad9f71b41b74ef6949fbc3cd62b6291f4f5c8dd5a47b9935fcf0dc",
+  "base": "413864739a5ad4087866171315e4551fed5c3542",
+  "source_sha256": "aea5ee0c0822d3fc4e6765d07e1a5c41bd3a37bdb6f7031b4651414583ff0f96",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "BedUptake",
-      "RenalBalance",
-      "RenalCapacity",
+      "TissueWater",
+      "PhaseTransfer",
       "mass_balance_twoComp",
-      "CitrateCharge",
+      "anion",
       "potassium",
-      "sodium",
       "chloride",
-      "secretion",
-      "min_eq_iff",
-      "mul_le_mul_of_nonneg_right"
+      "cotransport",
+      "relaxation",
+      "div_le_iff₀",
+      "mul_le_of_le_one",
+      "abs_mul",
+      "abs_of_nonneg"
     ],
     "limit": 50
   },
-  "input_digest": "0b4ef40bc107345687598121b7586ffc58b5b0a2727c33de9b3d5b5e0b3355f5",
+  "input_digest": "360884315099763bdbdac763541d8e5bf14fb04ac734dbc59bb15dd0e6b6c55e",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "a73d4e38ebfdde7c42bebacb044bb6a1675c9c2407a756996c0eac55c7f789d4",
+      "coverage_sha256": "daef697408cee013cbdaf936d34f5b255515a87a1a085fee8dce6209c50a4be1",
       "skipped": 0,
       "hits": [
-        "311 RenalBalance.step",
-        "328 RenalBalance.endpoints",
-        "333 RenalBalance.filtration_ambiguous",
-        "443 RenalBalance.two_stage",
-        "464 RenalBalance.outage",
-        "1537 CitrateCharge.pair_invariant",
-        "1553 CitrateCharge.neutral_removal",
-        "1796 BedUptake.minimum",
-        "2799 RenalCapacity.plasma_bounds",
-        "2825 RenalCapacity.filtration_balance"
+        "205 TissueWater.relaxation_fraction",
+        "220 TissueWater.step_admissible",
+        "226 TissueWater.solves_transfer",
+        "234 TissueWater.water_conserved",
+        "241 TissueWater.positive_volumes",
+        "257 TissueWater.transfer_direction",
+        "276 TissueWater.residual",
+        "284 TissueWater.zero_fraction",
+        "288 TissueWater.full_equilibrium",
+        "1129 PhaseTransfer.donor_bounds",
+        "1162 PhaseTransfer.scaled",
+        "2294 AnionExchange.feasible_root",
+        "2339 AnionExchange.closed_form",
+        "2366 AnionExchange.unique_solution",
+        "2389 AnionExchange.phase_balance",
+        "2867 UrinaryPotassium.charge_balance",
+        "2890 UrinaryPotassium.filtered_split",
+        "2918 UrinaryPotassium.distal_exchange"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -43,40 +52,51 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Order/MinMax.lean": {
-      "coverage_sha256": "b017fe022ddaaa805d13223357b2510dcbd9dc849b8adac3df48e07e4f4f45f5",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "96 min_eq_iff"
+        "364 mul_le_of_le_one_left",
+        "370 mul_le_of_le_one_right",
+        "1149 div_le_iff₀",
+        "1448 div_le_iff₀'"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean": {
-      "coverage_sha256": "15e02ed061b1edfee17a0bfacc425ce9d642b5f10cac4be5f64742219c1ef535",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Abs.lean": {
+      "coverage_sha256": "169052fd3b9460462d47aa5eb0327b84ce3aa4549e737914d3c8c1aee23ec6d0",
       "skipped": 0,
       "hits": [
-        "229 mul_le_mul_of_nonneg_right"
+        "52 abs_mul",
+        "78 abs_mul_abs_self",
+        "81 abs_mul_self"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 兩個單檔共 13 個文字候選，未見未解析標頭。上游兩室總量守恆未指定尿液共用的氯與遠端交換。第三十一批審查保存在 3541630093fbaf18b05a41996d1a6583758765b6。",
+  "limitations": "固定雙索引與 Mathlib 兩個單檔共 26 個文字候選，Order/GroupWithZero/Basic 有十二個未解析標頭。上游兩室總量守恆未涉及鉀和氯同向等量轉移。第三十二批審查保存在 6bbccc9292ab51f1f60de552ae41ad83f605d5dc。",
   "decisions": {
-    "UrinaryPotassium.charge_balance": {
+    "TissueKCl.geometry": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#205 TissueWater.relaxation_fraction",
+      "comparison": "接觸比例已由 W1 證明，體積平方權重同樣是正量除以兩者和。",
+      "gap": "直接引用時間比例與同型的平方體積比例界，再補交換內外體積時的互補關係。"
+    },
+    "TissueKCl.exchange": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#1553 CitrateCharge.neutral_removal",
-      "comparison": "舊式限定未配對與配鈣枸櫞酸的鈉當量，未指定氯與鉀。",
-      "gap": "對排出的枸櫞酸部分套原鈉當量界，另核對同一尿液含鉀、氯及碳酸氫根時的匯出關係、唯一解與非負性。"
+      "candidate": "docs/proofs.tsv#1129 PhaseTransfer.donor_bounds",
+      "comparison": "單一物質的雙向相間轉移未包含兩個物種乘積和體積權重。",
+      "gap": "核對本題有理式和正方向，檢查內外對調反號及空庫時顯式零轉移。"
     },
-    "UrinaryPotassium.filtered_split": {
+    "TissueKCl.balances": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
-      "comparison": "單成分回收界不直接核對兩種鹽共用一份氯。",
-      "gap": "依濾過鉀先分配等量氯，分別引用回收定理，核對未回收量與回收量合計及未濾過血漿供應。"
+      "candidate": "docs/proofs.tsv#1129 PhaseTransfer.donor_bounds",
+      "comparison": "既有供體界需要非負的正反向曝光量，兩種物質的映射不同但應得同一個轉移量。",
+      "gap": "用另一物種的量建立正規化分母，證明其嚴格為正後套用兩次供體界，核對兩側電荷與粒子數。"
     },
-    "UrinaryPotassium.distal_exchange": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#1796 BedUptake.minimum",
-      "comparison": "原式處理一個需求與一個容量。此處供體需同時滿足剩餘鈉位點、未濾過血漿與預留全部濾過鉀後的庫存。",
-      "gap": "將三種供應的最小值代回原定理，核對交換量界、歸零條件及一對一替換不重扣氯，再接上鈉與電荷收支。"
+    "TissueKCl.no_overshoot": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#276 TissueWater.residual",
+      "comparison": "水移量的殘差針對濃度交叉乘積，這裡是固定體積下同側鉀與氯的乘積差。",
+      "gap": "由供體界限制更新前後的驅力比例，證明嚴格正且至多為一，再套 abs_mul 得絕對值界。"
     }
   }
 }
