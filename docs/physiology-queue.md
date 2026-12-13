@@ -45,6 +45,9 @@
 | V5 | 飽和蒸氣分流 | 沿用 Mathlib 負分母不等式與比例反解 | [分流界、端點與可行唯一性](../lean/FluidKinetics.lean#L1300)已驗，沖洗與液量限制另驗 |
 | A3 | 超過閾值的排氣量 | 直接重用 M2 的移除界及份額分配 | [排氣界與分種收支](../lean/FluidKinetics.lean#L1029)已驗，閥動態與標定另驗 |
 | F3 | 額外水膜排水 | 直接重用 P2 的留存與外流界 | [留存、排水及總量](../lean/FluidKinetics.lean#L729)已驗，產水反應及乾燥另驗 |
+| G3 | GABA 兩態歸一化 | 直接重用 L3 的比例定理 | [開態比例界及遞減性](../lean/FluidKinetics.lean#L789)已驗，配分權重及電流另驗 |
+| C3 | 冠脈效應室 | 直接重用 C2 的隱式更新 | [單步濃度界及殘差](../lean/FluidKinetics.lean#L892)已驗，組織分配與藥效另驗 |
+| H3 | 功能性血紅素混合飽和度 | 引用 Mathlib 閉區間及開正半軸的凸性 | [含端點的界與保序](../lean/FluidKinetics.lean#L1359)已驗，曲線形狀及數值反解另驗 |
 
 ## W1 的交付契約
 
@@ -445,7 +448,7 @@
 
 ### 第十四批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 25 個候選。既有勝算往返定理只還原單一比例，還需要飽和上限和目標可行性。另兩式直接引用原定理。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/28819f4f025810a28558cc2f740e350d1df6f796/reviews/FluidKinetics.json)比對 25 個候選。既有勝算往返定理只還原單一比例，還需要飽和上限和目標可行性。另兩式直接引用原定理。
 
 - V5。設飽和分率 0 < s < 1，目標 t ∈ [0,s]。`VaporSplit.split_bounds` 保留匯出的 x = t(s−1)/(s(t−1))，以負分母不等式證得 x ∈ [0,1]，並驗原式。目標為零及達飽和時，分流分別為零和一。以正載氣量正規化後，`outlet_iff` 對任意 x ∈ [0,1] 證明出口 xs/(xs+1−s) 在 [0,s]，等於 t 的充要條件為目標可行且 x 恰為反解值。超過飽和的目標無解。這裡假設蒸氣充足，未含沖洗或實際送達量。
 - A3。以超閾乾氣量 E、驅動 d = GΔt/C、負載一套用 `SaturablePass.removal_bounds`。排量 Ed/(1+d) 在 [0,E]，E 或 d 為零即無排氣。非負的混合氣份額合計至多為一時，`products` 保證已分配與未分配排量之和等於總排量，加回剩餘超閾量即為 E。單位為 mL STPD。各氣種的實際庫存仍需用相同混合組成核對。
@@ -462,3 +465,21 @@
 | H3 `fetal-saturation` | 同一氧分壓下兩種功能性 Hb 的飽和度 a、b 和 HbF 容量分率 f 均屬 [0,1]，混合值 (1−f)a+fb | 查 MixedLevel.source_bounds 與 Mathlib 凸組合，須含 f=1。核對兩端、界與同一配比下兩條嚴格遞增曲線混合後的次序，供反算使用。未證單條曲線、數值反解或胎盤生理 |
 
 各項固定輸入、匯出、單位與假設。數學結論不能當作受體製備、器官灌流或胎側血液的實測證據。
+
+### 第十五批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/bc9a3d9ee1f7544c4c732ac4a4a74b3a20c90b00/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要及 `formal.lean` 的 NSForgeExport。G3、C3 分別與 L3、C2 的匯出完全相同，沿用原定理並重新對應輸入意義。H3 新增一份匯出。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `gaba-gate.json` · UnboundFraction (free, kd) | `46eb91532bba5514eb8f55f0dab5f2c0bef49505b951766b534cb4026d4b6d87` | `c522d359685c57f91258093d7da6cc29b98cfcd7055ea05b118e98afabd487c8` |
+| `coronary-site.json` · CapillaryHydration (exposure, prior, target) | `bc6ce0a935987cda3116045ce12129d06a3a294458256ac697491fdcf201ca0d` | `b70a794f24ff5a33f7399f3f9d7849466c9274e53dd486369345f2d739362067` |
+| `fetal-saturation.json` · FetalSaturation (adult, fetal, share) | `451b09d38c07d1adeb913570eadcce7e1f4fc4ae6b1b22e48a543773e4fc1683` | `1b8e004435f7407252c3ff988eee9e6fc562ad215bdb0ce2623818b0a74f04cf` |
+
+### 第十五批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 23 個候選。原 `MixedLevel.source_bounds` 要求第一個權重嚴格為正，直接取 1−f 會遺漏純 HbF。Mathlib 的 `convex_Icc` 和 `convex_Ioi` 均容許一個權重為零。
+
+- G3。以非負閉態權重及正開態權重分別填入 free、kd。`UnboundFraction.as_level` 給出開態比例在 (0,1]，閉態權重為零時等於一。`site_dependence` 在開態權重固定下證得隨閉態權重增加而嚴格下降。兩個權重皆無因次，未涵蓋電流、通道數或藥物作用。
+- C3。令 e 為冠脈血流量乘時間後除以有效容積。對非負的效應室濃度 P 及固定游離血漿濃度 T，`CapillaryHydration.mixed_step` 保證 P′ 介於 P、T 之間。零灌流時 P′ = P。`residual` 給出 T−P′ = (T−P)/(1+e)，固定 P、T 且 e 趨向無窮時，P′ 趨向 T。濃度均以 µmol/L 計。效應室只更新讀值，母藥存量另由藥動模型核對。
+- H3。`FetalSaturation.mix_bounds` 對同一氧分壓下的兩個組分飽和度 a、b 取凸組合 (1−f)a+fb，落在兩者之間且在 [0,1] 內。容量分率 f 為零時取 a，為一時取 b。`strict_mono` 將兩條曲線的正增量作同一凸組合，證明混合曲線在共同定義域嚴格遞增。可達的目標至多對應一個氧分壓。若配比隨分壓而改變，這條定理不適用。曲線的嚴格遞增、目標可達性與求根誤差須另驗。

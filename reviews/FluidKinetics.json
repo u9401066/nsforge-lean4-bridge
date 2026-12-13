@@ -1,87 +1,85 @@
 {
-  "base": "e0fd1eebd9de907de1e2de6a8644e80bc880a2dc",
-  "source_sha256": "8d4c47fd774a9c084c0587d8650c5d290fc8219acafb7b1ce4ae2e11ea507be2",
+  "base": "f8990aa8af2a03588cdfa16378c6a0b37d047002",
+  "source_sha256": "5530d66dafc86e2d59645b1ea2a23a3c95c70c8fbc3d912c9b1e2fe6a1731d32",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
       "MixedLevel",
-      "SaturablePass",
-      "oddsToProb_odds",
-      "odds_postProb",
-      "positiveGradient",
-      "vapor",
-      "vapour",
-      "split_ratio",
-      "eq_div_iff",
-      "div_le_one"
+      "UnboundFraction",
+      "CapillaryHydration",
+      "dose_response_monotone",
+      "fetal",
+      "saturation",
+      "convex_Icc",
+      "convex_Ioi",
+      "StrictMonoOn",
+      "strictMonoOn_id"
     ],
     "limit": 50
   },
-  "input_digest": "c3e746fb628e9cab927784d060b573b2d8836a949901fa757342788bb741b155",
+  "input_digest": "de2e8326ad01482240d9dba32768512be2e13cb512fda0ba08f074fce94429ce",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "6b246058667df27e69bb7b417b029afc254d414fbb493ec2e5037f9ba9b612d7",
+      "coverage_sha256": "826f9405c0aa92d879dc7d7edb2b75b3966476f66d4498bf6c23a35a3c1fc435",
       "skipped": 0,
       "hits": [
+        "159 plasmaUnboundFraction_def",
+        "209 ChemoReserve.saturation",
         "729 MixedLevel.balance",
         "740 MixedLevel.source_bounds",
         "761 MixedLevel.stock_bounds",
-        "1029 SaturablePass.removal_bounds",
-        "1043 SaturablePass.products",
+        "789 UnboundFraction.as_level",
+        "810 UnboundFraction.site_dependence",
+        "892 CapillaryHydration.mixed_step",
+        "911 CapillaryHydration.residual",
         "1069 MixedLevel.shared_plasma",
-        "1185 MixedLevel.competing_exits",
-        "36 ClinicalReuse.DiagTest.oddsToProb_odds",
-        "42 ClinicalReuse.DiagTest.odds_postProb",
-        "68 ClinicalReuse.DiagTest.odds_postProb_indep"
+        "1185 MixedLevel.competing_exits"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "8 positiveGradient"
+        "822 dose_response_monotone"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
-      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
-      "skipped": 2,
-      "hits": [
-        "352 eq_div_iff",
-        "357 eq_div_iff_mul_eq",
-        "472 div_eq_div_iff",
-        "484 div_eq_div_iff_div_eq_div'"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
-      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
+    ".lake/packages/mathlib/Mathlib/Analysis/Convex/Basic.lean": {
+      "coverage_sha256": "aab91b3ebb1720b736d6fdaa9c8a68951d7d158f8f66982b7a351d99da6cc00b",
       "skipped": 0,
       "hits": [
-        "43 div_le_one",
-        "69 one_div_le_one_div_of_le",
-        "75 le_of_one_div_le_one_div",
-        "93 one_div_le_one_div",
-        "377 div_le_one_of_ge",
-        "470 div_le_one_of_neg",
-        "491 one_div_le_one_div_of_neg_of_le",
-        "497 le_of_neg_of_one_div_le_one_div",
-        "505 one_div_le_one_div_of_neg",
-        "606 div_le_one_iff"
+        "257 convex_Icc",
+        "286 convex_Ioi"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Order/Monotone/Defs.lean": {
+      "coverage_sha256": "78c2fc2a72bf1cb04e7238aa2ddbd2b962628b895aa295b594fc7b2d2dcd39a9",
+      "skipped": 0,
+      "hits": [
+        "220 StrictMono.strictMonoOn",
+        "226 strictMonoOn_univ",
+        "276 StrictMonoOn.monotoneOn",
+        "326 strictMonoOn_id",
+        "411 StrictMono.comp_strictMonoOn",
+        "423 StrictAnti.comp_strictMonoOn",
+        "441 StrictMonoOn.comp",
+        "444 StrictMonoOn.comp_strictAntiOn",
+        "451 StrictAntiOn.comp_strictMonoOn"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 兩個單檔的文字檢索，Units/Basic 有兩個未解析標頭。上游呼吸壓差候選未給出蒸氣分流反解。A3、F3 分別沿用 M2、P2 兩對定理。第十三批審查保存在 c5ed106baab0403616c1ef4ac27c1a0842df051e。",
+  "limitations": "固定雙索引及 Mathlib 凸集與單調性兩個單檔的文字檢索。上游劑量反應候選沒有涵蓋兩條曲線在固定配比下混合的保序。G3、C3 匯出分別沿用 L3、C2。第十四批審查保存在 28819f4f025810a28558cc2f740e350d1df6f796。",
   "decisions": {
-    "VaporSplit.split_bounds": {
+    "FetalSaturation.mix_bounds": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean#470 div_le_one_of_neg",
-      "comparison": "兩個差項的順序令實數匯出分母嚴格為負。上界可直接用 Mathlib 的負分母不等式，化簡後即目標不高於飽和分率。",
-      "gap": "用負分母定理核對可行範圍，代回原平衡關係並驗證零目標與飽和目標的分流。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Convex/Basic.lean#257 convex_Icc",
+      "comparison": "MixedLevel.source_bounds 要求第一權重嚴格正，直接取 1−f 會排除 f=1。Mathlib 閉區間凸性只要求兩個非負權重和為一。",
+      "gap": "將匯出式化為凸組合，引用 convex_Icc 取得兩個組分之間的界，再核對歸一範圍與兩端。"
     },
-    "VaporSplit.outlet_iff": {
+    "FetalSaturation.strict_mono": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#352 eq_div_iff",
-      "comparison": "既有 oddsToProb_odds 處理單一比例與勝算的往返，沒有分流限制。沖洗前的乾氣混合比例另受飽和上限約束。",
-      "gap": "先證任意物理分流的出口不超過飽和，再用 eq_div_iff 和 split_bounds 取得目標可行且分流唯一的充要條件。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Convex/Basic.lean#286 convex_Ioi",
+      "comparison": "StrictMonoOn.comp 僅處理函數合成。固定配比混合後的增量等於兩條曲線正增量的凸組合，可沿用開正半軸的凸性。",
+      "gap": "由共同定義域的嚴格遞增取得兩個正增量，引用 convex_Ioi，將結果換回匯出式的嚴格遞增。"
     }
   }
 }

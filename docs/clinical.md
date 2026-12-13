@@ -76,6 +76,9 @@
 | 氣體 · Vapor split | 給定飽和蒸氣分率，何時存在唯一的沖洗前乾載氣分流比例？ | [`VaporSplit.split_bounds`](../lean/FluidKinetics.lean#L1300) · [`VaporSplit.outlet_iff`](../lean/FluidKinetics.lean#L1320) | 飽和分率在 (0,1)，目標在零與飽和之間。假定載氣正且液量充足，未驗實送濃度。 |
 | 氣體 · APL spill | 單次排氣如何避免超出閾值以上的乾氣量？ | [`SaturablePass.removal_bounds`](../lean/FluidKinetics.lean#L1029) · [`SaturablePass.products`](../lean/FluidKinetics.lean#L1043) | 負載一，驅動為非負導通係數乘正步長再除以正順應性。氣體份額非負且合計至多為一，未驗實機閥動態。 |
 | 液體 · Film retention | 額外水膜經過單次排水後，留存與排水量是否守恆？ | [`MixedLevel.balance`](../lean/FluidKinetics.lean#L729) · [`MixedLevel.stock_bounds`](../lean/FluidKinetics.lean#L761) | 產水折成體積後併入額外存量，排水接觸量非負。基礎膜不參與排水，未驗完全乾燥。 |
+| 神經 · GABA gate | 固定正開態權重後，增加閉態權重會如何改變開態比例？ | [`UnboundFraction.as_level`](../lean/FluidKinetics.lean#L789) · [`UnboundFraction.site_dependence`](../lean/FluidKinetics.lean#L810) | 兩態權重無因次，閉態權重非負。歸一後的開態比例隨閉態權重嚴格遞減，未驗電流或鎮靜作用。 |
+| 藥動 · Coronary site | 單步效應室濃度會越過游離血漿濃度嗎？ | [`CapillaryHydration.mixed_step`](../lean/FluidKinetics.lean#L892) · [`CapillaryHydration.residual`](../lean/FluidKinetics.lean#L911) | 目標濃度固定，灌流量非負，有效容積正。更新值介於兩者之間。未驗冠脈流量與藥效。 |
+| 生理 · Fetal saturation | 功能性血紅素的飽和度混合後，氧分壓次序會保留嗎？ | [`FetalSaturation.mix_bounds`](../lean/FluidKinetics.lean#L1359) · [`FetalSaturation.strict_mono`](../lean/FluidKinetics.lean#L1376) | 容量分率固定，兩條曲線在同一區間嚴格遞增，包含純組分。未驗曲線本身、目標可達性或反解精度。 |
 
 ## 尚未採用的外部來源
 

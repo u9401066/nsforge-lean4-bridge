@@ -1,5 +1,5 @@
 import Mathlib.Tactic
-
+import Mathlib.Analysis.Convex.Basic
 /-!
 # Experiment 039: Fluid Kinetics & Volume Kinetics
 
@@ -1341,3 +1341,49 @@ theorem outlet_iff {s x : ℝ} (hs : 0 < s) (hsu : s < 1) (hx : x ∈ Set.Icc 0 
     linarith only [eq]
 
 end VaporSplit
+
+/-! ## H3. Mix functional binding capacities at a common oxygen tension.
+The capacity share stays fixed when comparing two tensions. -/
+namespace FetalSaturation
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((((0 : ℝ) - x0) * (x2 - (1 : ℝ))) + (x1 * x2))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ (1 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (1 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := ((value x0 x1 x2) = ((((1 : ℝ) - x2) * x0) + (x2 * x1)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- A convex combination includes both pure components, even when
+the adult capacity vanishes. -/
+theorem mix_bounds {a b f : ℝ} (h : admissible a b f) :
+    satisfies a b f ∧
+    value a b f ∈ Set.Icc (min a b) (max a b) ∧ value a b f ∈ Set.Icc 0 1 ∧
+    (f = 0 → value a b f = a) ∧ (f = 1 → value a b f = b) := by
+  obtain ⟨ha, hau, hb, hbu, hf, hfu⟩ := h
+  have eq : value a b f = (1 - f) * a + f * b := by unfold value; ring
+  have hbnd : value a b f ∈ Set.Icc (min a b) (max a b) := by
+    rw [eq]
+    exact convex_Icc (𝕜 := ℝ) (min a b) (max a b)
+      (show a ∈ Set.Icc (min a b) (max a b) from ⟨min_le_left _ _, le_max_left _ _⟩)
+      (show b ∈ Set.Icc (min a b) (max a b) from ⟨min_le_right _ _, le_max_right _ _⟩)
+      (sub_nonneg.mpr hfu) hf (sub_add_cancel 1 f)
+  exact ⟨eq, hbnd, ⟨(le_min ha hb).trans hbnd.1, hbnd.2.trans (max_le hau hbu)⟩,
+    by intro hz; simp [value, hz], by intro ho; simp [value, ho]⟩
+
+/-- Both saturation curves must be strictly increasing on the same domain.
+Their increments belong to the open positive ray, which is convex. -/
+theorem strict_mono {a b : ℝ → ℝ} {domain : Set ℝ} {f : ℝ}
+    (ha : StrictMonoOn a domain) (hb : StrictMonoOn b domain) (hf : f ∈ Set.Icc 0 1) :
+    StrictMonoOn (fun p => value (a p) (b p) f) domain := by
+  intro p hp q hq hlt
+  have gap := convex_Ioi (𝕜 := ℝ) (0 : ℝ)
+    (show a q - a p ∈ Set.Ioi 0 from sub_pos.mpr (ha hp hq hlt))
+    (show b q - b p ∈ Set.Ioi 0 from sub_pos.mpr (hb hp hq hlt))
+    (sub_nonneg.mpr hf.2) hf.1 (sub_add_cancel 1 f)
+  rw [Set.mem_Ioi, smul_eq_mul, smul_eq_mul] at gap
+  change value (a p) (b p) f < value (a q) (b q) f
+  unfold value
+  linarith only [gap]
+
+end FetalSaturation
