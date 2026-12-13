@@ -4624,3 +4624,156 @@ example {x z a b c d y₀ y₁ y₂ y₃ y₄ N : ℝ} (hx : 0 ≤ x) (hz : 0 < 
 
 - NSForge infer 預檢摘要 `7f9ff9208a4413ab62408fb58c27e0f0fdb13fc8707feb394e33a014008f9e74`。合成例 H=40 nmol/L，D=1 mmol/L，W=1/2。兩態各 z=u=1/2、a,c≥1/8，混合後 a=c=1/4，無法識別哪一態 c 較大。兩態固定 Ka=80、Kc=20、Kb=40（Ka、Kb 用 nmol/L，Kc 用 nmol/mmol）時各 a=c=1/4。將 c 改為 3/8、1/8，兩個 a 對調，混合碳與質子電荷貢獻均不變。查同權重再量的限制、獨立純態讀值及不同權重下能否重建。變動權重時須保持純態條件，不能把不同溫度或 pH 當成同一組未知數。
 - 查重版 `574684b97053daa02ff1b679871ed2621ccca21b` 的 lean/FluidKinetics.lean 已有 ThermalCarbamate.site_constants、退化情形、counterexample 的等權交換性與 HemeWeight.mix_bounds、identify_weights、singular_ambiguity。兩權重取 (1−W,W) 可直接沿用線性辨識定理。NSForge 已有 thermal-carbamate、heme-weight。只補混合識別、反例、電荷與碳分項，分辨兩相每公升水與每公升全血。限條件平衡，未從此推出有限水合、交換速率、人體常數或全血酸鹼診斷。
+
+### 第一百批處置與重播
+
+**等權混合可同時掩蓋兩態的端胺誤差和碳分配誤差。** [NSForge 線性輸入](https://github.com/u9401066/nsforge-mcp/blob/9f451f4a3fc7ce673d045094b7db53a7c4d32eb7/examples/infer/carbamate.json)與上列摘要相同，尚未加入固定常數的三式。`nsforge infer` 對去氧態 c 是否較大回傳 `underdetermined`，見證為 (3/8,1/8) 與 (1/4,1/4)。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/9f451f4a3fc7ce673d045094b7db53a7c4d32eb7/tests/test_carbamate_inference.py)另查純態補測、同權重矛盾、固定常數與可變常數。
+
+- **兩次量測。** 第一、二例把 [HemeWeight.identify_weights 與 singular_ambiguity](https://github.com/u9401066/nsforge-lean4-bridge/blob/574684b97053daa02ff1b679871ed2621ccca21b/lean/FluidKinetics.lean#L3775-L3815) 的兩列係數取 (1−w,w)、(1−v,v)，其餘貢獻為零。行列式 v−w。權重不同時，同一觀測項的兩個純態分率可從兩筆相容讀值反解。重複權重無法保證唯一，若讀值相異則無解。第三例用 `FetalSaturation.mix_bounds` 及 [ThermalCarbamate.counterexample](https://github.com/u9401066/nsforge-lean4-bridge/blob/574684b97053daa02ff1b679871ed2621ccca21b/lean/FluidKinetics.lean#L5826-L5853) 核對 W=0、1 各自僅讀出一態，W=1/2 時互換兩態不影響觀察值。
+- **常數是否相同？** 第四、五例用 [site_constants](https://github.com/u9401066/nsforge-lean4-bridge/blob/574684b97053daa02ff1b679871ed2621ccca21b/lean/FluidKinetics.lean#L5719-L5748) 及 `degenerate`。合成條件下任一 c∈[1/8,3/8] 皆能取 a=1/2−c，得到唯一對應 (Ka,Kc,Kb)=(20/a,80c,40)。c 依序為 1/8、1/4、3/8 時，常數為 (160/3,10,40)、(80,20,40)、(160,30,40)。若 H、z 正而 D=0，則 c=0 且此式不識別 Kc。若再要求 D、Kc 正，則 c 不可能為零。
+- **逐態殘差。** 第六例證兩態若都用 (80,20,40)，即使未先指定 z、u，各態也只能有 z=u=1/2、a=c=1/4。第七例取 c 去氧、氧合分別為 1/4+t、1/4−t，兩個 a 反向變動，|t|≤1/8。去氧態三式左減右為 (−80t,−40t,0) nmol/L，氧合態相反。t=1/8 時兩態各有兩項不符，按半權混合後三項全零。此錯置無法作為同一組常數的另一個平衡解。
+- **補測的可行域。** 第八例固定第一筆半權混合讀值為 1/4。改用 W≠1/2、讀得 y，當且僅當 |y−1/4|≤|1−2W|/8 時存在唯一可行 t=(y−1/4)/(1−2W)。W=1/4 時 y=3/16、1/4、5/16 分別給 t=−1/8、0、1/8，僅最後一個支持嚴格大於。W 越接近半權，讀值偏差對 t 的影響越大。
+- **位點與電荷。** 第九例以每公升全血 N mmol 端基計。令 M 表示按 W 混合後再乘 N，X=M(c)、A=M(a)、U=M(u)。M(z)+A+X=N，獨立質子位點不納入此和。只有 X 含這筆碳，對負電荷大小的有號貢獻為 X−A−U。若 N=0，實量全為零。合成例 N=8、W=1/2 時，X=2、A=2、U=4 mmol/L 全血，電荷項為 −4 mEq/L，均與 t 無關。
+- **兩相換算。** 第十、十一例令 wp、wr 為每公升全血的血漿水、細胞水公升數。dp、dr 與 bp、br 分別為各相每公升水的溶解 CO₂ 和碳酸氫鹽，n 是每公升細胞水的端基量，wr·n=N。故 T=wp(dp+bp)+wr(dr+br)+X。取合成血紅素 14.34496 g/dL、紅血球內濃度 35.8624 g/dL，兩相水比例 0.90、0.75，得 wp=0.54、wr=0.30。以 1.25 mL/g 和 22.414 mL/mmol 換算 N=8。兩相各取 D=0.025×40=1、B=800D/40=20 mmol/L 相水，得 T=19.64 mmol/L 全血。CO₂ 另取 22.26 mL/mmol，含量 0.4371864 mL/mL，100 mL 對應 1.964 mmol 或 43.71864 mL STPD。
+
+已查臨床索引、清冊、外部候選與 Mathlib。以下十一例存成 `/tmp/carbamate.lean`，在上述固定版 Bridge 執行 `{ sed -n '1,2p;5p;719,736p;773p;777,806p;818p;1347,1372p;1389p;3683,3691p;3775,3815p;5709,5748p;5777,5855p' lean/FluidKinetics.lean; cat /tmp/carbamate.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。
+
+```lean
+example {w v : ℝ} (hn : v ≠ w) (x y s t : ℝ) :
+    ((1-w)*x + w*y = s ∧ (1-v)*x + v*y = t) ↔
+    x = (s*v-w*t)/(v-w) ∧ y = ((1-w)*t-s*(1-v))/(v-w) := by
+  have det : (1-w)*v-w*(1-v) = v-w := by ring
+  have hd : (1-w)*v-w*(1-v) ≠ 0 := det.symm ▸ sub_ne_zero.mpr hn
+  simpa only [HemeWeight.NSForgeExport.value, mul_zero, sub_zero, add_zero, det] using
+    HemeWeight.identify_weights hd 0 0 s t x y
+
+example {w : ℝ} (hw : w ∈ Set.Icc 0 1) :
+    ∃ x y : ℝ, x ∈ Set.Icc 0 1 ∧ y ∈ Set.Icc 0 1 ∧
+      (x, (0 : ℝ)) ≠ (0, y) ∧ (1-w)*x = w*y := by
+  have hu : 1-w ∈ Set.Icc 0 1 := ⟨sub_nonneg.mpr hw.2, sub_le_self _ hw.1⟩
+  obtain ⟨x, y, hx, hy, hne, he, _⟩ :=
+    HemeWeight.singular_ambiguity hu hw hu hw (by ring) 0 0
+  exact ⟨x, y, hx, hy, hne, by simpa [HemeWeight.NSForgeExport.value] using he⟩
+
+example {x y w : ℝ} (hx : x ∈ Set.Icc (1/8) (3/8)) (hy : y ∈ Set.Icc (1/8) (3/8))
+    (hw : w ∈ Set.Icc 0 1) (he : (1-1/2)*x + (1/2)*y = 1/4) :
+    let t := (1-w)*x+w*y
+    x+y = 1/2 ∧ t ∈ Set.Icc (1/8) (3/8) ∧ t-1/4 = (w-1/2)*(y-x) ∧
+    (w = 0 → t = x) ∧ (w = 1 → t = y) ∧
+    FetalSaturation.NSForgeExport.value y x (1/2) = 1/4 := by
+  intro t
+  have hb : ∀ z : ℝ, z ∈ Set.Icc (1/8) (3/8) → z ∈ Set.Icc (0 : ℝ) 1 := by
+    rintro z ⟨_, _⟩
+    exact ⟨by linarith, by linarith⟩
+  have h (f : ℝ) (hf : f ∈ Set.Icc 0 1) :
+      FetalSaturation.NSForgeExport.admissible x y f :=
+    ⟨(hb x hx).1, (hb x hx).2, (hb y hy).1, (hb y hy).2, hf⟩
+  obtain ⟨eq, bt, _, e₀, e₁⟩ := FetalSaturation.mix_bounds (h w hw)
+  change FetalSaturation.NSForgeExport.value x y w = t at eq
+  obtain ⟨_, _, _, _, _, _, swap⟩ := ThermalCarbamate.counterexample
+  refine ⟨by linarith, ?_, ?_, fun z => eq.symm.trans (e₀ z), fun z => eq.symm.trans (e₁ z), ?_⟩
+  · rw [← eq]
+    exact ⟨(le_min hx.1 hy.1).trans bt.1, bt.2.trans (max_le hx.2 hy.2)⟩
+  · unfold t
+    linear_combination he
+  · rw [← swap x y (hb x hx) (hb y hy)]
+    exact (show FetalSaturation.NSForgeExport.value x y (1/2) = (1-1/2)*x + (1/2)*y
+      from (FetalSaturation.mix_bounds (h (1/2) ⟨by norm_num, by norm_num⟩)).1).trans he
+
+example {c : ℝ} (hc : c ∈ Set.Icc (1/8) (3/8)) :
+    let a := 1/2-c
+    ∀ A C B : ℝ, A*a = 40*(1/2) ∧ C*(1*(1/2)) = 40*c ∧ B*(1/2) = 40*(1-1/2) ↔
+      A = 20/a ∧ C = 80*c ∧ B = 40 := by
+  intro a
+  obtain ⟨hl, hu⟩ := hc
+  have he := (ThermalCarbamate.site_constants (H := 40) (D := 1) (z := 1/2) (u := 1/2)
+    (a := a) (c := c) (by norm_num) (by norm_num) (by norm_num) (by unfold a; linarith)
+    (by linarith) (by unfold a; ring) ⟨by norm_num, by norm_num⟩).2.2.2.1
+  simpa only [show 40*(1/2 : ℝ) = 20 by norm_num,
+    show 40*c/(1*(1/2)) = 80*c by ring,
+    show 40*(1-(1/2 : ℝ))/(1/2) = 40 by norm_num] using he
+
+example {H z K : ℝ} (hh : 0 < H) (hz : 0 < z) (hk : 0 < K) (D : ℝ) :
+    (∀ c, K*(0*z) = H*c ↔ c = 0) ∧ (0 < D → K*(D*z) ≠ H*0) := by
+  obtain ⟨az, ac, _⟩ := ThermalCarbamate.degenerate hh hz hk
+  exact ⟨fun c => az c K, fun hd he => hk.ne' ((ac D K hd).mp he)⟩
+
+example {z a c u : ℝ} :
+    (z+a+c = 1 ∧ 80*a = 40*z ∧ 20*(1*z) = 40*c ∧ 40*u = 40*(1-u)) ↔
+      z = 1/2 ∧ a = 1/4 ∧ c = 1/4 ∧ u = 1/2 := by
+  constructor
+  · rintro ⟨_, _, _, _⟩
+    exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+  · rintro ⟨rfl, rfl, rfl, rfl⟩
+    norm_num
+
+example (t : ℝ) :
+    let c := fun v : ℝ => 1/4+v
+    let a := fun v : ℝ => 1/4-v
+    let r := fun v : ℝ => (80*a v - 40*(1/2), 20*(1*(1/2)) - 40*c v, (40 : ℝ)*(1/2)-40*(1-1/2))
+    let m := fun w : ℝ => (1-w)*c t+w*c (-t)
+    (c t ∈ Set.Icc (1/8) (3/8) ↔ |t| ≤ 1/8) ∧ (c t > c (-t) ↔ t > 0) ∧
+    m (1/2) = 1/4 ∧ m (1/4) = 1/4+t/2 ∧
+    8*((a t+a (-t))/2) = 2 ∧ 8*m (1/2) = 2 ∧
+    8*(m (1/2)-(a t+a (-t))/2-1/2) = -4 ∧
+    r t = (-80*t, -40*t, 0) ∧ r (-t) = (80*t, 40*t, 0) := by
+  dsimp only
+  refine ⟨?_, ?_, by ring, by ring, by ring, by ring, by ring, ?_, ?_⟩
+  · rw [abs_le, Set.mem_Icc]
+    constructor <;> rintro ⟨_, _⟩ <;> constructor <;> linarith
+  · constructor <;> intro <;> linarith
+  all_goals simp only [Prod.mk.injEq]; exact ⟨by ring, by ring, by ring⟩
+
+example {w : ℝ} (hw : w ≠ 1/2) (y : ℝ) :
+    (∃! t : ℝ, |t| ≤ 1/8 ∧ (1-w)*(1/4+t)+w*(1/4-t) = y) ↔
+      |y-1/4| ≤ |1-2*w|/8 := by
+  have hn : 1-2*w ≠ 0 := by intro h; apply hw; linarith
+  have he (t : ℝ) : (1-w)*(1/4+t)+w*(1/4-t) = y ↔ t = (y-1/4)/(1-2*w) := by
+    rw [eq_div_iff hn]
+    constructor <;> intro h <;> linarith
+  simp_rw [he]
+  have b : |(y-1/4)/(1-2*w)| ≤ 1/8 ↔ |y-1/4| ≤ |1-2*w|/8 := by
+    rw [abs_div, div_le_iff₀ (abs_pos.mpr hn)]
+    ring_nf
+  constructor
+  · rintro ⟨t, ⟨ht, rfl⟩, _⟩
+    exact b.mp ht
+  · exact fun h => ⟨_, ⟨b.mpr h, rfl⟩, fun _ ht => ht.2⟩
+
+example {z₀ a₀ c₀ u₀ z₁ a₁ c₁ u₁ : ℝ} (w N : ℝ)
+    (h₀ : z₀+a₀+c₀ = 1) (h₁ : z₁+a₁+c₁ = 1) :
+    let M := fun x y : ℝ => N*((1-w)*x+w*y)
+    M z₀ z₁ + M a₀ a₁ + M c₀ c₁ = N ∧
+    M c₀ c₁ - M a₀ a₁ - M u₀ u₁ = M (c₀-a₀-u₀) (c₁-a₁-u₁) ∧
+    (N = 0 → ∀ x y, M x y = 0) := by
+  intro M
+  unfold M
+  refine ⟨?_, by ring, by intro h; simp [h]⟩
+  linear_combination N*(1-w)*h₀ + N*w*h₁
+
+example {wp wr dp dr bp br n N c V : ℝ} (hn : wr*n = N) :
+    let T := wp*dp + wr*dr + wp*bp + wr*br + N*c
+    T = wp*(dp+bp) + wr*(dr+br+n*c) ∧
+    (V/1000*T)*22.26 = V*(22.26*T/1000) := by
+  intro T
+  refine ⟨?_, by ring⟩
+  unfold T
+  rw [← hn]
+  ring
+
+example :
+    let hct : ℝ := 14.34496/35.8624
+    let N : ℝ := 10*14.34496*1.25/22.414
+    let wp := (1-hct)*0.9
+    let wr := hct*0.75
+    let D : ℝ := 0.025*40
+    let B := 800*D/40
+    let X := N*(1/4)
+    let T := wp*D + wr*D + wp*B + wr*B + X
+    N = 8 ∧ wp = 0.54 ∧ wr = 0.30 ∧ D = 1 ∧ wp*B = 10.8 ∧ wr*B = 6 ∧
+    X = 2 ∧ T = 19.64 ∧ 22.26*T/1000 = 0.4371864 ∧
+    100*T/1000 = 1.964 ∧ 100*(22.26*T/1000) = 43.71864 := by
+  norm_num
+```
+
+**適用邊界**　W 為已知混合權重，介於 0 與 1。兩筆讀值必須保持相同純態、溫度、H、D 和材料常數。各相水量只乘一次。這是條件快照，未證成封閉碳庫、完整酸鹼平衡、有限接觸時間下的反應進度、人體常數或臨床容許。
