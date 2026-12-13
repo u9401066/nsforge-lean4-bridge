@@ -1998,6 +1998,62 @@ example (P L : Pool) (C M c m : ℝ) (hc : 0 ≤ c) (hm : 0 ≤ m)
 
 F.1、F.3、F.6、L.2 的單一競爭位點。先驗證在何種條件下可以把多配體的總占有率縮減為單一動態變數，並檢查此舉會遺失哪些效能資訊。輸入是每窗固定的外給游離濃度，沒有封閉藥物庫的假設。
 
-- NSForge 線性預檢摘要 `1c27ca674bef990b11c726e27fec3dec1cd861c371e0a84d6bc95912c470707f`。兩個合成配體的游離濃度分別等於其正解離常數，解離率同為 4/s，時間窗 1/4 秒。第一個效能 1，第二個為 0。開場 x+y=1/2，末態 2u=x+f、2v=y+f、u+v+f=1，皆非負。末態總占有率固定為 5/8，效能 u 是否等於 7/16 仍未定。開場 x=1/2 或 0 時，分別有 u=7/16 或 3/16。補測 x=3/4 與前提矛盾。
-- 查 BindingVacancy.competition_step、BindingVacancy.fixed_iff、JunctionState.implicit_step。對有限個互斥配體，定義相對濃度 rᵢ=Cᵢ/Kdᵢ、R=Σrᵢ、G=Σeᵢrᵢ，eᵢ 為固定效能。T=ΣBᵢ、E=ΣeᵢBᵢ，Bᵢ 是當前占有份額，撇號代表更新後。在共同解離率 k 下 z=hk。待核 (1+z(1+R))T′=T+zR 與 (1+z)(R E′−G T′)=R E−G T。前式對應單步進入率 kR、恢復率 k。後式不除以 R，能容納零暴露。
-- 另驗時間為零、暴露為零、同平衡不同開場與解離率不等。不能用平均解離率替代異速配體。此縮減不證明受體轉導、構形開關、雙位點終板、有限供體包合、藥品參數或人體反應。
+- NSForge 線性預檢摘要 `1c27ca674bef990b11c726e27fec3dec1cd861c371e0a84d6bc95912c470707f`。兩個合成配體的游離濃度分別等於其正解離常數，解離率同為 4/s，時間窗 1/4 秒。第一個效能 1，第二個為 0。開場 x+y=1/2，末態 2u=x+f、2v=y+f、u+v+f=1，皆非負。末態總占有率固定為 5/8，訊號 u 是否等於 7/16 仍未定。開場 x=1/2 或 0 時，分別有 u=7/16 或 3/16。補測 x=3/4 與前提矛盾。
+- 查 BindingVacancy.competition_step、BindingVacancy.fixed_iff、JunctionState.implicit_step。對有限個互斥配體，定義相對濃度 rᵢ=Cᵢ/Kdᵢ、R=Σrᵢ、G=Σeᵢrᵢ，eᵢ 為固定效能。T=ΣBᵢ、E=ΣeᵢBᵢ，Bᵢ 是當前占有份額，撇號代表更新後。在共同解離率 k 下 z=hk。已核 (1+z(1+R))T′=T+zR 與 (1+z)(R E′−G T′)=R E−G T。前式對應單步進入率 kR、恢復率 k。後式不除以 R，能容納零暴露。
+- 另列時間為零、暴露為零、同平衡不同開場與解離率不等。不能用平均解離率替代異速配體。此縮減不證明受體轉導、構形開關、雙位點終板、有限供體包合、藥品參數或人體反應。
+
+### 第七十五批處置與重播
+
+將 [固定合成輸入](https://github.com/u9401066/nsforge-mcp/blob/7316e878a0d12266d0797c52e1f66ac27ec566ef/examples/infer/competitive-signal.json) 交給同版 `nsforge infer`，核對前述摘要。用 8u+8v=5 作命題可得到支持，但把它當成新增觀測後仍無法判定 16u=7。[補測案例](https://github.com/u9401066/nsforge-mcp/blob/7316e878a0d12266d0797c52e1f66ac27ec566ef/tests/test_competitive_signal.py) 分別固定 4x=2、0、3，對應支持、反駁及前提不一致。這裡效能係數是 1 與 0，u 是效能加權後的訊號。
+
+#### 同解離率下的有限和
+
+下例只取一個時間窗。沿用 [BindingVacancy.competition_step](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L5897) 的共同末態空位 p 與各項末態 dᵢ。把逐項淨變化乘上固定權重再求和。設權重全為 1 得總占有式，取 eᵢ 得訊號式，消去共同項 z·p 後得交叉式。代數只需 eᵢ 為實數，將 E 解讀為介於 0 和 1 的加權占有率時另限 0≤eᵢ≤1。
+
+將以下匿名範例存成 `/tmp/competition.lean`，在上述固定版 Bridge 根目錄執行 `cat lean/FluidKinetics.lean /tmp/competition.lean | lake env lean -DautoImplicit=false --stdin`。已用 Lean 4.36.0 核對，沒有新增具名宣告。
+
+```lean
+
+open BindingVacancy in
+example {n : ℕ} (B r e : Fin n → ℝ) (F z : ℝ)
+    (hf : 0 ≤ F) (hb : ∀ i, 0 ≤ B i) (hz : 0 ≤ z) (hr : ∀ i, 0 ≤ r i)
+    (hs : F + ∑ i, B i = 1) :
+    let exposure := fun _ : Fin n => z
+    let p := NSForgeExport.value F (released B exposure) (weight exposure r)
+    let d := occupied B exposure r p
+    let T := ∑ i, B i
+    let T' := ∑ i, d i
+    let E := ∑ i, e i * B i
+    let E' := ∑ i, e i * d i
+    let R := ∑ i, r i
+    let G := ∑ i, e i * r i
+    (1 + z * (1 + R)) * T' = T + z * R ∧
+    (1 + z) * E' = E + z * G * p ∧
+    (1 + z) * (R * E' - G * T') = R * E - G * T := by
+  intro exposure p d T T' E E' R G
+  obtain ⟨_, _, hd, hp, _⟩ :=
+    competition_step B exposure r hf hb (fun _ => hz) hr hs
+  change p + T' = 1 at hp
+  have weighted (w : Fin n → ℝ) :
+      (1 + z) * (∑ i, w i * d i) =
+        (∑ i, w i * B i) + z * p * (∑ i, w i * r i) := by
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl ?_
+    intro i _
+    have hi : d i - B i = z * (r i * p - d i) := (hd i).2
+    linear_combination w i * hi
+  have ht : (1 + z) * T' = T + z * p * R := by
+    simpa only [one_mul] using weighted (fun _ => 1)
+  have he : (1 + z) * E' = E + z * p * G := weighted e
+  refine ⟨?_, ?_, ?_⟩
+  · linear_combination ht + z * R * hp
+  · linear_combination he
+  · linear_combination R * he - G * ht
+```
+
+#### 縮減的適用條件
+
+- 與 [JunctionState.implicit_step](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/Nociception.lean#L244) 作代數對照，取 (dt,entry,prior,recovery)=(h,kR,T,k)。起始空位與占有份額非負且和為一，故 0≤T≤1。h、k、R 非負，分母 1+hk(1+R) 嚴格正。這個純量步給出同一個 T′，無法單獨給出 E′。兩模組沒有共同匯入。
+- h=0 時全部份額不變。游離濃度全為零時 R=G=0，交叉式退化為 0=0，另外兩式仍給 T′=T/(1+z)、E′=E/(1+z)。若 eᵢ 全相同，E′=eT′。若不同，同一個 T 仍可能對應不同訊號。
+- 固定游離濃度且每個解離接觸量為正時，[BindingVacancy.fixed_iff](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L5941) 給出完整狀態的靜態平衡，故 T*=R/(1+R)、E*=G/(1+R)。共同 z 下總占有偏差的單步因子為 1/[1+z(1+R)]，而 RE−GT 的因子為 1/(1+z)。合成例的兩個因子分別為 1/4、1/2。跨窗更換濃度或權重時，不能沿用上一窗的平衡或偏差。
+- 反例把解離率改成每秒 1、4，時間仍為 1/4 秒，r₁=r₂=1。第一條配體式變為 5u=4x+f。相同初始總占有 1/2 下，x=1/2 與 0 分別得到末態總占有 11/17 與 19/34。故一般異速配體無法只靠 T、R 和固定平均解離率更新總量。此例未證明器官效應、作用速率可辨識性或浮點誤差界。
