@@ -1,6 +1,6 @@
 # 哪些結論尚未成立？
 
-[已核對命題](clinical.md) · [模組狀態](proof-catalog.md) · [外部重用](external-reuse.md)
+[已核對命題](clinical.md) · [模組狀態](proof-catalog.md) · [外部重用](external-reuse.md) · [生理模型預作清單](physiology-queue.md)
 
 | 方向 | 已知 | 下一個驗收條件 |
 |---|---|---|
