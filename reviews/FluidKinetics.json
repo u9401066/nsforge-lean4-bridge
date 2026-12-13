@@ -1,41 +1,50 @@
 {
-  "base": "1935339267b249af616730700a510302c272f6ad",
-  "source_sha256": "049cdc50f9d52c326d86973f36a6c041b3471f003463db6868a9127e30e5c701",
+  "base": "39cf85b8b56037da6c5b2a3135bd63790e4b62ba",
+  "source_sha256": "13586c3d896b181ee29b841f671bf91aa62eed8b4cf8327367411ef7b157b69b",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "HeatLedger",
-      "MixedLevel",
       "CapillaryHydration",
+      "PhaseTransfer",
+      "TissueWater",
       "mass_balance_twoComp",
-      "mul_sub_left_distrib",
-      "div_mul_cancel",
-      "div_eq_iff",
-      "enthalpy",
-      "capacity",
-      "thermalbias"
+      "quadratic",
+      "sqrt_sq",
+      "anion",
+      "chloride",
+      "exchange",
+      "intermediate_value_Icc",
+      "discrim"
     ],
     "limit": 50
   },
-  "input_digest": "3094739f7eb47c9b9c43498f05d570039288ee20589acfbdd8d824667df922b9",
+  "input_digest": "6e2296d842d1a5f87124fa477d537fd90b971b2eae5be3cdcceb8ad7175b909b",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "db7356f53404e159544ffda4ac78dfd124910e4ba6c304007c86e536974206f9",
+      "coverage_sha256": "2fe44519e6bb29d795223a20a70be440b302044cd172ac5f95052d014e3aa443",
       "skipped": 0,
       "hits": [
-        "354 ThermalBias.relative_bias",
-        "368 ThermalBias.bias_bounds",
-        "376 ThermalBias.corrected_window",
-        "729 MixedLevel.balance",
-        "740 MixedLevel.source_bounds",
-        "761 MixedLevel.stock_bounds",
+        "265 BiexpExport.exchange_ode",
+        "205 TissueWater.relaxation_fraction",
+        "220 TissueWater.step_admissible",
+        "226 TissueWater.solves_transfer",
+        "234 TissueWater.water_conserved",
+        "241 TissueWater.positive_volumes",
+        "257 TissueWater.transfer_direction",
+        "276 TissueWater.residual",
+        "284 TissueWater.zero_fraction",
+        "288 TissueWater.full_equilibrium",
         "892 CapillaryHydration.mixed_step",
         "911 CapillaryHydration.residual",
-        "1069 MixedLevel.shared_plasma",
-        "1185 MixedLevel.competing_exits",
-        "133 HeatLedger.balance",
+        "948 PerfusedExchange.donor_bounds",
+        "985 PerfusedExchange.regional_balance",
+        "1004 PerfusedExchange.no_flow",
+        "1129 PhaseTransfer.donor_bounds",
+        "1162 PhaseTransfer.scaled",
         "139 HeatLedger.hidden_exchange",
-        "146 HeatLedger.shiver_bounds"
+        "63 quadratic_cost_convex",
+        "89 laplacian_quadratic_eq_energy",
+        "184 two_comp_discriminant_nonneg"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -45,52 +54,68 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
-      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
-      "skipped": 2,
-      "hits": [
-        "339 div_mul_cancel₀",
-        "343 one_div_mul_cancel",
-        "350 div_eq_iff",
-        "355 div_eq_iff_mul_eq",
-        "365 div_mul_cancel_right₀",
-        "380 div_mul_cancel_of_imp",
-        "453 div_mul_cancel_left₀"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean": {
-      "coverage_sha256": "72ed6571c95926da5a687c4c7a9113c29c4bd58a25e63fc8963cdbe1d74ad4eb",
+    ".lake/packages/mathlib/Mathlib/Algebra/QuadraticDiscriminant.lean": {
+      "coverage_sha256": "548d84d4a08ec22b353e02256f039f3d78bc3c78808e3caeaf81afc8e73f18de",
       "skipped": 0,
       "hits": [
-        "345 mul_sub_left_distrib"
+        "52 discrim_neg",
+        "57 discrim_eq_sq_of_quadratic_eq_zero",
+        "64 quadratic_eq_zero_iff_discrim_eq_sq",
+        "74 quadratic_ne_zero_of_discrim_ne_sq",
+        "85 quadratic_eq_zero_iff",
+        "92 exists_quadratic_eq_zero",
+        "100 quadratic_eq_zero_iff_of_discrim_eq_zero",
+        "105 discrim_eq_zero_of_existsUnique",
+        "113 discrim_eq_zero_iff",
+        "125 discrim_le_zero",
+        "146 discrim_le_zero_of_nonpos",
+        "152 discrim_lt_zero",
+        "161 discrim_lt_zero_of_neg"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean": {
+      "coverage_sha256": "f5bbe93ffa89a6822836845723ddeb5561528a5273d74e2118975ce487cf0597",
+      "skipped": 0,
+      "hits": [
+        "50 sqrt_sq",
+        "180 sqrt_sq",
+        "188 sqrt_sq_eq_abs"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean": {
+      "coverage_sha256": "76f795517eed0fd631275bb8c6f6b508dab6dfd161648a57c62dfad04323eaef",
+      "skipped": 0,
+      "hits": [
+        "586 intermediate_value_Icc",
+        "592 intermediate_value_Icc'"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 兩單檔的文字檢索，Units/Basic 有兩個未解析標頭。既有 HeatLedger.balance 是人體內兩庫的收支，上游兩室質量平衡未包含變動熱容量及溫度基準。本批只證新增的跨界熱量及其核心溫升。第二十四批審查保存在 f98c9919e5b002e74ebeef8b3265aca1efd18f89。",
+  "limitations": "固定雙索引與 Mathlib 三個單檔共 40 個文字候選，未見未解析標頭。上游兩室總量、既有相間轉移都未給出依賴交換後四個庫的可行根。第二十五批審查保存在 64386af99e6b9f01a56b3e261f6c212ecc189a51。",
   "decisions": {
-    "BypassEnthalpy.reference_shift": {
+    "AnionExchange.feasible_root": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean#345 mul_sub_left_distrib",
-      "comparison": "定容的熱量差不受共同平移影響。回流與抽取熱容量不同時，患者單側焓收支依賴參考溫度。",
-      "gap": "以分配律展開兩端的溫差，核對匯出原式及基準平移的精確改變量和零差條件。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean#586 intermediate_value_Icc",
+      "comparison": "既有 PhaseTransfer.donor_bounds 的轉移係數須先知非負。在本題這會預設兩個尚待求出的末量非負。",
+      "gap": "取四個庫共同非負的閉區間，兩端各有供體耗盡，核對連續殘差的異號條件再套用介值定理。"
     },
-    "BypassEnthalpy.circuit_balance": {
+    "AnionExchange.closed_form": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/QuadraticDiscriminant.lean#57 discrim_eq_sq_of_quadratic_eq_zero",
+      "comparison": "通常求根公式須二次係數非零。本題兩相等速或零交換時會退化，且實際需要正確分支。",
+      "gap": "用不需此限制的判別式平方恆等式，由四庫非負得平方項底數至少為一，引用 Real.sqrt_sq 證有理化關係。"
+    },
+    "AnionExchange.unique_solution": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#133 HeatLedger.balance",
-      "comparison": "原生熱帳消去核心、皮膚間同量轉移。體外槽和膜血有各自的入口出口，熱容量可不同。",
-      "gap": "沿用同一端口兩端同量且同基準的條件，由 H7 原式核對三個庫合計只留下外浴熱。"
+      "candidate": "docs/proofs.tsv#1129 PhaseTransfer.donor_bounds",
+      "comparison": "既有交換界採固定正反向係數，這裡的出口濃度本身決定係數，匯出的根號參數也不能只檢查下界。",
+      "gap": "代入已定義的判別式平方根，核對匯出原式與可行性，並用任何可行根必等於同一比值證唯一。"
     },
-    "CoreCapacity.energy_balance": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#339 div_mul_cancel₀",
-      "comparison": "溫升的分母是改變後的熱容量。單獨的淨交換焓除以原容量無法保證跨基準的一致性。",
-      "gap": "先證末容量嚴格正，引用 div_mul_cancel₀ 核對增量方程，再與 H7 的同基準焓收支連接，保留其他有號熱。"
-    },
-    "CoreCapacity.mixing_bounds": {
-      "action": "map",
+    "AnionExchange.phase_balance": {
+      "action": "extend",
       "candidate": "docs/proofs.tsv#892 CapillaryHydration.mixed_step",
-      "comparison": "舊式用無單位接觸量和兩端狀態，且已引用 MixedLevel.source_bounds。本題額外要求純抽取時核心溫度不變。",
-      "gap": "無其他熱時取回流容量與剩餘初始容量之比為接觸量，核對溫升與混合式等價後直接沿用界與零接觸結論。"
+      "comparison": "既有水合不含相間交換，且其區間界不能直接套到交換後的出口。",
+      "gap": "兩相各套一次水合方程，分別增加及減去依接觸量縮放的轉移，核對每相陰離子及全血氯與碳酸氫根收支。"
     }
   }
 }

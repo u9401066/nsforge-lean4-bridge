@@ -75,6 +75,7 @@
 | P5 | 混合與抽取順序 | 沿用 D2 濃度界和 P4 抽取量界 | [順序差、零值與正負方向](../lean/FluidKinetics.lean#L2116)已驗，腔內實際混勻另驗 |
 | H7 | 體外抽取與回流的淨焓 | 沿用同一端口兩側等量的熱帳條件 | [參考平移與三庫熱收支](../lean/FluidKinetics.lean#L2178)已驗，端點實測另驗 |
 | H8 | 核心熱容量變化 | 映射 C2 混合步與 D2 濃度界 | [熱量恆等式、純抽取與混合界](../lean/FluidKinetics.lean#L2219)已驗，物性及混勻另驗 |
+| C6 | 雙相水合與氯交換 | 重用 C2 水合、介值定理與判別式恆等式 | [唯一可行根及兩相收支](../lean/FluidKinetics.lean#L2294)已驗，氣體與酸鹼整體聯立另驗 |
 
 ## W1 的交付契約
 
@@ -790,7 +791,7 @@ NSForge 已預檢兩式並比對現有匯出。先重用 `HeatLedger.balance` �
 
 ### 第二十五批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 22 個候選。人體內部交換的抵消已有 `HeatLedger.balance`。本批只補跨界熱收支以及期初、期末熱容量不同的溫升。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/64386af99e6b9f01a56b3e261f6c212ecc189a51/reviews/FluidKinetics.json)比對 22 個候選。人體內部交換的抵消已有 `HeatLedger.balance`。本批只補跨界熱收支以及期初、期末熱容量不同的溫升。
 
 - H7。回流溫度 I、抽取時的核心溫度 T 和共同參考 R 都為正。`BypassEnthalpy.reference_shift` 核對患者淨焓 N = G(I−R)−L(T−R)。參考改為正值 R+s，患者淨焓改變 (L−G)s，恰在 G = L 或 s = 0 時不變。槽出口溫度為 M，外浴熱為 B。`circuit_balance` 證明 N 加上槽的 L(T−R)−G(M−R) 及膜血的 G(M−I)+B，合計就是 B。前提是各端使用相同的實際接受量，且每筆熱量只入帳一次。
 - H8。令期初核心熱容量 C > L，期末 C′ = C+G−L > 0，其他有號淨熱為 E。`CoreCapacity.energy_balance` 得溫升 Δ = (E+G(I−T))/C′，並證明 C′(T+Δ−R) = C(T−R)+N+E 對任意共同參考 R 皆成立。改變參考不會改變溫升。E 不能重複包含已記於 N 的回流或抽取熱。
@@ -805,3 +806,22 @@ C6 `anion-exchange`。NSForge 已預檢有理式與零交換界。重用 `Capill
 - 每升全血計，血漿及細胞初始氯量為 U、V。令 0<a,b≤1 為各自的 1/(1+水合曝光)，g≥0 為交換曝光 L/mmol，P、R、U、V 非負。令 S=P+R+bU+aV，Δ=1+2gS+g²[(P+R−bU−aV)²+4(aR+bP)(U+V)]。匯出的 discroot 須另證為 √Δ。
 - 驗 J=2g(RU−PV)/(1+gS+√Δ) 是 J=g[(R−bJ)(U−J)−(P+aJ)(V+J)] 的唯一四庫非負解，包含 a=b 及 g=0。正向為細胞釋出碳酸氫根及取得等量氯。核對兩相的水合與交換收支、總氯守恆和淨水合量等於總碳酸氫根變化。
 - 只涉及固定候選水量與反應目標的一次混合接觸。不證肺膜、酸鹼和水的整體聯立解、動力學常數或浮點精度。
+
+### 第二十六批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/80e8c6063424ae5537fa88d68f9add03ff663a9d/examples/formal/anion-exchange.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。各庫與轉移量均為 mmol/L 全血。cell、inside、outside、plasma 依序對應 R、V、U、P。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `anion-exchange.json` · AnionExchange (a, b, cell, discroot, g, inside, outside, plasma) | `3a4a5b26521a30ef5f640c6fb73b7a44b7483a739341fd62ce8a0547599a32e1` | `25867cb688bb6ea708c2a98a5b2cf404fc2722f6b82330ba17891561b3431d92` |
+
+### 第二十六批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 40 個候選。上游兩室總量守恆本身無法選出可行根。若直接把交換後的碳酸氫根量當作 `PhaseTransfer.donor_bounds` 的正反向係數來源，會先假定待證的非負性。
+
+- `AnionExchange.feasible_root` 取區間 [max(−P/a,−V), min(R/b,U)]。零在此區間內，左右端各耗盡一個反向或正向供體。交換方程的連續殘差在兩端分別非正、非負，套用 `intermediate_value_Icc` 得到四庫皆非負的解。
+- `closed_form` 令 L = 1+gS。由 `discrim_eq_sq_of_quadratic_eq_zero` 得 Δ = (L+2g(a−b)J)²。平方內的量等於 1+g[(P+aJ)+(R−bJ)+b(U−J)+a(V+J)]，至少為 1。故 `Real.sqrt_sq` 選出同一分支，即使 g = 0 或 a = b 仍適用。
+- `unique_solution` 將 discroot 固定為 √Δ，核對匯出的前提與等式，並證明所有可行解皆等於匯出值。匯出值本身就是可行解。這不允許任選一個 ≥ 1 的數作為 discroot。
+- `phase_balance` 取兩相曝光 ep、er 非負，a = 1/(ep+1)，b = 1/(er+1)。將 `CapillaryHydration.mixed_step` 分別用於非負初值 p、r 與目標 tp、tr 得 P、R，兩者非負。`residual` 的差值及極限只適用於這一步。對上式求得的有號 J，末量 Bp = P+aJ、Br = R−bJ。各相碳酸氫根與氯的合量變化分別等於 Rp = ep(tp−Bp)、Rr = er(tr−Br)，總氯不變，總碳酸氫根變化為 Rp+Rr。各相反應量可為負，J 不另計為外源碳。
+
+僅驗固定目標、固定水量下的一次局部接觸，未識別相間溶解氣通量，未驗整體平衡、參數或數值精度。

@@ -2265,3 +2265,151 @@ theorem mixing_bounds {capacity core gain inlet loss : ℝ}
   exact add_left_cancel (unchanged.trans (add_zero core).symm)
 
 end CoreCapacity
+
+/-! ## C6. Coupled bicarbonate hydration and chloride countertransport.
+P and R are the two zero-exchange hydration outputs. U and V are initial
+chloride amounts per unit blood volume. Positive J moves bicarbonate into
+plasma and chloride into cells. The transfer itself may be negative. -/
+namespace AnionExchange
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 x6 x7 : ℝ) : ℝ := ((((2 : ℝ) * x4) * ((x2 * x6) - (x5 * x7))) / (((((((x0 * x4) * x5) + ((x1 * x4) * x6)) + (x2 * x4)) + x3) + (x4 * x7)) + (1 : ℝ)))
+def admissible (x0 x1 x2 x3 x4 x5 x6 x7 : ℝ) : Prop := (x0 > (0 : ℝ)) ∧ (x0 ≤ (1 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ)) ∧ (x7 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x6 ≥ (0 : ℝ)) ∧ (x5 ≥ (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x3 ≥ (1 : ℝ)) ∧ ((((((((x0 * x4) * x5) + ((x1 * x4) * x6)) + (x2 * x4)) + x3) + (x4 * x7)) + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 x6 x7 : ℝ) : Prop := (((value x0 x1 x2 x3 x4 x5 x6 x7) * (((1 : ℝ) + (x4 * (((x7 + x2) + (x1 * x6)) + (x0 * x5)))) + x3)) = (((2 : ℝ) * x4) * ((x2 * x6) - (x7 * x5))))
+end NSForgeExport
+
+open NSForgeExport
+
+noncomputable def delta (a b P R U V g : ℝ) : ℝ :=
+  1 + 2 * g * (P + R + b * U + a * V) +
+    g ^ 2 * ((P + R - b * U - a * V) ^ 2 + 4 * (a * R + b * P) * (U + V))
+
+def feasible (a b P R U V g J : ℝ) : Prop :=
+  0 ≤ P + a * J ∧ 0 ≤ R - b * J ∧ 0 ≤ U - J ∧ 0 ≤ V + J ∧
+    J = g * ((R - b * J) * (U - J) - (P + a * J) * (V + J))
+
+variable {a b P R U V g : ℝ}
+
+/-- A donor is exhausted at each end of the allowed interval. -/
+theorem feasible_root (ha : 0 < a) (hb : 0 < b) (hp : 0 ≤ P) (hr : 0 ≤ R)
+    (hu : 0 ≤ U) (hv : 0 ≤ V) (hg : 0 ≤ g) :
+    ∃ J, feasible a b P R U V g J := by
+  let l := max (-(P / a)) (-V)
+  let r := min (R / b) U
+  let H := fun x : ℝ => x - g * ((R - b * x) * (U - x) - (P + a * x) * (V + x))
+  have hl : l ≤ 0 := max_le (neg_nonpos.mpr (div_nonneg hp ha.le)) (neg_nonpos.mpr hv)
+  have hr' : 0 ≤ r := le_min (div_nonneg hr hb.le) hu
+  have bound (x : ℝ) (hx : x ∈ Set.Icc l r) :
+      0 ≤ P + a * x ∧ 0 ≤ R - b * x ∧ 0 ≤ U - x ∧ 0 ≤ V + x := by
+    obtain ⟨h1, h2⟩ := max_le_iff.mp hx.1
+    obtain ⟨h3, h4⟩ := le_min_iff.mp hx.2
+    have h5 := (le_div_iff₀ ha).mp (neg_le.mp h1)
+    have h6 := (le_div_iff₀ hb).mp h3
+    exact ⟨by linarith only [h5], by linarith only [h6], sub_nonneg.mpr h4,
+      by linarith only [h2]⟩
+  have hle : l ≤ r := hl.trans hr'
+  have low : H l ≤ 0 := by
+    obtain ⟨_, h1, h2, _⟩ := bound l ⟨le_rfl, hle⟩
+    have z : (P + a * l) * (V + l) = 0 := by
+      dsimp [l]
+      rcases le_total (-(P / a)) (-V) with h | h
+      · rw [max_eq_right h, add_neg_cancel, mul_zero]
+      · rw [max_eq_left h, mul_neg, mul_div_cancel₀ _ ha.ne', add_neg_cancel, zero_mul]
+    dsimp [H]
+    rw [z, sub_zero]
+    exact (sub_le_self _ (mul_nonneg hg (mul_nonneg h1 h2))).trans hl
+  have high : 0 ≤ H r := by
+    obtain ⟨h1, _, _, h2⟩ := bound r ⟨hle, le_rfl⟩
+    have z : (R - b * r) * (U - r) = 0 := by
+      dsimp [r]
+      rcases le_total (R / b) U with h | h
+      · rw [min_eq_left h, mul_div_cancel₀ _ hb.ne', sub_self, zero_mul]
+      · rw [min_eq_right h, sub_self, mul_zero]
+    dsimp [H]
+    rw [z, zero_sub, mul_neg, sub_neg_eq_add]
+    exact add_nonneg hr' (mul_nonneg hg (mul_nonneg h1 h2))
+  have hc : Continuous H := by unfold H; fun_prop
+  obtain ⟨x, hx, he⟩ := intermediate_value_Icc hle hc.continuousOn
+    (show (0 : ℝ) ∈ Set.Icc (H l) (H r) from ⟨low, high⟩)
+  obtain ⟨h1, h2, h3, h4⟩ := bound x hx
+  exact ⟨x, h1, h2, h3, h4, sub_eq_zero.mp he⟩
+
+/-- Every feasible root selects the same nonnegative square root. The
+quadratic coefficient can vanish, so no division by g or a-b is used. -/
+theorem closed_form (ha : 0 < a) (hb : 0 < b) (hg : 0 ≤ g) {J : ℝ}
+    (h : feasible a b P R U V g J) :
+    let L := 1 + g * (P + R + b * U + a * V)
+    let d := Real.sqrt (delta a b P R U V g)
+    d = L + 2 * g * (a - b) * J ∧ 1 ≤ d ∧
+    J * (L + d) = 2 * g * (R * U - P * V) := by
+  obtain ⟨h1, h2, h3, h4, he⟩ := h
+  intro L d
+  have hq : g * (a - b) * (J * J) + L * J + -(g * (R * U - P * V)) = 0 := by
+    unfold L
+    linear_combination he
+  have hs : 1 ≤ 2 * (g * (a - b)) * J + L := by
+    have hz := mul_nonneg hg (add_nonneg (add_nonneg h1 h2)
+      (add_nonneg (mul_nonneg hb.le h3) (mul_nonneg ha.le h4)))
+    unfold L
+    linarith only [hz]
+  have hd : delta a b P R U V g = discrim (g * (a - b)) L (-(g * (R * U - P * V))) := by
+    unfold delta discrim L
+    ring
+  have root : d = 2 * (g * (a - b)) * J + L := by
+    unfold d
+    rw [hd, discrim_eq_sq_of_quadratic_eq_zero hq, Real.sqrt_sq (zero_le_one.trans hs)]
+  rw [root]
+  exact ⟨by ring, hs, by linear_combination 2 * hq⟩
+
+/-- The untrusted auxiliary input of the rational export is instantiated
+with the actual square root. Uniqueness is relative to the four stocks. -/
+theorem unique_solution (ha : 0 < a) (ha' : a ≤ 1) (hb : 0 < b) (hb' : b ≤ 1)
+    (hp : 0 ≤ P) (hr : 0 ≤ R) (hu : 0 ≤ U) (hv : 0 ≤ V) (hg : 0 ≤ g) :
+    let d := Real.sqrt (delta a b P R U V g)
+    let J := value a b R d g V U P
+    admissible a b R d g V U P ∧ satisfies a b R d g V U P ∧
+    feasible a b P R U V g J ∧ (∀ x, feasible a b P R U V g x → x = J) := by
+  intro d J
+  obtain ⟨r, hr'⟩ := feasible_root ha hb hp hr hu hv hg
+  obtain ⟨_, hd, he⟩ := closed_form ha hb hg hr'
+  have hden : a * g * V + b * g * U + R * g + d + g * P + 1 ≠ 0 := by
+    have hpos : 0 < d := zero_lt_one.trans_le hd
+    positivity
+  have uniq (x : ℝ) (hx : feasible a b P R U V g x) : x = J := by
+    have eq := (closed_form ha hb hg hx).2.2
+    unfold J value
+    rw [eq_div_iff hden]
+    dsimp [d]
+    linear_combination eq
+  rw [uniq r hr'] at he hr'
+  exact ⟨⟨ha, ha', hb, hb', hp, hr, hu, hv, hg, hd, hden⟩, he, hr', uniq⟩
+
+/-- Use J from unique_solution. The bookkeeping holds for any signed J.
+Hydration is evaluated at the exchanged output in each phase. -/
+theorem phase_balance {ep er p r tp tr : ℝ}
+    (hp : CapillaryHydration.NSForgeExport.admissible ep p tp)
+    (hr : CapillaryHydration.NSForgeExport.admissible er r tr) (U V J : ℝ) :
+    let Bp := CapillaryHydration.NSForgeExport.value ep p tp + 1 / (ep + 1) * J
+    let Br := CapillaryHydration.NSForgeExport.value er r tr - 1 / (er + 1) * J
+    let Rp := ep * (tp - Bp)
+    let Rr := er * (tr - Br)
+    Bp = p + Rp + J ∧ Br = r + Rr - J ∧
+    Bp + (U - J) = p + U + Rp ∧ Br + (V + J) = r + V + Rr ∧
+    (U - J) + (V + J) = U + V ∧ Bp + Br - (p + r) = Rp + Rr := by
+  intro Bp Br Rp Rr
+  have phase {e x t : ℝ} (h : CapillaryHydration.NSForgeExport.admissible e x t)
+      (j : ℝ) :
+      let B := CapillaryHydration.NSForgeExport.value e x t + 1 / (e + 1) * j
+      B = x + e * (t - B) + j := by
+    have h0 := (CapillaryHydration.mixed_step h).1
+    unfold CapillaryHydration.NSForgeExport.satisfies at h0
+    have hi := one_div_mul_cancel h.2.2.2
+    dsimp
+    linear_combination h0 + j * hi
+  have h1 : Bp = p + Rp + J := phase hp J
+  have h2 : Br = r + Rr - J := by
+    simpa only [mul_neg, ← sub_eq_add_neg] using phase hr (-J)
+  exact ⟨h1, h2, by linarith only [h1], by linarith only [h2], by ring,
+    by linarith only [h1, h2]⟩
+
+end AnionExchange

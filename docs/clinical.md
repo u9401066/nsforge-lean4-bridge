@@ -106,6 +106,7 @@
 | 血漿 · Mixing order | 先混合入口再抽取，與按原濃度計算的抽取量相差多少？ | [`MixingOrder.contrast`](../lean/FluidKinetics.lean#L2116) · [`MixingOrder.direction`](../lean/FluidKinetics.lean#L2145) | 以每 L 全血的量濃度比較。同一體積基準，入口與抽取皆正時，差值符號取決於兩個濃度的高低。比較值不重複出帳。 |
 | 體溫 · Bypass enthalpy | 抽取與回流的熱容量不等，改變參考溫度對患者熱帳有何影響？ | [`BypassEnthalpy.reference_shift`](../lean/FluidKinetics.lean#L2178) · [`BypassEnthalpy.circuit_balance`](../lean/FluidKinetics.lean#L2193) | 各端採相同參考和同一筆實際轉移。患者單邊淨焓隨參考平移而變，合併患者、槽及膜血後只剩外浴熱。 |
 | 體溫 · Core capacity | 體外循環改變血量時，如何核對核心溫升與能量收支？ | [`CoreCapacity.energy_balance`](../lean/FluidKinetics.lean#L2219) · [`CoreCapacity.mixing_bounds`](../lean/FluidKinetics.lean#L2242) | 抽取熱容量須嚴格小於原核心容量。無其他熱且僅抽血時，核心溫度不變。未驗理想混合或臨床測溫。 |
+| 氣體 · Anion exchange | 兩相水合速度不同時，氯與碳酸氫根交換會有多個可行解嗎？ | [`AnionExchange.feasible_root`](../lean/FluidKinetics.lean#L2294) · [`AnionExchange.closed_form`](../lean/FluidKinetics.lean#L2339) · [`AnionExchange.unique_solution`](../lean/FluidKinetics.lean#L2366) · [`AnionExchange.phase_balance`](../lean/FluidKinetics.lean#L2389) | 固定水量與目標下，四庫非負的解唯一。轉移可正可負，總氯守恆。未驗整體酸鹼及氣體聯立解。 |
 
 ## 尚未採用的外部來源
 
