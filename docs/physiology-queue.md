@@ -3336,3 +3336,90 @@ example :
 - 在同時鐘且順序正確的起點 Q、交界 J、終點 T，間期以 ms 記，QRS=1000(J−Q)，JT=1000(T−J)，QT=1000(T−Q)。NSForge design 預檢 `ae295fdad391d2ccee4f2e49496fdfb793dc78588cb8c5474367974d3aca8451` 的狀態依序為 QRS、JT、實射量（mL）。只知 QT，變動 (−1,1,0) 不可見。QT 同為 340 ms，QRS/JT 可以是 100/240 或 140/200。候選 QRS 寬度和實射量中，僅前者可單獨補足 JT。
 - 預檢 `f940b0c158823d293b3a4abbfdf0bf56c49ff970603ecf012ac4619ef7f6a467`。已有 QT、QRS，仍可令實射量獨立改變。補測 JT 不能代替同一搏的實射量。原模型沒有額外電機耦合方程。沒有前向流量的已觀測零值、未完成的機械窗及無資料要分開，兩次 R 峰間的總流量也須與特定搏次的實際輸出區分。
 - 查重 `HeatLedger.hidden_exchange` 的和不變性與 Mathlib 的減法消去律。核對共用時鐘平移、偏移不一致、間期相加及錯配反例。若 P 缺失，不設定 PR=0。只在同一來源、時間區段和連續兩次 R 取樣配對，時鐘重啟後相同樣本號不足以配對。體型尺度的平均每搏量公式不證明任何單一心搏有射血。實數等式無法保證事件偵測、配對正確或臨床適用。
+
+### 第九十批處置與重播
+
+**同一搏的 QT 和 QRS 足以決定 JT，三個電氣間期都已知仍不能決定向前射出的血量。** 兩個 [NSForge 合成案例](https://github.com/u9401066/nsforge-mcp/blob/86a24657bbdf70e74d5fdb7f0963f9378c1253f3/tests/test_beat_design.py)採用狀態 (QRS, JT, 實射量)，單位為 (ms, ms, mL)。同版 `nsforge design` 在各自候選集合均回傳 `additional_measurements`，各缺一項。
+
+| 目標 | 已有觀測 | 秩 | 觀測不變的方向之一 | 最少補測與還原 |
+|---|---|---:|---|---|
+| [JT](https://github.com/u9401066/nsforge-mcp/blob/86a24657bbdf70e74d5fdb7f0963f9378c1253f3/examples/design/beat-jt.json) | QT | 1 | (−1,1,0) | 補 QRS，JT=QT−QRS。只補實射量仍有歧義。 |
+| [實射量](https://github.com/u9401066/nsforge-mcp/blob/86a24657bbdf70e74d5fdb7f0963f9378c1253f3/examples/design/beat-forward.json) | QT、QRS | 2 | (0,0,1) | 補同一搏完整射血窗的前向量。補 JT 只會得到相依行。 |
+
+- **時間差與偏移。** 第一、二例以秒記 Q、J、T，使用 Mathlib 的 `sub_add_sub_cancel`、`sub_sub_sub_cancel_right`、`add_sub_add_right_eq_sub`。若三個時間分別偏移 u、v、w 秒，QT 不變只要求 w=u。QRS 與 JT 各自不變才等價於 u=v=w。間期相加成立仍無法排除 J 單獨偏移。
+- **位移與錯配。** 第三例重用 [HeatLedger.hidden_exchange](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/Thermoregulation.lean#L138-L143) 的實數加法，取 core=QRS、skin=JT、shift=s，單位全為 ms。正間期下，−JT<s<QRS 且 s≠0 即能移動交界並保持總長。第四例將 J 從 1.10 移至 1.14 秒，s=−40。若誤用另一搏的 140 ms 寬度，原搏 JT 會從 240 誤報為 200，即使兩搏 QT 同為 340 ms。
+- **缺值與實測零。** 第五例只在有同搏心房起點 P 時取 PR=1000(Q−P)。無 P 保留缺值，有 P 且 P=Q 才得到數學上的零。是否有合法、已傳導的配對仍須另判。第六例中同一組電氣標記配上 1/4 秒完整機械窗，常流 0 與 200 mL/s 得 0 與 50 mL。只示範這個未指定電機耦合式的模型，不能把失聯、未完成或觀測不到的窗算成零。
+- **身份與可用性。** 第七例以 (來源、時鐘區段、R 樣本號、下一 R 樣本號) 作鍵。來源應能區分受測者、採集、裝置、通道、部位及時鐘校準。重設時鐘後重複號碼或僅一端相同都不構成同一鍵。第八例將完整、同窗、順序正確與兩 R 峰連續列為 valid 的外部判準，再要求同鍵的有效候選唯一，使用 `ExistsUnique.unique`。連續 R 峰的樣本號不必相差一。重複候選、時間不確定和截斷的標記均不能靠兩個相等的時間值補足。
+- **歸屬。** 第九例再用和不變性。若 R 到下一 R 的總量 V 可分成指定搏次與其他來源兩部分，(V,0) 和 (0,V) 總量相同。沒有獨立的歸屬條件，僅有窗總量不能充當該搏實射量。
+
+查過臨床索引、清冊、Mathlib 與上游索引，未見直接提供電機耦合的已核命題。體型尺度的 `strokeVolume_eq` 仍待核，且不涉及單搏時標。以下九例存成 `/tmp/beat.lean`，於上述固定版 Bridge 執行 `{ sed -n '1p;130p;138,143p;152p' lean/Thermoregulation.lean; cat /tmp/beat.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對原宣告與匿名例。
+
+```lean
+
+example (Q J T c : ℝ) (hq : Q < J) (ht : J < T) :
+    let ms := fun (a b : ℝ) => 1000 * (b-a)
+    0 < ms Q J ∧ 0 < ms J T ∧
+    ms Q T = ms Q J + ms J T ∧ ms Q T - ms Q J = ms J T ∧
+    (ms (Q+c) (J+c), ms (J+c) (T+c), ms (Q+c) (T+c)) =
+      (ms Q J, ms J T, ms Q T) := by
+  dsimp only
+  refine ⟨mul_pos (by norm_num) (sub_pos.mpr hq), mul_pos (by norm_num) (sub_pos.mpr ht),
+    ?_, ?_, ?_⟩
+  · rw [add_comm, ← mul_add, sub_add_sub_cancel]
+  · rw [← mul_sub, sub_sub_sub_cancel_right]
+  · simp only [add_sub_add_right_eq_sub]
+
+example (Q J T u v w : ℝ) :
+    let ms := fun (a b : ℝ) => 1000 * (b-a)
+    (ms (Q+u) (J+v) - ms Q J = 1000*(v-u)) ∧
+    (ms (J+v) (T+w) - ms J T = 1000*(w-v)) ∧
+    (ms (Q+u) (T+w) = ms Q T ↔ w = u) ∧
+    (ms (Q+u) (J+v) = ms Q J ∧ ms (J+v) (T+w) = ms J T ↔ u = v ∧ v = w) := by
+  dsimp only
+  refine ⟨by ring, by ring, ?_, ?_⟩
+  · constructor <;> intro h <;> linarith
+  · constructor <;> rintro ⟨h, k⟩ <;> constructor <;> linarith
+
+example (qrs jt s : ℝ) (hs : s ≠ 0) (lo : -jt < s) (hi : s < qrs) :
+    0 < qrs-s ∧ 0 < jt+s ∧ (qrs-s)+(jt+s) = qrs+jt ∧
+      qrs-s ≠ qrs ∧ jt+s ≠ jt := by
+  obtain ⟨same, diff⟩ := HeatLedger.hidden_exchange qrs jt hs
+  exact ⟨sub_pos.mpr hi, by linarith, same, diff, fun h => hs (by linarith)⟩
+
+example :
+    let ms := fun (a b : ℝ) => 1000 * (b-a)
+    let marks := fun (j : ℝ) => (ms 1 j, ms j 1.34, ms 1 1.34)
+    marks 1.10 = (100,240,340) ∧ marks 1.14 = (140,200,340) ∧
+      ms 1 1.34 - ms 1 1.14 ≠ ms 1.10 1.34 := by
+  norm_num
+
+example (Q : ℝ) (p : Option ℝ) :
+    let pr := fun (onset : Option ℝ) => onset.map (fun t => 1000*(Q-t))
+    (pr p = none ↔ p = none) ∧ (pr p = some 0 ↔ p = some Q) := by
+  cases p <;> simp [sub_eq_zero, eq_comm]
+
+example (dt : ℝ) (hd : 0 < dt) :
+    let observed := fun (qrs jt _volume : ℝ) => (qrs + jt, qrs, jt)
+    observed 100 240 (0*dt) = observed 100 240 (200*dt) ∧
+      0*dt ≠ 200*dt ∧ (dt = 1/4 → 200*dt = 50) ∧
+      some (0*dt) ≠ (none : Option ℝ) := by
+  exact ⟨rfl, by linarith, by intro h; linarith, by simp⟩
+
+example {S : Type} (s s' : S) (e e' i j i' j' : ℕ) :
+    ((s,e,i,j) = (s',e',i',j') ↔ s = s' ∧ e = e' ∧ i = i' ∧ j = j') ∧
+      (s,e,i,j) ≠ (s,e+1,i,j) ∧ (s,e,i,j) ≠ (s,e,i,j+1) := by
+  simp
+
+example {B K : Type} (key : B → K) (valid : B → Prop) (k : K)
+    (unique : ∃! b, valid b ∧ key b = k)
+    (b c : B) (hb : valid b ∧ key b = k) (hc : valid c ∧ key c = k) :
+    b = c := by
+  exact unique.unique hb hc
+
+example (V : ℝ) (hV : 0 < V) :
+    (V - V, 0 + V) ≠ (V, 0) ∧ (V - V) + (0 + V) = V + 0 := by
+  obtain ⟨same, diff⟩ := HeatLedger.hidden_exchange V 0 hV.ne'
+  exact ⟨fun h => diff (congrArg Prod.fst h), same⟩
+```
+
+**適用邊界**　局部核對涵蓋實數等式、反例和有條件的身份推論。未證明候選搜尋程序、波形偵測、時間同步、事件的唯一存在、精度誤差或臨床意義。配對前要另查量測品質、來源與機械窗的完整性。
