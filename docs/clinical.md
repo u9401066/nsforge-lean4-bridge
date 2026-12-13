@@ -132,6 +132,7 @@
 | 腎臟 · Tubular exchange | 單步尿排量等於濾過量，能否排除分泌？ | [`TubularExchange.balance`](../lean/FluidKinetics.lean#L4464) · [`TubularExchange.secretion_gain`](../lean/FluidKinetics.lean#L4506) · [`TubularExchange.reverse_antitone`](../lean/FluidKinetics.lean#L4526) · [`TubularExchange.masked_secretion`](../lean/FluidKinetics.lean#L4538) | 兩側體積為正，分泌受剩餘血側供體限制。逆向轉移可恰好抵消分泌，未驗接觸參數及人體清除。 |
 | 氣體 · Source capacity | 實送流量受限時，線性加二次壓降是否仍等於全部可用壓頭？ | [`SourceCapacity.unique_solution`](../lean/FluidKinetics.lean#L4563) · [`SourceCapacity.delivered`](../lean/FluidKinetics.lean#L4589) · [`SourceCapacity.head_strict`](../lean/FluidKinetics.lean#L4612) · [`SourceCapacity.endpoints`](../lean/FluidKinetics.lean#L4620) | 線性係數正、二次係數與壓頭非負時，容量為唯一非負解。截頂後壓降可較低，未驗實際器材。 |
 | 氣體 · Source margin | 兩標示符合分率下界，混合後的氧分率一定達標嗎？ | [`SourceMargin.label_max`](../lean/FluidKinetics.lean#L4649) · [`SourceMargin.routing`](../lean/FluidKinetics.lean#L4667) · [`SourceMargin.margin`](../lean/FluidKinetics.lean#L4688) · [`SourceMargin.counterexample`](../lean/FluidKinetics.lean#L4720) | 合成映射和額外體積可能使混合餘量為負。正總量才比較分率，零總量只報無氣體。未驗實際供應。 |
+| 血流動力 · Paired pressure differences | 兩刻的平均組間壓差為零，是否代表每刻都在容許差內？ | [`RouteResidual.worst`](../lean/BloodGas.lean#L176) · [`RouteResidual.cancellation`](../lean/BloodGas.lean#L212) | 同方向、同單位的兩刻組間平均動脈壓差以 mmHg 計。等量異號時均差為零，較大絕對差仍為正。未驗全窗、灌流或病因。 |
 
 ## 尚未採用的外部來源
 

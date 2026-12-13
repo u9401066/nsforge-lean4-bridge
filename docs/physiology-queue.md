@@ -99,6 +99,7 @@
 | R10 | 有限血側供體的腎小管雙向交換 | 以扣除分泌後的供體沿用 L4，另核對未電離比例 | [尿排量界、分泌增量、逆向接觸單調性與反例](../lean/FluidKinetics.lean#L4464)已驗，實際接觸體積另驗 |
 | D4 | 合成氣源的線性與二次壓降 | 固定壓頭沿用 V6 的流量上限，存量另用 N4 | [非負唯一根、實送壓降界、保序與端點](../lean/FluidKinetics.lean#L4563)已驗，熱力狀態及離散更新另驗 |
 | D5 | 抽象氣體標示條件與混合餘量 | 沿用 V6 截頂界，分開核對來源與蒸氣 | [標示可行最大量、物種映射、混合餘量與零體積](../lean/FluidKinetics.lean#L4649)已驗，實際供應與人體交換另驗 |
+| S5 | 兩個指定時點的組間平均動脈壓差 | 沿用 O5 的實數恆等式，兩項輸入均改為 mmHg | [較大絕對差及相消反例](../lean/BloodGas.lean#L176)已驗，全窗與同時點控制組降幅另驗 |
 
 ## W1 的交付契約
 
@@ -1471,3 +1472,26 @@ K.6、B.11 `shock-pressure-pair` 已預檢。令 a、v 為兩個事先指定時�
 
 - NSForge 的 mmHg 模型與 `route-residual`（mL）有不同輸入語意及單位。預檢匯出的實數定義與 `BloodGas.lean` 的 `RouteResidual.NSForgeExport` 完全相同。重播並核對 `RouteResidual.worst`、`RouteResidual.cancellation` 的現有證書即可，不新增同義證明。a=−v≠0 時均差可為零。
 - 上游阻力沿用 `shock-resistance` 與 `RenalBalance.step`、`endpoints`。數學端點的零阻力不代表電路允許。兩刻的差距不能保證全窗一致，也無法推出低壓、等量灌流、病因或治療。與同時刻控制組的降幅、真實事件、體液收支及混合情境均需另列。
+
+### 第五十批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/7579151a671f366d54e2fb897a34221725111378/examples/formal/shock-pressure-pair.json) 交給同版 `nsforge derive`。核對兩個摘要及參數順序，去掉首行 import 後的 `NSForgeExport` 與既有 `RouteResidual` 命名空間內的定義逐字一致。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `shock-pressure-pair.json` · RouteResidual (common, contrast) | `6847af09b2afd56df47bff330f44884139da19065a8d348f3ebb502e2bd1237e` | `d23413c19b6ae1fcfb52ff876cbc48a3fef7a2dc6153c602960302cbe5a9218c` |
+
+### 第五十批判讀
+
+核對 [BloodGas.lean](../lean/BloodGas.lean#L164) 的來源 SHA-256 `a7ffae13da3d8016403f0a21d6afe9fb0460fd70dc1be9e45fe3e8cdf3dffdf4`、既有工具鏈報告、公理與[清冊](proofs.tsv)。沿用兩條已核證的實數命題，不新增宣告。Lean 的實數型別不記單位，請依模型摘要分開使用兩組輸入。
+
+| 參數 | O5 氣體路由，mL STPD | S5 兩刻壓差，mmHg |
+|---|---|---|
+| a、v | 同一時段兩側的氣體殘差 | 第一與第二個指定時點的組間壓差，兩次都以相同組別順序相減 |
+| common、contrast | 兩側殘差和與差的絕對值 | abs(a+v)、abs(a−v)，先相加或相減再取絕對值 |
+| worst | 兩側較大的絕對體積殘差 | 兩刻較大的絕對壓差 |
+
+- [RouteResidual.worst](../lean/BloodGas.lean#L176) 給出 worst = max(abs(a),abs(v))。由最大值的定義，worst ≤ ε 恰在兩刻絕對壓差都不超過 ε 時成立。協定須事先指定兩個時點及同單位的 ε ≥ 0。
+- [RouteResidual.cancellation](../lean/BloodGas.lean#L212) 處理 a ≠ 0、v = −a。合成例取 +4 和 −4 mmHg，兩刻平均差為零，但 common = 0、contrast = 8、worst = 4 mmHg。
+
+這兩筆組間壓差無法推斷時點間的軌跡，亦無法判定每組相對同時刻控制組是否低壓、灌流量是否相同或差異的成因。
