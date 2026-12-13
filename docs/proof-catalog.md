@@ -1,6 +1,6 @@
 # Lean 證明清冊
 
-Lean 4.36.0。13 / 166 個模組有當前報告，131 項已驗，1851 項待驗。
+Lean 4.36.0。14 / 166 個模組有當前報告，149 項已驗，1839 項待驗。
 
 pending 僅列原始碼短名，未取得當前工具鏈的證明報告。重名分析只包含已有報告的模組。
 
@@ -28,7 +28,7 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 | Module | Checked / declared | Source SHA-256 |
 |---|---:|---|
 | [AccumulationIndex](../lean/AccumulationIndex.lean) | pending / 13 | `19ea951e19ab3e184b27cb6e8d0f425374ca50735f8e9864b10bbf2c22215236` |
-| [Convolution](../lean/Convolution.lean) | pending / 12 | `ffff16431a0f5b3fab19d44391ad5957b7a7e767f93b857fc20fed72e36bd796` |
+| [Convolution](../lean/Convolution.lean) | 18 / 18 | `2edb3f4caf9eb155879de4001bd979b68ea67d9a6f524a87f90a417df55fcc8b` |
 | [DoseLinearity](../lean/DoseLinearity.lean) | pending / 12 | `81f05e0faf396419acf1ab0edd774f1f40f2297bf5b7a281adb954bf01bf5a53` |
 | [MRT](../lean/MRT.lean) | pending / 12 | `4c2cdfa2ce5c3b3e8c2e8ff9aa3e7a15fc50ece97bbd1f8fb8a9bb47315f36ab` |
 | [MomentAnalysis](../lean/MomentAnalysis.lean) | pending / 12 | `0a50094dd4b8974d9b757513553465a610829c26e03b98bb879122122dd9e625` |

@@ -8,7 +8,7 @@
   We prove algebraic properties of convolution-like operations
   using discrete/algebraic analogues (no Lebesgue integration needed).
 -/
-import Mathlib.Data.Real.Basic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic
 
 -- ============================================================
@@ -147,3 +147,85 @@ theorem negative_dose_inverts (D k t : ℝ) :
     bolusResponse (-D) k t = -(bolusResponse D k t) := by
   unfold bolusResponse
   ring
+
+-- Reviewed NSForge concentration export. Arguments CL (L/h), M (mg), t (h), V (L).
+-- Model SHA-256 90cf3955f8201421f7249f11f4fbe0a07eb1a884d95d3268c39974e806de53cf
+namespace BolusExport
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := ((x1 * (Real.exp ((((0 : ℝ) - x0) * x2) / x3))) / x3)
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x0 > (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x3 ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (x1 = (((value x0 x1 x2 x3) * x3) * (Real.exp ((x0 * x2) / x3))))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem as_bolus (cl m t v : ℝ) :
+    value cl m t v = bolusResponse (m / v) (cl / v) t := by
+  unfold value bolusResponse
+  rw [show ((0 : ℝ) - cl) * t / v = -(cl / v) * t by ring]
+  ring
+
+/-- The integrated balance, positive concentration, and initial condition. -/
+theorem solves_bolus {cl m t v : ℝ} (hc : 0 < cl) (hm : 0 < m)
+    (ht : 0 ≤ t) (hv : 0 < v) :
+    admissible cl m t v ∧ satisfies cl m t v ∧
+    0 < value cl m t v ∧ value cl m 0 v = m / v := by
+  refine ⟨⟨hc, hm, ht, hv, hv.ne'⟩, ?_, ?_, ?_⟩
+  · unfold satisfies value
+    rw [div_mul_cancel₀ _ hv.ne', mul_assoc, ← Real.exp_add]
+    rw [show ((0 : ℝ) - cl) * t / v + cl * t / v = 0 by ring, Real.exp_zero, mul_one]
+  · rw [as_bolus]
+    exact bolus_positive _ _ _ (div_pos hm hv)
+  · rw [as_bolus, bolus_at_zero]
+
+/-- Check the differential law separately from the input algebraic identity. -/
+theorem elimination_ode (cl m t v : ℝ) (_hv : 0 < v) :
+    HasDerivAt (fun s => value cl m s v) (-(cl / v) * value cl m t v) t := by
+  simp_rw [as_bolus, bolusResponse]
+  have h : HasDerivAt (fun s => Real.exp (-(cl / v) * s))
+      (Real.exp (-(cl / v) * t) * -(cl / v)) t :=
+    by simpa only [mul_one] using ((hasDerivAt_id' t).const_mul (-(cl / v))).exp
+  convert h.const_mul (m / v) using 1
+  ring
+
+private theorem advance (cl m t u v : ℝ) :
+    value cl m u v = value cl m t v * Real.exp (-(cl / v) * (u - t)) := by
+  simp_rw [as_bolus, bolusResponse]
+  rw [mul_assoc, ← Real.exp_add]
+  rw [show -(cl / v) * t + -(cl / v) * (u - t) = -(cl / v) * u by ring]
+
+/-- Two exact absolute measurements at distinct times identify V and CL.
+    The input mass and the origin of time must be known. -/
+theorem identify_two_samples {cl₁ cl₂ m t u v₁ v₂ : ℝ} (hm : 0 < m)
+    (hv₁ : 0 < v₁) (hv₂ : 0 < v₂) (htu : t < u)
+    (ht : value cl₁ m t v₁ = value cl₂ m t v₂)
+    (hu : value cl₁ m u v₁ = value cl₂ m u v₂) :
+    v₁ = v₂ ∧ cl₁ = cl₂ := by
+  have hp : 0 < value cl₂ m t v₂ := by
+    rw [as_bolus]
+    exact bolus_positive _ _ _ (div_pos hm hv₂)
+  rw [advance cl₁ m t u v₁, advance cl₂ m t u v₂, ht] at hu
+  have hrate : cl₁ / v₁ = cl₂ / v₂ :=
+    neg_injective (mul_right_cancel₀ (sub_pos.mpr htu).ne'
+      (Real.exp_injective (mul_left_cancel₀ hp.ne' hu)))
+  rw [as_bolus, as_bolus, hrate] at ht
+  unfold bolusResponse at ht
+  have he := mul_right_cancel₀ (Real.exp_pos _).ne' ht
+  have hv : v₁ = v₂ :=
+    (mul_left_cancel₀ hm.ne' ((div_eq_div_iff hv₁.ne' hv₂.ne').mp he)).symm
+  subst v₂
+  exact ⟨rfl, (div_left_inj₀ hv₁.ne').mp hrate⟩
+
+/-- Removing the absolute starting level hides a joint CL,V rescaling. -/
+theorem normalized_invariant {cl m v k : ℝ} (hm : 0 < m) (hv : 0 < v)
+    (hk : 0 < k) (t : ℝ) :
+    value (k * cl) m t (k * v) / value (k * cl) m 0 (k * v) =
+      value cl m t v / value cl m 0 v := by
+  rw [advance (k * cl) m 0 t (k * v), advance cl m 0 t v, mul_div_mul_left _ _ hk.ne']
+  have pos (c w : ℝ) (hw : 0 < w) : 0 < value c m 0 w := by
+    rw [as_bolus]
+    exact bolus_positive _ _ _ (div_pos hm hw)
+  rw [mul_div_cancel_left₀ _ (pos _ _ (mul_pos hk hv)).ne',
+      mul_div_cancel_left₀ _ (pos _ _ hv).ne']
+
+end BolusExport

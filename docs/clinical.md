@@ -13,6 +13,8 @@
 | 血流動力 · PPV derivation | 自動求出的 PPV 能否代回原方程並沿用既有界限？ | [`PulseExport.solves_ppv`](../lean/PulseVariation.lean#L31) | 0 < lo ≤ hi 且單位一致。只檢查固定的實數運算樹，不保證浮點電路或預測結果。 |
 | 血流動力 · PPV identifiability | 只知道 PPV，能還原兩個絕對脈壓嗎？ | [`PulseExport.scale_ambiguity`](../lean/PulseVariation.lean#L48) | 0 < lo ≤ hi 且正縮放係數不為 1。低壓改變但 PPV 不變，縮放後仍滿足原式。未加入其他觀測或儀器範圍。 |
 | 血流動力 · Windkessel | 固定壓力與導數能否識別阻力、順應性和流入量？ | [`CRB.windkessel_scaling`](../lean/Windkessel.lean#L6) | 正 R、正 k 下，C 和 Q 乘 k、R 除以 k 仍滿足方程。未處理額外流量資訊。 |
+| 藥動 · Bolus kinetics | 單室推導是否滿足初值、質量平衡與消除微分方程？ | [`BolusExport.as_bolus`](../lean/Convolution.lean#L162) · [`BolusExport.solves_bolus`](../lean/Convolution.lean#L169) · [`BolusExport.elimination_ode`](../lean/Convolution.lean#L182) | 已知正質量、正容積及正清除率，瞬間混合後無新輸入。未驗浮點近似、其他房室或吸收。 |
+| 藥動 · Bolus identifiability | 僅靠血中濃度能區分清除率與分布容積嗎？ | [`BolusExport.identify_two_samples`](../lean/Convolution.lean#L199) · [`BolusExport.normalized_invariant`](../lean/Convolution.lean#L220) | 已知質量與起始時間，兩個不同時點的精確絕對濃度足以唯一識別。僅觀察正規化曲線有共同尺度歧義。未保證噪音下穩定。 |
 | 藥動 · Repeated dosing | 重複輸入的穩態峰值是否為不動點？ | [`ClinicalReuse.RepeatedDosing.peakSS_fixed`](../lean/DosingKinetics.lean#L26) | r ≠ 1 的代數恆等式。穩態解讀還需限制殘留比例與收斂條件。 |
 | 藥動 · Infusion | 恆速輸注解是否唯一、是否有長期極限？ | [`ClinicalReuse.RepeatedDosing.infusion_unique`](../lean/DosingKinetics.lean#L69) · [`ClinicalReuse.RepeatedDosing.tendsto_infusionConc`](../lean/DosingKinetics.lean#L94) | 唯一性要求 k、V 非零、初值零和所有實數時間上的 ODE。極限要求 k 正。未涵蓋只在非負時間定義的解或離散誤差。 |
 | 放射生物 · BED / EQD2 | 更換分次方案能否保持模型的 BED？ | [`ClinicalReuse.LQ.BED_convert`](../lean/Fractionation.lean#L46) · [`ClinicalReuse.LQ.EQD2_eq_convert`](../lean/Fractionation.lean#L54) | α/β 正且目標分次劑量非負。2 Gy 為一個特例。未證明臨床療效相等。 |

@@ -11,3 +11,4 @@ PulseVariation
 DiagnosticTests
 Fractionation
 DosingKinetics
+Convolution
