@@ -1580,3 +1580,11 @@ C.8 `heme-redistribution` 已預檢。只處理單一合成血池在運輸結束
 - `counterexample` 兩個池在相同末根各有 +1 和 −1 mmol/L 的變化，總淨變化為零恰在兩池體積相同。另取 B=0、F=1、U=3、g=1，若誤填 U′=0，雖通過匯出前提，δ=3/2 已超過 F。
 
 跨池總帳直接套用 [GasLedger.oxygen_four_stores](../lean/BloodGas.lean#L142)。各量先統一到 mmol，將 lung、inspired、expired、uptake 設為零，consumed 取外部輸入的負值。pumped、drained、returned 在各端使用相同量，故內部邊相消，三池總變化只剩外部輸入減 lost。每池內部的 Vδ 不得再列為外部量。[RouteResidual.cancellation](../lean/BloodGas.lean#L212) 提醒總量一致仍可能掩蓋逐池差異。這些是獨立模組的既有等式，未共同匯入，也未驗證數值輸運、肺部氣體交換或人體結果。
+
+## 第五十四批預作清單
+
+C.8 `heme-perfusion` 已預檢。先處理實際流經單一路徑的合成血批和一個有限氣室。V 為分流前整批血量（L），s 為旁路比例，v=V(1−s)。入口 (B,F) 是血中結合與溶解 CO，(x,d) 是接觸支出口的兩種濃度，均為 mmol/L。旁路保留入口組成。氧、二氧化碳與 CO 共用同一接觸血量，但三種庫存與膜係數獨立。
+
+- NSForge 由整批混合後的存量解 J+V(B+F)=V[s(B+F)+(1−s)(x+d)]。輸出 uptake 為有號 mmol。先核對 J=v[(x−B)+(d−F)]。再分解兩種形態的轉移、旁路和交換量。零流或全旁路時 J=0，不求虛構的出口樣本，不除以 v。
+- 對 v>0，將單一氣室的初量 G、容量 K、接觸量 D 各除以 v，重用 M9 的 `HemeContact.physical_balance` 及 `direction`。驗證 J=D(P−p)、G′=KP=G−J、−v(B+F)≤J≤G。P、p 為末氣側及血側游離分壓。針對氧及二氧化碳，重用 A4 `SeriesCapacity`，在相同單位下取有效容量 KD/(K+D)，檢查零傳導分支。分流與位點重分配不可當作新的氣相輸入。
+- 合成反例以 V=2、s=1/2、B=F=0、x=d=1 計，沿用 M9 正向例的真實氣室 G=5、K=D=1。只有 1 L 接觸，J=2 mmol，若使用整批 V 會算成 4 mmol。另以結合增加量等於溶解減少量展示淨交換可為零。僅描述單次接觸，不推論動態氣路、跨步收斂或人體效度。
