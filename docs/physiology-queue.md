@@ -713,3 +713,11 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 - M5。以 mmol 計的 O、G、H 分別為氧化生成、糖解生成及水解的 ATP 量。`AtpRecovery.storage` 給出有號變化 Δ = O+G−H。若舊缺額 P ≥ 0 且 O+G ≤ H+P，則 0 ≤ max(Δ,0) ≤ P。採取氧化生成先支付當期水解的分配規則時，氧化回補 max(O−H,0) 不超過 O 及總回補 max(Δ,0)。未驗 ATP 生成效率或水解所用的供體是否足夠。
 - O4。令 D 含恢復請求 R，實耗為 U，R 和 U 均在 [0,D]。單位統一為該期間的 mL STPD。`BedRecovery.fresh_deficit` 用 `RenalGlucose.threshold` 限定延後量 F = min(R,D−U)，證明新缺額 N = D−U−F = max(D−R−U,0)，且已服務的恢復量 R−F 在 [0,U]。若 D = R 且 U = 0，整筆請求延後而 N = 0，不再新增同一筆欠量。
 - 抵扣。令 B 為期初氧欠量，A 為已確認且換算為氧當量的回補，0 ≤ A ≤ R−F，效率 e ∈ [0,1]。`BedRecovery.credit` 引用 `OxygenBalance.capped_credit`、`step` 及 `repayment_iff`。抵扣量 min(B,eA) 不超過 B、A 或 U。期末欠量加抵扣恰為 B+N。期末清零當且僅當 N = 0 且 B ≤ eA。從 ATP 換算氧當量需要獨立係數和實際轉移記錄。
+
+## 第二十三批預作清單
+
+先重用 `GasLedger.oxygen_four_stores` 的原生氧帳和 `BedUptake.minimum` 的攝取限制。跨界轉移採 `BedGrant.bank_balance` 同一邊兩端同量的條件，不能由全身總額相符推斷回流位置。查過既有匯出，NSForge 實數式預檢通過。先找 Mathlib 的絕對值與最大值恆等式及外部索引，只補以下連接。
+
+| 模型 | 前提與待驗結論 | 不涵蓋 |
+|---|---|---|
+| O5 `route-residual` | 同一氣體與同一已完成跨界步，動脈、靜脈誤差 a、v 各為末量減初量加預期抽取減預期回流，單位 mL STPD。驗 C = abs(a+v)、K = abs(a−v) 時 (C+K)/2 = max(abs(a),abs(v))，為零等價兩庫各自閉合。異號等量誤差不能僅查 C。 | 預期路由需另由拓撲指定。不證抽取來源、時間順序、氣體交換效率、組織分區及浮點誤差。 |
