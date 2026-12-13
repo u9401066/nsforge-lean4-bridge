@@ -1,41 +1,41 @@
 {
-  "base": "bc7eadc500e2e556c0868276d5ade6b4c9d1ac08",
-  "source_sha256": "c866cb78c035e21225313f04f0a8a573cfebd96c1c2dd4d1d2351fb521373590",
+  "base": "1935339267b249af616730700a510302c272f6ad",
+  "source_sha256": "049cdc50f9d52c326d86973f36a6c041b3471f003463db6868a9127e30e5c701",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
+      "HeatLedger",
       "MixedLevel",
-      "MixingReservoir",
-      "scale_ambiguity",
-      "transfer_direction",
+      "CapillaryHydration",
       "mass_balance_twoComp",
-      "mul_div_mul_left",
-      "mul_lt_mul_iff",
-      "div_lt_iff",
-      "lt_div_iff",
-      "div_eq_zero_iff",
-      "carrier",
-      "mixing_order"
+      "mul_sub_left_distrib",
+      "div_mul_cancel",
+      "div_eq_iff",
+      "enthalpy",
+      "capacity",
+      "thermalbias"
     ],
     "limit": 50
   },
-  "input_digest": "fb564fbeefde636fe72a775cc8962669b36c5e81b1b46f6282884381239bf4e6",
+  "input_digest": "3094739f7eb47c9b9c43498f05d570039288ee20589acfbdd8d824667df922b9",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "187633c37378638c104fc2d2abdea26db477345d9d8dd7b0c1bd03d912dbcc02",
+      "coverage_sha256": "db7356f53404e159544ffda4ac78dfd124910e4ba6c304007c86e536974206f9",
       "skipped": 0,
       "hits": [
-        "139 MixingReservoir.output_bounds",
-        "149 MixingReservoir.capped_step",
-        "158 MixingReservoir.sensor_area",
-        "168 MixingReservoir.window_area",
-        "257 TissueWater.transfer_direction",
+        "354 ThermalBias.relative_bias",
+        "368 ThermalBias.bias_bounds",
+        "376 ThermalBias.corrected_window",
         "729 MixedLevel.balance",
         "740 MixedLevel.source_bounds",
         "761 MixedLevel.stock_bounds",
+        "892 CapillaryHydration.mixed_step",
+        "911 CapillaryHydration.residual",
         "1069 MixedLevel.shared_plasma",
         "1185 MixedLevel.competing_exits",
-        "48 PulseExport.scale_ambiguity"
+        "133 HeatLedger.balance",
+        "139 HeatLedger.hidden_exchange",
+        "146 HeatLedger.shiver_bounds"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -49,53 +49,48 @@
       "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
-        "291 div_eq_zero_iff",
-        "465 mul_div_mul_left"
+        "339 div_mul_cancel₀",
+        "343 one_div_mul_cancel",
+        "350 div_eq_iff",
+        "355 div_eq_iff_mul_eq",
+        "365 div_mul_cancel_right₀",
+        "380 div_mul_cancel_of_imp",
+        "453 div_mul_cancel_left₀"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
-      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
-      "skipped": 12,
-      "hits": [
-        "1153 lt_div_iff₀",
-        "1157 div_lt_iff₀",
-        "1163 div_lt_div_iff_of_pos_right",
-        "1281 div_lt_div_iff_of_pos_left",
-        "1406 mul_div_mul_left_le",
-        "1412 le_mul_div_mul_left",
-        "1473 div_lt_div_iff₀",
-        "1477 lt_div_iff₀'",
-        "1481 div_lt_iff₀'"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean": {
-      "coverage_sha256": "15e02ed061b1edfee17a0bfacc425ce9d642b5f10cac4be5f64742219c1ef535",
+    ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean": {
+      "coverage_sha256": "72ed6571c95926da5a687c4c7a9113c29c4bd58a25e63fc8963cdbe1d74ad4eb",
       "skipped": 0,
       "hits": [
-        "285 mul_lt_mul_iff_right₀",
-        "291 mul_lt_mul_iff_left₀"
+        "345 mul_sub_left_distrib"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 三單檔的文字檢索。Units/Basic 有兩個未解析標頭，Order/GroupWithZero/Basic 有十二個。上游兩室質量平衡未處理腔內實際混勻順序及共同正載體比例。第二十二批審查保存在 276d8787ad97aff0b827dfcd2dee9e47cfd346d6。",
+  "limitations": "固定雙索引與 Mathlib 兩單檔的文字檢索，Units/Basic 有兩個未解析標頭。既有 HeatLedger.balance 是人體內兩庫的收支，上游兩室質量平衡未包含變動熱容量及溫度基準。本批只證新增的跨界熱量及其核心溫升。第二十四批審查保存在 f98c9919e5b002e74ebeef8b3265aca1efd18f89。",
   "decisions": {
-    "CarrierShare.withdrawal": {
+    "BypassEnthalpy.reference_shift": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#761 MixedLevel.stock_bounds",
-      "comparison": "舊式已界定剩餘容積嚴格正時的抽取量。新式另含共同正載體及完整排空端點。",
-      "gap": "以 mul_div_mul_left 消去共同載體。對部分抽取沿用 stock_bounds，完整排空獨立核對，不以零剩餘容積計算濃度。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean#345 mul_sub_left_distrib",
+      "comparison": "定容的熱量差不受共同平移影響。回流與抽取熱容量不同時，患者單側焓收支依賴參考溫度。",
+      "gap": "以分配律展開兩端的溫差，核對匯出原式及基準平移的精確改變量和零差條件。"
     },
-    "MixingOrder.contrast": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#740 MixedLevel.source_bounds",
-      "comparison": "舊式給出混合濃度範圍，尚未比較以原始濃度計算的同量抽取。",
-      "gap": "依 source_bounds 保留濃度界，用 withdrawal 核對實際抽取不超過合併供體，證明兩種次序之差等於匯出值。"
+    "BypassEnthalpy.circuit_balance": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#133 HeatLedger.balance",
+      "comparison": "原生熱帳消去核心、皮膚間同量轉移。體外槽和膜血有各自的入口出口，熱容量可不同。",
+      "gap": "沿用同一端口兩端同量且同基準的條件，由 H7 原式核對三個庫合計只留下外浴熱。"
     },
-    "MixingOrder.direction": {
+    "CoreCapacity.energy_balance": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean#285 mul_lt_mul_iff_right₀",
-      "comparison": "TissueWater.transfer_direction 方向取決於兩個濃度，要求正容積與正鬆弛。此處容許零抽取或零入口。",
-      "gap": "先用 div_eq_zero_iff 分離三種零差原因，再以正分母和正乘數消去比較，保留雙向嚴格不等式。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#339 div_mul_cancel₀",
+      "comparison": "溫升的分母是改變後的熱容量。單獨的淨交換焓除以原容量無法保證跨基準的一致性。",
+      "gap": "先證末容量嚴格正，引用 div_mul_cancel₀ 核對增量方程，再與 H7 的同基準焓收支連接，保留其他有號熱。"
+    },
+    "CoreCapacity.mixing_bounds": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#892 CapillaryHydration.mixed_step",
+      "comparison": "舊式用無單位接觸量和兩端狀態，且已引用 MixedLevel.source_bounds。本題額外要求純抽取時核心溫度不變。",
+      "gap": "無其他熱時取回流容量與剩餘初始容量之比為接觸量，核對溫升與混合式等價後直接沿用界與零接觸結論。"
     }
   }
 }

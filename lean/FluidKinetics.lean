@@ -2160,3 +2160,108 @@ theorem direction {draw incoming inlet opening volume : ℝ}
     · rw [div_lt_iff₀ hp, zero_mul, ← mul_zero (draw * inlet), mul_lt_mul_iff_right₀ hm, sub_neg]
 
 end MixingOrder
+
+/-! ## H7. Signed enthalpy of unequal blood transfers at a shared datum.
+Gain and loss are accepted heat capacities in J/K, not volumes. -/
+namespace BypassEnthalpy
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := ((((((0 : ℝ) - x0) * x4) - (x1 * x2)) + (x1 * x4)) + (x2 * x3))
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x0 > (0 : ℝ)) ∧ (x1 > (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := (((value x0 x1 x2 x3 x4) + (x4 * (x0 - x1))) = (x2 * (x3 - x1)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- A change of reference cancels in patient enthalpy alone precisely
+when gain matches loss or the reference stays fixed. -/
+theorem reference_shift {core datum gain inlet loss : ℝ}
+    (h : admissible core datum gain inlet loss) {shift : ℝ} (hs : 0 < datum + shift) :
+    let net := value core datum gain inlet loss
+    let shifted := value core (datum + shift) gain inlet loss
+    satisfies core datum gain inlet loss ∧ admissible core (datum + shift) gain inlet loss ∧
+    shifted - net = (loss - gain) * shift ∧
+    (shifted = net ↔ loss = gain ∨ shift = 0) := by
+  obtain ⟨hg, hl, hi, hc, _⟩ := h
+  intro net shifted
+  have eq : shifted - net = (loss - gain) * shift := by unfold shifted net value; ring
+  refine ⟨by unfold satisfies value; ring, ⟨hg, hl, hi, hc, hs⟩, eq, ?_⟩
+  rw [← sub_eq_zero, eq, mul_eq_zero, sub_eq_zero]
+
+/-- Each accepted blood transfer is entered at both endpoints, with
+the same temperature datum. Only the external bath contributes net heat. -/
+theorem circuit_balance {core datum gain inlet loss : ℝ}
+    (h : admissible core datum gain inlet loss) (mixed bath : ℝ) :
+    let tank := loss * (core - datum) - gain * (mixed - datum)
+    let membrane := gain * (mixed - inlet) + bath
+    value core datum gain inlet loss + tank + membrane = bath := by
+  have eq := (reference_shift h (shift := 0) (by simpa using h.2.2.2.2)).1
+  unfold satisfies at eq
+  dsimp
+  linarith only [eq]
+
+end BypassEnthalpy
+
+/-! ## H8. The core heat capacity changes when bypass volumes differ.
+Other heat includes only exchanges outside these two blood transfers. -/
+namespace CoreCapacity
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 : ℝ) : ℝ := ((((((0 : ℝ) - x1) * x2) + (x2 * x3)) + x5) / ((x0 + x2) - x4))
+def admissible (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := (x0 > (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x4 < x0) ∧ (x3 > (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (((x0 + x2) - x4) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := (((value x0 x1 x2 x3 x4 x5) * ((x0 + x2) - x4)) = (x5 + (x2 * (x3 - x1))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The temperature increment is independent of the chosen datum.
+The terminal capacity, rather than the initial one, multiplies the rise. -/
+theorem energy_balance {capacity core gain inlet loss other : ℝ}
+    (h : admissible capacity core gain inlet loss other) :
+    let final := capacity + gain - loss
+    let rise := value capacity core gain inlet loss other
+    0 < final ∧ satisfies capacity core gain inlet loss other ∧
+    rise = (other + gain * (inlet - core)) / final ∧
+    ∀ datum : ℝ, final * (core + rise - datum) = capacity * (core - datum) +
+      BypassEnthalpy.NSForgeExport.value core datum gain inlet loss + other := by
+  obtain ⟨_, hg, _, hl, _, _, hn⟩ := h
+  intro final rise
+  have hp : 0 < final := by unfold final; linarith only [hg, hl]
+  have eq : rise * final = other + gain * (inlet - core) := by
+    unfold rise value final
+    rw [div_mul_cancel₀ _ hn]
+    ring
+  refine ⟨hp, eq, (eq_div_iff hp.ne').mpr eq, ?_⟩
+  intro datum
+  unfold BypassEnthalpy.NSForgeExport.value
+  unfold final at eq ⊢
+  linarith only [eq]
+
+/-- Without other heat, use the retained core as the base weight in
+the existing mixing step. A pure withdrawal leaves temperature unchanged. -/
+theorem mixing_bounds {capacity core gain inlet loss : ℝ}
+    (h : admissible capacity core gain inlet loss 0) :
+    let rise := value capacity core gain inlet loss 0
+    let exposure := gain / (capacity - loss)
+    core + rise = CapillaryHydration.NSForgeExport.value exposure core inlet ∧
+    core + rise ∈ Set.Icc (min core inlet) (max core inlet) ∧
+    (gain = 0 → rise = 0) := by
+  have he := (energy_balance h).2.2.1
+  obtain ⟨_, hg, _, hl, hi, hc, _⟩ := h
+  intro rise exposure
+  have hd := sub_pos.mpr hl
+  have hx : 0 ≤ exposure := div_nonneg hg hd.le
+  have hm : CapillaryHydration.NSForgeExport.admissible exposure core inlet :=
+    ⟨hc.le, hi.le, hx, by positivity⟩
+  obtain ⟨_, hb, hz⟩ := CapillaryHydration.mixed_step hm
+  have eq : core + rise = CapillaryHydration.NSForgeExport.value exposure core inlet := by
+    unfold rise exposure CapillaryHydration.NSForgeExport.value
+    rw [he, show capacity + gain - loss = gain + (capacity - loss) by ring]
+    field_simp
+    ring
+  refine ⟨eq, eq.symm ▸ hb, ?_⟩
+  intro hzero
+  have unchanged := eq.trans (hz (by unfold exposure; rw [hzero, zero_div]))
+  exact add_left_cancel (unchanged.trans (add_zero core).symm)
+
+end CoreCapacity

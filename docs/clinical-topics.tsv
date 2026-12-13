@@ -97,3 +97,5 @@ topic	question	theorems	boundary
 氣體 · Route residual	動靜脈兩側的氣體總量平衡，是否足以排除回流位置錯誤？	RouteResidual.worst,RouteResidual.cancellation	同一氣體、時段與體積基準。等量反向誤差在合計中相消，兩庫最大絕對誤差仍能檢出。預期路由及數值容許須另定。
 血漿 · Carrier share	只在血漿中的溶質，何時能用全血抽取比例換算移出量？	CarrierShare.withdrawal	均勻腔內與抽取血的血漿分率相同且嚴格正，抽取不超過腔內容積。局部不均時需另列載體量。
 血漿 · Mixing order	先混合入口再抽取，與按原濃度計算的抽取量相差多少？	MixingOrder.contrast,MixingOrder.direction	以每 L 全血的量濃度比較。同一體積基準，入口與抽取皆正時，差值符號取決於兩個濃度的高低。比較值不重複出帳。
+體溫 · Bypass enthalpy	抽取與回流的熱容量不等，改變參考溫度對患者熱帳有何影響？	BypassEnthalpy.reference_shift,BypassEnthalpy.circuit_balance	各端採相同參考和同一筆實際轉移。患者單邊淨焓隨參考平移而變，合併患者、槽及膜血後只剩外浴熱。
+體溫 · Core capacity	體外循環改變血量時，如何核對核心溫升與能量收支？	CoreCapacity.energy_balance,CoreCapacity.mixing_bounds	抽取熱容量須嚴格小於原核心容量。無其他熱且僅抽血時，核心溫度不變。未驗理想混合或臨床測溫。

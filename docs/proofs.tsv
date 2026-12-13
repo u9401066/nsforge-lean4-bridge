@@ -1487,6 +1487,10 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	2075	CarrierShare.withdrawal	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2116	MixingOrder.contrast	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	2145	MixingOrder.direction	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2178	BypassEnthalpy.reference_shift	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2193	BypassEnthalpy.circuit_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2219	CoreCapacity.energy_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2242	CoreCapacity.mixing_bounds	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

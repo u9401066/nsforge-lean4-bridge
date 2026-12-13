@@ -73,6 +73,8 @@
 | O5 | 動靜脈兩庫氣體殘差 | 沿用 Mathlib 最大值與絕對差恆等式 | [最大絕對誤差及相消反例](../lean/BloodGas.lean#L176)已驗，預期回流位置另驗 |
 | P4 | 共同血漿分率與抽取量 | 沿用 P2 的供體界及 Mathlib 同因數消去 | [等價抽取量與兩端](../lean/FluidKinetics.lean#L2075)已驗，均勻性另驗 |
 | P5 | 混合與抽取順序 | 沿用 D2 濃度界和 P4 抽取量界 | [順序差、零值與正負方向](../lean/FluidKinetics.lean#L2116)已驗，腔內實際混勻另驗 |
+| H7 | 體外抽取與回流的淨焓 | 沿用同一端口兩側等量的熱帳條件 | [參考平移與三庫熱收支](../lean/FluidKinetics.lean#L2178)已驗，端點實測另驗 |
+| H8 | 核心熱容量變化 | 映射 C2 混合步與 D2 濃度界 | [熱量恆等式、純抽取與混合界](../lean/FluidKinetics.lean#L2219)已驗，物性及混勻另驗 |
 
 ## W1 的交付契約
 
@@ -761,7 +763,7 @@ NSForge 已預檢兩式。已知 `MixedLevel.stock_bounds` 涵蓋混勻後取出
 
 ### 第二十四批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 25 個候選。先由既有混合定理取得濃度及非空餘量的供體界，另補全量排空及順序差。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/f98c9919e5b002e74ebeef8b3265aca1efd18f89/reviews/FluidKinetics.json)比對 25 個候選。先由既有混合定理取得濃度及非空餘量的供體界，另補全量排空及順序差。
 
 - P4。若溶質存量 X ≥ 0，均勻腔體積 V > 0，抽取 Q ∈ [0,V]，腔內與抽取血的血漿分率同為 f ∈ (0,1]，`CarrierShare.withdrawal` 以 Mathlib 的 `mul_div_mul_left` 得 X(fQ)/(fV) = XQ/V。若 Q < V，取剩餘量 V−Q 和流出量 Q，直接沿用 `MixedLevel.stock_bounds` 得移出量在 [0,X]。Q = 0 時移出量為零，Q = V 時移出全量，不計算空腔濃度。若兩側血漿分率不同或為零，這個消去條件不成立。
 - P5。腔內原有體積 V > 0、濃度 C，加入體積 F ≥ 0、濃度 I。取 0 ≤ Q ≤ V+F。`MixingOrder.contrast` 由 `MixedLevel.source_bounds` 得混合濃度 M = (VC+FI)/(V+F) 介於 C 和 I 之間，再以 P4 證明 0 ≤ QM ≤ VC+FI。與按期初濃度計算的差為 QM−QC = QF(I−C)/(V+F)。`direction` 證明差為零當且僅當 Q = 0、F = 0 或 I = C。若 Q、F 都嚴格正，差的正負與 I−C 一致。Q > V 時 QC 只用作代數比較。實際出帳僅記 QM，順序差不另作物質轉移。
@@ -776,3 +778,22 @@ NSForge 已預檢兩式並比對現有匯出。先重用 `HeatLedger.balance` �
 |---|---|---|
 | H7 `bypass-enthalpy` | 患者淨熱量 N = G(I−R)−L(T−R) J。參考溫度改變 s，N 改變 (L−G)s。與槽 L(T−R)−G(M−R)、膜血 G(M−I)+B 相加只剩外浴熱 B，M 為混合槽出口溫度。 | 抽回量不等時 N 並非單獨與參考無關。兩個端點必須用同一筆接受量。 |
 | H8 `core-capacity` | 期初 C > L，期末 C′=C+G−L，其他淨熱 E 可正可負。驗 Δ=(E+G(I−T))/C′，C′(T+Δ−R)=C(T−R)+N+E 對每個 R 成立，僅抽血且 E=0 時 Δ=0，無其他熱時末溫介於兩端。 | 不證理想混合、生理熱參數、量測或機器精度。 |
+
+### 第二十五批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/629e7273c8246ddd924bfb253df289e1986c7b20/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要與 `formal.lean` 的 NSForgeExport。熱容量用 J/K，溫度用 K，各端輸送的焓及其他熱用 J。G 和 L 分別為同一時段實際回流和抽取的熱容量。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `bypass-enthalpy.json` · BypassEnthalpy (core, datum, gain, inlet, loss) | `6506d26b57b7cb45577577ed9cdff43e6b1d2db3af113c23af42a7125c5799cc` | `6617f116a706f4c6996f6086813b0947caa286b07ba7d6fc4a9e9abc2c211f50` |
+| `core-capacity.json` · CoreCapacity (capacity, core, gain, inlet, loss, other) | `dc3e5cb0577efa58c40c67692e48ede24367106297af211540387e99bee9b4ca` | `9f2c0ed54e66c0cfbc51fa57bda5fcbccdf3f6d915bf6685e86f109e3d846f32` |
+
+### 第二十五批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 22 個候選。人體內部交換的抵消已有 `HeatLedger.balance`。本批只補跨界熱收支以及期初、期末熱容量不同的溫升。
+
+- H7。回流溫度 I、抽取時的核心溫度 T 和共同參考 R 都為正。`BypassEnthalpy.reference_shift` 核對患者淨焓 N = G(I−R)−L(T−R)。參考改為正值 R+s，患者淨焓改變 (L−G)s，恰在 G = L 或 s = 0 時不變。槽出口溫度為 M，外浴熱為 B。`circuit_balance` 證明 N 加上槽的 L(T−R)−G(M−R) 及膜血的 G(M−I)+B，合計就是 B。前提是各端使用相同的實際接受量，且每筆熱量只入帳一次。
+- H8。令期初核心熱容量 C > L，期末 C′ = C+G−L > 0，其他有號淨熱為 E。`CoreCapacity.energy_balance` 得溫升 Δ = (E+G(I−T))/C′，並證明 C′(T+Δ−R) = C(T−R)+N+E 對任意共同參考 R 皆成立。改變參考不會改變溫升。E 不能重複包含已記於 N 的回流或抽取熱。
+- 當 E = 0，`mixing_bounds` 以 G/(C−L) 作為無因次接觸量，直接套用 `CapillaryHydration.mixed_step` 及其引用的 `MixedLevel.source_bounds`，得到末溫 T+Δ 介於 T、I 之間。僅抽取而無回流時 Δ = 0。若 C ≤ L，這個映射不適用。任意有號 E 下沒有給出溫度生理範圍保證。
+
+此處未驗理想混合、血液比熱、實際浴槽輸熱、感測器時序及浮點求值。
