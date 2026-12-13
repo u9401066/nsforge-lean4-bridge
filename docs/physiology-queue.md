@@ -31,3 +31,11 @@
 - `relaxation_fraction` 核對時間節點與零步長。由 `step_admissible` 把輸出傳至水交換節點，再以 `solves_transfer` 核對原式。
 - `water_conserved` 與 `positive_volumes` 約束交換後的兩個體積。`transfer_direction` 要求正比例。`zero_fraction` 另涵蓋零比例。
 - `residual` 約束交叉差。水量變化時濃度差另有變動的分母，不能把相同縮減倍數套在濃度差。`full_equilibrium` 只對理想全鬆弛成立，有限正時間常數下單步比例小於一。
+
+## 候選問題的條件分析
+
+用 [NSForge 0.6.0](https://github.com/u9401066/nsforge-mcp/tree/9c272dc5b34b7e99a3d10751c6d3bca8e2875f72) 分析合成條件。以下三題都還沒有新增 checked 結論。
+
+- R1。若排出量等於濾過量減去重吸收量，非負性可直接引用 Mathlib 的 `sub_nonneg`。線性求解器在同一濾過量 1/2 下，找到重吸收 0 與 1/2 兩個見證。只有濾過量不能決定是否有正排出。先等重吸收或排出邊界明確，再考慮多庫命題。
+- T1。設 A > 0 為截窗面積，E ≥ 0 為未收集面積。固定相同正分子，截窗反算值相對完整反算值的偏差為 E / A，已經符號等價與零尾端檢查。優先沿用 `MixingReservoir.window_area` 及有序域除法界限。仍需區分端點修正與窗外尾積分，基線漂移另議。
+- O1。先缺 1 單位再多供 1 單位，若償還介於零與多供量間，償還 1 或 3/4 都可行。只知道供應量不能推得欠量清零。只累計正缺額的情況沿用非負和式，暫緩建立償還定理。
