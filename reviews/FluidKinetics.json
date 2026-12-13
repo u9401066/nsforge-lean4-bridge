@@ -1,42 +1,49 @@
 {
-  "base": "f3b25344048cc21aead30cdbd92599ebecf774d2",
-  "source_sha256": "7ac718a96baa97d983aa6fcde39926517ceee635b720e37761db5fbaba477842",
+  "base": "0419b53b7ed2be2b2f91f7ef2bf4765f54c3d7ea",
+  "source_sha256": "7b019f641728f71c1567fcd909bacde02a78adec951d757c4920be142727348f",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "RenalBalance",
-      "RenalCapacity",
-      "CarrierShare",
       "UnboundFraction",
+      "CitratePair",
+      "CitrateCharge",
+      "occupancy",
       "mass_balance_twoComp",
-      "renal_cl_scales_gfr",
-      "filtered",
-      "div_eq_zero_iff",
-      "div_lt_iff₀",
-      "lt_div_iff₀",
-      "mul_le_of_le_one_right"
+      "divalent",
+      "secant",
+      "abs_mul",
+      "abs_sub_abs_le_abs_sub",
+      "mabs_div_mabs_le_mabs_div",
+      "div_mul_cancel₀",
+      "diagonally"
     ],
     "limit": 50
   },
-  "input_digest": "3d3f8bb8695e70b9946c1d8718fb7e2ffe969a768ccc9b21a57e9d7fc12552ae",
+  "input_digest": "b990f67b9a22bffa2786918e47abcaf6427e4d76b9a969e88f3958fff66c5037",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "c7b40b33c1651a994bd53b387c21eccfc984437be231d089d71a5e748c743f97",
+      "coverage_sha256": "8dac980926043534f17913f444c34fa8de7a7d17cb1230adafc7026b9dca3636",
       "skipped": 0,
       "hits": [
         "159 plasmaUnboundFraction_def",
-        "118 renal_cl_scales_gfr",
-        "311 RenalBalance.step",
-        "328 RenalBalance.endpoints",
-        "333 RenalBalance.filtration_ambiguous",
-        "443 RenalBalance.two_stage",
-        "464 RenalBalance.outage",
+        "90 targetOccupancy_nonneg",
+        "95 targetOccupancy_lt_one",
+        "106 occupancy_half_at_kss",
+        "118 occupancy_monotone",
+        "150 free_plus_occupancy",
+        "39 occupancy_zero",
+        "48 occupancy_half_at_Kd",
+        "59 occupancy_lt_one",
+        "69 occupancy_nonneg",
+        "78 occupancy_monotone",
+        "89 lower_Kd_higher_occupancy",
+        "142 antagonist_reduces_occupancy",
         "789 UnboundFraction.as_level",
         "810 UnboundFraction.site_dependence",
-        "2075 CarrierShare.withdrawal",
-        "2799 RenalCapacity.plasma_bounds",
-        "2825 RenalCapacity.filtration_balance",
-        "2890 UrinaryPotassium.filtered_split"
+        "1488 CitratePair.unpaired_bounds",
+        "1503 CitratePair.transfer",
+        "1537 CitrateCharge.pair_invariant",
+        "1553 CitrateCharge.neutral_removal"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -46,45 +53,67 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
-      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
-      "skipped": 12,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Abs.lean": {
+      "coverage_sha256": "112dfa5ad042ece9ac698938ad308c9fc0becc600d3723b28097a1055c0e20fa",
+      "skipped": 0,
       "hits": [
-        "370 mul_le_of_le_one_right",
-        "1153 lt_div_iff₀",
-        "1157 div_lt_iff₀",
-        "1473 div_lt_div_iff₀",
-        "1477 lt_div_iff₀'",
-        "1481 div_lt_iff₀'"
+        "37 mabs_mul_eq_mul_mabs_le",
+        "55 mabs_mul_eq_mul_mabs_iff",
+        "76 mabs_mul'",
+        "108 mabs_div_mabs_le_mabs_div",
+        "115 mabs_div_mabs_le_mabs_mul",
+        "119 mabs_mabs_div_mabs_le_mabs_div",
+        "192 mabs_mul_three"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Abs.lean": {
+      "coverage_sha256": "169052fd3b9460462d47aa5eb0327b84ce3aa4549e737914d3c8c1aee23ec6d0",
+      "skipped": 0,
+      "hits": [
+        "52 abs_mul",
+        "78 abs_mul_abs_self",
+        "81 abs_mul_self"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
       "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
-        "291 div_eq_zero_iff"
+        "339 div_mul_cancel₀"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 兩個單檔共 21 個文字候選，Order/GroupWithZero/Basic 與 Units/Basic 分別有十二、兩個未解析標頭。上游兩室總量守恆未處理末濃度的水量分母。第三十三批審查保存在 558ea595e6d8296a0b68c1393817963dc4c89787。",
+  "limitations": "固定雙索引與 Mathlib 三個單檔共 31 個文字候選，Units/Basic 有兩個未解析標頭。上游兩室總量守恆及既有單一配體占有率未給出雙池耦合殘差界。第三十四批審查保存在 6f40ade911db55df880513abf55dc130647f9ba6。",
   "decisions": {
-    "RenalParent.mass_balance": {
+    "DivalentSites.sites": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#2075 CarrierShare.withdrawal",
-      "comparison": "既有抽取定理提供單次混勻抽取量與界，母藥另有部分結合且濾過後可回收。",
-      "gap": "指定庫存為游離母藥、抽取量為本步濾過水量，再接 RenalBalance.step，核對實際排出、母藥餘量及零排出條件。"
+      "candidate": "docs/proofs.tsv#789 UnboundFraction.as_level",
+      "comparison": "既有游離分率可將兩個相對負載合併為一個非負輸入。單一競爭占有率不直接核對兩個物種的總量。",
+      "gap": "以單位解離常數對位空位分率，引用 CitratePair.unpaired_bounds 核對合計占用上界，補兩個質量作用及零濃度邊界。"
     },
-    "RenalParent.concentration_change": {
+    "DivalentSites.one_pool_secant": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
-      "comparison": "回收後的母藥量已可得到，濃度分母仍須按同一步尿水更新。",
-      "gap": "核對兩個正體積下的匯出原式，以回收定理給出的非負母藥餘量求末濃度，再建立決定方向的因式表示。"
+      "candidate": "docs/proofs.tsv#142 antagonist_reduces_occupancy",
+      "comparison": "既有受體命題僅比較有無一個競爭者，未同時改變兩個非負濃度。",
+      "gap": "將兩次空位值寫成同一係數乘對方分母，核對兩個結合量的差式及非負係數，容許部分座標相等。"
     },
-    "RenalParent.direction": {
+    "DivalentSites.two_pool_secant": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#810 UnboundFraction.site_dependence",
+      "comparison": "單位點結合曲線的單調性不保證兩個金屬的雙池殘差關係。",
+      "gap": "對兩池分別套單池割線，合計各自係數並只加一次游離量，得到逐欄對角優勢所需的矩陣形式。"
+    },
+    "DivalentSites.residual_bound": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1157 div_lt_iff₀",
-      "comparison": "腎清除率隨 GFR 增加的原命題並未涉及失水後的濃度方向。",
-      "gap": "正母藥量時引用正分母比較與消去律，核對濃度變化的兩方向與相等條件，另列零量例外。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Abs.lean#108 mabs_div_mabs_le_mabs_div",
+      "comparison": "此命題的加法版本 abs_sub_abs_le_abs_sub 給一列的反三角界，尚須控制另一個濃度的交叉項。",
+      "gap": "兩列分別套用反三角界與 abs_mul，合計後消去交叉項並利用非負係數得到一範數差界。"
+    },
+    "DivalentSites.unique_solution": {
+      "action": "extend",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Abs.lean#108 mabs_div_mabs_le_mabs_div",
+      "comparison": "單列反三角界不能單獨保證兩個游離濃度的辨識。",
+      "gap": "套已證的雙池殘差差界到一個精確解，取得誤差上界。若另一候選亦為解則兩項絕對差皆為零。"
     }
   }
 }

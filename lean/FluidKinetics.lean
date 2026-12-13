@@ -3211,3 +3211,201 @@ theorem direction (h : admissible M F f r W V) :
   · rw [div_lt_iff₀ hd, zero_mul, ← mul_zero M, mul_lt_mul_iff_right₀ hm, sub_neg]
 
 end RenalParent
+
+/-! ## C10. Calcium and magnesium compete for the same finite sites.
+The two pools have individual site totals and conditional dissociation
+constants. All concentrations refer to the same volume. -/
+namespace DivalentSites
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := (((x1 * x2) * x4) / (((x0 * x2) + (x1 * x2)) + (x1 * x3)))
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x4 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x2 > (0 : ℝ)) ∧ ((((x0 * x2) + (x1 * x2)) + (x1 * x3)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := (((value x0 x1 x2 x3 x4) * (((x1 * x2) + (x0 * x2)) + (x3 * x1))) = ((x4 * x1) * x2))
+end NSForgeExport
+
+open NSForgeExport
+
+structure Pool where
+  total : ℝ
+  kc : ℝ
+  km : ℝ
+  supply : 0 ≤ total
+  ca_pos : 0 < kc
+  mg_pos : 0 < km
+
+noncomputable def den (P : Pool) (c m : ℝ) := 1 + (c / P.kc + m / P.km)
+noncomputable def vacant (P : Pool) (c m : ℝ) := value c P.kc P.km m P.total
+noncomputable def ca (P : Pool) (c m : ℝ) := vacant P c m * c / P.kc
+noncomputable def mg (P : Pool) (c m : ℝ) := vacant P c m * m / P.km
+
+variable {c m x y u v : ℝ}
+
+/-- Both bound amounts use the very same vacant amount. No site is
+allocated twice. The two mass-action equations also hold at zero supply. -/
+theorem sites (P : Pool) (hc : 0 ≤ c) (hm : 0 ≤ m) :
+    let f := vacant P c m
+    let C := ca P c m
+    let M := mg P c m
+    admissible c P.kc P.km m P.total ∧ satisfies c P.kc P.km m P.total ∧
+    0 < den P c m ∧ f = P.total / den P c m ∧
+    f ∈ Set.Icc 0 P.total ∧ 0 ≤ C ∧ 0 ≤ M ∧ C + M ∈ Set.Icc 0 P.total ∧
+    f + C + M = P.total ∧ C * P.kc = f * c ∧ M * P.km = f * m ∧
+    (P.total = 0 → f = 0 ∧ C = 0 ∧ M = 0) ∧
+    (c = 0 → C = 0) ∧ (m = 0 → M = 0) ∧ (c = 0 → m = 0 → f = P.total) := by
+  intro f C M
+  have hk := P.ca_pos
+  have hl := P.mg_pos
+  have ht := P.supply
+  have h0 : 0 < c * P.km + P.kc * P.km + P.kc * m := by positivity
+  have he : satisfies c P.kc P.km m P.total := by
+    unfold satisfies value
+    rw [show P.kc * P.km + c * P.km + m * P.kc =
+      c * P.km + P.kc * P.km + P.kc * m by ring, div_mul_cancel₀ _ h0.ne']
+    ring
+  let load := c / P.kc + m / P.km
+  have hw : 0 ≤ load := by unfold load; positivity
+  have hd : 0 < den P c m := add_pos_of_pos_of_nonneg zero_lt_one hw
+  have eq : f = P.total / den P c m := by
+    unfold f vacant value
+    rw [div_eq_div_iff h0.ne' hd.ne']
+    unfold den
+    field_simp
+    <;> ring
+  have hu := (UnboundFraction.as_level (show UnboundFraction.NSForgeExport.admissible load 1
+    from ⟨zero_lt_one, hw, by positivity⟩)).2.2.2.1
+  have hscale : f = P.total * UnboundFraction.NSForgeExport.value load 1 := by
+    rw [eq]
+    change P.total / (1 + load) = P.total * (1 / (load + 1))
+    rw [add_comm load 1, ← mul_div_assoc, mul_one]
+  have hf : f ∈ Set.Icc 0 P.total := by
+    rw [hscale]
+    exact ⟨mul_nonneg ht hu.1.le, mul_le_of_le_one_right ht hu.2⟩
+  have sum : f + C + M = P.total := by
+    have hs : f * den P c m = P.total := by rw [eq, div_mul_cancel₀ _ hd.ne']
+    change f + f * c / P.kc + f * m / P.km = P.total
+    unfold den at hs
+    linear_combination hs
+  have both := (CitratePair.unpaired_bounds (show CitratePair.NSForgeExport.admissible f P.total
+    from ⟨ht, hf⟩)).2.2.1
+  have split : C + M = CitratePair.NSForgeExport.value f P.total := by
+    unfold CitratePair.NSForgeExport.value
+    linarith only [sum]
+  have hC : C = f * c / P.kc := rfl
+  have hM : M = f * m / P.km := rfl
+  refine ⟨⟨ht, hc, hm, hk, hl, h0.ne'⟩, he, hd, eq, hf,
+    div_nonneg (mul_nonneg hf.1 hc) hk.le, div_nonneg (mul_nonneg hf.1 hm) hl.le,
+    ?_, sum, div_mul_cancel₀ _ hk.ne', div_mul_cancel₀ _ hl.ne', ?_, ?_, ?_, ?_⟩
+  · rw [split]
+    exact both
+  · intro hz
+    simp [hC, hM, eq, hz]
+  · intro hz
+    simp [hC, hz]
+  · intro hz
+    simp [hM, hz]
+  · intro hz hz'
+    simp [eq, den, hz, hz']
+
+noncomputable def weight (P : Pool) (x y u v : ℝ) :=
+  P.total / (den P x y * den P u v)
+
+/-- x,y are the trial free Ca,Mg. u,v form a second trial. The identity
+uses no division by a concentration difference. -/
+theorem one_pool_secant (P : Pool) (hx : 0 ≤ x) (hy : 0 ≤ y) (hu : 0 ≤ u) (hv : 0 ≤ v) :
+    let W := weight P x y u v
+    let t := W / P.kc / P.km
+    0 ≤ W / P.kc ∧ 0 ≤ W / P.km ∧ 0 ≤ t ∧
+    ca P x y - ca P u v = (W / P.kc + v * t) * (x - u) - u * t * (y - v) ∧
+    mg P x y - mg P u v = (W / P.km + u * t) * (y - v) - v * t * (x - u) := by
+  intro W t
+  obtain ⟨_, _, dx, ex, _⟩ := sites P hx hy
+  obtain ⟨_, _, dy, ey, _⟩ := sites P hu hv
+  have hw : 0 ≤ W := div_nonneg P.supply (mul_pos dx dy).le
+  have hp := div_nonneg hw P.ca_pos.le
+  have e1 : vacant P x y = W * den P u v := by
+    rw [ex]
+    unfold W weight
+    field_simp
+  have e2 : vacant P u v = W * den P x y := by
+    rw [ey]
+    unfold W weight
+    field_simp
+  refine ⟨hp, div_nonneg hw P.mg_pos.le, div_nonneg hp P.mg_pos.le, ?_, ?_⟩
+  · unfold ca
+    rw [e1, e2]
+    unfold den t
+    ring
+  · unfold mg
+    rw [e1, e2]
+    unfold den t
+    ring
+
+noncomputable def residualCa (P Q : Pool) (total c m : ℝ) :=
+  c + ca P c m + ca Q c m - total
+noncomputable def residualMg (P Q : Pool) (total c m : ℝ) :=
+  m + mg P c m + mg Q c m - total
+
+/-- Sum both site pools and include the free amount once per metal. -/
+theorem two_pool_secant (P Q : Pool) (C M : ℝ)
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (hu : 0 ≤ u) (hv : 0 ≤ v) :
+    let A := weight P x y u v
+    let B := weight Q x y u v
+    let p := A / P.kc + B / Q.kc
+    let q := A / P.km + B / Q.km
+    let t := A / P.kc / P.km + B / Q.kc / Q.km
+    let a := u * t
+    let b := v * t
+    0 ≤ p ∧ 0 ≤ q ∧ 0 ≤ a ∧ 0 ≤ b ∧
+    residualCa P Q C x y - residualCa P Q C u v =
+      (1 + p + b) * (x - u) - a * (y - v) ∧
+    residualMg P Q M x y - residualMg P Q M u v =
+      (1 + q + a) * (y - v) - b * (x - u) := by
+  intro A B p q t a b
+  obtain ⟨hp, hq, ht, ec, em⟩ := one_pool_secant P hx hy hu hv
+  obtain ⟨hp', hq', ht', ec', em'⟩ := one_pool_secant Q hx hy hu hv
+  have hn : 0 ≤ t := add_nonneg ht ht'
+  refine ⟨add_nonneg hp hp', add_nonneg hq hq', mul_nonneg hu hn, mul_nonneg hv hn, ?_, ?_⟩
+  · unfold residualCa p b a t A B
+    linear_combination ec + ec'
+  · unfold residualMg q a b t A B
+    linear_combination em + em'
+
+/-- Each column's diagonal exceeds the other entry's magnitude by
+at least one. Sum two reverse triangle inequalities to bound L¹ error. -/
+theorem residual_bound (P Q : Pool) (C M : ℝ)
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (hu : 0 ≤ u) (hv : 0 ≤ v) :
+    |x - u| + |y - v| ≤
+      |residualCa P Q C x y - residualCa P Q C u v| +
+      |residualMg P Q M x y - residualMg P Q M u v| := by
+  obtain ⟨hp, hq, ha, hb, ec, em⟩ := two_pool_secant P Q C M hx hy hu hv
+  rw [ec, em]
+  suffices ∀ p q a b X Y : ℝ, 0 ≤ p → 0 ≤ q → 0 ≤ a → 0 ≤ b →
+      |X| + |Y| ≤ |(1 + p + b) * X - a * Y| + |(1 + q + a) * Y - b * X| from
+    this _ _ _ _ _ _ hp hq ha hb
+  intro p q a b X Y hp' hq' ha' hb'
+  have h1 := abs_sub_abs_le_abs_sub ((1 + p + b) * X) (a * Y)
+  have h2 := abs_sub_abs_le_abs_sub ((1 + q + a) * Y) (b * X)
+  rw [abs_mul, abs_mul, abs_of_nonneg (show 0 ≤ 1 + p + b by positivity),
+    abs_of_nonneg ha'] at h1
+  rw [abs_mul, abs_mul, abs_of_nonneg (show 0 ≤ 1 + q + a by positivity),
+    abs_of_nonneg hb'] at h2
+  linarith only [h1, h2, mul_nonneg hp' (abs_nonneg X), mul_nonneg hq' (abs_nonneg Y)]
+
+/-- Conditional on an exact nonnegative solution u,v. This gives no
+existence result and assumes no particular iterative algorithm. -/
+theorem unique_solution (P Q : Pool) (C M : ℝ)
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (hc : residualCa P Q C u v = 0) (hm : residualMg P Q M u v = 0) :
+    |x - u| + |y - v| ≤ |residualCa P Q C x y| + |residualMg P Q M x y| ∧
+    (residualCa P Q C x y = 0 → residualMg P Q M x y = 0 → x = u ∧ y = v) := by
+  have he := residual_bound P Q C M hx hy hu hv
+  rw [hc, hm, sub_zero, sub_zero] at he
+  refine ⟨he, ?_⟩
+  intro ex ey
+  rw [ex, ey, abs_zero, add_zero] at he
+  have h0 := abs_nonneg (x - u)
+  have h1 := abs_nonneg (y - v)
+  exact ⟨sub_eq_zero.mp (abs_eq_zero.mp (by linarith only [he, h0, h1] : |x - u| = 0)),
+    sub_eq_zero.mp (abs_eq_zero.mp (by linarith only [he, h0, h1] : |y - v| = 0))⟩
+
+end DivalentSites

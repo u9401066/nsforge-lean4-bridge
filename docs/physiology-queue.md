@@ -85,6 +85,7 @@
 | C9 | 組織鉀氯同向轉運 | 沿用 W1 鬆弛比例與 L4 雙向供體界 | [兩種離子分帳、反向對稱及固定體積的驅力界](../lean/FluidKinetics.lean#L2992)已驗，移水後須重算 |
 | R8 | 腎濾過與血漿母藥濃度 | 沿用 P4 抽取、R1 回收與 R6 濾過界 | [母藥收支及總濃度變化方向](../lean/FluidKinetics.lean#L3146)已驗，藥物參數與無水排泄另驗 |
 | N5 | 終板電壓與快慢可用率 | 沿用 S1 飽和曲線及 N1 隱式步、恢復與可用率乘積 | [電流平衡與洗出後的慢態](../lean/Nociception.lean#L410)已驗，局部暴露、肌力及臨床外推另驗 |
+| C10 | 鈣鎂競爭兩個共用位點池 | 沿用 L3 空位分率、C5 剩餘量與反三角界 | [雙池割線、誤差上界與條件唯一性](../lean/FluidKinetics.lean#L3245)已驗，存在性及數值誤差另驗 |
 
 ## W1 的交付契約
 
@@ -1040,7 +1041,7 @@ R8 `renal-parent` 已預檢。核對 [Li 等，式 1](https://doi.org/10.1002/ps
 
 ### 第三十四批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 21 個候選。上游兩室總量守恆及腎清除隨 GFR 變化的命題未指定尿水移出後的濃度分母。R6 的 `RenalCapacity.filtration_balance` 可提供 0 ≤ W ≤ F。另須核對 F ≤ V 及 W < V，不能將每步通過的血漿量直接當作庫存 V。若採 L3 的結合平衡，可從 `UnboundFraction.as_level` 取得 f 的範圍。游離與未離子化是不同條件。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/6f40ade911db55df880513abf55dc130647f9ba6/reviews/FluidKinetics.json)比對 21 個候選。上游兩室總量守恆及腎清除隨 GFR 變化的命題未指定尿水移出後的濃度分母。R6 的 `RenalCapacity.filtration_balance` 可提供 0 ≤ W ≤ F。另須核對 F ≤ V 及 W < V，不能將每步通過的血漿量直接當作庫存 V。若採 L3 的結合平衡，可從 `UnboundFraction.as_level` 取得 f 的範圍。游離與未離子化是不同條件。
 
 - `RenalParent.mass_balance` 將 M·f、F、1、V 分別代入 `CarrierShare.withdrawal` 的庫存、抽取體積、載體比例和庫體積。再以 H 及 r 套用 `RenalBalance.step` 得 0 ≤ U ≤ H ≤ M·f ≤ M。餘量 M−U = (M−H)+rH，且餘量加 U 等於 M。U 恰在 M、f、F 至少一項為零或 r = 1 時歸零。
 - `concentration_change` 確認末血漿量 V−W 為正、末總濃度非負，且匯出值等於 (M−U)/(V−W)−M/V，亦等於 M[W−f(1−r)F]/[V(V−W)]。
@@ -1082,3 +1083,22 @@ C10 `divalent-sites` 已預檢。[鎂分配綜述](https://pmc.ncbi.nlm.nih.gov/
 - 對任一有限共用位點池 T，給定游離鈣 c、游離鎂 m 與正解離常數 Kc、Km，濃度皆為非負 mmol/L。D=1+c/Kc+m/Km。匯出空位 f=T/D，結合鈣為 fc/Kc，結合鎂為 fm/Km。核對單一位點不可重複占用、質量作用、T=0 與零競爭者邊界。不同配體池各實例化一次。
 - 蛋白和枸櫞酸兩池均使用相同的游離 c、m。令 F 為兩個金屬的「游離加各池結合量減總量」殘差。核對非負候選 x、y 的差式。對池 j 設 Wj=Tj/[Dj(x)Dj(y)]，p=ΣWj/Kcj，q=ΣWj/Kmj，t=ΣWj/(Kcj Kmj)，a=y_c·t，b=y_m·t。F(x)−F(y) 對 x−y 的矩陣為 [[1+p+b,−a],[−b,1+q+a]]。
 - 利用列向量上的 1 範數與逐欄對角優勢，核對 ‖x−y‖₁≤‖F(x)−F(y)‖₁，導出解若存在則唯一、對精確解的誤差不超過殘差。此界限於精確實數。未證明有限次迭代收斂、浮點精度、人體適用性或完整生理平衡。
+
+### 第三十六批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/7317ad396d0500eb0644471218da51f403f96934/examples/formal/divalent-sites.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。匯出參數依序為 c、Kc、Km、m、T。T 是該池位點總濃度。每池各用自己的兩個條件解離常數與 T，兩池共用同一對游離金屬濃度與體積基準。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `divalent-sites.json` · DivalentSites (calcium, kc, km, magnesium, total) | `e681b0b984a62851f91f20a23efd85df72dd4dfa2c88c3cb91ca585905ebbc3f` | `5f3e6ee52aee3973820153d7d3f3d65a58e6c02b8a038a752aa3883baf84199b` |
+
+### 第三十六批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 31 個候選。既有受體占有率與上游兩室質量守恆都未直接提供雙池耦合殘差界。
+
+- `DivalentSites.sites` 令負載為 c/Kc+m/Km，以此和 1 對位 `UnboundFraction.as_level` 得空位分率。令結合鈣為 C、結合鎂為 M。核對 f+C+M = T、C·Kc = fc、M·Km = fm，三者非負。以 `CitratePair.unpaired_bounds` 核對 C+M ≤ T。T = 0 時三者皆零，任一游離物種為零時其結合量為零，兩者皆零時 f = T。
+- `one_pool_secant` 用 W = T/[D(x)D(y)] 把兩個候選的空位分別寫為 WD(y)、WD(x)。分別展開兩個結合量差，無須除以座標差。`two_pool_secant` 對兩池套用同一關係，總殘差各只加入一次游離濃度。Lean 的 (x,y) 與 (u,v) 分別對應預作清單的兩組候選。
+- `residual_bound` 使用 Mathlib 的 `abs_sub_abs_le_abs_sub` 與 `abs_mul`。將兩列的反三角不等式相加，交叉項恰抵消，得到殘差差值的 1 範數至少是 (1+p)|x−u|+(1+q)|y−v|。因 p、q 非負，該值至少是兩組游離濃度之差的 1 範數。
+- `unique_solution` 若 (u,v) 是非負精確解，則 |x−u|+|y−v| ≤ |Fca(x,y)|+|Fmg(x,y)|。因此任意另一個非負精確解必等於 (u,v)。未將浮點計算得到的殘差直接視為此數學上界。
+
+對枸櫞酸池可將兩種二價離子合計後，按合計配對量套用 `CitrateCharge.pair_invariant` 的電荷恆等式，前提是已另核對金屬庫量足夠。該恆等式不提供蛋白電荷模型。此處未證解存在、迭代收斂、條件常數來源或臨床效度。

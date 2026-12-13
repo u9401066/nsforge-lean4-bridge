@@ -1527,6 +1527,11 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	3146	RenalParent.mass_balance	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	3170	RenalParent.concentration_change	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	3195	RenalParent.direction	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3245	DivalentSites.sites	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3314	DivalentSites.one_pool_secant	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3349	DivalentSites.two_pool_secant	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3375	DivalentSites.residual_bound	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	3396	DivalentSites.unique_solution	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""
