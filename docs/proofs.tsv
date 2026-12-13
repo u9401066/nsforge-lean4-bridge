@@ -1388,6 +1388,15 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	149	MixingReservoir.capped_step	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	158	MixingReservoir.sensor_area	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	168	MixingReservoir.window_area	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	205	TissueWater.relaxation_fraction	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	220	TissueWater.step_admissible	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	226	TissueWater.solves_transfer	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	234	TissueWater.water_conserved	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	241	TissueWater.positive_volumes	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	257	TissueWater.transfer_direction	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	276	TissueWater.residual	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	284	TissueWater.zero_fraction	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	288	TissueWater.full_equilibrium	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

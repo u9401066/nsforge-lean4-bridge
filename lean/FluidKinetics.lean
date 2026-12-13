@@ -177,3 +177,119 @@ theorem window_area (n : ℕ) (signal sensor : ℕ → ℝ) {dt tau : ℝ}
   exact sensor_area (sensor i) (signal i) hd ht
 
 end MixingReservoir
+
+/-! ## W1. Closed water-only substep after external fluxes.
+The two exports retain NSForge's positional argument order. Amounts (mOsm)
+are fixed during this substep. A positive shift (mL) enters the cells.
+See docs/physiology-queue.md for the input revisions and model hashes. -/
+namespace TissueWater
+
+namespace Alpha
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := (x0 / (x0 + x1))
+def admissible (x0 x1 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ ((x0 + x1) ≠ (0 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := (((x1 + x0) * (value x0 x1)) = x0)
+end NSForgeExport
+end Alpha
+
+namespace Shift
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := ((x0 * ((((0 : ℝ) - x1) * x4) + (x2 * x3))) / (x1 + x2))
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x2 > (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x4 > (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ (1 : ℝ)) ∧ ((x1 + x2) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := (((x2 + x1) * (value x0 x1 x2 x3 x4)) = (x0 * ((x2 * x3) - (x1 * x4))))
+end NSForgeExport
+end Shift
+
+/-- Nonnegative elapsed time and a positive time constant, both in seconds.
+A finite step cannot reach the full-equilibrium endpoint. -/
+theorem relaxation_fraction {dt tau : ℝ} (hd : 0 ≤ dt) (ht : 0 < tau) :
+    Alpha.NSForgeExport.admissible dt tau ∧ Alpha.NSForgeExport.satisfies dt tau ∧
+    Alpha.NSForgeExport.value dt tau ∈ Set.Ico 0 1 ∧
+    (Alpha.NSForgeExport.value dt tau = 0 ↔ dt = 0) := by
+  have hp : 0 < dt + tau := by positivity
+  refine ⟨⟨hd, ht, hp.ne'⟩, ?_, ⟨div_nonneg hd hp.le, (div_lt_one hp).mpr (by linarith)⟩, ?_⟩
+  · unfold Alpha.NSForgeExport.satisfies Alpha.NSForgeExport.value
+    rw [add_comm tau dt, mul_div_cancel₀ _ hp.ne']
+  · simp [Alpha.NSForgeExport.value, div_eq_zero_iff, hp.ne']
+
+open Shift.NSForgeExport
+
+variable {alpha ne ni ve vi : ℝ}
+
+/-- The time node's output discharges the fraction assumptions at the transfer node. -/
+theorem step_admissible {dt tau : ℝ} (hd : 0 ≤ dt) (ht : 0 < tau)
+    (hi : 0 < ni) (he : 0 < ne) (hvi : 0 < vi) (hve : 0 < ve) :
+    admissible (Alpha.NSForgeExport.value dt tau) ne ni ve vi := by
+  obtain ⟨_, _, ⟨ha, hb⟩, _⟩ := relaxation_fraction hd ht
+  exact ⟨hi, he, hvi, hve, ha, hb.le, (add_pos he hi).ne'⟩
+
+theorem solves_transfer (h : admissible alpha ne ni ve vi) :
+    satisfies alpha ne ni ve vi := by
+  obtain ⟨_, _, _, _, _, _, hn⟩ := h
+  unfold satisfies value
+  rw [add_comm ni ne, mul_div_cancel₀ _ hn]
+  ring
+
+/-- Both ledgers use exactly the same signed quantity. -/
+theorem water_conserved (alpha ne ni ve vi : ℝ) :
+    let shift := value alpha ne ni ve vi
+    (vi + shift) + (ve - shift) = vi + ve := by
+  dsimp
+  ring
+
+/-- No clipping is required in exact arithmetic, including at full relaxation. -/
+theorem positive_volumes (h : admissible alpha ne ni ve vi) :
+    let shift := value alpha ne ni ve vi
+    0 < vi + shift ∧ 0 < ve - shift := by
+  have eq := solves_transfer h
+  unfold satisfies at eq
+  obtain ⟨hi, he, hvi, hve, ha, hb, _⟩ := h
+  have hc := sub_nonneg.mpr hb
+  have hp := add_pos hi he
+  constructor
+  · apply pos_of_mul_pos_right _ hp.le
+    linarith only [eq, show 0 < ni * vi + (1 - alpha) * ne * vi + alpha * ni * ve by positivity]
+  · apply pos_of_mul_pos_right _ hp.le
+    linarith only [eq, show 0 < ne * ve + (1 - alpha) * ni * ve + alpha * ne * vi by positivity]
+
+/-- Under positive relaxation the sign is the sign of the concentration gap.
+The extracellular side is the donor when its concentration is lower. -/
+theorem transfer_direction (h : admissible alpha ne ni ve vi) (ha : 0 < alpha) :
+    let shift := value alpha ne ni ve vi
+    (0 < shift ↔ ne / ve < ni / vi) ∧ (shift < 0 ↔ ni / vi < ne / ve) ∧
+    (shift = 0 ↔ ni / vi = ne / ve) := by
+  have eq := solves_transfer h
+  unfold satisfies at eq
+  obtain ⟨hi, he, hvi, hve, _⟩ := h
+  have hp := add_pos hi he
+  dsimp
+  rw [div_lt_div_iff₀ hve hvi, div_lt_div_iff₀ hvi hve, div_eq_div_iff hvi.ne' hve.ne']
+  constructor
+  · rw [← mul_lt_mul_iff_right₀ hp, mul_zero, eq, ← mul_zero alpha, mul_lt_mul_iff_right₀ ha]
+    exact sub_pos
+  constructor
+  · rw [← mul_lt_mul_iff_right₀ hp, mul_zero, eq, ← mul_zero alpha, mul_lt_mul_iff_right₀ ha]
+    exact sub_neg
+  · rw [← mul_right_inj' hp.ne', mul_zero, eq, mul_eq_zero, or_iff_right ha.ne', sub_eq_zero]
+
+/-- This residual is the cross product gap, not the concentration difference. -/
+theorem residual (h : admissible alpha ne ni ve vi) :
+    let shift := value alpha ne ni ve vi
+    ni * (ve - shift) - ne * (vi + shift) = (1 - alpha) * (ni * ve - ne * vi) := by
+  have eq := solves_transfer h
+  unfold satisfies at eq
+  dsimp
+  linarith only [eq]
+
+theorem zero_fraction (ne ni ve vi : ℝ) : value 0 ne ni ve vi = 0 := by
+  simp [value]
+
+/-- The ideal endpoint equalizes concentrations with strictly positive denominators. -/
+theorem full_equilibrium (h : admissible 1 ne ni ve vi) :
+    let shift := value 1 ne ni ve vi
+    ni / (vi + shift) = ne / (ve - shift) := by
+  obtain ⟨hi, he⟩ := positive_volumes h
+  apply (div_eq_div_iff hi.ne' he.ne').mpr
+  exact sub_eq_zero.mp (by simpa only [sub_self, zero_mul] using residual h)
+
+end TissueWater

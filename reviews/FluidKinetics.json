@@ -1,0 +1,128 @@
+{
+  "base": "824f52265f11b30fda98d91d13f5519701717981",
+  "source_sha256": "782a806320bd5cfebb2bd630601c22065f59b6571b776a60f0e0f05391e40975",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "query": {
+    "terms": [
+      "isotonic",
+      "osmol",
+      "hypertonic_draws_water",
+      "shift_antisymmetric",
+      "osmotic",
+      "intracellular",
+      "water_transfer",
+      "water_balance",
+      "mass_balance_twoComp",
+      "div_lt_one",
+      "MixingReservoir",
+      "div_eq_div_iff"
+    ],
+    "limit": 50
+  },
+  "input_digest": "914c4486c368817bbfa30255f2546f64799458dae6304a7f0692f045cfc5505f",
+  "sources": {
+    "docs/proofs.tsv": {
+      "coverage_sha256": "64a89e50a7957ef2a39f66e42133a1c949944d08d841eb1c0a014ef0296cd83a",
+      "skipped": 0,
+      "hits": [
+        "57 tonicity_le_osmolality",
+        "67 no_shift_isotonic",
+        "75 hypertonic_draws_water",
+        "85 shift_antisymmetric",
+        "93 isotonic_preserves_Na",
+        "139 MixingReservoir.output_bounds",
+        "149 MixingReservoir.capped_step",
+        "158 MixingReservoir.sensor_area",
+        "168 MixingReservoir.window_area"
+      ]
+    },
+    "docs/external-proofs.tsv": {
+      "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
+      "skipped": 0,
+      "hits": [
+        "264 mass_balance_twoComp"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
+      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
+      "skipped": 0,
+      "hits": [
+        "47 div_lt_one",
+        "63 Bound.div_lt_one_of_pos_of_lt",
+        "72 one_div_lt_one_div_of_lt",
+        "78 lt_of_one_div_lt_one_div",
+        "98 one_div_lt_one_div",
+        "474 div_lt_one_of_neg",
+        "494 one_div_lt_one_div_of_neg_of_lt",
+        "500 lt_of_neg_of_one_div_lt_one_div",
+        "510 one_div_lt_one_div_of_neg",
+        "600 div_lt_one_iff"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
+      "hits": [
+        "472 div_eq_div_iff",
+        "484 div_eq_div_iff_div_eq_div'"
+      ]
+    }
+  },
+  "limitations": "檢索固定清冊與 Mathlib 兩個單檔，Units/Basic 有兩個未解析標頭。缺少全庫語意查詢。上游索引只用於比較，未匯入外部原始碼。FluidElectrolyte 的 pending 命題僅參照其陳述，沒有假定它們已核對。",
+  "decisions": {
+    "TissueWater.relaxation_fraction": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean#47 div_lt_one",
+      "comparison": "正分母下的比例上界可直接引用。此處還需允許零步長、核對匯出時間節點的 admissible 與 satisfies。",
+      "gap": "使用 dt ≥ 0 和 tau > 0，證明原式及 [0,1) 範圍，零值恰好對應零時間。"
+    },
+    "TissueWater.step_admissible": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#158 MixingReservoir.sensor_area",
+      "comparison": "感測器恆等式使用相同比例但要求正步長，未描述雙水池或下一個節點的參數。",
+      "gap": "傳遞時間節點的值與範圍，連同正的兩側粒子量和水量，滿足轉移節點全部條件。"
+    },
+    "TissueWater.solves_transfer": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#75 hypertonic_draws_water",
+      "comparison": "既有陳述用外減內的濃度與反射係數，正值向外。此匯出以固定粒子量和體積計算向內轉移量。",
+      "gap": "檢查匯出值乘以非零粒子量總和等於比例乘交叉差。"
+    },
+    "TissueWater.water_conserved": {
+      "action": "adapt",
+      "candidate": "docs/proofs.tsv#149 MixingReservoir.capped_step",
+      "comparison": "庫存式含外加、累計流出與封頂。兩水池封閉子步允許雙向水量轉移且沒有封頂。",
+      "gap": "相同的匯出量以相反符號記入兩側，更新後的水量之和不變。"
+    },
+    "TissueWater.positive_volumes": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#139 MixingReservoir.output_bounds",
+      "comparison": "既有單向槽體排出量在閉區間內。此處需雙向有號轉移後兩側仍嚴格為正。",
+      "gap": "利用轉移原式、正粒子量與 [0,1] 鬆弛比例逐側建立正體積。"
+    },
+    "TissueWater.transfer_direction": {
+      "action": "adapt",
+      "candidate": "docs/proofs.tsv#75 hypertonic_draws_water",
+      "comparison": "既有外側高張時向外為正，濃度差本身不含轉移後體積。此處向內為正，輸入是四個正的廣延量。",
+      "gap": "證明正比例時向內、向外及零轉移分別等價於兩側濃度大於、小於及相等。"
+    },
+    "TissueWater.residual": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#158 MixingReservoir.sensor_area",
+      "comparison": "感測器端點修正式關注有限窗面積。水交換子步追蹤的量是固定粒子量與水量的交叉差。",
+      "gap": "由同一有號轉移量推得更新後交叉差為原值乘一減比例。"
+    },
+    "TissueWater.zero_fraction": {
+      "action": "adapt",
+      "candidate": "docs/proofs.tsv#67 no_shift_isotonic",
+      "comparison": "等張陳述要求兩側同濃度。當步長為零，即使濃度不同仍應無轉移。",
+      "gap": "對匯出運算樹直接核對比例為零時的恆等更新。"
+    },
+    "TissueWater.full_equilibrium": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#472 div_eq_div_iff",
+      "comparison": "兩個非零分母的除法等式可直接使用。終點分母取自兩個更新後的水池。",
+      "gap": "結合嚴格正體積與比例為一時的零殘差，得到理想端點的濃度等式。"
+    }
+  }
+}

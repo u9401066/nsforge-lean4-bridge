@@ -34,6 +34,8 @@
 | 藥動 · Biexponential | 兩速率濃度是否符合原式並保持正值？ | [`BiexpExport.as_curve`](../lean/TwoCompAnalytical.lean#L215) · [`BiexpExport.solves_curve`](../lean/TwoCompAnalytical.lean#L219) | 振幅與速率為正、快慢有序、時間非負。沿用既有濃度定義與正值證明。 |
 | 藥動 · Exchange | 雙指數能滿足兩室物質交換嗎？ | [`BiexpExport.peripheral_initial`](../lean/TwoCompAnalytical.lean#L257) · [`BiexpExport.exchange_ode`](../lean/TwoCompAnalytical.lean#L265) | 假設特徵根的和與積符合微觀速率，另需初始斜率匹配使周邊起點為零。兩室量均除以中央容積。 |
 | 藥動 · Identification | 等距四點能辨認兩個衰減分量嗎？ | [`BiexpExport.contrast`](../lean/TwoCompAnalytical.lean#L230) · [`BiexpExport.samples`](../lean/TwoCompAnalytical.lean#L288) · [`BiexpExport.recurrence`](../lean/TwoCompAnalytical.lean#L245) | 正振幅、異速率、正間距使行列式為正。幾何序列給出根和與根積的交叉乘式。未保證帶噪估計。 |
+| 體液 · Tissue water transfer | 鬆弛時間能否銜接組織水交換？ | [`TissueWater.relaxation_fraction`](../lean/FluidKinetics.lean#L205) · [`TissueWater.step_admissible`](../lean/FluidKinetics.lean#L220) · [`TissueWater.solves_transfer`](../lean/FluidKinetics.lean#L226) | 時間步非負，時間常數為正，單位秒。兩側起始水量與有效粒子量均正。未校準時間常數。 |
+| 體液 · Osmotic balance | 封閉交換後兩側水量與濃度差有何限制？ | [`TissueWater.water_conserved`](../lean/FluidKinetics.lean#L234) · [`TissueWater.positive_volumes`](../lean/FluidKinetics.lean#L241) · [`TissueWater.transfer_direction`](../lean/FluidKinetics.lean#L257) · [`TissueWater.zero_fraction`](../lean/FluidKinetics.lean#L284) · [`TissueWater.residual`](../lean/FluidKinetics.lean#L276) · [`TissueWater.full_equilibrium`](../lean/FluidKinetics.lean#L288) | 交換子步固定有效粒子量。正比例時依濃度決定方向，轉移正值進細胞。等比縮小的是交叉差，全鬆弛才保證任意起點等張。未驗外部通量及數值近似。 |
 
 ## 尚未採用的外部來源
 
