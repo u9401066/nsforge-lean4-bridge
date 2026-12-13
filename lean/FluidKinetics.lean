@@ -816,3 +816,116 @@ theorem site_dependence {free₁ free₂ kd : ℝ}
   exact ⟨⟨hk, hf.trans hlt.le, (hp.trans hs).ne'⟩, div_lt_div_of_pos_left hk hp hs⟩
 
 end UnboundFraction
+
+/-! ## A2. Preserve dry gas amount when converting between standard
+dry volume and humid volume. Vapour pressure is supplied independently. -/
+namespace WetVolume
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 : ℝ) : ℝ := (((x0 * x3) * x4) / (x2 * (x1 - x5)))
+def admissible (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 > x5) ∧ (x5 ≥ (0 : ℝ)) ∧ (x4 > (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x2 > (0 : ℝ)) ∧ ((x2 * (x1 - x5)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 : ℝ) : Prop := ((((value x0 x1 x2 x3 x4 x5) * (x1 - x5)) * x2) = ((x0 * x3) * x4))
+end NSForgeExport
+
+open NSForgeExport
+
+variable {dry pressure reference standard temperature vapour : ℝ}
+
+/-- Zero dry volume has a well-defined zero wet volume. Only the inverse
+change of volume basis is used here, with no division by sample size. -/
+theorem roundtrip (h : admissible dry pressure reference standard temperature vapour) :
+    let wet := value dry pressure reference standard temperature vapour
+    satisfies dry pressure reference standard temperature vapour ∧
+    wet * (pressure - vapour) * reference / (standard * temperature) = dry ∧
+    (0 < wet ↔ 0 < dry) ∧ (dry = 0 → wet = 0) := by
+  obtain ⟨_, hp, _, ht, hs, hr, hn⟩ := h
+  have eq : satisfies dry pressure reference standard temperature vapour := by
+    unfold satisfies value
+    rw [mul_assoc _ (pressure - vapour), mul_comm (pressure - vapour),
+      div_mul_cancel₀ _ hn]
+  refine ⟨eq, ?_, ?_, ?_⟩
+  · unfold satisfies at eq
+    rw [eq, mul_assoc dry, mul_div_cancel_right₀ _ (mul_pos hs ht).ne']
+  · unfold value
+    rw [lt_div_iff₀ (mul_pos hr (sub_pos.mpr hp)), zero_mul,
+      ← zero_mul temperature, mul_lt_mul_iff_left₀ ht,
+      ← zero_mul standard, mul_lt_mul_iff_left₀ hs]
+    simp
+  · intro hz
+    simp [value, hz]
+
+/-- Each dry component uses the same positive humid sample volume.
+The empty sample cannot be used to infer pressure fractions. -/
+theorem partial_pressures {n : ℕ} (component : Fin n → ℝ)
+    (h : admissible dry pressure reference standard temperature vapour) (hd : 0 < dry)
+    (hc : ∀ i, 0 ≤ component i) (htotal : ∑ i, component i = dry) :
+    let wet := value dry pressure reference standard temperature vapour
+    let pp := fun i => component i * standard * temperature / (wet * reference)
+    (∀ i, 0 ≤ pp i) ∧ (∑ i, pp i) + vapour = pressure := by
+  obtain ⟨eq, _, hw, _⟩ := roundtrip h
+  have hwet := hw.mpr hd
+  obtain ⟨_, _, _, ht, hs, hr, _⟩ := h
+  unfold satisfies at eq
+  refine ⟨fun i => div_nonneg (mul_nonneg (mul_nonneg (hc i) hs.le) ht.le)
+    (mul_pos hwet hr).le, ?_⟩
+  rw [← Finset.sum_div, ← Finset.sum_mul, ← Finset.sum_mul, htotal]
+  apply (eq_sub_iff_add_eq).mp
+  rw [div_eq_iff (mul_pos hwet hr).ne', ← eq]
+  ring
+
+end WetVolume
+
+/-! ## C2. One implicit contact at a fixed local bicarbonate target.
+This is a scalar update, not a convergence result for a coupled solver. -/
+namespace CapillaryHydration
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := (((x0 * x2) + x1) / (x0 + (1 : ℝ)))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ ((x0 + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) - x1) = (x0 * (x2 - (value x0 x1 x2))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Map nonnegative concentrations to the existing two-source mixture
+with weights one and exposure. Neither concentration has a unit upper bound. -/
+theorem mixed_step {exposure prior target : ℝ} (h : admissible exposure prior target) :
+    satisfies exposure prior target ∧
+    value exposure prior target ∈ Set.Icc (min prior target) (max prior target) ∧
+    (exposure = 0 → value exposure prior target = prior) := by
+  obtain ⟨hp, ht, he, hn⟩ := h
+  obtain ⟨_, hb, hz⟩ := MixedLevel.source_bounds zero_lt_one he hp ht
+    (show exposure * target + prior = prior * 1 + target * exposure by ring)
+  have eq : value exposure prior target =
+      MixedLevel.NSForgeExport.value (exposure * target + prior) 1 exposure := by
+    unfold value MixedLevel.NSForgeExport.value
+    rw [add_comm exposure 1]
+  refine ⟨?_, eq.symm ▸ hb, fun hzero => eq.trans (hz hzero)⟩
+  unfold satisfies value
+  field_simp
+  ring
+
+open Filter Topology
+
+/-- The residual is signed. In the limit only exposure varies. -/
+theorem residual {exposure prior target : ℝ} (h : admissible exposure prior target) :
+    target - value exposure prior target = (target - prior) / (exposure + 1) ∧
+    Tendsto (fun x => value x prior target) atTop (𝓝 target) := by
+  obtain ⟨hp, ht, he, _⟩ := h
+  have gap (x : ℝ) (hx : 0 ≤ x) :
+      target - value x prior target = (target - prior) / (x + 1) := by
+    have hn : 0 < x + 1 := by positivity
+    have eq := (mixed_step (show admissible x prior target from ⟨hp, ht, hx, hn.ne'⟩)).1
+    unfold satisfies at eq
+    rw [eq_div_iff hn.ne']
+    linarith only [eq]
+  have htop : Tendsto (fun x : ℝ => x + 1) atTop atTop :=
+    tendsto_atTop_add_const_right _ _ tendsto_id
+  have hz := (htop.const_div_atTop (target - prior)).const_sub target
+  rw [sub_zero] at hz
+  refine ⟨gap exposure he, hz.congr' ((eventually_ge_atTop (0 : ℝ)).mono ?_)⟩
+  intro x hx
+  dsimp
+  rw [← gap x hx, sub_sub_cancel]
+
+end CapillaryHydration

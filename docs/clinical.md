@@ -61,6 +61,9 @@
 | 血品 · Recipient DPG | 輸血後每克 Hb 的 2,3-DPG 含量有何界限？ | [`MixedLevel.balance`](../lean/FluidKinetics.lean#L729) · [`MixedLevel.source_bounds`](../lean/FluidKinetics.lean#L740) | 以受者留存和實際輸入的 Hb 質量加權，留存質量正。無輸入 Hb 時無輸入 DPG。未驗再合成和親和力。 |
 | 體液 · Plasma phosphate | 混合濃度如何約束最終磷酸鹽存量及流出量？ | [`MixedLevel.balance`](../lean/FluidKinetics.lean#L729) · [`MixedLevel.stock_bounds`](../lean/FluidKinetics.lean#L761) | 終末血漿體積正，等效流出體積非負，採同一混合濃度。未驗腎臟調節或組織交換。 |
 | 藥動 · Unbound lidocaine | 固定解離常數時未占用位點如何影響游離比例？ | [`UnboundFraction.as_level`](../lean/FluidKinetics.lean#L789) · [`UnboundFraction.site_dependence`](../lean/FluidKinetics.lean#L810) | 解離常數為正，競爭後未占用位點濃度非負，兩者單位一致。未求解競爭或評估毒性。 |
+| 呼吸 · Wet gas volume | 濕氣體積可否還原標準乾量，分壓如何加回總壓？ | [`WetVolume.roundtrip`](../lean/FluidKinetics.lean#L836) · [`WetVolume.partial_pressures`](../lean/FluidKinetics.lean#L859) | 溫度為正絕對溫度，乾氣壓與標準壓皆正。分壓換算另需正樣本量與分量合計。未驗水汽或凝結。 |
+| 血氣 · Capillary hydration | 有限接觸如何限制碳酸氫鹽與目標濃度的差距？ | [`CapillaryHydration.mixed_step`](../lean/FluidKinetics.lean#L892) · [`CapillaryHydration.residual`](../lean/FluidKinetics.lean#L911) | 非負濃度及接觸量。極限只在固定前值與目標下成立，未驗兩相迭代收斂。 |
+| 腎臟 · Urinary bicarbonate | 濾過碳酸氫鹽有多少會在當步排出？ | [`RenalBalance.step`](../lean/FluidKinetics.lean#L311) · [`RenalBalance.endpoints`](../lean/FluidKinetics.lean#L328) | 共用 R1 的非負濾過量與 [0,1] 回收比例。鈉配對、碳量單筆換算與尿液載體另驗。 |
 
 ## 尚未採用的外部來源
 

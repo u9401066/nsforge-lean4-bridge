@@ -30,6 +30,9 @@
 | D2 | 輸血後 2,3-DPG 含量 | 共用兩項分母的混合式 | [兩來源界與零輸入](../lean/FluidKinetics.lean#L740)已驗，另驗再合成與實際親和力 |
 | P2 | 血漿磷酸鹽收支 | 重用 D2 匯出及儲槽流出上界 | [存量與流出量收支](../lean/FluidKinetics.lean#L761)已驗，另驗有效清除與組織交換 |
 | L3 | Lidocaine 游離分率 | 特化混合式的分子與基準 | [分率、位點單調性與端點](../lean/FluidKinetics.lean#L777)已驗，另驗位點競爭與解離常數 |
+| A2 | 標準乾量與濕氣體積 | 正分母消去與有限和 | [往返換算及分壓總和](../lean/FluidKinetics.lean#L822)已驗，水汽來源與凝結另驗 |
+| C2 | 微血管有限接觸水合 | 套用 D2 的兩來源混合界 | [隱式步進及固定目標殘差](../lean/FluidKinetics.lean#L880)已驗，兩相聯立求解與催化參數另驗 |
+| R3 | 尿中碳酸氫鹽 | 完整重用 R1 比例式 | [排出界及端點](../lean/FluidKinetics.lean#L299)已驗，配對鈉、碳換算及尿液載體另驗 |
 
 ## W1 的交付契約
 
@@ -283,7 +286,7 @@
 
 ### 第九批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 15 筆候選。`MixedLevel.balance` 驗證兩個輸入檔共用的實數式。物質、單位、流出順序與混合假設分別核對。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/b870b652a98126879ad3d1a9188b85106cf036c6/reviews/FluidKinetics.json)比對 15 筆候選。`MixedLevel.balance` 驗證兩個輸入檔共用的實數式。物質、單位、流出順序與混合假設分別核對。
 
 - D2。base 和 extra 分別是受者留存和實際輸入的 Hb 質量（g）。各自的 2,3-DPG 含量（μmol/g Hb）乘對應質量，加總成 amount（μmol）。由 `source_bounds`，混合值介於兩來源含量間。若輸入 Hb 為零，對應輸入量也必須為零，此時保留受者原值。此界不要求兩個含量小於一。沒有以血袋標示量取代實際輸入量。
 - P2。available（mmol）已計入當步輸入。final 是正終末血漿體積，outflow 是非負等效流出體積，均用 L。假設兩者共用同一混合濃度（mmol/L）。`stock_bounds` 直接引用 `MixingReservoir.output_bounds`，最終存量與流出量都介於零和可用量之間，合計等於可用量。流出量只扣一次。此結果不提供清除率或酸鹼推論。
@@ -298,3 +301,21 @@
 | R3 urinary-bicarbonate | 非負濾過量及單位區間內回收率。與 RenalBalance 同一匯出 | 直接套用 step 與 endpoints，核對伴隨鈉的電荷及單筆碳體積換算 | 未含可滴定酸、尿銨與細胞內緩衝 |
 
 先重播既有匯出及檢查模組，再補不同的命題。正負號、有效時間窗、計量單位及分母條件都需分開核對。
+
+### 第十批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/8cefc43d897a29f7bcfa784f209f54881e8e8b34/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入及模型摘要和 `formal.lean` 的 NSForgeExport 區塊。R3 和 R1 溶質版連模型摘要都相同，物質與伴隨離子須以輸入摘要和使用條件區分。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `wet-volume.json` · WetVolume (dry, pressure, reference, standard, temperature, vapour) | `0a1873c90ef1b18b2ce3e779b32d1f23329851224dbccdaa55305fe2b13ababf` | `f1c9009fd93ee4cede66e030c343eee755ee4850d77cc0fb5845e7b3011ad748` |
+| `capillary-hydration.json` · CapillaryHydration (exposure, prior, target) | `c3b237dfbcdcea3f7917dcfa3ed88fbc11caa0118e9a3ab57d2fb19c20d0dd67` | `39eb1b010c01608b9a00051b7d4c572ad8d80a44e35cca8f7643571ab2eadc3b` |
+| `urinary-bicarbonate.json` · RenalBalance (filtered, fraction) | `eca9a0b47f04fbda44f727315913cd183831f2dcde84a5c7bf482f8ccb86d4af` | `7b2a127c000972d09af8d68d866ac5ff31548daee03e9cfed247400c28846650` |
+
+### 第十批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 16 個候選。只採用可追溯的實數恆等式與有限和。水汽壓、接觸量與腎臟回收率均由呼叫端提供。
+
+- A2。總壓、標準壓與水汽壓用同一單位，溫度為 K，體積為 mL。`roundtrip` 先換算成濕氣體積，再乘乾氣壓及標準溫度，除以標準壓與當下溫度的乘積即回到原乾量。零乾量對應零濕體積。只有乾量嚴格為正時才能把濕體積當分母。若各非負乾氣分量之和等於總乾量，`partial_pressures` 驗證各分壓非負，合計後加一次水汽壓即得總壓。未指定飽和水汽壓或凝結機制。
+- C2。prior 和 target 均為非負濃度（mmol/L），接觸量 e 為每秒速率乘秒數。以 1 和 e 作權重，`mixed_step` 直接用 `MixedLevel.source_bounds`，更新濃度介於兩者之間，零接觸時不變。`residual` 給出 target − current = (target − prior) / (1 + e)。固定前值及目標，e 趨近正無窮時更新濃度趨近目標。在聯立血氣迭代內重算目標時，這個極限無法保證整體收斂。
+- R3。以 `RenalBalance.step` 及 `endpoints` 處理當步濾過量與回收比例。以 mmol 計的淨排出量 x 介於零和濾過量之間。若模型指定成對排出 NaHCO₃，帳上須同時移除 x mmol 的 Na⁺ 及 x mmol 的 HCO₃⁻，兩者電荷增減相抵。碳量只移除 x mmol。若另以標準乾氣體積記碳，依同一標準的每 mmol 體積換算這筆 x，避免重複扣帳。配對離子、換算常數、供體可用量與非零尿液載體屬於下游檢查。可滴定酸、尿銨及細胞緩衝未在此建模。

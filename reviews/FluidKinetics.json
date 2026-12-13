@@ -1,48 +1,49 @@
 {
-  "base": "145f5f601b622a651be00a7af8b3638d4f9eb6c9",
-  "source_sha256": "91279006e0b0dd20b3455d25bc689b1776a671cf70f1625d7a7899bce0e0c8b6",
+  "base": "82e909772c2e3bd2f2534ef10391e82ffc6f8f9b",
+  "source_sha256": "be186bc415567574bf192afde30c4489ffe3ebc98150a7980e77c8d1c79a9acd",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "output_bounds",
-      "no_overshoot",
-      "HepaticInlet",
-      "mixture_mean",
-      "fraction_unbound",
-      "free_le_total",
-      "no_binding_all_free",
-      "mass_balance_twoComp",
-      "div_lt_div_of_pos_left",
-      "div_le_div_of_nonneg_left",
+      "RenalBalance",
+      "MixedLevel",
+      "LungRecruitment",
+      "dalton",
+      "stpd",
+      "wet_volume",
+      "hydration",
+      "equalPressure",
+      "sum_div",
       "div_mul_cancel₀",
-      "binding_changes_effect"
+      "const_div_atTop",
+      "common_units"
     ],
     "limit": 50
   },
-  "input_digest": "ae2b95db321553d16f770a4cd0bdd114a04bbc9f083b11cc20e7ffdebaff27b8",
+  "input_digest": "e27f56ec08797d3749593874d11f31f3f2f5b0fd31a82a1876c2588ad728aa71",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "abd888ea31aba1a877bb531d912f940c9c5b4fd1c824aad85d00a99eb445236f",
+      "coverage_sha256": "980b17fb8172074a441a7ce0855131c24c8cbfadc5b7f7e9ca8a2ee14cbfa04a",
       "skipped": 0,
       "hits": [
-        "63 free_le_total",
-        "92 no_binding_all_free",
-        "120 binding_changes_effect",
-        "156 fraction_unbound_le_one",
-        "42 effectsite_no_overshoot",
+        "311 LungRecruitment.implicit_step",
         "331 LungRecruitment.no_overshoot",
-        "139 MixingReservoir.output_bounds",
-        "673 HepaticInlet.mixing",
-        "700 HepaticInlet.split_ambiguity",
-        "158 mixture_mean_lower",
-        "168 mixture_mean_upper"
+        "151 PressureIndex.common_units",
+        "50 equal_pressures_zero_flux",
+        "311 RenalBalance.step",
+        "328 RenalBalance.endpoints",
+        "333 RenalBalance.filtration_ambiguous",
+        "443 RenalBalance.two_stage",
+        "464 RenalBalance.outage",
+        "729 MixedLevel.balance",
+        "740 MixedLevel.source_bounds",
+        "761 MixedLevel.stock_bounds"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "264 mass_balance_twoComp"
+        "7 equalPressure"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
@@ -52,46 +53,46 @@
         "339 div_mul_cancel₀"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
-      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
-      "skipped": 12,
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Field.lean": {
+      "coverage_sha256": "4f870fb3edb7a45406513b28ee8f2808ef45a874b13384435fb4c35e25fe8d1d",
+      "skipped": 0,
       "hits": [
-        "1286 div_le_div_of_nonneg_left",
-        "1291 div_lt_div_of_pos_left"
+        "25 Finset.sum_div"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean": {
+      "coverage_sha256": "7e03a18769d4741cd1860dffdedc910c21e038ed037337a3b42ff974d3ff2cbd",
+      "skipped": 0,
+      "hits": [
+        "251 Filter.Tendsto.const_div_atTop"
       ]
     }
   },
-  "limitations": "僅查前版清冊、外部索引和兩個 Mathlib 單檔。Units/Basic 與 GroupWithZero/Basic 各有 2 和 12 個未解析標頭。ProteinBinding、VdRelationships 與 MixtureModels 的 pending 宣告只比較陳述，未列為已驗。上游兩室守恆未提供本題量綱與混合假設。第六批審查保留於 3a4cd673dcda7650539f2817e520a0520d76524e。",
+  "limitations": "檢索兩個既有索引及 Mathlib 三個單檔。Units/Basic 有兩個未解析標頭。上游等壓陳述只作文字候選。未窮舉其他氣體或平衡定理。R3 匯出逐字符合 RenalBalance，沿用 step 及 endpoints。第九批審查保留於 b870b652a98126879ad3d1a9188b85106cf036c6。",
   "decisions": {
-    "MixedLevel.balance": {
+    "WetVolume.roundtrip": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1286 div_le_div_of_nonneg_left",
-      "comparison": "固定非負分子及正基準時可直接套除法單調性。D2 與 P2 匯出一致，兩種物質各有自己的單位。",
-      "gap": "核對共用匯出原式、相對只用基準分母時的上界及零增量端點。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#339 div_mul_cancel₀",
+      "comparison": "原定理容許在非零分母下消去乘除。既有 PressureIndex.common_units 處理共同壓力單位轉換，不含水汽壓和溫度差。",
+      "gap": "核對正的乾氣壓及絕對溫度條件下的原式、乾濕往返、正值和零端點。"
     },
-    "MixedLevel.source_bounds": {
-      "action": "adapt",
-      "candidate": "docs/proofs.tsv#331 LungRecruitment.no_overshoot",
-      "comparison": "既有肺區插值的兩個來源限於 [0,1]。混合的單位含量不設此上界，也不預先排序。MixtureModels 的界使用歸一化權重，未連結實際輸入量。",
-      "gap": "用兩來源含量乘實際質量組成總量，證明混合含量介於兩者間，零輸入載體保留原值。"
-    },
-    "MixedLevel.stock_bounds": {
+    "WetVolume.partial_pressures": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#139 MixingReservoir.output_bounds",
-      "comparison": "同一濃度決定最末存量與等效體積的流出量。既有界直接涵蓋後者。",
-      "gap": "引用 output_bounds 及匯出原式，核對最末存量的非負上界與兩筆合計守恆。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Field.lean#25 Finset.sum_div",
+      "comparison": "有限和可以合併共同分母。分壓式還需要正樣本量、各乾氣分量非負及合計等於總乾量。",
+      "gap": "直接沿用往返原式，將有限個分壓相加，再計一次水汽壓回復總壓。"
     },
-    "UnboundFraction.as_level": {
+    "CapillaryHydration.mixed_step": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#63 free_le_total",
-      "comparison": "ProteinBinding 的 BindingParams 已假設游離比例大於零且不超過一，未由濃度推得這些條件。",
-      "gap": "直接將正解離常數同時代入共用式分子及基準分母，核對 (0,1] 範圍、原式和零游離位點端點。"
+      "candidate": "docs/proofs.tsv#740 MixedLevel.source_bounds",
+      "comparison": "LungRecruitment 只有歸一化界。MixedLevel 接受無上限的非負含量，權重可取一及當步接觸量。",
+      "gap": "直接沿用兩來源界與零增量端點，另核對當前目標固定下的隱式水合方程。"
     },
-    "UnboundFraction.site_dependence": {
+    "CapillaryHydration.residual": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1291 div_lt_div_of_pos_left",
-      "comparison": "正分子及正分母可用除法嚴格比較。游離位點的濃度須在競爭後另行取得。",
-      "gap": "固定解離常數，驗證較高未占用位點仍滿足定義域且游離比例嚴格下降。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean#251 Filter.Tendsto.const_div_atTop",
+      "comparison": "固定前值與目標才能把有號差額寫成常數除以趨於正無窮的量。既有歸一化鬆弛沒有涵蓋任意濃度。",
+      "gap": "由混合步進原式推出單步有號殘差，再引用極限定理。未聲稱整個耦合求解器收斂。"
     }
   }
 }
