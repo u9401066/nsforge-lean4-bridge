@@ -101,6 +101,7 @@
 | 代謝 · Muscle share | 先指定肌肉需氧份額，其他器官的需求如何保持總和不變？ | [`MuscleShare.allocation`](../lean/FluidKinetics.lean#L1939) | 肌肉份額在 [0,1]，其餘權重非負且和嚴格正。份額不代表實際灌流或耗氧。 |
 | 代謝 · ATP recovery | 實際生成的 ATP 有多少可用來回補先前的儲量缺口？ | [`AtpRecovery.storage`](../lean/FluidKinetics.lean#L1982) | 氧化、糖解生成和水解都用 mmol。生成不超過水解加舊缺額時，淨儲存正部不超過舊缺額。未驗轉換效率。 |
 | 氧供 · Bed recovery | 恢復請求連續未獲供應時，如何避免重複累加氧債？ | [`BedRecovery.fresh_deficit`](../lean/FluidKinetics.lean#L2015) · [`BedRecovery.credit`](../lean/FluidKinetics.lean#L2045) | 以同期間的氧量核對，延後部分不列為新缺額。抵扣需獨立確認實際回補氧當量，且不超過已服務的恢復請求。 |
+| 氣體 · Route residual | 動靜脈兩側的氣體總量平衡，是否足以排除回流位置錯誤？ | [`RouteResidual.worst`](../lean/BloodGas.lean#L176) · [`RouteResidual.cancellation`](../lean/BloodGas.lean#L212) | 同一氣體、時段與體積基準。等量反向誤差在合計中相消，兩庫最大絕對誤差仍能檢出。預期路由及數值容許須另定。 |
 
 ## 尚未採用的外部來源
 

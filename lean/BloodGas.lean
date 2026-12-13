@@ -157,3 +157,62 @@ theorem absorption_zero_iff {contact stored capacity gain seconds : ℝ}
     max_eq_right_iff, sub_nonpos, le_div_iff₀ hc]
 
 end GasLedger
+
+/-! ## O5. Route residuals at a common gas-volume basis after the native step.
+The expected port transfers must be specified independently of the observed
+changes. A total balance alone cannot identify the receiving compartment. -/
+namespace RouteResidual
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := ((x0 / (2 : ℝ)) + (x1 / (2 : ℝ)))
+def admissible (x0 x1 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ ((2 : ℝ) ≠ (0 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := (((2 : ℝ) * (value x0 x1)) = (x0 + x1))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Common and contrast magnitudes determine the maximum absolute residual
+without requiring either individual error to have a particular sign. -/
+theorem worst (a v : ℝ) :
+    let common := |a + v|
+    let contrast := |a - v|
+    admissible common contrast ∧ satisfies common contrast ∧
+    value common contrast = max |a| |v| ∧
+    (value common contrast = 0 ↔ a = 0 ∧ v = 0) := by
+  have twice (x y : ℝ) : x + y + |x - y| = 2 * max x y := by
+    have h := two_nsmul_sup_eq_add_add_abs_sub x y
+    rw [two_smul, abs_sub_comm] at h
+    rw [two_mul]
+    exact h.symm
+  have he : |a + v| + |a - v| = 2 * max |a| |v| := by
+    have hn : -(a + v) + |a - v| = 2 * max (-a) (-v) := by
+      rw [← twice, neg_add, show -a - -v = -(a - v) by ring, abs_neg]
+    calc
+      _ = max (a + v + |a - v|) (-(a + v) + |a - v|) := by
+        rw [max_add_add_right, ← abs_eq_max_neg]
+      _ = 2 * max (max a v) (max (-a) (-v)) := by
+        rw [twice a v, hn, ← mul_max_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2)]
+      _ = _ := by
+        rw [abs_eq_max_neg, abs_eq_max_neg]
+        exact congrArg (fun x : ℝ => 2 * x) (sup_sup_sup_comm a v (-a) (-v))
+  have eq : value |a + v| |a - v| = max |a| |v| := by
+    unfold value
+    linarith only [he]
+  refine ⟨⟨abs_nonneg _, abs_nonneg _, by norm_num⟩, by unfold satisfies value; ring, eq, ?_⟩
+  rw [eq]
+  constructor
+  · intro hz
+    exact ⟨abs_eq_zero.mp (le_antisymm ((le_max_left _ _).trans_eq hz) (abs_nonneg _)),
+      abs_eq_zero.mp (le_antisymm ((le_max_right _ _).trans_eq hz) (abs_nonneg _))⟩
+  · rintro ⟨rfl, rfl⟩
+    simp
+
+/-- Equal and opposite nonzero errors pass a pooled check but not the
+two-compartment check. -/
+theorem cancellation {a : ℝ} (ha : a ≠ 0) :
+    |a + -a| = 0 ∧ value |a + -a| |a - -a| = |a| ∧ 0 < value |a + -a| |a - -a| := by
+  have he := (worst a (-a)).2.2.1
+  rw [abs_neg, max_self] at he
+  exact ⟨by simp, he, he.symm ▸ abs_pos.mpr ha⟩
+
+end RouteResidual

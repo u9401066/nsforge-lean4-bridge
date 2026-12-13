@@ -1,0 +1,80 @@
+{
+  "base": "cfbd9a92937a60b5ed8c853a40c85e2fa184aa2b",
+  "source_sha256": "385732b468e7e82c75dcd4644d0767c17e7bf9259d87861631afa2f31d6df9c8",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "query": {
+    "terms": [
+      "oxygen_four_stores",
+      "BedUptake",
+      "bank_balance",
+      "split_residual",
+      "mass_balance_twoComp",
+      "sup_sq",
+      "mul_max_of_nonneg",
+      "mabs_inv",
+      "abs_add_add",
+      "max_abs",
+      "sup_eq_half",
+      "two_nsmul_sup"
+    ],
+    "limit": 50
+  },
+  "input_digest": "e43288360e6fe45cdb21d642764785921de0baa29b52c8cb06da5fd9714c99e8",
+  "sources": {
+    "docs/proofs.tsv": {
+      "coverage_sha256": "480d9252302f75c4992b62dae56eff7d8eb35a16f25a42cf91de171268a0714e",
+      "skipped": 0,
+      "hits": [
+        "142 GasLedger.oxygen_four_stores",
+        "149 FlowAllocation.split_residual",
+        "514 BedGrant.bank_balance",
+        "1796 BedUptake.minimum"
+      ]
+    },
+    "docs/external-proofs.tsv": {
+      "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
+      "skipped": 0,
+      "hits": [
+        "264 mass_balance_twoComp"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean": {
+      "coverage_sha256": "7d8ddd12b5b5dee34ccee733da3fa9130a5c6ec5358d7624afb3fd754a3cb489",
+      "skipped": 0,
+      "hits": [
+        "74 mabs_inv",
+        "146 sup_sq_eq_mul_mul_mabs_div"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Unbundled/Basic.lean": {
+      "coverage_sha256": "49564b50dd7cb7444542cf654c459cfbaa4d395a948416cc327c3a92dd0519f1",
+      "skipped": 0,
+      "hits": [
+        "448 mul_max_of_nonneg"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Module/Basic.lean": {
+      "coverage_sha256": "da2c58332ba53689122d72646f1f13e592de8d92f7f58bf1414b96c053896391",
+      "skipped": 0,
+      "hits": [
+        "31 sup_eq_half_smul_add_add_abs_sub",
+        "58 sup_eq_half_smul_add_add_abs_sub'"
+      ]
+    }
+  },
+  "limitations": "固定雙索引與 Mathlib 三單檔的文字檢索。上游兩室總量守恆、分區攝取界與同邊同量收支都不能單靠總量分辨回流端。限兩庫、同一氣體、同一時段及同一體積基準，未證明預期路由或數值誤差。",
+  "decisions": {
+    "RouteResidual.worst": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean#146 sup_sq_eq_mul_mul_mabs_div",
+      "comparison": "Mathlib 的加法版本 two_nsmul_sup_eq_add_add_abs_sub 已有一般兩數最大值和絕對差的關係。匯出輸入是兩庫誤差之和與之差的絕對值。",
+      "gap": "分別對有號誤差與相反數套用最大值關係，核對最大絕對誤差等於匯出結果，並證零值等價兩端同時閉合。"
+    },
+    "RouteResidual.cancellation": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#142 GasLedger.oxygen_four_stores",
+      "comparison": "原生四庫氧帳的同量內部轉移相消。兩個獨立端口若有同量反向誤差，總額仍可通過。",
+      "gap": "沿用 worst，在非零相反誤差下證總額為零而雙庫檢查恰回傳單側誤差的絕對值且嚴格正。"
+    }
+  }
+}

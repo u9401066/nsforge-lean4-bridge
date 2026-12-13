@@ -70,6 +70,7 @@
 | M4 | 保留肌肉需求份額 | 沿用 W2 的有限區域分配 | [個別上界與份額合計](../lean/FluidKinetics.lean#L1939)已驗，需求來源另驗 |
 | M5 | ATP 淨儲存及回補 | 區分有號存量變化和 O1 的非負欠量 | [舊缺口與氧化回補界](../lean/FluidKinetics.lean#L1982)已驗，生成效率另驗 |
 | O4 | 未供恢復請求與新缺額 | 沿用 R2 的裁量與 O1 的抵扣規則 | [新缺額與回補上界](../lean/FluidKinetics.lean#L2015)已驗，實際回補氧當量另驗 |
+| O5 | 動靜脈兩庫氣體殘差 | 沿用 Mathlib 最大值與絕對差恆等式 | [最大絕對誤差及相消反例](../lean/BloodGas.lean#L176)已驗，預期回流位置另驗 |
 
 ## W1 的交付契約
 
@@ -721,3 +722,19 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 | 模型 | 前提與待驗結論 | 不涵蓋 |
 |---|---|---|
 | O5 `route-residual` | 同一氣體與同一已完成跨界步，動脈、靜脈誤差 a、v 各為末量減初量加預期抽取減預期回流，單位 mL STPD。驗 C = abs(a+v)、K = abs(a−v) 時 (C+K)/2 = max(abs(a),abs(v))，為零等價兩庫各自閉合。異號等量誤差不能僅查 C。 | 預期路由需另由拓撲指定。不證抽取來源、時間順序、氣體交換效率、組織分區及浮點誤差。 |
+
+### 第二十三批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/3d53de7d540502f73e8d5ec213df2ac26f4543f6/examples/formal/route-residual.json) 交給同版 `nsforge derive`，比對輸入、模型摘要及 `formal.lean` 的 NSForgeExport。兩個輸入均用 mL STPD，必須由同一氣體、同一個已完成步驟的兩側殘差計算。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `route-residual.json` · RouteResidual (common, contrast) | `b0e0b2bc51f7d94c14710786a1f4326d9a63e3c70e27fb8d1323bdb66316f477` | `328730001d38a4530ba5d3f3a5454addf091e181d6219ffece891353ecd365da` |
+
+### 第二十三批判讀
+
+[查重審查](../reviews/BloodGas.json)比對 10 個候選。`GasLedger.oxygen_four_stores` 核對原生交換的總量，`BedUptake.minimum` 限定攝取，`BedGrant.bank_balance` 以兩端同額轉移結帳。這些總量條件無法單獨識別跨界回流應進入哪個庫。
+
+對動脈和靜脈分別以上一步原生交換完成時的量為起點，計算跨界後末量減起點量，加預期抽取，再減預期回流。令這兩個有號殘差為 a、v，令 C = abs(a+v)、K = abs(a−v)。`RouteResidual.worst` 利用 Mathlib 的 `two_nsmul_sup_eq_add_add_abs_sub`，對兩個誤差和它們的相反數各套用一次，證明 (C+K)/2 = max(abs(a),abs(v))，其值為零當且僅當 a 與 v 各自為零。
+
+`RouteResidual.cancellation` 證明任意 a ≠ 0、v = −a 時 C 為零，最大殘差仍為 abs(a)。例如兩端分別多出和少掉 2 mL STPD 時，C = 0、K = 4，最大殘差為 2 mL STPD。預期抽取與回流須由獨立拓撲給定。若兩邊使用相同的錯誤路由作為預期值，這個檢查無法辨識。證明也沒有設定浮點容許誤差。
