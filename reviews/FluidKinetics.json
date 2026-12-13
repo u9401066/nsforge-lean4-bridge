@@ -1,83 +1,127 @@
 {
-  "base": "07b17842283432ac6d9d6c1d38135a4a39b00ff1",
-  "source_sha256": "b678f55cd3090ccf42bc34df1792ffcedd6cead86b8f469ea785fc6c5f7eb545",
+  "base": "63a1bee294ace4fcda7a26f341084473998b596b",
+  "source_sha256": "33bc433aec6128225f99f2c7cdd58c42c4c2aa24c1aa4b6b6fe3c1454973401f",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "RenalGlucose",
       "RenalBalance",
-      "free_plus_bound",
-      "bound_complement",
-      "mass_balance_twoComp",
-      "calcium",
-      "citrate",
-      "charge",
-      "sub_nonneg",
-      "sub_le_sub",
-      "sub_add_cancel",
-      "mul_sub"
+      "BedGrant",
+      "SaturablePass",
+      "MixingReservoir",
+      "positiveGradient",
+      "pressure",
+      "StrictMonoOn",
+      "mul_self_nonneg",
+      "mul_le_mul_of_nonneg_left",
+      "div_eq_iff_eq_mul",
+      "valve",
+      "leak"
     ],
     "limit": 50
   },
-  "input_digest": "ada3ecc72e874e69f76bc9fd37384986772fbb7ace704f4876141dcacc7d4e64",
+  "input_digest": "ec1a513cf4148b90614ba2d59d8f49f2589e7097e05ba20f0125e8ce8475f0a0",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "fa985fabd788f3e0437407961cea728baef71b05bdecbc4c248d490411ef56e2",
+      "coverage_sha256": "12e17d825f1754d84e78c11e333284ebb4134adf361fb0db5d1f2e06ff97a6cd",
       "skipped": 0,
       "hits": [
-        "45 free_plus_bound",
-        "83 bound_complement",
+        "151 PressureIndex.common_units",
+        "50 equal_pressures_zero_flux",
+        "78 leaky_membrane_no_oncotic",
+        "139 MixingReservoir.output_bounds",
+        "149 MixingReservoir.capped_step",
+        "158 MixingReservoir.sensor_area",
+        "168 MixingReservoir.window_area",
         "311 RenalBalance.step",
         "328 RenalBalance.endpoints",
         "333 RenalBalance.filtration_ambiguous",
         "443 RenalBalance.two_stage",
         "464 RenalBalance.outage",
-        "583 RenalGlucose.donor_balance",
-        "599 RenalGlucose.threshold"
+        "488 BedGrant.regional_cap",
+        "497 BedGrant.total_budget",
+        "514 BedGrant.bank_balance",
+        "859 WetVolume.partial_pressures",
+        "1029 SaturablePass.removal_bounds",
+        "1043 SaturablePass.products",
+        "131 peak_pressure_increases_with_VT",
+        "143 lower_compliance_higher_pressure",
+        "156 PEEP_increases_pressure"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "264 mass_balance_twoComp"
+        "7 equalPressure",
+        "8 positiveGradient"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean": {
-      "coverage_sha256": "72ed6571c95926da5a687c4c7a9113c29c4bd58a25e63fc8963cdbe1d74ad4eb",
+    ".lake/packages/mathlib/Mathlib/Algebra/Group/Basic.lean": {
+      "coverage_sha256": "eb2743167b32b1952b86dac6e26d61541cabd34d803da79095cc948572813820",
+      "skipped": 13,
+      "hits": [
+        "773 div_eq_iff_eq_mul",
+        "953 div_eq_iff_eq_mul'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Unbundled/Basic.lean": {
+      "coverage_sha256": "49564b50dd7cb7444542cf654c459cfbaa4d395a948416cc327c3a92dd0519f1",
       "skipped": 0,
       "hits": [
-        "345 mul_sub_left_distrib",
-        "350 mul_sub_right_distrib",
-        "363 mul_sub_one"
+        "630 mul_self_nonneg"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "15e02ed061b1edfee17a0bfacc425ce9d642b5f10cac4be5f64742219c1ef535",
+      "skipped": 0,
+      "hits": [
+        "225 mul_le_mul_of_nonneg_left"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Order/Monotone/Basic.lean": {
+      "coverage_sha256": "5d1c9f03e28db7aa2eb09baf605ced44266f9e789b9d17045060190de300ffef",
+      "skipped": 1,
+      "hits": [
+        "134 strictMonoOn_comp_ofDual_iff",
+        "142 strictMonoOn_toDual_comp_iff",
+        "170 strictMonoOn_dual_iff",
+        "249 MonotoneOn.strictMonoOn_of_injOn",
+        "349 StrictMonoOn.le_iff_le",
+        "359 StrictMonoOn.eq_iff_eq",
+        "370 StrictMonoOn.lt_iff_lt",
+        "395 StrictMonoOn.compares",
+        "420 StrictMonoOn.injOn",
+        "447 MonotoneOn.strictMonoOn_iff_injOn",
+        "494 StrictMonoOn.cmp_map_eq",
+        "625 pow_self_strictMonoOn"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib Ring/Defs 單檔的文字檢索。上游兩室質量平衡沒有固定價態反應與配對的物種帳。只處理共同體積基準，不含鈉以外反離子。R5 重用 R1。第十六批審查保存於 24a34ef2f175a35beaf328cb8b8e904a97976a4e。",
+  "limitations": "固定雙索引與 Mathlib 四單檔的文字檢索，Algebra/Group/Basic 有十三個未解析標頭，Order/Monotone/Basic 有一個。上游壓力及正梯度候選未涵蓋含儲量、回流和漏氣的壓力殘差。第十八批審查保存在 454860b28119214453eaade09959ec9414285260。",
   "decisions": {
-    "CitratePair.unpaired_bounds": {
+    "WetResistance.passive": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#583 RenalGlucose.donor_balance",
-      "comparison": "R2 的濾出與回收量可改為總量和配對量，兩參數位置相反。ProteinBinding.free_plus_bound 僅以指定分率表示，且尚待驗。",
-      "gap": "證明輸出與 R2 互換參數後相同，直接引用原式、非負及上界，保留零總量與全配對。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Unbundled/Basic.lean#630 mul_self_nonneg",
+      "comparison": "既有通氣峰壓與容積單調性未處理可正可負的流量及含水系數。",
+      "gap": "引用平方非負與非負乘法保序，核對有向壓降與流量的乘積、零阻、零流和固定含水時保序。"
     },
-    "CitratePair.transfer": {
+    "ValveFlow.capped": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#583 RenalGlucose.donor_balance",
-      "comparison": "單一物種餘量界未限定複合物帶走同等量鈣及枸櫞酸。",
-      "gap": "沿用 unpaired_bounds 的未配對量和合計，分別限制兩路，核對移出後的兩個總量與未配對部分。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean#225 mul_le_mul_of_nonneg_left",
+      "comparison": "BedGrant 要求比例不超過一。閥的有效壓差無此限制。MixingReservoir.capped_step 處理截頂後的存量與累計，未核對閥流量的方向。",
+      "gap": "引用非負乘法保序及最小值界，得到正向流量、固定上限與截頂後的保序。"
     },
-    "CitrateCharge.pair_invariant": {
+    "ValveFlow.residual_strict": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean#345 mul_sub_left_distrib",
-      "comparison": "配對會使單獨計算的二價鈣與三價枸櫞酸項同時減少。以分配律拆出移除部分，另列一價陰離子複合物。",
-      "gap": "以既有差量界取得非負游離配體量，核對固定價態下成對前後的淨電荷及原式。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Order/Monotone/Basic.lean#420 StrictMonoOn.injOn",
+      "comparison": "既有單庫移除界未給出共用壓力的被動邊界解。StrictMonoOn 的單射性可直接給出零點至多一個。",
+      "gap": "由正順應性與各端流量的方向性證明殘差嚴格遞增，再引用 injOn 消去相同的殘差。可行解存在性未涵蓋。"
     },
-    "CitrateCharge.neutral_removal": {
+    "JunctionLeak.balance": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean#345 mul_sub_left_distrib",
-      "comparison": "只核對鈣和配體餘額不足以保證鈉鹽移出為中性。需以兩路實際移出量共同決定鈉需求。",
-      "gap": "引用 transfer 核對剩餘供體，展開各價數乘差項，在鈉供給足夠時證電荷不變的鈉移出量充要條件。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Group/Basic.lean#773 div_eq_iff_eq_mul",
+      "comparison": "RenalBalance.two_stage 要求非負的命令和兩個比例，無法直接表示可正可負的病人位移與儲量改變。",
+      "gap": "使用 div_eq_iff_eq_mul 的加法版本 sub_eq_iff_eq_add 核對有號位移的唯一解、封閉機器端及無漏極限。"
     }
   }
 }

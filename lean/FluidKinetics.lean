@@ -1567,3 +1567,106 @@ theorem neutral_removal {ca cit mg paired u p na : ℝ} (h : admissible ca cit m
   constructor <;> intro eq <;> linarith only [eq]
 
 end CitrateCharge
+
+/-! ## H6. Signed pressure drop at fixed start-of-step water loading. -/
+namespace WetResistance
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := ((x0 * x1) * ((x2 * x3) + (1 : ℝ)))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x3 ≤ (1 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := ((value x0 x1 x2 x3) = ((x0 * ((1 : ℝ) + (x2 * x3))) * x1))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem passive {dry flow gain wet : ℝ} (h : admissible dry flow gain wet) :
+    satisfies dry flow gain wet ∧ 0 ≤ value dry flow gain wet * flow ∧
+    (dry = 0 → value dry flow gain wet = 0) ∧ (flow = 0 → value dry flow gain wet = 0) ∧
+    Monotone (fun q => value dry q gain wet) := by
+  obtain ⟨hd, hg, hw, _⟩ := h
+  have hm := add_nonneg (mul_nonneg hg hw) zero_le_one
+  refine ⟨by unfold satisfies value; ring, ?_, by intro h0; simp [value, h0],
+    by intro h0; simp [value, h0], ?_⟩
+  · unfold value
+    rw [mul_right_comm, mul_assoc dry]
+    exact mul_nonneg (mul_nonneg hd (mul_self_nonneg _)) hm
+  · intro a b hab
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hab hd) hm
+
+end WetResistance
+
+/-! ## V6. Nonnegative forward head, fixed conductance and fixed flow limit. -/
+namespace ValveFlow
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := (x0 * x1)
+def admissible (x0 x1 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := ((value x0 x1) = (x0 * x1))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem capped {conductance head cap : ℝ} (h : admissible conductance head) (hc : 0 ≤ cap) :
+    let flow := value conductance head
+    satisfies conductance head ∧ 0 ≤ flow ∧
+    min cap flow ∈ Set.Icc 0 cap ∧ min cap flow ≤ flow ∧
+    (head = 0 → min cap flow = 0) ∧
+    Monotone (value conductance) ∧ Monotone (fun x => min cap (value conductance x)) := by
+  have hf : 0 ≤ value conductance head := mul_nonneg h.1 h.2
+  have hm : Monotone (value conductance) := fun _ _ hab => mul_le_mul_of_nonneg_left hab h.1
+  refine ⟨rfl, hf, ⟨le_min hc hf, min_le_left _ _⟩, min_le_right _ _, ?_, hm, ?_⟩
+  · intro hz
+    simp [value, hz, min_eq_right hc]
+  · intro a b hab
+    exact le_min (min_le_left _ _) ((min_le_right _ _).trans (hm hab))
+
+/-- Signed outward flows must be nondecreasing, inward supply nonincreasing.
+The pressure domain can be restricted to a physically feasible interval.
+Strict increase proves uniqueness without requiring a root to exist. -/
+theorem residual_strict {domain : Set ℝ} {compliance dt : ℝ} (prior : ℝ)
+    {patient leak back supply : ℝ → ℝ} (hc : 0 < compliance) (ht : 0 ≤ dt)
+    (hp : MonotoneOn patient domain) (hl : MonotoneOn leak domain)
+    (hb : MonotoneOn back domain) (hs : AntitoneOn supply domain) :
+    let residual := fun p => compliance * (p - prior) +
+      dt * (patient p + leak p + back p - supply p)
+    StrictMonoOn residual domain ∧
+      ∀ p ∈ domain, ∀ q ∈ domain, residual p = 0 → residual q = 0 → p = q := by
+  intro residual
+  have hm : StrictMonoOn residual domain := by
+    intro p hpd q hqd hlt
+    have hle := hlt.le
+    have hsum := add_le_add (add_le_add (hp hpd hqd hle) (hl hpd hqd hle)) (hb hpd hqd hle)
+    exact add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left (sub_lt_sub_right hlt prior) hc)
+      (mul_le_mul_of_nonneg_left (sub_le_sub hsum (hs hpd hqd hle)) ht)
+  exact ⟨hm, fun _ hpd _ hqd h₁ h₂ => hm.injOn hpd hqd (h₁.trans h₂.symm)⟩
+
+end ValveFlow
+
+/-! ## D3. Three signed displacements and outward leakage on one interval. -/
+namespace JunctionLeak
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((x0 + x1) + x2)
+def admissible (x0 x1 x2 : ℝ) : Prop := (x0 ≥ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) - x1) = (x2 + x0))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- At a closed machine port the patient, storage and leak displacements
+must sum to zero. The same identity determines the machine volume uniquely. -/
+theorem balance {leak patient stored : ℝ} (h : admissible leak patient stored) :
+    satisfies leak patient stored ∧ patient + stored ≤ value leak patient stored ∧
+    (value leak patient stored = 0 ↔ patient + stored + leak = 0) ∧
+    (leak = 0 → value leak patient stored = patient + stored) ∧
+    ∀ machine : ℝ, machine - patient = stored + leak ↔ machine = value leak patient stored := by
+  have he : value leak patient stored = patient + stored + leak := by unfold value; ring
+  refine ⟨by unfold satisfies; rw [he]; ring, ?_, by rw [he], ?_, ?_⟩
+  · rw [he]
+    exact le_add_of_nonneg_right h
+  · intro hz
+    rw [he, hz, add_zero]
+  · intro machine
+    rw [sub_eq_iff_eq_add, he, show stored + leak + patient = patient + stored + leak by ring]
+
+end JunctionLeak

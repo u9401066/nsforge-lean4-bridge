@@ -82,3 +82,6 @@ topic	question	theorems	boundary
 電解質 · Citrate charge	固定價態下，配對與排出枸櫞酸時如何維持局部電荷帳？	CitrateCharge.pair_invariant,CitrateCharge.neutral_removal	鈣鎂各為二價，枸櫞酸為三價陰離子。僅以鈉配平且鈉量足夠時，未配對 u、配對 p 的移出需同步移出 3u+p 的鈉。未驗全液電中性。
 電解質 · Citrate pair	同時移出未配對與鈣配對的枸櫞酸，如何不重複扣除鈣？	CitratePair.unpaired_bounds,CitratePair.transfer	每份複合物含等莫耳鈣和枸櫞酸，兩路分別受供體限制。以共同體積為基準，未驗結合常數。
 腎臟 · Urinary citrate	如何核對兩種枸櫞酸的尿中排出量？	RenalBalance.step,RenalBalance.endpoints	各成分的濾過量為非負且不大於可用量，重吸收比例在 [0,1]。需另外核對共同鈉、水與腎外清除。
+氣體 · Wet resistance	固定含水比例時，雙向氣流的壓降是否耗散且隨流量不減？	WetResistance.passive	乾阻及增益非負，含水比例在 [0,1]。採用步初值，沒有驗證含水動力學或實測壓降。
+氣體 · Valve flow	截頂後的閥流量是否保序，何時共用壓力至多有一個解？	ValveFlow.capped,ValveFlow.residual_strict	非負導通度與有效正向壓差，固定非負流量上限。正順應性且各端流量滿足指定方向時，殘差嚴格遞增。未驗零點存在性。
+氣體 · Junction leak	同時有儲氣變化及向外漏氣時，如何由病人端位移回算機器端位移？	JunctionLeak.balance	同一時間段及體積基準。病人端與儲量變化可正可負，漏氣非負。未驗混合氣體組成或斷線後的邊界。

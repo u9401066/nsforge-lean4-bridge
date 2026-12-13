@@ -58,6 +58,9 @@
 | C4 | 枸櫞酸與鈣鎂電荷 | 引用 C5 與 Mathlib 分配律 | [配對不變性及中性移出](../lean/FluidKinetics.lean#L1537)已驗，全液電中性另驗 |
 | C5 | 枸櫞酸鈣配對 | 映射 R2 的有界差量 | [未配對界及兩路轉移](../lean/FluidKinetics.lean#L1488)已驗，配對來源另驗 |
 | R5 | 枸櫞酸尿排泄 | 兩路分別套用 R1 | [排泄界和重吸收端點](../lean/FluidKinetics.lean#L311)已驗，共用鈉和水量另驗 |
+| H6 | 含水阻力與有向壓降 | 套用 Mathlib 平方非負與乘法保序 | [耗散、端點與單調性](../lean/FluidKinetics.lean#L1582)已驗，含水狀態及實測另驗 |
+| V6 | 有限閥流量與壓力殘差 | 引用 Mathlib 保序與嚴格單調函數的單射性 | [截頂與至多一根](../lean/FluidKinetics.lean#L1609)已驗，零點存在性及數值誤差另驗 |
+| D3 | 接點位移與漏氣 | 沿用 Mathlib 加法群反解 | [位移平衡與唯一性](../lean/FluidKinetics.lean#L1658)已驗，物種和斷線邊界另驗 |
 
 ## W1 的交付契約
 
@@ -581,7 +584,7 @@ NSForge 已能解出下列三個子式。先查重，僅補現有定理未涵蓋
 
 ### 第十八批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 13 個候選。固定價態下先區分未配對的 Cit³⁻ 和複合物 CaCit⁻，再處理共同鈉需求。令 Ca、Mg、Cit 為各自的總濃度，P 為複合物濃度，0 ≤ P ≤ min(Ca,Cit)。本模型只計這些成分及指定的鈉量，未含其他配體、質子化或 pH 回算。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/454860b28119214453eaade09959ec9414285260/reviews/FluidKinetics.json)比對 13 個候選。固定價態下先區分未配對的 Cit³⁻ 和複合物 CaCit⁻，再處理共同鈉需求。令 Ca、Mg、Cit 為各自的總濃度，P 為複合物濃度，0 ≤ P ≤ min(Ca,Cit)。本模型只計這些成分及指定的鈉量，未含其他配體、質子化或 pH 回算。
 
 - C5。`CitratePair.unpaired_bounds` 將總量與配對量分別對應到 `RenalGlucose.donor_balance` 的 filtered、recovered，得未配對濃度 U = Cit−P ∈ [0,Cit]，全配對時 U = 0。以同一體積為基準，若實際移出未配對 u ∈ [0,U] 和複合物 p ∈ [0,P]，`transfer` 得剩餘總枸櫞酸 Cit−u−p、配對 P−p、未配對 U−u。鈣總量扣 p，未與枸櫞酸配對的鈣量不變。這部分鈣仍可能與其他配體結合。
 - C4。`CitrateCharge.pair_invariant` 核對 2(Ca+Mg)−3Cit = 2(Ca−P+Mg)−3U−P，單位為 mmol 基本電荷/L。若鈉足夠，且只有鈉與上述兩種陰離子一同移出，`neutral_removal` 證明移出前後此局部電荷相同的充要條件為移出鈉 3u+p。全液的其餘離子、蛋白質與基準電荷仍須另外配平。
@@ -598,3 +601,21 @@ NSForge 預檢可解出下列實數式。既有比例分流與獨立儲腔卸壓
 | H6 `wet-resistance` | 乾阻及增益非負、含水比例在 [0,1]。有向壓降 ΔP=R₀(1+gw)q，核對 ΔP·q 非負、零阻與固定含水時單調性 | 同一時步起點含水，非冷凝、熱量或實測壓降保證 |
 | V6 `valve-flow` | 正向有效壓差 h 非負，導通度 G 非負。核對 Gh 的非負性、截頂後界與單調性，及正順應性下被動邊界殘差的嚴格單調性 | 流入對端壓非增，病人、外漏及回流非減。至多一根，需另查可行域及數值解析度 |
 | D3 `junction-leak` | 同一體積基準及時間段。機器端流入位移等於病人端流入、儲量變化與非負外漏之和。核對封閉機器端、無漏退化與解的唯一性 | 不從位移推定氣體組成，不涵蓋斷接後的獨立環境邊界 |
+
+### 第十九批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/e8be4f122ff7653cf11f88cd37f1897e144d5a40/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要與 `formal.lean` 的 NSForgeExport。導通度乘壓差的乘法雖與 W2 分配量同型，壓差並無單位分率的上限，故各自保留其定義域。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `wet-resistance.json` · WetResistance (dry, flow, gain, wet) | `fbdd899006ee539b22c7821f2f8c2165aa51fa2a85aae0e458be43ed2b05a719` | `79274e600d2ace145331bf8850074758db72c7b7333c73a4ef16eaff5b5d97b1` |
+| `valve-flow.json` · ValveFlow (conductance, head) | `b73650c6c225ffba97fa085435c656945c54cc22a13a05a6c31cf9c3002a6bad` | `5dbebc130c8e074a394dcb74189aa839a585857e813f5dba86f5f6156961a576` |
+| `junction-leak.json` · JunctionLeak (leak, patient, stored) | `8848ad500fd13c96e4cca2be8a52fa254369a8ecfbd2981d5872f13d066c1c84` | `578b563dbd3efdc08953730754be02b4cc536e65d3ac2bfa61e6b3eccdf7b92f` |
+
+### 第十九批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 39 個候選。既有 D1 處理非負供應命令的兩段比例扣除，A3 處理單一儲腔的排量。接點問題另需有向位移及共用壓力的解條件。
+
+- H6。`WetResistance.passive` 取乾阻 R₀ ≥ 0、增益 g ≥ 0、步初含水比例 w ∈ [0,1]。對任何有向流量 q，ΔP = R₀(1+gw)q，故 ΔP·q ≥ 0。固定上述參數時壓降隨 q 不減，乾阻或流量為零時壓降為零。壓力採 cmH₂O，流量採 L/s。含水更新和熱量另計。
+- V6。`ValveFlow.capped` 對有效正向壓差 h ≥ 0 和導通度 G ≥ 0 給出 Q = Gh ≥ 0。上限 L ≥ 0 固定時，min(L,Q) 在 [0,L] 內且不超過 Q，隨 h 不減，零壓差時為零。若順應性 C > 0、步長 Δt ≥ 0，且病人、漏氣及回流各項對壓力 P 非減，供應項非增，`residual_strict` 證明 C(P−P₀)+Δt(Q病人+Q漏+Q回−Q入) 在指定域嚴格遞增。此式各項以 L 計。零點至多一個，仍須另驗各支路的方向假設、是否跨越零及數值求解精度。
+- D3。`JunctionLeak.balance` 對相同時段及體積基準的位移，給出唯一機器端位移 M = 病人位移 + 儲量變化 + 向外漏量。無漏時只剩前兩項。機器端封閉 M = 0 當且僅當三者之和為零，病人位移與儲量變化可帶負號。每種氣體的濃度與轉移、斷線後的外界供氣都須另核對。
