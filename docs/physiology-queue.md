@@ -4938,3 +4938,165 @@ example :
 
 - NSForge infer 預檢摘要 `01bf91556dd3e1fcf44916c3f76ea0680f980381d76a9a778c1de8981566704c`。G=M=F=1 µM，各 Kd=1 µM，L=1。給定 18 個非負分率及所有兩兩邊際，各邊際取平衡解 p=cⱼ/24 的值。再固定 24o1m=24o1f=2、24o0e=1，詢問 24o0m=1，仍未定。令 t=24o0m−1，查開構形矩陣 [[1,1+t,1−t],[2,2,2],[1,1−t,1+t]]/24、閉構形換成 −t，核全解區間、正反例、補測與退化情形。
 - 查重版 `da1fe3f372269bf9431d50877d4036285a6a4222` 的 lean/FluidKinetics.lean 中 DivalentSites.sites 和 UnboundFraction.as_level 已有互斥配分及兩權重歸一。另查 NSForge gaba-gate。補兩個等價位點的重數、構形比例、開態總和、各項交叉乘積與混合邊際反例。用平衡比值檢查 12 條 GABA、12 條調節及 9 條構形關係，不據此推定速率、有限藥物耗損或病人反應。
+
+### 第一百零二批處置與重播
+
+**所有二維邊際吻合，仍可能同時錯配 GABA 結合、調節配體和構形。** [NSForge 線性輸入](https://github.com/u9401066/nsforge-mcp/blob/9014165d0d8c186151c1394bba2c5d042b1bac6d/examples/infer/gaba-states.json)與上列摘要相同。執行 `nsforge infer`，24o0m=1 為 `underdetermined`，兩組正內點見證分別取 t=0 和 t=1/2。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/9014165d0d8c186151c1394bba2c5d042b1bac6d/tests/test_gaba_states_inference.py)以精確矩陣核對 21 條邊際式的秩為 14，加三個指定格後升至 17。此線性問題尚未假定各邊已達平衡。
+
+- **一列、一欄。** 第一例把 [DivalentSites.sites](https://github.com/u9401066/nsforge-lean4-bridge/blob/da1fe3f372269bf9431d50877d4036285a6a4222/lean/FluidKinetics.lean#L3245-L3254) 的兩種配體映為 M、F，以每列空格 v 乘 1+M/KM+F/KF 作該列總分率。空位共用，M、F 互斥。每構形各三列，故有 12 條調節式 KM·pₘ=M·pₑ、KF·p_f=F·pₑ。第二例沿 GABA 數讀一欄，v 是該欄零結合格。兩個等價位點給 (v,2vg,vg²)，g=G/KG，故 KG·p₁=2G·p₀、2KG·p₂=G·p₁。兩構形各三欄，共 12 條。兩類殘差都以 µM 表示。交叉式只乘濃度，自由配體為零時相應結合分率為零。
+- **整體歸一。** 第三例逐構形加總九格，得 λ(1+g)²(1+m+f)/Z，其中 m=M/KM、f=F/KF，λ 為 1 或 L>0。第四例以 [UnboundFraction.as_level](https://github.com/u9401066/nsforge-lean4-bridge/blob/da1fe3f372269bf9431d50877d4036285a6a4222/lean/FluidKinetics.lean#L789-L806) 對應 [gaba-gate](https://github.com/u9401066/nsforge-mcp/blob/9014165d0d8c186151c1394bba2c5d042b1bac6d/examples/formal/gaba-gate.json) 的 kd=O、free=S，O、S 為已含 λ 的開、閉權重，Z=S+O。18 格合計為 1，兩構形的精確分率均正。
+- **九條構形式。** 第五例令 Ko、Ks 為兩構形 KG，Ro、Rs 為兩構形 KM，所有濃度及 K 先取相對 1 µM 的數值。i 只在 m 欄為 1，其他欄為 0。對每一格有 KsʲRsⁱpₛ=L KoʲRoⁱpₒ。共同因子 C 含重數和 1/Z，在 f 欄另含共用的 F/KF。無需除以任何自由濃度或狀態分率。
+- **完整可行域。** 第六例令 a 至 i 依列排列為 24 倍的開構形格，用三個已知格與行列和消去。第七例核對所有行列和及配對式，任一格從 cⱼ 增加 r，閉構形同一格就減少 r。故清單中的 t 參數涵蓋全部解，非負等價於 −1≤t≤1，嚴格正等價於 −1<t<1。48o0m=n 時 t=n/2−1，正好 0≤n≤4 可行。其中任一構形的 j=0 或 2、調節位為 m 或 f 共八格，其值各自足以決定 t。其餘十格保持常數。這個單格結論需要原先的三筆指定讀值。
+- **相消反例。** 第八例在單位濃度、單位解離常數和 L=1 的條件下，開態 m 欄的兩個 GABA 殘差都是 −t/12，開態第零列 m 格的調節殘差為 t/24，該格構形殘差為 −t/12。對應的 f 格各自相反，其餘格按 0、t、−t 代入。三類各自加總都為零，然而 t≠0 時每一類均有失配。補驗 o0m=o0e 即迫使 t=0。t=1/2 的正內點有相同開態比例 1/2、平均 GABA 結合數 1、調節三項各 1/3，卻無法滿足這組固定常數的平衡式。
+- **反推條件。** 第九例取 (G,M,F)=(2,3,1)、兩個 KG 為 (1,2)、兩個 KM 為 (3,6)、KF=2，濃度單位均 µM。L=3 時 O=45/2、S=24，開態比例 15/31。第十至十二例反向用每欄兩條 GABA 式和每列調節式，由兩個零結合空格 v、u 重建其餘格。最後一例 O、S 改指未乘 λ 的兩個正配分和。由 u=Lv 與總和 vO+uS=1 得 v=1/(O+LS)>0，故 L=u/v。要從交叉式回推個別 K，須有正結合分率。配體為零時該配體的 K 不由這筆讀值決定。
+
+已查臨床索引、清冊、外部候選及 Mathlib。`BindingVacancy.fixed_iff` 有非零暴露的動態前提，這裡僅用靜態分配。將以下十二例存成 `/tmp/gaba-states.lean`，在上述固定版 Bridge 執行 `{ sed -n '1p;390,407p;434p;571,597p;614p;719,736p;773p;777,806p;818p;1476,1499p;1521p;3218,3307p;3411p' lean/FluidKinetics.lean; cat /tmp/gaba-states.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過，既有 `sites` 證明保留一處可簡化戰術串接的提示。
+
+```lean
+example {v M F K R : ℝ} (hv : 0 ≤ v) (hm : 0 ≤ M) (hf : 0 ≤ F)
+    (hk : 0 < K) (hr : 0 < R) :
+    let m := v*(M/K)
+    let f := v*(F/R)
+    v+m+f = v*(1+(M/K+F/R)) ∧ 0 ≤ m ∧ 0 ≤ f ∧ K*m = M*v ∧ R*f = F*v ∧
+    (m = 0 ↔ v = 0 ∨ M = 0) ∧ (f = 0 ↔ v = 0 ∨ F = 0) := by
+  intro m f
+  let P : DivalentSites.Pool := ⟨v*(1+(M/K+F/R)), K, R, by positivity, hk, hr⟩
+  obtain ⟨_, _, hd, he, _, h₁, h₂, _, hs, e₁, e₂, _⟩ := DivalentSites.sites P hm hf
+  have h0 : DivalentSites.vacant P M F = v :=
+    he.trans (mul_div_cancel_right₀ _ hd.ne')
+  have hm' : DivalentSites.ca P M F = m := by
+    unfold DivalentSites.ca
+    rw [h0, mul_div_assoc]
+  have hf' : DivalentSites.mg P M F = f := by
+    unfold DivalentSites.mg
+    rw [h0, mul_div_assoc]
+  rw [hm'] at h₁
+  rw [hf'] at h₂
+  rw [hm', hf', h0] at hs
+  rw [hm', h0, mul_comm m, mul_comm v] at e₁
+  rw [hf', h0, mul_comm f, mul_comm v] at e₂
+  exact ⟨hs, h₁, h₂, e₁, e₂, by simp [m, hk.ne'], by simp [f, hr.ne']⟩
+
+example {G K v : ℝ} (hg : 0 ≤ G) (hk : 0 < K) (hv : 0 ≤ v) :
+    let p := 2*v*(G/K)
+    let q := v*(G/K)^2
+    0 ≤ p ∧ 0 ≤ q ∧ v+p+q = v*(1+G/K)^2 ∧
+    K*p = 2*G*v ∧ 2*K*q = G*p ∧
+    (p = 0 ↔ v = 0 ∨ G = 0) ∧ (q = 0 ↔ v = 0 ∨ G = 0) ∧
+    (0 < p → K = 2*G*v/p) := by
+  intro p q
+  have h : K*p = 2*G*v := by unfold p; field_simp
+  refine ⟨by unfold p; positivity, by unfold q; positivity, by unfold p q; ring, h, ?_,
+    by simp [p,hk.ne'], by simp [q,hk.ne'], fun hp => (eq_div_iff hp.ne').mpr h⟩
+  unfold p q
+  field_simp
+
+example (g m f L Z : ℝ) :
+    let p := fun v : ℝ => L*v/Z
+    let row := fun r : ℝ => p r + p (r*m) + p (r*f)
+    row 1 + row (2*g) + row (g^2) = L*(1+g)^2*(1+(m+f))/Z := by
+  dsimp only
+  ring
+
+example {O S : ℝ} (ho : 0 < O) (hs : 0 < S) :
+    let gate := UnboundFraction.NSForgeExport.value S O
+    gate = O/(S+O) ∧ gate ∈ Set.Ioo 0 1 ∧ 0 < S/(S+O) ∧ gate + S/(S+O) = 1 := by
+  intro gate
+  have hz := add_pos hs ho
+  have h := (UnboundFraction.as_level (free := S) (kd := O) ⟨ho,hs.le,hz.ne'⟩).2.2.2.1
+  refine ⟨rfl, ⟨h.1, (div_lt_one hz).mpr (lt_add_of_pos_left O hs)⟩, div_pos hs hz, ?_⟩
+  unfold gate UnboundFraction.NSForgeExport.value
+  rw [← add_div, add_comm O S, div_self hz.ne']
+
+example {Ko Ks Ro Rs : ℝ} (ho : 0 < Ko) (hs : 0 < Ks) (hr : 0 < Ro) (ht : 0 < Rs)
+    (G M C L : ℝ) (j i : ℕ) :
+    let p := fun k r : ℝ => C*(G/k)^j*(M/r)^i
+    Ks^j*Rs^i*(L*p Ks Rs) = L*Ko^j*Ro^i*p Ko Ro := by
+  dsimp only
+  simp only [div_pow]
+  field_simp
+
+example (a b c d e f g h i : ℝ)
+    (r₀ : a+b+c=3) (r₁ : d+e+f=6)
+    (c₀ : a+d+g=4) (c₁ : b+e+h=4) (c₂ : c+f+i=4)
+    (ha : a=1) (he : e=2) (hf : f=2) :
+    let t := b-1
+    b = 1+t ∧ c = 1-t ∧ d = 2 ∧ g = 1 ∧ h = 1-t ∧ i = 1+t ∧ g+h+i=3 := by
+  dsimp only
+  exact ⟨by ring, by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
+
+example (t : ℝ) :
+    let a := 1+t
+    let b := 1-t
+    1+a+b = 3 ∧ 2+2+2 = (6:ℝ) ∧ 1+b+a = 3 ∧ 1+2+1 = (4:ℝ) ∧
+    a+2+b = 4 ∧ b+2+a = 4 ∧ (0 ≤ a ∧ 0 ≤ b ↔ t ∈ Set.Icc (-1) 1) ∧
+    (0 < a ∧ 0 < b ↔ t ∈ Set.Ioo (-1) 1) ∧
+    (∀ w r s : ℝ, (w+r)+s = 2*w ↔ s = w-r) ∧
+    (∀ u : ℝ, a = 1+u ∨ b = 1-u → t = u) ∧
+    (∀ n : ℝ, 48*(a/24) = n ↔ t = n/2-1) := by
+  dsimp only
+  refine ⟨by ring, by norm_num, by ring, by norm_num, by ring, by ring, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [Set.mem_Icc]
+    constructor <;> rintro ⟨_,_⟩ <;> constructor <;> linarith
+  · rw [Set.mem_Ioo]
+    constructor <;> rintro ⟨_,_⟩ <;> constructor <;> linarith
+  · intro w r s
+    constructor <;> intro <;> linarith
+  · rintro u (_ | _) <;> linarith
+  · intro n
+    constructor <;> intro <;> linarith
+
+example (t : ℝ) :
+    let p := fun v : ℝ => (1+v)/24
+    let q : ℝ := 2/24
+    let G₁ := fun v => q - 2*p v
+    let G₂ := fun v => 2*p (-v) - q
+    let M := fun v => p v - p 0
+    let L := fun v => p (-v) - p v
+    G₁ t = -t/12 ∧ G₂ t = -t/12 ∧ M t = t/24 ∧ L t = -t/12 ∧
+    G₁ t + G₁ (-t) = 0 ∧ G₂ t + G₂ (-t) = 0 ∧
+    M t + M (-t) = 0 ∧ L t + L (-t) = 0 ∧ (p t = p 0 ↔ t = 0) := by
+  dsimp only
+  repeat' apply And.intro
+  all_goals first | ring1 | constructor <;> intro <;> linarith
+
+example :
+    let Z := fun g m f : ℝ => (1+g)^2*(1+(m+f))
+    let O := Z (2/1) (3/3) (1/2)
+    let S := 3 * Z (2/2) (3/6) (1/2)
+    O = 45/2 ∧ S = 24 ∧ UnboundFraction.NSForgeExport.value S O = 15/31 := by
+  norm_num [UnboundFraction.NSForgeExport.value]
+
+example {G K v p q : ℝ} (hk : 0 < K)
+    (h₁ : K*p = 2*G*v) (h₂ : 2*K*q = G*p) :
+    p = 2*v*(G/K) ∧ q = v*(G/K)^2 := by
+  have h : p = 2*v*(G/K) := by
+    apply mul_left_cancel₀ hk.ne'
+    rw [h₁]
+    field_simp
+  refine ⟨h, mul_left_cancel₀ (mul_pos (by norm_num : (0:ℝ) < 2) hk).ne' ?_⟩
+  rw [h₂,h]
+  field_simp
+
+example {K M v p : ℝ} (hk : 0 < K) (h : K*p = M*v) :
+    p = v*(M/K) ∧ (0 < p → K = M*v/p) ∧ (M = 0 → p = 0) := by
+  refine ⟨mul_left_cancel₀ hk.ne' ?_, fun hp => (eq_div_iff hp.ne').mpr h, ?_⟩
+  · rw [h]
+    field_simp
+  · intro hm
+    rw [hm, zero_mul] at h
+    exact (mul_eq_zero.mp h).resolve_left hk.ne'
+
+example {O S L v u : ℝ} (ho : 0 < O) (hs : 0 < S) (hl : 0 < L)
+    (h : u = L*v) (ht : v*O + u*S = 1) :
+    v = 1/(O+L*S) ∧ 0 < v ∧ L = u/v := by
+  have hz := add_pos ho (mul_pos hl hs)
+  have hv : v = 1/(O+L*S) := by
+    rw [h] at ht
+    apply (eq_div_iff hz.ne').mpr
+    linear_combination ht
+  have hp := hv.symm ▸ one_div_pos.mpr hz
+  exact ⟨hv, hp, (eq_div_iff hp.ne').mpr h.symm⟩
+```
+
+**適用邊界**　18 格按等價位點的結合數分組，沒有辨識兩個 GABA 位點各自的身分。交叉式檢查條件分率，未證結合與解離速率、有限藥物庫消耗、離子通量、人體反應或浮點誤差。
