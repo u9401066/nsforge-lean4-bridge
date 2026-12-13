@@ -767,3 +767,12 @@ NSForge 已預檢兩式。已知 `MixedLevel.stock_bounds` 涵蓋混勻後取出
 - P5。腔內原有體積 V > 0、濃度 C，加入體積 F ≥ 0、濃度 I。取 0 ≤ Q ≤ V+F。`MixingOrder.contrast` 由 `MixedLevel.source_bounds` 得混合濃度 M = (VC+FI)/(V+F) 介於 C 和 I 之間，再以 P4 證明 0 ≤ QM ≤ VC+FI。與按期初濃度計算的差為 QM−QC = QF(I−C)/(V+F)。`direction` 證明差為零當且僅當 Q = 0、F = 0 或 I = C。若 Q、F 都嚴格正，差的正負與 I−C 一致。Q > V 時 QC 只用作代數比較。實際出帳僅記 QM，順序差不另作物質轉移。
 
 兩式無法單獨確認混勻速度、血漿分率、抽取位置或跨膜選擇性。數值後端仍須分別核對體積和溶質庫的實際邊界收支。
+
+## 第二十五批預作清單
+
+NSForge 已預檢兩式並比對現有匯出。先重用 `HeatLedger.balance` 的人體內部熱交換抵消、`CapillaryHydration.mixed_step` 的定容混合與 `MixedLevel.source_bounds` 的混合界。另查 Mathlib 及外部索引。本批處理跨界抽取與回流不等時的熱容量。G、L 為回流及抽取的熱容量 J/K，均非負，I、T、R 分別為回流、抽取時核心與參考溫度，單位 K 且為正。
+
+| 模型 | 前提與待驗結論 | 不涵蓋 |
+|---|---|---|
+| H7 `bypass-enthalpy` | 患者淨熱量 N = G(I−R)−L(T−R) J。參考溫度改變 s，N 改變 (L−G)s。與槽 L(T−R)−G(M−R)、膜血 G(M−I)+B 相加只剩外浴熱 B，M 為混合槽出口溫度。 | 抽回量不等時 N 並非單獨與參考無關。兩個端點必須用同一筆接受量。 |
+| H8 `core-capacity` | 期初 C > L，期末 C′=C+G−L，其他淨熱 E 可正可負。驗 Δ=(E+G(I−T))/C′，C′(T+Δ−R)=C(T−R)+N+E 對每個 R 成立，僅抽血且 E=0 時 Δ=0，無其他熱時末溫介於兩端。 | 不證理想混合、生理熱參數、量測或機器精度。 |
