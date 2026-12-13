@@ -4725,3 +4725,146 @@ theorem counterexample :
   norm_num [admissible, value]
 
 end SourceMargin
+
+/-! M9. One implicit finite-contact interval in a synthetic closed CO specimen.
+Oxygen tension and saturation on available sites are given throughout the step. -/
+namespace HemeContact
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := ((x1 * ((((0 : ℝ) - x0) * x3) + x2)) / (x0 + x1))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x0 > (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ ((x0 + x1) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (((value x0 x1 x2 x3) * (x0 + x1)) = (x1 * (x2 - (x0 * x3))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Eliminate the gas pressure using the existing relaxation fraction. The
+effective gas capacity is a coefficient in the equilibrium problem only. -/
+theorem effective_binding {T G B K c A Po M S : ℝ}
+    (ht : 0 ≤ T) (hg : 0 ≤ G) (hb : 0 < B) (hk : 0 < K) (hc : 0 ≤ c)
+    (ha : 0 ≤ A) (ho : 0 < Po) (hm : 0 ≤ M) (hs : S ∈ Set.Icc (0 : ℝ) 1) :
+    let α := TissueWater.Alpha.NSForgeExport.value c K
+    let total := T + α * G
+    let κ := B + α * K
+    let g := M * S / (κ * Po)
+    let x := HemeCompetition.NSForgeExport.value (HemeCompetition.root total A g) g A total
+    let p := (total - x) / κ
+    α ∈ Set.Ico 0 1 ∧ (α = 0 ↔ c = 0) ∧ 0 < κ ∧
+    HemeCompetition.physical total A g x ∧
+    (∀ z, HemeCompetition.physical total A g z → z = x) ∧
+    0 ≤ p ∧ 0 ≤ A - x ∧ B * p + α * K * p + x = total ∧
+    x * Po = M * p * (A - x) * S ∧ (A = 0 → x = 0) := by
+  intro α total κ g x p
+  obtain ⟨_, _, hα, hz⟩ := TissueWater.relaxation_fraction hc hk
+  have hgas : 0 ≤ α * K := mul_nonneg hα.1 hk.le
+  have hκ : 0 < κ := add_pos_of_pos_of_nonneg hb hgas
+  have ht' : 0 ≤ total := add_nonneg ht (mul_nonneg hα.1 hg)
+  have hrate : 0 ≤ g := div_nonneg (mul_nonneg hm hs.1) (mul_pos hκ ho).le
+  obtain ⟨_, _, _, _, hx, unique⟩ := HemeCompetition.unique_solution ht' ha hrate
+  have hx0 (hz' : A = 0) : x = 0 :=
+    le_antisymm ((le_min_iff.mp hx.1.2).2.trans hz'.le) hx.1.1
+  refine ⟨hα, hz, hκ, hx, unique, ?_⟩
+  rcases ha.eq_or_lt with hzero | hpos
+  · have h0 := hx0 hzero.symm
+    refine ⟨div_nonneg (sub_nonneg.mpr (le_min_iff.mp hx.1.2).1) hκ.le,
+      sub_nonneg.mpr (le_min_iff.mp hx.1.2).2, ?_, ?_, hx0⟩
+    · rw [← add_mul]
+      exact (congrArg (· + x) (mul_div_cancel₀ (total - x) hκ.ne')).trans (sub_add_cancel _ _)
+    · rw [h0, ← hzero]
+      ring
+  · obtain ⟨hp, hax, heq, hbind, _⟩ := HemeCompetition.specimen_balance ht' ha
+      (le_refl (0 : ℝ)) (by simpa using hpos) hb.le hgas hκ ho hm hs
+    exact ⟨hp, hax, heq, hbind, hx0⟩
+
+/-- Recover the actual pools from the effective balance. The opening blood
+amount need not bound the terminal bound amount when the gas supplies CO. -/
+theorem physical_balance {T G B K c x p : ℝ} (ht : 0 ≤ T) (hg : 0 ≤ G)
+    (hb : 0 < B) (hk : 0 < K) (hc : 0 ≤ c) (hx : 0 ≤ x) (hp : 0 ≤ p)
+    (he : let α := TissueWater.Alpha.NSForgeExport.value c K
+          B * p + α * K * p + x = T + α * G) :
+    let α := TissueWater.Alpha.NSForgeExport.value c K
+    let J := value K c G p
+    let gas := G - J
+    let blood := B * p + x
+    let pg := gas / K
+    admissible K c G p ∧ satisfies K c G p ∧ J = α * (G - K * p) ∧
+    gas = (1 - α) * G + α * K * p ∧ blood = T + J ∧
+    0 ≤ gas ∧ 0 ≤ blood ∧ 0 ≤ pg ∧ gas + blood = G + T ∧
+    J ∈ Set.Icc (-T) G ∧ J = c * (pg - p) := by
+  intro α J gas blood pg
+  have hd := (add_pos_of_pos_of_nonneg hk hc).ne'
+  have hs : J * (K + c) = c * (G - K * p) := by
+    unfold J value
+    rw [div_mul_cancel₀ _ hd]
+    ring
+  have hJ : J = α * (G - K * p) := by
+    unfold α TissueWater.Alpha.NSForgeExport.value
+    rw [div_mul_eq_mul_div, add_comm c K, eq_div_iff hd]
+    exact hs
+  have hG : gas = (1 - α) * G + α * K * p := by
+    unfold gas
+    rw [hJ]
+    ring
+  have hT : blood = T + J := by
+    change B * p + α * K * p + x = T + α * G at he
+    unfold blood
+    rw [hJ]
+    linarith only [he]
+  have hα : α ∈ Set.Ico (0 : ℝ) 1 := (TissueWater.relaxation_fraction hc hk).2.2.1
+  have hgn : 0 ≤ gas := by
+    rw [hG]
+    exact add_nonneg (mul_nonneg (sub_nonneg.mpr hα.2.le) hg)
+      (mul_nonneg (mul_nonneg hα.1 hk.le) hp)
+  have hbn : 0 ≤ blood := add_nonneg (mul_nonneg hb.le hp) hx
+  refine ⟨⟨hg, hk, hc, hp, hd⟩, hs, hJ, hG, hT, hgn, hbn, div_nonneg hgn hk.le,
+    ?_, ⟨?_, sub_nonneg.mp hgn⟩, ?_⟩
+  · unfold gas
+    rw [hT]
+    ring
+  · linarith only [hbn, hT]
+  · unfold pg gas
+    rw [mul_sub, ← mul_div_assoc, eq_sub_iff_add_eq, eq_div_iff hk.ne']
+    linarith only [hs]
+
+/-- The terminal gradient determines direction at positive contact.
+A vanishing gradient leaves the contact coefficient unidentified. -/
+theorem direction {c J pg p : ℝ} (hc : 0 ≤ c) (eq : J = c * (pg - p)) :
+    (J = 0 ↔ c = 0 ∨ pg = p) ∧
+    (0 < c → (0 < J ↔ p < pg) ∧ (J < 0 ↔ pg < p)) ∧
+    (pg ≠ p → c = J / (pg - p)) ∧
+    (pg = p → ∀ z : ℝ, J = z * (pg - p)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [eq, mul_eq_zero, sub_eq_zero]
+  · intro h
+    rw [eq, mul_pos_iff_of_pos_left h, sub_pos]
+    exact ⟨Iff.rfl, by rw [← mul_zero c, mul_lt_mul_iff_right₀ h, sub_neg]⟩
+  · intro h
+    exact (eq_div_iff (sub_ne_zero.mpr h)).mpr eq.symm
+  · intro h z
+    simp [eq, h]
+
+/-- Equal effective totals and the same equilibrium can mask opposite transfers. -/
+theorem counterexample :
+    let α := TissueWater.Alpha.NSForgeExport.value 1 1
+    let total := (5 / 2 : ℝ)
+    let κ := 1 + α * 1
+    let g := 1 / κ
+    let x := HemeCompetition.NSForgeExport.value (HemeCompetition.root total 2 g) g 2 total
+    let p := (total - x) / κ
+    0 + α * 5 = total ∧ 5/2 + α * 0 = total ∧
+    κ = 3/2 ∧ x = 1 ∧ p = 1 ∧
+    value 1 1 5 p = 2 ∧ value 1 1 0 p = -(1/2) := by
+  intro α total κ g x p
+  have hκ : κ = 3 / 2 := by norm_num [κ, α, TissueWater.Alpha.NSForgeExport.value]
+  have ht : 0 ≤ total := by norm_num [total]
+  have hg : 0 ≤ g := by unfold g; rw [hκ]; norm_num
+  obtain ⟨_, _, _, _, _, uniq⟩ :=
+    HemeCompetition.unique_solution ht (show (0 : ℝ) ≤ 2 by norm_num) hg
+  have hx : x = 1 := by
+    apply Eq.symm
+    apply uniq
+    norm_num [HemeCompetition.physical, Set.mem_Icc, g, hκ, total]
+  have hp : p = 1 := by norm_num [p, hx, hκ, total]
+  norm_num [hx, hp, hκ, total, α, TissueWater.Alpha.NSForgeExport.value, value]
+
+end HemeContact

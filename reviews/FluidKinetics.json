@@ -1,46 +1,33 @@
 {
-  "base": "00ca9d6f81087e17369a544daba374ed0ce029a8",
-  "source_sha256": "5867abc6ff2508f5c4174919d38e2c7a679c14eb20b3504f781fd765af69e58e",
+  "base": "c56ba1068583406a9286f3a10ee779d9ac9b84b3",
+  "source_sha256": "67171f8ab8f5ff4103f86d131b840576d09d712d5de07371b9836cc7687b92d7",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "SourceCapacity",
-      "ValveFlow",
-      "PhaseVolume",
-      "VaporSplit",
-      "mix_bounds",
-      "margin",
-      "le_div_iff",
-      "min_le_left",
-      "le_min",
-      "mass_balance_twoComp"
+      "relaxation_fraction",
+      "HemeCompetition",
+      "PhaseTransfer",
+      "CO_binding",
+      "heme_contact",
+      "div_eq_iff",
+      "mass_balance_twoComp",
+      "div_pos_iff_of_pos_right"
     ],
     "limit": 50
   },
-  "input_digest": "807931d7a762a3357321ab0b9bdb6d4c051e7cc47a82790c5a8d4c2d45bc590d",
+  "input_digest": "2a85391cc4bdc811c7bad37fc1035c608b07a3058df651b9eec4f287303387fe",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "fd8e04d9edaddbdf3294c49aa4178f00db920ca6a08e4eded7c0bdf5bd7ef27f",
+      "coverage_sha256": "8fded5eccda0d40e880d7396b3a4ed44ba16600573405eebe6a0c74ca6a8544b",
       "skipped": 0,
       "hits": [
-        "167 combined_le_min",
-        "109 positive_margin_safe",
-        "136 higher_dose_smaller_margin",
-        "1300 VaporSplit.split_bounds",
-        "1320 VaporSplit.outlet_iff",
-        "1359 FetalSaturation.mix_bounds",
-        "1609 ValveFlow.capped",
-        "1626 ValveFlow.residual_strict",
-        "1688 PhaseVolume.inventory",
-        "2486 ErythrocyteTransit.phase_volumes",
-        "3697 HemeWeight.mix_bounds",
-        "4563 SourceCapacity.unique_solution",
-        "4589 SourceCapacity.delivered",
-        "4612 SourceCapacity.head_strict",
-        "4620 SourceCapacity.endpoints",
-        "159 inWindow_margin_nonneg",
-        "169 margin_at_midpoint",
-        "119 ClinicalReuse.DiagTest.Table2.p11_le_min"
+        "205 TissueWater.relaxation_fraction",
+        "1129 PhaseTransfer.donor_bounds",
+        "1162 PhaseTransfer.scaled",
+        "3840 HemeCompetition.exchange_map",
+        "3879 HemeCompetition.unique_solution",
+        "3916 HemeCompetition.inverse",
+        "3942 HemeCompetition.specimen_balance"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -50,48 +37,47 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
-      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
-      "skipped": 12,
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
       "hits": [
-        "1145 le_div_iff₀",
-        "1160 div_le_div_iff_of_pos_right",
-        "1277 div_le_div_iff_of_pos_left",
-        "1440 div_le_div_iff₀",
-        "1444 le_div_iff₀'"
+        "350 div_eq_iff",
+        "355 div_eq_iff_mul_eq"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Order/MinMax.lean": {
-      "coverage_sha256": "b017fe022ddaaa805d13223357b2510dcbd9dc849b8adac3df48e07e4f4f45f5",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
+      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
       "skipped": 0,
-      "hits": []
+      "hits": [
+        "154 div_pos_iff_of_pos_right"
+      ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 兩個單檔共 24 個文字候選，GroupWithZero/Basic 有 12 個未解析標頭。上游兩室總量帳未給出標示限制與混合餘量。第四十八批審查保存在 3597e0a5c1d15ce18d7fb8d70766e3b00c64b1d6。",
+  "limitations": "固定雙索引及 Mathlib 兩個單檔共 11 個文字候選，Units/Basic 有兩個未解析標頭。上游兩室守恆未納入非線性競爭結合。最近一次同檔審查為第四十九批，保存在 f54ad26312562390c5e8b2c6735f6cfaa9c20955。",
   "decisions": {
-    "SourceMargin.label_max": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#1609 ValveFlow.capped",
-      "comparison": "已有非負係數乘積與上限的界。SourceCapacity.delivered 額外核對可用壓降，但均未表達標示下界的最大可取量。",
-      "gap": "以分率餘額比代換乘法係數。將分率條件等價改寫為第二流上界，再證截頂結果可行且最大。"
-    },
-    "SourceMargin.routing": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#1359 FetalSaturation.mix_bounds",
-      "comparison": "已有分率在單位區間的凸組合界。此處體積沒有單位上界且須同時產生兩筆互補輸出。",
-      "gap": "只用非負實數和介於零與一的權重，核對兩筆輸出的非負性、總量及兩個離散端點。"
-    },
-    "SourceMargin.margin": {
+    "HemeContact.effective_binding": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1145 le_div_iff₀",
-      "comparison": "正總量才能把氧體積與分率門檻作等價變換，零總量時不可沿用。",
-      "gap": "先分解有號餘量，再用映射守恆核對氧體積界。正總量時證分率等價，零總量時證任意候選都符合同一體積式。"
+      "candidate": "docs/proofs.tsv#3942 HemeCompetition.specimen_balance",
+      "comparison": "既有位點帳以已知總量與兩相有效容量求平衡，需要正總位點數。",
+      "gap": "引用 W1 比例與 M8 唯一根，將有效容量映射到檢體平衡。零可用位點時由可行界得到零結合，不計位點分率。"
     },
-    "SourceMargin.counterexample": {
+    "HemeContact.physical_balance": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#1300 VaporSplit.split_bounds",
-      "comparison": "可行的蒸氣分流和兩通道標示達標無法保證混合後餘量也非負。",
-      "gap": "使用相同標示體積分別改變抽象映射或增加蒸氣，核對所有參數合法且餘量為負。"
+      "candidate": "docs/proofs.tsv#205 TissueWater.relaxation_fraction",
+      "comparison": "已有比例界與零接觸條件。M8 直接代入有效容量所得的氣相項未涵蓋起始存量的未交換部分。",
+      "gap": "分清有效量和實體量，由消元式還原兩相非負存量、末端分壓、雙向供體界、收支及原交換式。"
+    },
+    "HemeContact.direction": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#350 div_eq_iff",
+      "comparison": "由有號轉移反推接觸量需要非零末壓差。僅有接觸量非負不能排除零流。",
+      "gap": "正接觸時用末壓差決定方向，並檢查零轉移及反解的適用域。當末壓差為零，所有接觸量皆滿足交換式。"
+    },
+    "HemeContact.counterexample": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#3879 HemeCompetition.unique_solution",
+      "comparison": "固定有效總量時可行結合量唯一，這不保證能反推交換方向。",
+      "gap": "沿用 M8 唯一性識別兩組有效量的同一可行解，驗證兩次末分壓相同而轉移方向相反。"
     }
   }
 }

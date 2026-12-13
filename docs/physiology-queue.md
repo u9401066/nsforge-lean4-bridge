@@ -100,6 +100,7 @@
 | D4 | 合成氣源的線性與二次壓降 | 固定壓頭沿用 V6 的流量上限，存量另用 N4 | [非負唯一根、實送壓降界、保序與端點](../lean/FluidKinetics.lean#L4563)已驗，熱力狀態及離散更新另驗 |
 | D5 | 抽象氣體標示條件與混合餘量 | 沿用 V6 截頂界，分開核對來源與蒸氣 | [標示可行最大量、物種映射、混合餘量與零體積](../lean/FluidKinetics.lean#L4649)已驗，實際供應與人體交換另驗 |
 | S5 | 兩個指定時點的組間平均動脈壓差 | 沿用 O5 的實數恆等式，兩項輸入均改為 mmHg | [較大絕對差及相消反例](../lean/BloodGas.lean#L176)已驗，全窗與同時點控制組降幅另驗 |
+| M9 | 固定條件檢體的單步有限 CO 接觸 | 沿用 W1 比例與 M8 有效平衡，恢復實際兩相總量 | [位點界、實體收支、條件反解與反向反例](../lean/FluidKinetics.lean#L4743)已驗，多氣體與輸運另驗 |
 
 ## W1 的交付契約
 
@@ -1457,7 +1458,7 @@ J.11 `source-margin` 已預檢。限抽象的合成混合氣體。兩個標示�
 
 ### 第四十九批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 24 個候選。若上游採用 D4 容量或 N4 兩相存量，分別沿用 `SourceCapacity.delivered` 與 `PhaseVolume.inventory` 的合法輸入及供體界。V5 `VaporSplit.split_bounds` 限制的是分流比。此處以實際新增體積 E 入帳，須先完成流量和分率到同一步體積的換算。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/f54ad26312562390c5e8b2c6735f6cfaa9c20955/reviews/FluidKinetics.json)比對 24 個候選。若上游採用 D4 容量或 N4 兩相存量，分別沿用 `SourceCapacity.delivered` 與 `PhaseVolume.inventory` 的合法輸入及供體界。V5 `VaporSplit.split_bounds` 限制的是分流比。此處以實際新增體積 E 入帳，須先完成流量和分率到同一步體積的換算。
 
 - `SourceMargin.label_max` 沿用 `ValveFlow.capped` 的乘積截頂界。因 θ > 0，θ(x+y) ≤ x 等價於 y ≤ x(1−θ)/θ。加入供體上限 y₀ 後，兩者較小值符合條件且最大，包含 θ = 1 及 x = 0。
 - `routing` 在整個 0 ≤ s ≤ 1 區間證 O、N 非負且 O+N = x+y。只用 s = 0、1 解讀兩個離散映射，依序給出 (x,y) 和 (y,x)。
@@ -1503,3 +1504,22 @@ C.8 `heme-contact` 已預檢。在固定體積、酸鹼條件與氧張力下做�
 - NSForge 解 J(K+λ)=λ(G−Kp)。重用 `TissueWater.relaxation_fraction` 的比例 α=λ/(K+λ)，令 T*=T+αG、κ*=B+αK。以 T* 和 κ* 沿用 `HemeCompetition.unique_solution` 與 `specimen_balance`。只用不可用位點以外的 A 求 x，x Po=M S p(A−x)。核對空位點、無血紅素與零接觸各自的前提。
 - 核對消元與實體收支。T′=Bp+x=T+J，G′=(1−α)G+αKp=G−J，pg=G′/K，J=λ(pg−p)，−T≤J≤G。差壓非零才可由 J 及末壓差還原 λ。αKp 是有效項，不能當作實際氣室存量。不得假設 T−x≥0。
 - 合成反例取 B=K=λ=1、A=2、MS/Po=1。步首 (T,G)=(0,5) 或 (5/2,0) 都有 T*=5/2、κ*=3/2、p=x=1，J 卻分別為 2 和 −1/2。僅有末結合量不識別交換方向。未涵蓋氧、碳、電荷聯立及呼吸輸運，無臨床外推。
+
+### 第五十一批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/f784c131002780eccd50036fb49d0def66e90df2/examples/formal/heme-contact.json) 交給同版 `nsforge derive`，比對兩個摘要與 `formal.lean` 的 NSForgeExport。依序輸入 K、λ、G、p。K 和 λ 以 mmol/(L·mmHg) 計，G 和輸出 J 以每 L 全血的 mmol 計，p 為步末血側游離 CO 分壓，單位 mmHg。Lean 中以 c 表示 λ。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `heme-contact.json` · HemeContact (capacity, contact, gas, pressure) | `11c045a7b2fe59ac300c358d83f854c213441e532b662cc24bd6666b6d12ecd3` | `28cb611a5bc7807671afddb17c489ac8ecdd60c1292fa6d9470ea90bfa0ad86e` |
+
+### 第五十一批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 11 個候選。`PhaseTransfer` 可檢查線性雙向接觸，這裡還有非線性競爭結合。W1 的兩個同量綱參數改為 λ、K，保留非負與嚴格正的次序。M8 使用已扣除不可用位點的 A。
+
+- `HemeContact.effective_binding` 取 α = λ/(λ+K)，由 `TissueWater.relaxation_fraction` 得 0 ≤ α < 1。令 T* = T+αG、κ* = B+αK，套用 `HemeCompetition.unique_solution` 取得唯一可行結合量 x。令 p = (T*−x)/κ*。A > 0 時直接用 `specimen_balance` 核對有效平衡與位點式，僅計可用位點。A = 0 時由界得到 x = 0，避免除以零位點。未占位量 A−x 非負。當 λ = 0，α = 0，氣室不參與平衡。
+- `physical_balance` 核對 J = α(G−Kp) 及 J(K+λ) = λ(G−Kp)。還原氣室 G′ = (1−α)G + αKp 與血側 T′ = Bp+x。兩者非負且總量不變，−T ≤ J ≤ G。只記 αKp 會漏掉 (1−α)G。當 J > 0，x 可以超過期初血中總量 T。
+- `direction` 使用上式的結果 J = λ(pg−p)，其中 pg = G′/K。接觸量嚴格正時，轉移方向隨末壓差。非零末壓差下可反解 λ = J/(pg−p)。零接觸或零末壓差都會使 J = 0，末壓相等時該交換式不能識別接觸量。
+- `counterexample` 用 M8 的唯一性核對預作例。兩種期初分配皆有 x = p = 1，卻分別得到 J = 2 和 J = −1/2。末結合量與末血側游離分壓合在一起，仍不足以判斷交換方向。
+
+這些前提只封閉單一檢體的 CO 帳。氧張力及未占位部分的氧合程度由外部給定。未驗證氧、二氧化碳與電荷聯解、呼吸運輸、跨步誤差或人體反應。

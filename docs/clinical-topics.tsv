@@ -126,3 +126,4 @@ topic	question	theorems	boundary
 氣體 · Source capacity	實送流量受限時，線性加二次壓降是否仍等於全部可用壓頭？	SourceCapacity.unique_solution,SourceCapacity.delivered,SourceCapacity.head_strict,SourceCapacity.endpoints	線性係數正、二次係數與壓頭非負時，容量為唯一非負解。截頂後壓降可較低，未驗實際器材。
 氣體 · Source margin	兩標示符合分率下界，混合後的氧分率一定達標嗎？	SourceMargin.label_max,SourceMargin.routing,SourceMargin.margin,SourceMargin.counterexample	合成映射和額外體積可能使混合餘量為負。正總量才比較分率，零總量只報無氣體。未驗實際供應。
 血流動力 · Paired pressure differences	兩刻的平均組間壓差為零，是否代表每刻都在容許差內？	RouteResidual.worst,RouteResidual.cancellation	同方向、同單位的兩刻組間平均動脈壓差以 mmHg 計。等量異號時均差為零，較大絕對差仍為正。未驗全窗、灌流或病因。
+氣體 · Heme contact	封閉檢體的末結合量能否判斷本步 CO 交換方向？	HemeContact.effective_binding,HemeContact.physical_balance,HemeContact.direction,HemeContact.counterexample	固定氧張力與氧合條件，正接觸量時由末端兩側壓差決定方向。相同末結合量可有反向交換。未驗多氣體聯立與人體效應。
