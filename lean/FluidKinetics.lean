@@ -5069,3 +5069,129 @@ theorem oxygen_slope (hq : 0 ≤ Q) (ha : 0 ≤ A) {φ s : ℝ} {S : ℝ → ℝ
   exact der
 
 end HemeSensitivity
+
+/-! M11. Internal redistribution in one post-transport pool.
+All three opening concentrations refer to the same terminal blood volume. -/
+namespace HemeRedistribution
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := ((((x1 * x3) * x4) - x2) / (((x0 * x4) + (x3 * x4)) + (1 : ℝ)))
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ ((((x0 * x4) + (x3 * x4)) + (1 : ℝ)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := (((value x0 x1 x2 x3 x4) * ((1 : ℝ) + (x4 * (x3 + x0)))) = (((x4 * x3) * x1) - x2))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The after-site input must come from the feasible equilibrium at this
+pool's own total concentration and usable sites. -/
+theorem rebalance {B F U g x : ℝ} (hb : 0 ≤ B) (hf : 0 ≤ F) (hu : 0 ≤ U) (hg : 0 ≤ g)
+    (hx : HemeCompetition.physical (B + F) (B + U) g x) :
+    let after := B + U - x
+    let δ := value after U B F g
+    admissible after U B F g ∧ satisfies after U B F g ∧
+    δ = x - B ∧ δ ∈ Set.Icc (-B) (min F U) ∧
+    B + δ = x ∧ F - δ = B + F - x ∧ U - δ = after := by
+  intro after δ
+  obtain ⟨hQ, hA⟩ := le_min_iff.mp hx.1.2
+  have ha : 0 ≤ after := sub_nonneg.mpr hA
+  have he := (HemeSensitivity.residual_bound hg hx
+    (show B ∈ Set.Icc 0 (min (B + F) (B + U)) from
+      ⟨hb, le_min (le_add_of_nonneg_right hf) (le_add_of_nonneg_right hu)⟩)).1
+  simp only [add_sub_cancel_left] at he
+  have hn : 0 < after * g + F * g + 1 := by positivity
+  have hs : δ * (1 + g * (F + after)) = g * F * U - B := by
+    unfold δ value
+    rw [show 1 + g * (F + after) = after * g + F * g + 1 by ring,
+      div_mul_cancel₀ _ hn.ne']
+    ring
+  have eq : δ = x - B := by
+    apply mul_right_cancel₀ (show 1 + g * (F + after) ≠ 0 by positivity)
+    rw [hs]
+    unfold after
+    linear_combination -he
+  refine ⟨⟨hb, hf, hu, ha, hg, hn.ne'⟩, hs, eq, ?_, ?_, ?_, ?_⟩
+  · rw [eq]
+    exact ⟨by linarith only [hx.1.1], le_min (by linarith only [hQ]) (by linarith only [hA])⟩
+  · rw [eq]
+    ring
+  · rw [eq]
+    ring
+  · unfold after
+    rw [eq]
+    ring
+
+/-- The positive and negative parts are mutually exclusive signed-step
+postings. They do not estimate microscopic bidirectional reaction rates. -/
+theorem direction {after U B F g : ℝ} (h : admissible after U B F g) :
+    let δ := value after U B F g
+    let uptake := max δ 0
+    let release := max (-δ) 0
+    (0 < δ ↔ B < g * F * U) ∧ (δ = 0 ↔ g * F * U = B) ∧
+    (δ < 0 ↔ g * F * U < B) ∧ (g = 0 → δ = -B) ∧
+    0 ≤ uptake ∧ 0 ≤ release ∧ uptake - release = δ ∧ uptake * release = 0 := by
+  intro δ uptake release
+  obtain ⟨_, hf, _, ha, hg, _⟩ := h
+  have hd : 0 < after * g + F * g + 1 := by positivity
+  have eq : δ = (g * F * U - B) / (after * g + F * g + 1) := by
+    unfold δ value
+    ring
+  refine ⟨?_, ?_, ?_, ?_, le_max_right _ _, le_max_right _ _,
+    max_zero_sub_max_neg_zero_eq_self δ, ?_⟩
+  · rw [eq, div_pos_iff_of_pos_right hd, sub_pos]
+  · simp [eq, div_eq_zero_iff, hd.ne', sub_eq_zero]
+  · rw [eq, div_lt_iff₀ hd, zero_mul, sub_neg]
+  · intro hz
+    rw [eq, hz]
+    ring
+  · unfold uptake release
+    rcases le_total δ 0 with hneg | hpos
+    · rw [max_eq_right hneg, zero_mul]
+    · rw [max_eq_right (neg_nonpos.mpr hpos), mul_zero]
+
+/-- V is in litres, a is mmol of sites per gram of Hb equivalent.
+The other Hb-equivalent pool is held fixed during this internal exchange. -/
+theorem amount_balance {B F U δ V a : ℝ} (other : ℝ)
+    (hd : δ ∈ Set.Icc (-B) (min F U)) (hv : 0 < V) (ha : 0 < a) :
+    let change := V * δ / a
+    let bound := V * B / a
+    let usable := V * U / a
+    0 ≤ V * (F - δ) ∧ 0 ≤ bound + change ∧ 0 ≤ usable - change ∧
+    a * change = V * δ ∧
+    bound + change = V * (B + δ) / a ∧ usable - change = V * (U - δ) / a ∧
+    a * (bound + change) + V * (F - δ) = a * bound + V * F ∧
+    (bound + change) + (usable - change) + other = bound + usable + other := by
+  intro change bound usable
+  obtain ⟨hf, hu⟩ := le_min_iff.mp hd.2
+  have hb : 0 ≤ B + δ := by linarith only [hd.1]
+  have eb : bound + change = V * (B + δ) / a := by unfold bound change; ring
+  have eu : usable - change = V * (U - δ) / a := by unfold usable change; ring
+  have ec : a * change = V * δ := mul_div_cancel₀ _ ha.ne'
+  refine ⟨mul_nonneg hv.le (sub_nonneg.mpr hf), ?_, ?_, ec, eb, eu, ?_, ?_⟩
+  · rw [eb]
+    exact div_nonneg (mul_nonneg hv.le hb) ha.le
+  · rw [eu]
+    exact div_nonneg (mul_nonneg hv.le (sub_nonneg.mpr hu)) ha.le
+  · linarith only [ec]
+  · ring
+
+/-- The same final root masks opposite redistribution. A separately supplied
+wrong final vacancy can also violate the donor bound despite admissibility. -/
+theorem counterexample :
+    let x := HemeSensitivity.bound 2 2 1
+    let δ₁ := value (2 - x) 2 0 2 1
+    let δ₂ := value (2 - x) 0 2 0 1
+    x = 1 ∧ δ₁ = 1 ∧ δ₂ = -1 ∧
+    (∀ V W : ℝ, V * δ₁ + W * δ₂ = 0 ↔ V = W) ∧
+    admissible 0 3 0 1 1 ∧ 1 < value 0 3 0 1 1 := by
+  intro x δ₁ δ₂
+  obtain ⟨_, _, _, _, _, uniq⟩ := HemeCompetition.unique_solution
+    (show (0 : ℝ) ≤ 2 by norm_num) (show (0 : ℝ) ≤ 2 by norm_num) zero_le_one
+  have hx : x = 1 := (uniq 1 (by norm_num [HemeCompetition.physical, Set.mem_Icc])).symm
+  have h₁ : δ₁ = 1 := by norm_num [δ₁, hx, value]
+  have h₂ : δ₂ = -1 := by norm_num [δ₂, hx, value]
+  refine ⟨hx, h₁, h₂, ?_, by norm_num [admissible], by norm_num [value]⟩
+  intro V W
+  rw [h₁, h₂]
+  constructor <;> intro h <;> linarith only [h]
+
+end HemeRedistribution

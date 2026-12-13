@@ -102,6 +102,7 @@
 | S5 | 兩個指定時點的組間平均動脈壓差 | 沿用 O5 的實數恆等式，兩項輸入均改為 mmHg | [較大絕對差及相消反例](../lean/BloodGas.lean#L176)已驗，全窗與同時點控制組降幅另驗 |
 | M9 | 固定條件檢體的單步有限 CO 接觸 | 沿用 W1 比例與 M8 有效平衡，恢復實際兩相總量 | [位點界、實體收支、條件反解與反向反例](../lean/FluidKinetics.lean#L4752)已驗，多氣體與輸運另驗 |
 | M10 | 有效 CO 根的誤差和局部氧合響應 | 重用 M8 判別式與 M9 有效量，從有限差求正式導數 | [界、殘差、沿路徑微分及條件氧斜率](../lean/FluidKinetics.lean#L4899)已驗，多變量聯解與收斂另驗 |
+| M11 | 輸運後單一血池的 CO 重分配 | 沿用 M10 殘差分解及 M8 可行根，分池換算再加總 | [供體界、方向、體積與克當量收支、配對反例](../lean/FluidKinetics.lean#L5087)已驗，跨池輸運與外部氣體另驗 |
 
 ## W1 的交付契約
 
@@ -1543,7 +1544,7 @@ C.8 `heme-sensitivity` 已預檢。目標是同一合成血液檢體內的 CO、
 
 ### 第五十二批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 25 個候選。M8 唯一根證明裡的判別式等式抽出為 `HemeCompetition.root_factor`，兩處共用。`DivalentSites.residual_bound` 針對另一種雙金屬平衡，本題採單一親和力的有限差式。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/dcd5259e212ac480d35c94bafdad0bfe5ab0dd8b/reviews/FluidKinetics.json)比對 25 個候選。M8 唯一根證明裡的判別式等式抽出為 `HemeCompetition.root_factor`，兩處共用。`DivalentSites.residual_bound` 針對另一種雙金屬平衡，本題採單一親和力的有限差式。
 
 - `HemeContact.effective_binding` 提供 Q=T+αG、κ* = B+αK 及符合 `HemeCompetition.physical` 的 x。每次更換候選狀態，須以當時的 g 求同一個根，再算 F=Q−x 和 U=A−x。`HemeSensitivity.response_bounds` 核對 D 即 M8 的判別式平方根，且 0 ≤ L ≤ min(x,F,U)。Q、A、g 任一為零時 x=L=0。缺少同根前提時不能用這項緊界。
 - `residual_bound` 對 0 ≤ y ≤ min(Q,A) 分解 R(y) = (y−x)[1+g((Q−y)+(A−x))]。因方括號至少為一，|y−x| ≤ |R(y)|。這是實數內層誤差上界，未包含計算殘差本身的捨入誤差。
@@ -1560,3 +1561,22 @@ C.8 `heme-redistribution` 已預檢。只處理單一合成血池在運輸結束
 - 先重用 M10 `HemeSensitivity.residual_bound` 的等式部分，取 y=B。NSForge 解 δ[1+g(F+U′)]=gFU−B，其中 bound=B、free=F、before=U、after=U′。此式依賴真實末位點，不能獨立指定 U′ 後宣稱再平衡。零親和力時 δ=−B。
 - 新增義務為重分配帳。−B≤δ≤min(F,U)，δ 與 gFU−B 同號。結合、溶解、未佔用位點更新為 B+δ、F−δ、U−δ。識別結合與釋放的非負分量，切勿把內部反應計入外部輸入或流失。固定體積 V（L），每克 Hb 當量的位點數 a（mmol/g）為正，Δ=Vδ/a 表示 COHb 的克當量變化。功能 Hb 同量反向變化，總 Hb 不變。
 - 逐池核對再加總。取兩個池，(B,F,U,g) 分別為 (0,2,2,1)、(2,0,0,1)，兩者均有 Q=A=2、x=1，卻分別結合和釋放 1 mmol/L。等體積時整體淨變化為零，兩池的反應均不可省略。僅作合成數學，不涵蓋外部氣體交換、人體反應或數值步進收斂。
+
+### 第五十三批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/ecb758c7b0535ca2e2f47171e9a0cfde5875af76/examples/formal/heme-redistribution.json) 交給同版 `nsforge derive`，比對兩個摘要與 `formal.lean` 的 NSForgeExport。依序輸入 U′、U、B、F、g。前四者與輸出 δ 以每 L 該池全血的 mmol 計，g 以 L/mmol 計。U 包含氧合與去氧的功能性位點。此處沒有氣相接觸，F 只計血中溶解 CO。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `heme-redistribution.json` · HemeRedistribution (after, before, bound, free, g) | `425301914dfb60ac7d764468504f96b9c44935b473dae6610da79f2ae199ab1e` | `bf94a3a62f7b1011d2a1d0da4143f72f89a13f04a8c3d3b573f4a69a08ed01e3` |
+
+### 第五十三批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 33 個候選。先按同一池步末體積得到 B、F、U。若前一步有氧化還原，先以 `HemeRedoxShare.reaction_ledger` 處理位點，再使用當前有效位點。M9 取接觸量零時 α=0，M8 總量即 Q=B+F，位點 A=B+U。以更新後的 g 取得 `HemeCompetition.unique_solution` 的可行根。
+
+- `HemeRedistribution.rebalance` 在 `HemeSensitivity.residual_bound` 第一段等式代入 y=B，反轉差額方向。核對 δ=x−B、−B ≤ δ ≤ min(F,U) 及三個末量 B+δ、F−δ、U−δ。必須使用同根的 U′=A−x。
+- `direction` 核對 δ 與 gFU−B 同號，g=0 時 δ=−B。max(δ,0) 和 max(−δ,0) 為互斥的結合與釋放分量，兩者相減還原淨變化。這種單步拆分無法估計微觀正逆反應速率。
+- `amount_balance` 取正體積 V（L）與正位點換算率 a（mmol/g Hb 當量）。內部轉移 Vδ mmol 使 COHb 增加 Vδ/a 克當量、功能性 Hb 同量減少。溶解量與結合量的總 CO 及包含其他固定形態的總 Hb 都不變。
+- `counterexample` 兩個池在相同末根各有 +1 和 −1 mmol/L 的變化，總淨變化為零恰在兩池體積相同。另取 B=0、F=1、U=3、g=1，若誤填 U′=0，雖通過匯出前提，δ=3/2 已超過 F。
+
+跨池總帳直接套用 [GasLedger.oxygen_four_stores](../lean/BloodGas.lean#L142)。各量先統一到 mmol，將 lung、inspired、expired、uptake 設為零，consumed 取外部輸入的負值。pumped、drained、returned 在各端使用相同量，故內部邊相消，三池總變化只剩外部輸入減 lost。每池內部的 Vδ 不得再列為外部量。[RouteResidual.cancellation](../lean/BloodGas.lean#L212) 提醒總量一致仍可能掩蓋逐池差異。這些是獨立模組的既有等式，未共同匯入，也未驗證數值輸運、肺部氣體交換或人體結果。

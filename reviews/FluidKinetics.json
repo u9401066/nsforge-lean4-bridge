@@ -1,42 +1,53 @@
 {
-  "base": "b17c398b677ca66ea9fdedee5c0c9aaa37a581ee",
-  "source_sha256": "7d514289a8fffb827aaf41b9ed0e0c2c18f40ee9b020a20441da52578351685d",
+  "base": "cc3132f077d57b7522154f9408f220b01fa83a7c",
+  "source_sha256": "5ff2dd982ffed351cabfde45473577f12442aad0428a9a84bd7e969c34addc48",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
       "HemeCompetition",
       "HemeContact",
-      "DivalentSites",
-      "residual_bound",
-      "secant",
-      "hasDerivAt_iff_tendsto_slope_zero",
-      "sq_sqrt",
-      "sqrt_sq",
-      "hasDerivAt_exp",
+      "HemeSensitivity",
+      "GasLedger",
+      "RouteResidual",
+      "HemeRedoxShare",
+      "site_balance",
+      "max_one_div",
+      "mul_div_cancel",
       "mass_balance_twoComp",
-      "continuous_sqrt"
+      "div_pos_iff_of_pos_right"
     ],
     "limit": 50
   },
-  "input_digest": "6b986d23420445f35b1e49fe6b33eb2dee78cfdf670743f424faf74cb659768b",
+  "input_digest": "756fa17b1fc6f970b174a27f5e619896062254ff48dcfdf3815f2a040c4a85b3",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "2298971d8017367b32fc807bca5e2ed718e44f7e7cfebda63f15bd3653630d27",
+      "coverage_sha256": "2edfba78aeb864466f6d9d5a8136b8fc9c5b3a1aa8bf4d7b6d5c93d78641a60a",
       "skipped": 0,
       "hits": [
-        "3245 DivalentSites.sites",
-        "3314 DivalentSites.one_pool_secant",
-        "3349 DivalentSites.two_pool_secant",
-        "3375 DivalentSites.residual_bound",
-        "3396 DivalentSites.unique_solution",
+        "535 HemeRedoxShare.normalized_step",
+        "580 HemeRedoxShare.reaction_ledger",
+        "615 HemeRedoxShare.denominator_bias",
+        "142 GasLedger.oxygen_four_stores",
+        "151 GasLedger.absorption_zero_iff",
+        "176 RouteResidual.worst",
+        "212 RouteResidual.cancellation",
+        "3741 HemeWeight.site_balance",
         "3840 HemeCompetition.exchange_map",
-        "3879 HemeCompetition.unique_solution",
-        "3916 HemeCompetition.inverse",
-        "3942 HemeCompetition.specimen_balance",
-        "4743 HemeContact.effective_binding",
-        "4781 HemeContact.physical_balance",
-        "4831 HemeContact.direction",
-        "4847 HemeContact.counterexample"
+        "3878 HemeCompetition.root_factor",
+        "3892 HemeCompetition.unique_solution",
+        "3925 HemeCompetition.inverse",
+        "3951 HemeCompetition.specimen_balance",
+        "4752 HemeContact.effective_binding",
+        "4790 HemeContact.physical_balance",
+        "4840 HemeContact.direction",
+        "4856 HemeContact.counterexample",
+        "4899 HemeSensitivity.response_bounds",
+        "4939 HemeSensitivity.residual_bound",
+        "4954 HemeSensitivity.secant",
+        "4960 HemeSensitivity.bound_continuous",
+        "4973 HemeSensitivity.path_derivative",
+        "5008 HemeSensitivity.log_response",
+        "5033 HemeSensitivity.oxygen_slope"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -46,85 +57,58 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean": {
-      "coverage_sha256": "f5bbe93ffa89a6822836845723ddeb5561528a5273d74e2118975ce487cf0597",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/MinMax.lean": {
+      "coverage_sha256": "0cc82a04999a7feadaa593308fce6cec898088083c8bf4214df2aae063a56d86",
       "skipped": 0,
       "hits": [
-        "48 sq_sqrt",
-        "50 sqrt_sq",
-        "94 continuous_sqrt",
-        "125 continuous_sqrt",
-        "177 sq_sqrt",
-        "180 sqrt_sq",
-        "188 sqrt_sq_eq_abs",
-        "275 sq_sqrt'"
+        "28 max_one_div_max_inv_one_eq_self"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Calculus/Deriv/Slope.lean": {
-      "coverage_sha256": "167c8a6c59268480ed6d0275057e48ee677bb9395ef0d439b44d7bbbe95931fa",
-      "skipped": 0,
-      "hits": [
-        "82 hasDerivAt_iff_tendsto_slope_zero"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/ExpDeriv.lean": {
-      "coverage_sha256": "fc904b8c6dbe5f4520d5872b8781cef267f363b4aa0ad98e021c51a94360ad40",
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
-        "87 hasDerivAt_exp",
-        "267 hasDerivAt_exp"
+        "377 div_mul_div_cancel₀",
+        "383 mul_div_cancel_of_imp",
+        "456 mul_div_cancel_left_of_imp",
+        "459 mul_div_cancel_of_imp'",
+        "462 mul_div_cancel₀",
+        "510 div_mul_div_cancel₀'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
+      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
+      "skipped": 0,
+      "hits": [
+        "154 div_pos_iff_of_pos_right"
       ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 三個單檔共 25 個文字候選，ExpDeriv 有兩個未解析標頭。上游兩室平衡不含競爭位點。第五十一批審查保存在 72766f84098023149596ad500ac1a4c1a72cb09a。",
+  "limitations": "固定雙索引及 Mathlib 三個單檔共 33 個文字候選，Units/Basic 有兩個未解析標頭。上游兩室總量守恆沒有涉及血池內結合與釋放。第五十二批審查保存在 dcd5259e212ac480d35c94bafdad0bfe5ab0dd8b。",
   "decisions": {
-    "HemeCompetition.root_factor": {
+    "HemeRedistribution.rebalance": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#3879 HemeCompetition.unique_solution",
-      "comparison": "原 M8 在唯一性證明內已有判別式平方根等式。",
-      "gap": "將該段抽出供 M8 和 M10 共用，保持唯一根定理的參數與結論。"
+      "candidate": "docs/proofs.tsv#4939 HemeSensitivity.residual_bound",
+      "comparison": "M10 在固定總量及可用位點下給出試算值和真根的差式，恰可用輸運後的結合量作試算值。",
+      "gap": "以 B 代入第一段等式，變更差額方向，結合 M8 可行界核對末位點、溶解量與可用來源上界。"
     },
-    "HemeSensitivity.response_bounds": {
+    "HemeRedistribution.direction": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/MinMax.lean#28 max_one_div_max_inv_one_eq_self",
+      "comparison": "既有 to_additive 形式讓正負部之差還原原值。轉移方向仍需對照分子與正分母。",
+      "gap": "核對三種符號、零親和力和兩個非負分量互斥的單步拆帳。"
+    },
+    "HemeRedistribution.amount_balance": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#4743 HemeContact.effective_binding",
-      "comparison": "M9 有效庫存與 M8 可行根已保證結合量不超過總量和位點。",
-      "gap": "以同一根的兩個餘量限制響應，檢查分母、原式、空庫及零親和力邊界。"
+      "candidate": "docs/proofs.tsv#580 HemeRedoxShare.reaction_ledger",
+      "comparison": "既有氧化還原帳在固定 COHb 下核對其他位點，未包括本步重分配。GasLedger 的全域同量收支亦需要單位一致。",
+      "gap": "以步末池體積及正位點換算率將內部變動化為 mmol 和 Hb 克當量，核對不變的兩個總量與非負餘量。"
     },
-    "HemeSensitivity.residual_bound": {
+    "HemeRedistribution.counterexample": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#3375 DivalentSites.residual_bound",
-      "comparison": "雙金屬位點既有耦合殘差界，涉及不同庫存及交叉係數。",
-      "gap": "以單配體固定有效庫的可行區間分解殘差，保證試算量與真根的誤差不超過殘差絕對值。"
-    },
-    "HemeSensitivity.secant": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#3879 HemeCompetition.unique_solution",
-      "comparison": "每個固定親和力有唯一可行根，兩根不一定相同。",
-      "gap": "取同一總量及可用位點的兩個不同參數，將可行方程相減並分離結合量差，不除以參數差。"
-    },
-    "HemeSensitivity.bound_continuous": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean#125 continuous_sqrt",
-      "comparison": "平方根的連續性足以處理判別式。完整根還含依賴親和力的分母。",
-      "gap": "從 M8 取已驗證的非零分母，直接引用 Mathlib 的連續性組合規則。"
-    },
-    "HemeSensitivity.path_derivative": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Calculus/Deriv/Slope.lean#82 hasDerivAt_iff_tendsto_slope_zero",
-      "comparison": "Mathlib 以差商極限刻畫一維導數，需另有可行根的連續性與差商等式。",
-      "gap": "由正分母閉式取得連續性。用有限差式和極限法則推得非負親和力路徑上的正式導數。"
-    },
-    "HemeSensitivity.log_response": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/ExpDeriv.lean#267 hasDerivAt_exp",
-      "comparison": "指數參數化的斜率在原點給出當前親和力。",
-      "gap": "在指數路徑套用可行根導數，證明響應等於匯出量，並分開核對零親和力時連續延拓。"
-    },
-    "HemeSensitivity.oxygen_slope": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#4743 HemeContact.effective_binding",
-      "comparison": "M9 的位點帳為固定氧張力下的平衡，沒有包含飽和度隨壓力變動時的回饋。",
-      "gap": "使用對數壓力座標和局部非負飽和度路徑，求結合氧的正式導數，給定非負條件斜率時證其非負。"
+      "candidate": "docs/proofs.tsv#212 RouteResidual.cancellation",
+      "comparison": "已有等量反向誤差在總量相消的命題。此處須核對反向轉移來自同一真根，並辨識不同體積下的差異。",
+      "gap": "重用 M8 唯一根，給出兩池的等量反向濃度變化與等體積條件，再展示錯誤末位點雖通過非負檢查仍違反供體界。"
     }
   }
 }
