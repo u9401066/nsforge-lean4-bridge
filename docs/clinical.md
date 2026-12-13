@@ -117,6 +117,7 @@
 | 腎臟 · Renal parent | 排出原形藥後，為什麼血漿總母藥濃度仍可能上升？ | [`RenalParent.mass_balance`](../lean/FluidKinetics.lean#L3146) · [`RenalParent.concentration_change`](../lean/FluidKinetics.lean#L3170) · [`RenalParent.direction`](../lean/FluidKinetics.lean#L3195) | 正母藥量且失水量大於母藥有效清除體積時，總濃度上升。限無分泌子步。無尿水時不定義尿濃度。未驗藥物參數。 |
 | 神經肌肉 · Endplate shift | 終板電壓回到靜息值後，快慢可用率乘積是否立刻回到一？ | [`EndplateShift.current_balance`](../lean/Nociception.lean#L410) · [`EndplateShift.slow_attenuation`](../lean/Nociception.lean#L440) · [`EndplateShift.availability`](../lean/Nociception.lean#L460) · [`EndplateShift.washout`](../lean/Nociception.lean#L491) | 開放比例歸零時快可用率回到一。若先前慢態為正，有限步後乘積仍小於一。未驗人體暴露、刺激反應或肌力。 |
 | 電解質 · Divalent sites | 鈣鎂競爭蛋白與枸櫞酸位點時，如何判斷游離濃度解是否唯一？ | [`DivalentSites.sites`](../lean/FluidKinetics.lean#L3245) · [`DivalentSites.one_pool_secant`](../lean/FluidKinetics.lean#L3314) · [`DivalentSites.two_pool_secant`](../lean/FluidKinetics.lean#L3349) · [`DivalentSites.residual_bound`](../lean/FluidKinetics.lean#L3375) · [`DivalentSites.unique_solution`](../lean/FluidKinetics.lean#L3396) | 同一體積基準、兩池各有正解離常數。非負精確解若存在則唯一。未驗解存在、迭代收斂、浮點實作或人體參數。 |
+| 腎臟 · Citrate speciation | 從總枸櫞酸及其專屬配鈉量，能否分別推得尿中配鈣與配鎂量？ | [`CitrateSpeciation.paired_total`](../lean/FluidKinetics.lean#L3430) · [`CitrateSpeciation.filtration_balance`](../lean/FluidKinetics.lean#L3444) · [`CitrateSpeciation.split_iff`](../lean/FluidKinetics.lean#L3491) · [`CitrateSpeciation.identifiable`](../lean/FluidKinetics.lean#L3522) | 三路回收率可獨立變動。合計配對量唯一，兩種金屬的拆分須在可行區間退化為單點時才唯一。不能直接使用整份尿鈉。 |
 
 ## 尚未採用的外部來源
 

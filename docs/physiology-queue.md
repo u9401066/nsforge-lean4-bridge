@@ -86,6 +86,7 @@
 | R8 | 腎濾過與血漿母藥濃度 | 沿用 P4 抽取、R1 回收與 R6 濾過界 | [母藥收支及總濃度變化方向](../lean/FluidKinetics.lean#L3146)已驗，藥物參數與無水排泄另驗 |
 | N5 | 終板電壓與快慢可用率 | 沿用 S1 飽和曲線及 N1 隱式步、恢復與可用率乘積 | [電流平衡與洗出後的慢態](../lean/Nociception.lean#L410)已驗，局部暴露、肌力及臨床外推另驗 |
 | C10 | 鈣鎂競爭兩個共用位點池 | 沿用 L3 空位分率、C5 剩餘量與反三角界 | [雙池割線、誤差上界與條件唯一性](../lean/FluidKinetics.lean#L3245)已驗，存在性及數值誤差另驗 |
+| R9 | 尿枸櫞酸的鈣鎂配對態 | 沿用 R5 三路回收、C4 配對電荷與 R7 尿鈉帳 | [配對總量及可辨認區間](../lean/FluidKinetics.lean#L3430)已驗，管腔再平衡及專屬鈉量另驗 |
 
 ## W1 的交付契約
 
@@ -1094,7 +1095,7 @@ C10 `divalent-sites` 已預檢。[鎂分配綜述](https://pmc.ncbi.nlm.nih.gov/
 
 ### 第三十六批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 31 個候選。既有受體占有率與上游兩室質量守恆都未直接提供雙池耦合殘差界。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/53ecf3250f41fdc9e18b613e394b23f44ee7af93/reviews/FluidKinetics.json)比對 31 個候選。既有受體占有率與上游兩室質量守恆都未直接提供雙池耦合殘差界。
 
 - `DivalentSites.sites` 令負載為 c/Kc+m/Km，以此和 1 對位 `UnboundFraction.as_level` 得空位分率。令結合鈣為 C、結合鎂為 M。核對 f+C+M = T、C·Kc = fc、M·Km = fm，三者非負。以 `CitratePair.unpaired_bounds` 核對 C+M ≤ T。T = 0 時三者皆零，任一游離物種為零時其結合量為零，兩者皆零時 f = T。
 - `one_pool_secant` 用 W = T/[D(x)D(y)] 把兩個候選的空位分別寫為 WD(y)、WD(x)。分別展開兩個結合量差，無須除以座標差。`two_pool_secant` 對兩池套用同一關係，總殘差各只加入一次游離濃度。Lean 的 (x,y) 與 (u,v) 分別對應預作清單的兩組候選。
@@ -1110,3 +1111,22 @@ R9 `citrate-speciation` 已預檢。沿用 C10 的 1∶1 共用位點假設。�
 - 封閉的單步尿枸櫞酸模型，三形態排出量分別為 u、a、b，單位 mmol。T=u+a+b，S=3u+a+b 為該筆專屬的配鈉量，和整份尿鈉分開。核對 T≤S≤3T，匯出式 P=(3T−S)/2=a+b 與兩端點。
 - 已知同一步各形態的濾過量 U、A、B。核對 u=T−P 在 [0,U] 時，鎂複合物的精確可行區間為 max(0,P−A)≤b≤min(P,B)。兩端可達須有非空區間。證明鎂量可唯一辨認的條件或同一 T、S 對應不同拆分的反例。此區間不能用作額外的供體。
 - 此為指定價態、各對離子配鈉、無管腔再平衡或分泌的收支恆等式。沒有直接觀測到 S 時，不能從臨床尿鈉總量推定尿中配對態，亦未涵蓋尿 pH 或總鎂排泄。
+
+### 第三十七批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/2274a00856f9014080f83762fd79e5a6e17ee9d4/examples/formal/citrate-speciation.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。參數依序為 T、S，單位皆為 mmol。三路回收各套一次[第十八批 R5](#第十八批推導與重播) 的 `urinary-citrate.json`，共用既有 RenalBalance 匯出。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `citrate-speciation.json` · CitrateSpeciation (citrate, sodium) | `3bb20854a9e44d40aa132984f4c1512574db75e86aeafed9fe6772d529aeedce` | `a49f3dce256589021a5c916e54fd18eaaae99a295de544a5f5d36e16d2339dcb` |
+
+### 第三十七批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 20 個候選。上游兩室總量守恆不會限定兩個同價金屬各占幾個位點。以下可辨認性假設各路回收率未知，允許在 [0,1] 內獨立變動。
+
+- `CitrateSpeciation.paired_total` 在 0 ≤ T 且 T ≤ S ≤ 3T 時，P 是 3(T−P)+P = S 的唯一解，介於 0 和 T。S = T 恰在全數配對時成立，S = 3T 恰在無配對時成立。空庫兩條皆成立。
+- `filtration_balance` 將未配對、配鈣及配鎂三路分別套用 `RenalBalance.step`。每路實際排出量不超過該路濾過量，兩金屬分開守恆。合計後以 a+b 代入 `UrinaryPotassium.charge_balance` 的配對項，將其餘電解質項設為零，沿用該定理引用的 `CitrateCharge.neutral_removal` 和 `CitratePair.transfer`。已驗 S = 3u+a+b、T ≤ S ≤ 3T、P = a+b。
+- `split_iff` 驗證精確可行集。給定 b，存在三個可實現 T、S 的回收率，當且僅當 T−P ∈ [0,U] 且 b ∈ [max(0,P−A), min(P,B)]。此時 u = T−P，a = P−b。反向證明對任一濾過量 D > 0、指定排出量 z ∈ [0,D] 取回收率 1−z/D。D = 0 時只能排出零，直接引用 `RenalBalance.endpoints`。
+- `identifiable` 在未配對量可行時，若下界大於上界則無解。若下界不大於上界則兩端皆可達，只有相等時才能唯一確定 b。例如 U = 0、A = B = 1、T = S = 1 時，(u,a,b) = (0,1,0) 和 (0,0,1) 都能成立，兩者的鈉與總枸櫞酸完全相同。
+
+可行區間沒有增加來源庫存。整份尿鈉含其他電解質項，不能直接代入 S。此處未驗證尿 pH、管腔再平衡、分泌、其他鎂排泄途徑或臨床效度。

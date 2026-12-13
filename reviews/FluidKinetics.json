@@ -1,49 +1,43 @@
 {
-  "base": "0419b53b7ed2be2b2f91f7ef2bf4765f54c3d7ea",
-  "source_sha256": "7b019f641728f71c1567fcd909bacde02a78adec951d757c4920be142727348f",
+  "base": "8d4141f7b0019f9b586ee935f00bb66145785677",
+  "source_sha256": "2c7a301ced6c12ea14f4e5dab0bc4a10279e0de12e7697bef0d2a49e2dc32950",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "UnboundFraction",
+      "RenalBalance",
       "CitratePair",
       "CitrateCharge",
-      "occupancy",
+      "UrinaryPotassium",
       "mass_balance_twoComp",
-      "divalent",
-      "secant",
-      "abs_mul",
-      "abs_sub_abs_le_abs_sub",
-      "mabs_div_mabs_le_mabs_div",
-      "div_mul_cancel₀",
-      "diagonally"
+      "speciation",
+      "Icc_self",
+      "subsingleton_Icc",
+      "le_min_iff",
+      "max_le_iff",
+      "existsUnique",
+      "identifiable"
     ],
     "limit": 50
   },
-  "input_digest": "b990f67b9a22bffa2786918e47abcaf6427e4d76b9a969e88f3958fff66c5037",
+  "input_digest": "084f72aa3aceb74532c1e3990f0a0fdd9917f3dd4a5f7fb1bd01834786246fbe",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "8dac980926043534f17913f444c34fa8de7a7d17cb1230adafc7026b9dca3636",
+      "coverage_sha256": "9390175efea00f0b8b2367a70120992bd998314984469343553264b0a343fe94",
       "skipped": 0,
       "hits": [
-        "159 plasmaUnboundFraction_def",
-        "90 targetOccupancy_nonneg",
-        "95 targetOccupancy_lt_one",
-        "106 occupancy_half_at_kss",
-        "118 occupancy_monotone",
-        "150 free_plus_occupancy",
-        "39 occupancy_zero",
-        "48 occupancy_half_at_Kd",
-        "59 occupancy_lt_one",
-        "69 occupancy_nonneg",
-        "78 occupancy_monotone",
-        "89 lower_Kd_higher_occupancy",
-        "142 antagonist_reduces_occupancy",
-        "789 UnboundFraction.as_level",
-        "810 UnboundFraction.site_dependence",
+        "311 RenalBalance.step",
+        "328 RenalBalance.endpoints",
+        "333 RenalBalance.filtration_ambiguous",
+        "443 RenalBalance.two_stage",
+        "464 RenalBalance.outage",
         "1488 CitratePair.unpaired_bounds",
         "1503 CitratePair.transfer",
         "1537 CitrateCharge.pair_invariant",
-        "1553 CitrateCharge.neutral_removal"
+        "1553 CitrateCharge.neutral_removal",
+        "2706 PhosphateCharge.speciation",
+        "2867 UrinaryPotassium.charge_balance",
+        "2890 UrinaryPotassium.filtered_split",
+        "2918 UrinaryPotassium.distal_exchange"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -53,67 +47,50 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Abs.lean": {
-      "coverage_sha256": "112dfa5ad042ece9ac698938ad308c9fc0becc600d3723b28097a1055c0e20fa",
+    ".lake/packages/mathlib/Mathlib/Order/Defs/LinearOrder.lean": {
+      "coverage_sha256": "49419d55150ff1716179e240190b98b4b95621272cf78a3491b8a40ae228a84b",
       "skipped": 0,
       "hits": [
-        "37 mabs_mul_eq_mul_mabs_le",
-        "55 mabs_mul_eq_mul_mabs_iff",
-        "76 mabs_mul'",
-        "108 mabs_div_mabs_le_mabs_div",
-        "115 mabs_div_mabs_le_mabs_mul",
-        "119 mabs_mabs_div_mabs_le_mabs_div",
-        "192 mabs_mul_three"
+        "146 max_le_iff"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Abs.lean": {
-      "coverage_sha256": "169052fd3b9460462d47aa5eb0327b84ce3aa4549e737914d3c8c1aee23ec6d0",
+    ".lake/packages/mathlib/Mathlib/Order/Interval/Set/Basic.lean": {
+      "coverage_sha256": "9756f88181976900e62b74bf4a267861db73651dcf7c77cb99bc4bc6a655df29",
       "skipped": 0,
       "hits": [
-        "52 abs_mul",
-        "78 abs_mul_abs_self",
-        "81 abs_mul_self"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
-      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
-      "skipped": 2,
-      "hits": [
-        "339 div_mul_cancel₀"
+        "330 Ioc_subset_Icc_self",
+        "333 Ioo_subset_Icc_self",
+        "466 Icc_self",
+        "484 subsingleton_Icc_of_ge",
+        "489 subsingleton_Icc_iff"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 三個單檔共 31 個文字候選，Units/Basic 有兩個未解析標頭。上游兩室總量守恆及既有單一配體占有率未給出雙池耦合殘差界。第三十四批審查保存在 6f40ade911db55df880513abf55dc130647f9ba6。",
+  "limitations": "固定雙索引與 Mathlib 兩個單檔共 20 個文字候選，未見未解析標頭。上游兩室總量守恆沒有給出鈣鎂拆分的可行區間。第三十六批審查保存在 53ecf3250f41fdc9e18b613e394b23f44ee7af93。",
   "decisions": {
-    "DivalentSites.sites": {
+    "CitrateSpeciation.paired_total": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#1553 CitrateCharge.neutral_removal",
+      "comparison": "原電荷恆等式在給定配對與未配對移出量時求專屬的鈉量，尚未反推配對總量。",
+      "gap": "以總枸櫞酸及專屬鈉為觀察量，驗反向匯出式、配對總量唯一、範圍及兩端。"
+    },
+    "CitrateSpeciation.filtration_balance": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#789 UnboundFraction.as_level",
-      "comparison": "既有游離分率可將兩個相對負載合併為一個非負輸入。單一競爭占有率不直接核對兩個物種的總量。",
-      "gap": "以單位解離常數對位空位分率，引用 CitratePair.unpaired_bounds 核對合計占用上界，補兩個質量作用及零濃度邊界。"
+      "candidate": "docs/proofs.tsv#2867 UrinaryPotassium.charge_balance",
+      "comparison": "舊電荷帳合計所有配對量，另有單物種濾過回收與配對轉移。",
+      "gap": "套三次 RenalBalance.step，分開保持鈣與鎂的量，再用尿液配鈉定理的枸櫞酸部分核對電荷和配對量。"
     },
-    "DivalentSites.one_pool_secant": {
+    "CitrateSpeciation.split_iff": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#142 antagonist_reduces_occupancy",
-      "comparison": "既有受體命題僅比較有無一個競爭者，未同時改變兩個非負濃度。",
-      "gap": "將兩次空位值寫成同一係數乘對方分母，核對兩個結合量的差式及非負係數，容許部分座標相等。"
+      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
+      "comparison": "三個獨立回收量的各自界不足以證明同一總量和專屬鈉下的全體可行拆分。",
+      "gap": "消去未配對及配鈣量，用最大下界、最小上界描述鎂量，並構造可實現每個區間點的回收率，濾過量為零時引用 endpoints。"
     },
-    "DivalentSites.two_pool_secant": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#810 UnboundFraction.site_dependence",
-      "comparison": "單位點結合曲線的單調性不保證兩個金屬的雙池殘差關係。",
-      "gap": "對兩池分別套單池割線，合計各自係數並只加一次游離量，得到逐欄對角優勢所需的矩陣形式。"
-    },
-    "DivalentSites.residual_bound": {
+    "CitrateSpeciation.identifiable": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Abs.lean#108 mabs_div_mabs_le_mabs_div",
-      "comparison": "此命題的加法版本 abs_sub_abs_le_abs_sub 給一列的反三角界，尚須控制另一個濃度的交叉項。",
-      "gap": "兩列分別套用反三角界與 abs_mul，合計後消去交叉項並利用非負係數得到一範數差界。"
-    },
-    "DivalentSites.unique_solution": {
-      "action": "extend",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Abs.lean#108 mabs_div_mabs_le_mabs_div",
-      "comparison": "單列反三角界不能單獨保證兩個游離濃度的辨識。",
-      "gap": "套已證的雙池殘差差界到一個精確解，取得誤差上界。若另一候選亦為解則兩項絕對差皆為零。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Order/Interval/Set/Basic.lean#484 subsingleton_Icc_of_ge",
+      "comparison": "退化區間至多有一個元素，但還需確定可達性及空區間的處理。",
+      "gap": "以可行拆分等價式連結區間非空與兩端可達，結合單元素界得到唯一性充要條件和非退化時兩個不同的見證。"
     }
   }
 }

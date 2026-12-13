@@ -3409,3 +3409,139 @@ theorem unique_solution (P Q : Pool) (C M : ℝ)
     sub_eq_zero.mp (abs_eq_zero.mp (by linarith only [he, h0, h1] : |y - v| = 0))⟩
 
 end DivalentSites
+
+/-! ## R9. Urinary citrate speciation without secretion or interconversion.
+S is sodium specifically allocated to the citrate parcel. It cannot be
+replaced by whole-urine sodium. Amounts refer to one interval in mmol. -/
+namespace CitrateSpeciation
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := ((((3 : ℝ) * x0) / (2 : ℝ)) - (x1 / (2 : ℝ)))
+def admissible (x0 x1 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ x0) ∧ (x1 ≤ ((3 : ℝ) * x0)) ∧ ((2 : ℝ) ≠ (0 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := ((((3 : ℝ) * (x0 - (value x0 x1))) + (value x0 x1)) = x1)
+end NSForgeExport
+
+open NSForgeExport
+
+variable {T S U A B b : ℝ}
+
+/-- Total citrate and the parcel's own sodium determine the combined
+paired amount. Either endpoint can occur even for the empty parcel. -/
+theorem paired_total (h : admissible T S) :
+    let P := value T S
+    satisfies T S ∧ P ∈ Set.Icc 0 T ∧
+    (∀ z : ℝ, 3 * (T - z) + z = S → z = P) ∧
+    (P = T ↔ S = T) ∧ (P = 0 ↔ S = 3 * T) := by
+  obtain ⟨ht, hs, hu, _⟩ := h
+  intro P
+  have he : 3 * (T - P) + P = S := by unfold P value; ring
+  refine ⟨he, ⟨by linarith, by linarith⟩, fun z hz => by linarith, ?_, ?_⟩
+  · constructor <;> intro eq <;> linarith
+  · constructor <;> intro eq <;> linarith
+
+/-- Three separately filtered species use independent recovery fractions.
+Only the charge accounting combines CaCit and MgCit. -/
+theorem filtration_balance {ru ra rb : ℝ}
+    (hu : RenalBalance.NSForgeExport.admissible U ru)
+    (ha : RenalBalance.NSForgeExport.admissible A ra)
+    (hb : RenalBalance.NSForgeExport.admissible B rb) :
+    let u := RenalBalance.NSForgeExport.value U ru
+    let a := RenalBalance.NSForgeExport.value A ra
+    let m := RenalBalance.NSForgeExport.value B rb
+    let total := u + a + m
+    let sodium := 3 * u + a + m
+    admissible total sodium ∧ value total sodium = a + m ∧
+    UrinaryPotassium.NSForgeExport.value 0 0 u (a + m) 0 = sodium ∧
+    u ∈ Set.Icc 0 U ∧ a ∈ Set.Icc 0 A ∧ m ∈ Set.Icc 0 B ∧
+    (A - a) + a = A ∧ (B - m) + m = B ∧
+    total + ru * U + ra * A + rb * B = U + A + B := by
+  intro u a m total sodium
+  obtain ⟨eu, bu, _⟩ := RenalBalance.step hu le_rfl
+  obtain ⟨ea, ba, _, _, sa⟩ := RenalBalance.step ha le_rfl
+  obtain ⟨em, bm, _, _, sm⟩ := RenalBalance.step hb le_rfl
+  have hn := add_nonneg ba.1 bm.1
+  have hc := show UrinaryPotassium.NSForgeExport.admissible 0 0 u (a + m) 0
+    from ⟨le_rfl, le_rfl, le_rfl, le_rfl, bu.1, hn⟩
+  have charge := (UrinaryPotassium.charge_balance hc).2.2.1
+  have h : admissible total sodium := by
+    have h1 : 0 ≤ u := bu.1
+    have h2 : 0 ≤ a + m := hn
+    unfold admissible total sodium
+    exact ⟨by linarith, by linarith, by linarith, by norm_num⟩
+  refine ⟨h, (paired_total h).2.2.1 (a + m) (by unfold total sodium; ring) |>.symm,
+    ?_, bu, ba, bm, sa, sm, ?_⟩
+  · rw [charge]
+    unfold sodium
+    ring
+  · unfold RenalBalance.NSForgeExport.satisfies at eu ea em
+    unfold total u a m
+    linarith only [eu, ea, em]
+
+/-- An admissible recovery fraction must actually realize each amount. -/
+def realizable (filtered out : ℝ) : Prop :=
+  ∃ r, RenalBalance.NSForgeExport.admissible filtered r ∧
+    RenalBalance.NSForgeExport.value filtered r = out
+
+def feasible (U A B T S b : ℝ) : Prop :=
+  ∃ u a, realizable U u ∧ realizable A a ∧ realizable B b ∧
+    u + a + b = T ∧ 3 * u + a + b = S
+
+/-- Characterize the image of the three recovery steps. In the reverse
+direction the zero-filtered branch needs no division. -/
+theorem split_iff (h : admissible T S) (U A B b : ℝ) :
+    let P := value T S
+    feasible U A B T S b ↔
+      T - P ∈ Set.Icc 0 U ∧ b ∈ Set.Icc (max 0 (P - A)) (min P B) := by
+  intro P
+  have recover (D z : ℝ) : realizable D z ↔ z ∈ Set.Icc 0 D := by
+    constructor
+    · rintro ⟨r, hr, rfl⟩
+      exact (RenalBalance.step hr le_rfl).2.1
+    · rintro ⟨hz, hd⟩
+      rcases (hz.trans hd).eq_or_lt with he | he
+      · exact ⟨1, ⟨he.le, zero_le_one, le_rfl⟩,
+          (RenalBalance.endpoints D).2.trans (le_antisymm hz (hd.trans he.ge))⟩
+      · refine ⟨1 - z / D, ⟨he.le, sub_nonneg.mpr ((div_le_one he).mpr hd),
+          sub_le_self _ (div_nonneg hz he.le)⟩, ?_⟩
+        rw [RenalBalance.NSForgeExport.value, sub_sub_cancel, mul_div_cancel₀ _ he.ne']
+  unfold feasible
+  simp only [recover, Set.mem_Icc, max_le_iff, le_min_iff]
+  obtain ⟨he, _, unique, _⟩ := paired_total h
+  change 3 * (T - P) + P = S at he
+  constructor
+  · rintro ⟨u, a, ⟨hu, hu'⟩, ⟨ha, ha'⟩, ⟨hb, hb'⟩, ht, hs⟩
+    have hp : a + b = P := unique (a + b) (by linarith only [ht, hs])
+    exact ⟨⟨by linarith, by linarith⟩, ⟨hb, by linarith⟩, by linarith, hb'⟩
+  · rintro ⟨hu, ⟨hb, hlo⟩, hhi, hb'⟩
+    exact ⟨T - P, P - b, hu, ⟨sub_nonneg.mpr hhi, by linarith⟩,
+      ⟨hb, hb'⟩, by ring, by linarith only [he]⟩
+
+/-- If unpaired citrate is feasible, a nonempty closed interval gives
+attainable endpoints. A singleton is necessary and sufficient for a
+unique magnesium amount. A strict gap gives two distinct realizations. -/
+theorem identifiable (h : admissible T S) (hu : T - value T S ∈ Set.Icc 0 U) (A B : ℝ) :
+    let lo := max 0 (value T S - A)
+    let hi := min (value T S) B
+    ((∃ z, feasible U A B T S z) ↔ lo ≤ hi) ∧
+    (lo ≤ hi → feasible U A B T S lo ∧ feasible U A B T S hi) ∧
+    ((∃! z, feasible U A B T S z) ↔ lo = hi) ∧
+    (lo < hi → ∃ z w, feasible U A B T S z ∧ feasible U A B T S w ∧ z ≠ w) := by
+  intro lo hi
+  have eq (z : ℝ) : feasible U A B T S z ↔ z ∈ Set.Icc lo hi :=
+    (split_iff h U A B z).trans (and_iff_right hu)
+  have ends (hle : lo ≤ hi) : feasible U A B T S lo ∧ feasible U A B T S hi :=
+    ⟨(eq lo).mpr ⟨le_rfl, hle⟩, (eq hi).mpr ⟨hle, le_rfl⟩⟩
+  refine ⟨?_, ends, ?_, fun hlt => ⟨lo, hi, (ends hlt.le).1, (ends hlt.le).2, hlt.ne⟩⟩
+  · simp only [eq]
+    exact Set.nonempty_Icc
+  constructor
+  · rintro ⟨z, hz, uniq⟩
+    obtain ⟨hl, hh⟩ := (eq z).mp hz
+    obtain ⟨el, eh⟩ := ends (hl.trans hh)
+    exact (uniq lo el).trans (uniq hi eh).symm
+  · intro he
+    have hs := Set.subsingleton_Icc_of_ge he.ge
+    exact ⟨lo, (ends he.le).1, fun z hz =>
+      hs ((eq z).mp hz) ((eq lo).mp (ends he.le).1)⟩
+
+end CitrateSpeciation
