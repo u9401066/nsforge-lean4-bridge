@@ -1342,6 +1342,11 @@ topic	module	line	name	status	axioms
 生理系統	BloodGas	151	GasLedger.absorption_zero_iff	checked	Classical.choice,Quot.sound,propext
 生理系統	BloodGas	176	RouteResidual.worst	checked	Classical.choice,Quot.sound,propext
 生理系統	BloodGas	212	RouteResidual.cancellation	checked	Classical.choice,Quot.sound,propext
+生理系統	BloodGas	239	BaseExcess.unique_value	checked	Classical.choice,Quot.sound,propext
+生理系統	BloodGas	263	BaseExcess.factor_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	BloodGas	278	BaseExcess.reference_response	checked	Classical.choice,Quot.sound,propext
+生理系統	BloodGas	291	BaseExcess.dilution_difference	checked	Classical.choice,Quot.sound,propext
+生理系統	BloodGas	304	BaseExcess.oxygenation_bounds	checked	Classical.choice,Quot.sound,propext
 生理系統	CardiacOutput	54	effectiveV1_pos	checked	Classical.choice,Quot.sound,propext
 生理系統	CardiacOutput	62	higher_co_larger_v1	checked	Classical.choice,Quot.sound,propext
 生理系統	CardiacOutput	72	higher_co_lower_peak	checked	Classical.choice,Quot.sound,propext

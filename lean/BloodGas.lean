@@ -216,3 +216,104 @@ theorem cancellation {a : ℝ} (ha : a ≠ 0) :
   exact ⟨by simp, he, he.symm ▸ abs_pos.mpr ha⟩
 
 end RouteResidual
+
+/-! ## C8. Adult Van Slyke reporting at 37 °C.
+Hemoglobin here counts iron sites in mmol/L. Bicarbonate is supplied
+on a plasma basis. No reconstructed gas state is inferred. -/
+namespace BaseExcess
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 : ℝ) : ℝ := (((((((((((((((((x0 * x3) * x4) * x5) * x7) - (((x0 * x3) * x4) * x5)) - ((((x0 * x3) * x4) * x6) * x7)) + (((x0 * x3) * x4) * x6)) + (((x1 * x3) * x4) * x7)) - ((x1 * x3) * x4)) + (x2 * ((((((x0 * x5) - (x0 * x6)) + x1) + (((x3 * x4) * x5) * x9)) - (((x3 * x4) * x6) * x9)) - x8))) + (((((x3 ^ (2 : ℕ)) * (x4 ^ (2 : ℕ))) * x5) * x7) * x9)) - ((((x3 ^ (2 : ℕ)) * (x4 ^ (2 : ℕ))) * x5) * x9)) - (((((x3 ^ (2 : ℕ)) * (x4 ^ (2 : ℕ))) * x6) * x7) * x9)) + ((((x3 ^ (2 : ℕ)) * (x4 ^ (2 : ℕ))) * x6) * x9)) - (((x3 * x4) * x7) * x8)) + ((x3 * x4) * x8)) / x2)
+def admissible (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 : ℝ) : Prop := (x2 > (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x4 ≤ x2) ∧ (x7 > (0 : ℝ)) ∧ (x7 ≤ (1 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x3 ≤ (1 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x8 > (0 : ℝ)) ∧ (x0 > (0 : ℝ)) ∧ (x9 ≥ (0 : ℝ)) ∧ (x2 ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 : ℝ) : Prop := (((value x0 x1 x2 x3 x4 x5 x6 x7 x8 x9) * x2) = ((x2 - ((((1 : ℝ) - x7) * x3) * x4)) * ((x1 - x8) + ((x0 + ((x9 * x3) * x4)) * (x5 - x6)))))
+end NSForgeExport
+
+open NSForgeExport
+
+noncomputable def weight (cell ratio h : ℝ) : ℝ := 1 - (1 - ratio) * h / cell
+
+variable {cell hb ratio fraction : ℝ}
+
+/-- The factored form ties both occurrences of h to the same dilution.
+Uniqueness requires only positivity of the cell concentration. -/
+theorem unique_value (hc : 0 < cell)
+    (beta bicarb f H ph phref q reference slope : ℝ) :
+    satisfies beta bicarb cell f H ph phref q reference slope ∧
+    (∀ x : ℝ, x * cell = (cell - (1 - q) * f * H) *
+        (bicarb - reference + (beta + slope * f * H) * (ph - phref)) →
+      x = value beta bicarb cell f H ph phref q reference slope) ∧
+    value beta bicarb cell f H ph phref q reference slope =
+      weight cell q (f * H) *
+        (bicarb - reference + (beta + slope * (f * H)) * (ph - phref)) := by
+  have he : satisfies beta bicarb cell f H ph phref q reference slope := by
+    unfold satisfies value
+    rw [div_mul_cancel₀ _ hc.ne']
+    ring
+  refine ⟨he, ?_, ?_⟩
+  · intro x hx
+    exact (mul_left_inj' hc.ne').mp (hx.trans he.symm)
+  · unfold satisfies at he
+    apply (mul_left_inj' hc.ne').mp
+    rw [he]
+    unfold weight
+    field_simp <;> ring
+
+/-- Total iron-site hemoglobin and its diluted value are bounded by
+cell concentration. The bicarbonate coefficient stays positive. -/
+theorem factor_bounds {beta bicarb ph phref reference slope : ℝ}
+    (h : admissible beta bicarb cell fraction hb ph phref ratio reference slope) :
+    weight cell ratio (fraction * hb) ∈ Set.Icc ratio 1 ∧
+    0 < weight cell ratio (fraction * hb) := by
+  obtain ⟨hc, hh, hh', hr, hr', hf, hf', _⟩ := h
+  have hq := sub_nonneg.mpr hr'
+  have hu := (mul_le_of_le_one_left hh hf').trans hh'
+  have h1 := (div_le_iff₀ hc).mpr (mul_le_mul_of_nonneg_left hu hq)
+  have h2 := div_nonneg (mul_nonneg hq (mul_nonneg hf hh)) hc.le
+  unfold weight
+  have hl : ratio ≤ 1 - (1 - ratio) * (fraction * hb) / cell := by linarith only [h1]
+  exact ⟨⟨hl, sub_le_self _ h2⟩, hr.trans_le hl⟩
+
+/-- Reference cancellation and the exact finite bicarbonate response
+at fixed pH for any dilution. -/
+theorem reference_response (hc : 0 < cell)
+    (beta bicarb f H ph phref q reference slope increment : ℝ) :
+    value beta reference cell f H phref phref q reference slope = 0 ∧
+    value beta (bicarb + increment) cell f H ph phref q reference slope -
+      value beta bicarb cell f H ph phref q reference slope =
+      weight cell q (f * H) * increment := by
+  rw [(unique_value hc beta reference f H phref phref q reference slope).2.2,
+    (unique_value hc beta (bicarb + increment) f H ph phref q reference slope).2.2,
+    (unique_value hc beta bicarb f H ph phref q reference slope).2.2]
+  constructor <;> ring
+
+/-- Whole blood minus standard base excess uses f = 1 and g = 0.33.
+A mere rescaling of the final result would omit the second h term. -/
+theorem dilution_difference (hc : 0 < cell)
+    (beta bicarb f g H ph phref q reference slope : ℝ) :
+    value beta bicarb cell f H ph phref q reference slope -
+      value beta bicarb cell g H ph phref q reference slope =
+      (f * H - g * H) * (slope * (ph - phref) - (1 - q) / cell *
+        (bicarb - reference + (beta + slope * (f * H + g * H)) * (ph - phref))) := by
+  rw [(unique_value hc beta bicarb f H ph phref q reference slope).2.2,
+    (unique_value hc beta bicarb g H ph phref q reference slope).2.2]
+  unfold weight
+  ring
+
+/-- Effective sites are a separate input to the full-oxygenation
+correction. The correction is subtracted only from whole-blood excess. -/
+theorem oxygenation_bounds {effective sat : ℝ}
+    (he : 0 ≤ effective) (hs : sat ∈ Set.Icc (0 : ℝ) 1)
+    (beta bicarb cell H ph phref q reference slope : ℝ) :
+    let whole := value beta bicarb cell 1 H ph phref q reference slope
+    let adjusted := whole - 0.3 * effective * (1 - sat)
+    adjusted ∈ Set.Icc (whole - 0.3 * effective) whole ∧
+    (adjusted = whole ↔ effective = 0 ∨ sat = 1) := by
+  intro whole adjusted
+  have hc : 0 ≤ 0.3 * effective := by positivity
+  refine ⟨⟨sub_le_sub_left (mul_le_of_le_one_right hc (sub_le_self _ hs.1)) _,
+    sub_le_self _ (mul_nonneg hc (sub_nonneg.mpr hs.2))⟩, ?_⟩
+  unfold adjusted
+  rw [sub_eq_self, mul_eq_zero, mul_eq_zero, sub_eq_zero, eq_comm (a := (1 : ℝ))]
+  norm_num
+
+end BaseExcess

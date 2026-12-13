@@ -109,6 +109,7 @@
 | 氣體 · Anion exchange | 兩相水合速度不同時，氯與碳酸氫根交換會有多個可行解嗎？ | [`AnionExchange.feasible_root`](../lean/FluidKinetics.lean#L2294) · [`AnionExchange.closed_form`](../lean/FluidKinetics.lean#L2339) · [`AnionExchange.unique_solution`](../lean/FluidKinetics.lean#L2366) · [`AnionExchange.phase_balance`](../lean/FluidKinetics.lean#L2389) | 固定水量與目標下，四庫非負的解唯一。轉移可正可負，總氯守恆。未驗整體酸鹼及氣體聯立解。 |
 | 體液 · Erythrocyte transit | 紅血球與血漿有限接觸時，水移方向如何對應出口滲透濃度差？ | [`ErythrocyteTransit.coordinate_iff`](../lean/FluidKinetics.lean#L2437) · [`ErythrocyteTransit.phase_volumes`](../lean/FluidKinetics.lean#L2486) · [`ErythrocyteTransit.outlet_direction`](../lean/FluidKinetics.lean#L2505) | 入口與候選出口相水及有效量皆正。有限正接觸時細胞內有效滲透濃度較高則吸水，兩相總水守恆。未驗人體時間常數或整體聯立解。 |
 | 循環 · Venous cohorts | 靜脈庫多次先抽後入，如何追蹤初始與各批新加入的量？ | [`VenousCohorts.withdrawal_map`](../lean/FluidKinetics.lean#L2551) · [`VenousCohorts.row_balance`](../lean/FluidKinetics.lean#L2571) · [`VenousCohorts.sequence_balance`](../lean/FluidKinetics.lean#L2606) · [`VenousCohorts.order_counterexample`](../lean/FluidKinetics.lean#L2634) | 限同一實際轉移時序下的被動混勻物質。每批流入只受後續抽取，末量加累計移出等於期初加流入。未驗分相反應。 |
+| 氣體 · Base excess | 全血和標準鹼剩餘如何共用一式，完全氧合修正又如何影響全血值？ | [`BaseExcess.unique_value`](../lean/BloodGas.lean#L239) · [`BaseExcess.factor_bounds`](../lean/BloodGas.lean#L263) · [`BaseExcess.reference_response`](../lean/BloodGas.lean#L278) · [`BaseExcess.dilution_difference`](../lean/BloodGas.lean#L291) · [`BaseExcess.oxygenation_bounds`](../lean/BloodGas.lean#L304) | 同份成人 37 °C 樣本。血紅素以鐵位點計，兩處都套用同一稀釋比例。氧合修正另用有效位點。未驗樣本重建或臨床效度。 |
 
 ## 尚未採用的外部來源
 

@@ -78,6 +78,7 @@
 | C6 | 雙相水合與氯交換 | 重用 C2 水合、介值定理與判別式恆等式 | [唯一可行根及兩相收支](../lean/FluidKinetics.lean#L2294)已驗，氣體與酸鹼整體聯立另驗 |
 | W4 | 紅血球水量的有限接觸 | 沿用 W1 水移量、正性與守恆 | [座標等價、兩相體積與出口方向](../lean/FluidKinetics.lean#L2437)已驗，聯立解及時間常數另驗 |
 | C7 | 混勻靜脈庫的分批留存 | 沿用 P4 同庫抽取與 P5 混合時序差 | [先抽後入的兩來源分帳及守恆](../lean/FluidKinetics.lean#L2551)已驗，反應及實際時序另驗 |
+| C8 | 全血及標準鹼剩餘 | 沿用正乘數消去及比例界 | [雙重稀釋、參考點和完全氧合修正](../lean/BloodGas.lean#L239)已驗，樣本重建及臨床效度另驗 |
 
 ## W1 的交付契約
 
@@ -740,7 +741,7 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 
 ### 第二十三批判讀
 
-[查重審查](../reviews/BloodGas.json)比對 10 個候選。`GasLedger.oxygen_four_stores` 核對原生交換的總量，`BedUptake.minimum` 限定攝取，`BedGrant.bank_balance` 以兩端同額轉移結帳。這些總量條件無法單獨識別跨界回流應進入哪個庫。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/b3064dcaaeff080aa152e7e64ae7e87d1a6e392f/reviews/BloodGas.json)比對 10 個候選。`GasLedger.oxygen_four_stores` 核對原生交換的總量，`BedUptake.minimum` 限定攝取，`BedGrant.bank_balance` 以兩端同額轉移結帳。這些總量條件無法單獨識別跨界回流應進入哪個庫。
 
 對動脈和靜脈分別以上一步原生交換完成時的量為起點，計算跨界後末量減起點量，加預期抽取，再減預期回流。令這兩個有號殘差為 a、v，令 C = abs(a+v)、K = abs(a−v)。`RouteResidual.worst` 利用 Mathlib 的 `two_nsmul_sup_eq_add_add_abs_sub`，對兩個誤差和它們的相反數各套用一次，證明 (C+K)/2 = max(abs(a),abs(v))，其值為零當且僅當 a 與 v 各自為零。
 
@@ -888,3 +889,22 @@ C8 `base-excess` 已預檢。查過 AcidBase 的 `ionRatioAcid` 與 `ion_ratio_a
 - 令 h=fraction·hb，F=1−(1−ratio)h/cell。輸出 B(h)=F·(bicarb−reference+(beta+slope·h)(ph−phref))。hb 是總 Hb 鐵位點濃度，bicarb 是血漿報告值。cell=21、reference=24.5、beta=7.7、slope=2.3、ratio=0.57、phref=7.40。全血及標準量分別代入 fraction=1 及 0.33，同時替換兩處 h。
 - 先查索引及 Mathlib。接回匯出式，證明正分母下的唯一性、在 0≤hb≤cell、0<ratio≤1、0≤fraction≤1 時 ratio≤F≤1、參考點歸零、固定 pH 時的碳酸氫鹽增量與兩種稀釋的差式。完全氧合全血另減 0.3·He·(1−s)，He 為有效鐵位點濃度，s 為功能飽和度，核對符號與界限。
 - 本項不證明 37 °C 樣本重建、Henderson–Hasselbalch 常數、測量可靠度、異常 Hb 的化學或臨床用途。不得以報告量回寫血液庫。
+
+### 第二十九批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/c37e8ca042ec542b3f8b5dac8efc5f71d6885456/examples/formal/base-excess.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。報告值以 mmol/L 計。使用前須將血紅素換成鐵位點的物質量濃度。不得直接套用氧含量式的 g/dL 數值。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `base-excess.json` · BaseExcess (beta, bicarb, cell, fraction, hb, ph, phref, ratio, reference, slope) | `97704ae22242eb5ffc5ced8d9f58d7190bc5e6d9c065c56711756043794b3beb` | `d0809cc0b043f0eee8ce742fb64295a902e99437ba2032d01028c1448c7c2233` |
+
+### 第二十九批判讀
+
+[查重審查](../reviews/BloodGas.json)比對 12 個候選。酸解離比值與氧含量各自有不同的自變數，兩者都不能代替這個報告量。上游兩室質量平衡也未涉及其校正公式。以下為給定血樣數值的實數恆等式。
+
+- `BaseExcess.unique_value` 以正的 cell 消去乘數，證明匯出值為原式的唯一解，並化為預作清單的 B(h)。`factor_bounds` 套用匯出前提得到 0 < ratio ≤ F ≤ 1。
+- `reference_response` 證明 bicarb = reference 且 ph = phref 時 B = 0。固定其他輸入，血漿碳酸氫鹽增加 d，報告值增加 Fd。實際報告仍需檢查前後輸入均滿足匯出前提。
+- `dilution_difference` 令 h₁ = f·hb、h₂ = g·hb、z = ph−phref。兩值之差 B(h₁)−B(h₂) 等於 (h₁−h₂)[slope·z−(1−ratio)/cell·(bicarb−reference+(beta+slope·(h₁+h₂))z)]。取 f = 1、g = 0.33 可比對全血與標準值。兩處都須替換 h，僅對最終結果乘 0.33 一般不成立。
+- `oxygenation_bounds` 取有效鐵位點濃度 He ≥ 0、功能飽和度 s ∈ [0,1]。完全氧合修正後的全血值介於 B(hb)−0.3·He 與 B(hb)，當且僅當 He = 0 或 s = 1 時等於未修正值。這一步另用 He，未以總 Hb 代替。
+
+上述證明未確立教材常數、樣本或測量的可靠度，也未提供異常血紅素、酸鹼狀態或臨床處置的判定。報告量不參與血液庫收支。

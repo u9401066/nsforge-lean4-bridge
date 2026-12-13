@@ -1,34 +1,32 @@
 {
-  "base": "cfbd9a92937a60b5ed8c853a40c85e2fa184aa2b",
-  "source_sha256": "385732b468e7e82c75dcd4644d0767c17e7bf9259d87861631afa2f31d6df9c8",
+  "base": "d6e1f679c4f6b1d12ba094a81ec758b71cfb1e6e",
+  "source_sha256": "a7ffae13da3d8016403f0a21d6afe9fb0460fd70dc1be9e45fe3e8cdf3dffdf4",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "oxygen_four_stores",
-      "BedUptake",
-      "bank_balance",
-      "split_residual",
+      "ion_ratio_acid",
+      "base_excess",
+      "VanSlyke",
+      "hemoglobin",
+      "higher_Hb",
       "mass_balance_twoComp",
-      "sup_sq",
-      "mul_max_of_nonneg",
-      "mabs_inv",
-      "abs_add_add",
-      "max_abs",
-      "sup_eq_half",
-      "two_nsmul_sup"
+      "mul_right_inj",
+      "mul_left_inj",
+      "mul_le_of_le_one",
+      "div_le_iff₀",
+      "mul_sub_left_distrib",
+      "sq_sub_sq"
     ],
     "limit": 50
   },
-  "input_digest": "e43288360e6fe45cdb21d642764785921de0baa29b52c8cb06da5fd9714c99e8",
+  "input_digest": "1eb1621f7505b13c1b9faa32f5d8b37362960433fbf27d26d8bae60d62a3143c",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "480d9252302f75c4992b62dae56eff7d8eb35a16f25a42cf91de171268a0714e",
+      "coverage_sha256": "a88aa728d81a25e03e3c8fa1d9065852726e0d0cb67f57585d4da107e63e4518",
       "skipped": 0,
       "hits": [
-        "142 GasLedger.oxygen_four_stores",
-        "149 FlowAllocation.split_residual",
-        "514 BedGrant.bank_balance",
-        "1796 BedUptake.minimum"
+        "58 ion_ratio_acid_pos",
+        "44 higher_Hb_higher_CaO₂"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -38,43 +36,65 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean": {
-      "coverage_sha256": "7d8ddd12b5b5dee34ccee733da3fa9130a5c6ec5358d7624afb3fd754a3cb489",
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "e53f6a3b1735ff6a065517e913003f5c07c1f3549025b944c79c2b0350a5895e",
       "skipped": 0,
       "hits": [
-        "74 mabs_inv",
-        "146 sup_sq_eq_mul_mul_mabs_div"
+        "59 mul_right_injective₀",
+        "62 mul_right_inj'",
+        "85 mul_left_injective₀",
+        "88 mul_left_inj'"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Unbundled/Basic.lean": {
-      "coverage_sha256": "49564b50dd7cb7444542cf654c459cfbaa4d395a948416cc327c3a92dd0519f1",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "448 mul_max_of_nonneg"
+        "364 mul_le_of_le_one_left",
+        "370 mul_le_of_le_one_right",
+        "1149 div_le_iff₀",
+        "1448 div_le_iff₀'"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Module/Basic.lean": {
-      "coverage_sha256": "da2c58332ba53689122d72646f1f13e592de8d92f7f58bf1414b96c053896391",
+    ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean": {
+      "coverage_sha256": "72ed6571c95926da5a687c4c7a9113c29c4bd58a25e63fc8963cdbe1d74ad4eb",
       "skipped": 0,
       "hits": [
-        "31 sup_eq_half_smul_add_add_abs_sub",
-        "58 sup_eq_half_smul_add_add_abs_sub'"
+        "345 mul_sub_left_distrib"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 三單檔的文字檢索。上游兩室總量守恆、分區攝取界與同邊同量收支都不能單靠總量分辨回流端。限兩庫、同一氣體、同一時段及同一體積基準，未證明預期路由或數值誤差。",
+  "limitations": "固定雙索引與 Mathlib 三個單檔共 12 個文字候選，Order/GroupWithZero/Basic 有十二個未解析標頭。上游兩室質量守恆及既有酸解離比值不提供本題的報告公式。第二十三批審查保存在 b3064dcaaeff080aa152e7e64ae7e87d1a6e392f。",
   "decisions": {
-    "RouteResidual.worst": {
+    "BaseExcess.unique_value": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean#146 sup_sq_eq_mul_mul_mabs_div",
-      "comparison": "Mathlib 的加法版本 two_nsmul_sup_eq_add_add_abs_sub 已有一般兩數最大值和絕對差的關係。匯出輸入是兩庫誤差之和與之差的絕對值。",
-      "gap": "分別對有號誤差與相反數套用最大值關係，核對最大絕對誤差等於匯出結果，並證零值等價兩端同時閉合。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean#88 mul_left_inj'",
+      "comparison": "已知右乘非零純量可消去，仍須核對匯出值與原式及兩處稀釋。",
+      "gap": "用正細胞濃度的消去律核對唯一性及因式分解，兩處都使用同一個稀釋後總鐵位點濃度。"
     },
-    "RouteResidual.cancellation": {
+    "BaseExcess.factor_bounds": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#364 mul_le_of_le_one_left",
+      "comparison": "酸解離比值正性無法給出鹼剩餘的血漿碳酸氫鹽係數界。",
+      "gap": "先用稀釋比例至多為一限制有效代入量，再以正分母比較得到係數介於 ratio 和一之間。"
+    },
+    "BaseExcess.reference_response": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean#345 mul_sub_left_distrib",
+      "comparison": "線性差可用分配律，尚須確認固定 pH 和其他輸入時匯出公式的斜率。",
+      "gap": "重用因式分解，核對參考點歸零及固定 pH 下任意碳酸氫鹽增量的精確響應。"
+    },
+    "BaseExcess.dilution_difference": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#142 GasLedger.oxygen_four_stores",
-      "comparison": "原生四庫氧帳的同量內部轉移相消。兩個獨立端口若有同量反向誤差，總額仍可通過。",
-      "gap": "沿用 worst，在非零相反誤差下證總額為零而雙庫檢查恰回傳單側誤差的絕對值且嚴格正。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean#345 mul_sub_left_distrib",
+      "comparison": "血紅素同時影響兩個因子，直接對最終輸出乘稀釋比例會漏掉二次項。",
+      "gap": "將兩個報告值都化為已驗的因式分解，核對任意兩稀釋的差值，保留兩個稀釋量之和。"
+    },
+    "BaseExcess.oxygenation_bounds": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#370 mul_le_of_le_one_right",
+      "comparison": "原氧含量隨 Hb 增加的命題不含有效鐵位點與去氧比例的減項。",
+      "gap": "以去氧比例介於零與一為前提，核對全血修正後的界與零修正的充要條件。"
     }
   }
 }
