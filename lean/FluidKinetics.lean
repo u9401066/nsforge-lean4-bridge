@@ -4066,3 +4066,76 @@ theorem floor_bias {B f D ε : ℝ} (hb : 0 < B) (hd : 0 < D) (hf : 0 < f)
   rw [← mul_div_assoc, div_mul_cancel₀ _ (add_pos hb hd).ne']
 
 end SeriesCapacity
+
+/-! E.8. Supply and delivery in an offline fixed-volume, well-mixed line. -/
+namespace DeliveryOffset
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((x0 * x1) - (x2 * x3)) / (x0 + x3))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ ((x0 + x3) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := ((((value x0 x1 x2 x3) + x2) * (x3 + x0)) = (x0 * (x1 + x2)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The sign is determined by the old inventory as well as the new supply. -/
+theorem exact_step {D A I V : ℝ} (h : admissible D A I V) :
+    let out := D * ((A + I) / (V + D))
+    let δ := value D A I V
+    satisfies D A I V ∧ δ = out - I ∧ δ = A - (A + I - out) ∧
+    δ ∈ Set.Icc (-I) A ∧
+    (δ < 0 ↔ D * A < I * V) ∧ (δ = 0 ↔ D * A = I * V) ∧
+    (0 < δ ↔ I * V < D * A) ∧ (I = 0 → 0 < D → 0 < A → 0 < out) := by
+  obtain ⟨ha, hi, hv, hd, hn⟩ := h
+  intro out δ
+  have hp := add_pos_of_nonneg_of_pos hd hv
+  have ho : out ∈ Set.Icc 0 (A + I) := MixingReservoir.output_bounds (add_nonneg ha hi) hv hd
+  have eq : δ = out - I := by
+    unfold δ value out
+    rw [add_comm V D]
+    field_simp <;> ring
+  refine ⟨?_, eq, ?_, ⟨?_, ?_⟩, ?_, ?_, ?_, ?_⟩
+  · change (δ + I) * (V + D) = D * (A + I)
+    rw [eq, sub_add_cancel]
+    unfold out
+    rw [← mul_div_assoc, div_mul_cancel₀ _ (add_pos_of_pos_of_nonneg hv hd).ne']
+  · rw [eq]
+    ring
+  · linarith [ho.1]
+  · linarith [ho.2]
+  · unfold δ value
+    rw [div_lt_iff₀ hp, zero_mul, sub_neg]
+  · simp [δ, value, div_eq_zero_iff, hn, sub_eq_zero]
+  · unfold δ value
+    rw [div_pos_iff_of_pos_right hp, sub_pos]
+  · intro hzero hflow hstock
+    unfold out
+    rw [hzero, add_zero]
+    exact mul_pos hflow (div_pos hstock (add_pos hv hflow))
+
+/-- A capped nonnegative estimate need not match the exact mixing formula. -/
+theorem capped_balance {A I estimate : ℝ} (ha : 0 ≤ A) (hi : 0 ≤ I) (he : 0 ≤ estimate) :
+    let out := min (A + I) estimate
+    let closing := A + I - out
+    0 ≤ closing ∧ out ∈ Set.Icc 0 (A + I) ∧
+    out - I = A - closing ∧ out - I ∈ Set.Icc (-I) A := by
+  intro out closing
+  obtain ⟨hc, eq⟩ := MixingReservoir.capped_step A 0 0 I estimate
+  change 0 ≤ closing at hc
+  change closing + (0 + out) - (0 + I) = A + 0 - 0 at eq
+  have ho : 0 ≤ out := le_min (add_nonneg ha hi) he
+  exact ⟨hc, ⟨ho, min_le_left _ _⟩, by linarith, by constructor <;> linarith⟩
+
+/-- The finite-window comparison only requires the inventory update.
+The common direct stream bypasses the line on both sides. -/
+theorem window (n : ℕ) (stock supplied delivered direct : ℕ → ℝ)
+    (step : ∀ i < n, stock (i+1) = stock i + supplied i - delivered i) :
+    (∑ i ∈ Finset.range n, (delivered i + direct i)) -
+    (∑ i ∈ Finset.range n, (supplied i + direct i)) = stock 0 - stock n := by
+  rw [← Finset.sum_sub_distrib, ← Finset.sum_range_sub' stock n]
+  refine Finset.sum_congr rfl ?_
+  intro i hi
+  rw [step i (Finset.mem_range.mp hi)]
+  ring
+
+end DeliveryOffset

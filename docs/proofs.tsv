@@ -1555,6 +1555,9 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	4031	SeriesCapacity.common_scale	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	4051	SeriesCapacity.resistance	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	4059	SeriesCapacity.floor_bias	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4082	DeliveryOffset.exact_step	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4117	DeliveryOffset.capped_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	4131	DeliveryOffset.window	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

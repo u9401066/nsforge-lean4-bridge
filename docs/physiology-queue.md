@@ -92,6 +92,7 @@
 | M7 | 同池 COHb 與 MetHb 分率換算 | 沿用 M1 隱式步與 M6 位點基準 | [分母換算、兩向轉移與讀值偏差](../lean/Nociception.lean#L535)已驗，跨池輸運及速率另驗 |
 | M8 | 固定氧張力的封閉 CO 平衡檢體 | 沿用 C6 可行根唯一性及 M6 位點帳 | [判別式、唯一解、反解與兩相收支](../lean/FluidKinetics.lean#L3840)已驗，親和參數與動態交換另驗 |
 | A4 | 肺膜與血側串聯導通量 | 沿用 M2 單側上界，交換兩側再用一次 | [共同縮放、正值倒數、分母限幅偏差](../lean/FluidKinetics.lean#L4007)已驗，灌流分配與交換參數另驗 |
+| E.8 | 離線均混管路的實送與供應差額 | 沿用混合槽流出界與封頂收支 | [精確差額、估計入帳及任意有限窗首尾差](../lean/FluidKinetics.lean#L4082)已驗，控制器與目標濃度另驗 |
 
 ## W1 的交付契約
 
@@ -1263,7 +1264,7 @@ A4 `series-capacity` 已預檢。同一氣體與路徑，D 為膜導通量，B=�
 
 ### 第四十二批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 23 個候選。`wellStirredCL_lt_flow` 以正參數及血流上界為前提與結論，未涵蓋關閉端點。`SaturablePass.removal_bounds` 已用 `MixingReservoir.output_bounds`，可在同一模組直接引用。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/93fc2ad70a17006c4daeecbe23e92f0e77685f9f/reviews/FluidKinetics.json)比對 23 個候選。`wellStirredCL_lt_flow` 以正參數及血流上界為前提與結論，未涵蓋關閉端點。`SaturablePass.removal_bounds` 已用 `MixingReservoir.output_bounds`，可在同一模組直接引用。
 
 - `SeriesCapacity.bounds` 核對 (D+B)K = fDB。用 M2 分別取得未縮放的兩側上界，再乘以非負 f，得到 0 ≤ K ≤ f min(D,B)。在 D+B > 0 的匯出域內，K = 0 恰在 f、D、B 至少一項為零時成立。
 - `common_scale` 用 `extended` 明定兩側均關閉時 K = 0。先將兩側乘 f 再串聯，等於串聯後乘一次 f，並涵蓋 f = 0。這個延拓沒有把雙零輸入視為匯出式的合法分母。
@@ -1279,3 +1280,21 @@ E.8 `delivery-offset` 已預檢。固定體積 V>0 的理想均混管路，期�
 - 查重 `MixingReservoir.output_bounds`、`MixingReservoir.capped_step`、`CarrierShare.withdrawal` 及 `MixingOrder.contrast`。直接沿用前兩條分別處理精確流出量及實際入帳。查明差額 δ=(DA−IV)/(V+D)，在 [−I,A] 內，符號取決於 DA−IV。停止供應時若仍有排液及庫存，實送可為正。
 - 以 A′=A+I−O 對照 δ=A−A′，跨任意有限步累加只保留期初與期末管存。檢查非負估計在可用量上限後的實際帳，避免把精確有理式當成浮點實送量。相同的直接注入量加在兩臂不改變差額。
 - 分開命令端、實送端與目標讀值。相同動力學的兩臂可在同時間格對照濃度誤差，零目標不能作分母。此處未驗證控制器、三室積分、外部供應紀錄、吸收率、測量時序或任何個體的用藥。
+
+### 第四十三批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/020603e1244345b8459ba284bfc6e8ccfb740e0e/examples/formal/delivery-offset.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。依序輸入排液量 D、期初庫存 A、新供應量 I、管路體積 V。D、V 以 mL 計，A、I 和輸出 δ 以 mg 計。所有質量對應同一種物質及同一步。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `delivery-offset.json` · DeliveryOffset (displaced, opening, supplied, volume) | `9ded229c6569ce663763ca40835cc575130c386b06ab2128abe61a5266fe0594` | `cd0f33bf11277923ead0ace4220d4a56946bd9cd86034ba409733f9d6f21eb03` |
+
+### 第四十三批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 45 個候選。P4 可限制抽取量，P5 用期初濃度比較混合順序。這次基準量是本步新供應的質量，分開記錄流出量與兩者的有號差。
+
+- `DeliveryOffset.exact_step` 以 `MixingReservoir.output_bounds` 得 0 ≤ O ≤ A+I。核對原式及 −I ≤ δ = O−I = A−A′ ≤ A。由 V+D > 0，δ 與 DA−IV 同號。若本步 I = 0 但 D、A 皆正，庫存仍會流出。
+- `capped_balance` 對任意非負估計 E 取實際入帳量 O = min(A+I,E)。沿用 `MixingReservoir.capped_step` 得 A′ ≥ 0、O ≥ 0 和相同的差額界。此時不要求 O 滿足精確混合式，亦不能只用 DA−IV 推論實送差額的符號。
+- `window` 只需要每步 A′ = A+I−O。以 `Finset.sum_range_sub'` 抵消相鄰存量，實送總量減供應總量等於期初管存減期末管存。相同直接注入量逐步抵消，空窗也適用。總差額為零不保證逐步交付相同。
+
+本項只核對離線質量帳。未驗證控制策略、室間傳輸、實際供應、目標讀值、時間同步或浮點誤差。
