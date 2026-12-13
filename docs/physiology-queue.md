@@ -5107,3 +5107,190 @@ example {O S L v u : ℝ} (ho : 0 < O) (hs : 0 < S) (hl : 0 < L)
 
 - 查重版 `d52a2af764b5e0bc4a16ed40bc120c5b03da9d31`。重用 lean/FluidKinetics.lean 的 PhaseTransfer.donor_bounds 及 SaturablePass.removal_bounds，分別核兩個構形方向、兩路解離、結合及同一藥物供體上界。分向量是離散步內分解，不代表量到了通道分子實際跳轉次數。
 - NSForge infer 預檢摘要 `c416a6e750c607dc236b58242cbb571689da46560ba162236502fc661f3a3b9e`。四庫各 1/4，兩鏈目標 1/2，親和比 1，D=1，帶電分率 1/2，體積 1/100 L，Δt=1/4 s。兩路各自淨量為零，兩路釋放量相同，另限單路釋放 t 在 [1/16,1/8]，詢問總釋放 >3/16，仍未定。核端點及等號，解離率 4t/(1/4−t)，結合率 (2/25)t/(1/4−2t²)。只將初始可用藥 D 換為零的第二份相同製備，預期每路淨結合 −t/(1+2t+8t²)，查單調與可行範圍。只有相同起始位點和相同參數的製備可作比較。
+
+### 第一百零三批處置與重播
+
+**兩路淨結合都為零，仍可能有解離和再結合。** [NSForge 線性輸入](https://github.com/u9401066/nsforge-mcp/blob/157b908b631662b6bb444d37a5a19c61bcda6445/examples/infer/sodium-cycle.json)與清單摘要相符。`nsforge infer` 對總釋放量是否嚴格大於 3/16 µmol 回傳 `underdetermined`，見證為單路 t=1/8 和 3/32。後者恰為等號。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/157b908b631662b6bb444d37a5a19c61bcda6445/tests/test_sodium_cycle_inference.py)另核兩端、補測矛盾及兩份相同製備的有理式。
+
+- **兩條閘門鏈。** 第一例用 [TissueWater.relaxation_fraction](https://github.com/u9401066/nsforge-lean4-bridge/blob/d52a2af764b5e0bc4a16ed40bc120c5b03da9d31/lean/FluidKinetics.lean#L205-L213) 得 α=Δt/(Δt+τ)∈[0,1)，再以 [PhaseTransfer.donor_bounds](https://github.com/u9401066/nsforge-lean4-bridge/blob/d52a2af764b5e0bc4a16ed40bc120c5b03da9d31/lean/FluidKinetics.lean#L1129-L1158) 代入正向 pΔt/τ、反向 (1−p)Δt/τ。兩個方向 R·p·α、H·(1−p)·α 分別受起始供體限制，其差等於淨額。未結合與已結合兩條鏈各用自己的目標分率和起量，合計四個方向。合成例另取 τ=Δt=1/4 秒，每方向 1/16 µmol。
+- **兩路解離和共同供體。** 第二、三例沿用 [SaturablePass.removal_bounds](https://github.com/u9401066/nsforge-lean4-bridge/blob/d52a2af764b5e0bc4a16ed40bc120c5b03da9d31/lean/FluidKinetics.lean#L1029-L1041) 的實數關係。存量以 µmol 計，驅動及負荷均無因次。兩個閘門後已結合庫各代入 (C,u,1) 得釋放量。之後以 (A,kL,1+k(A+B)) 和 (B,kL,1+k(A+B)) 核再結合量 a、b，合計恰等於代入 (L,k(A+B),1+kL) 的結果。因此 a≤A、b≤B、a+b≤L 且 aB=bA。L、k 或 A+B 為零即無再結合。第四例核對四個末庫及藥庫非負，並保留總位點、游離加已結合藥量。D 是此子步開始前的實際可用量。
+- **零淨量的可行族。** 第五、六例中單路釋放量 t∈[1/16,1/8] 是額外限制。兩路各自解離和再結合都等於 t，總釋放嚴格超過 3/16 等價於 t>3/32。補測 t=1/32 或 5/32 與此先驗衝突。每個合法 t 都可取解離率 4t/(1/4−t) 和結合率 (2/25)t/(1/4−2t²)，兩分母皆正，代入 k 後在 D=1 時得到同一淨結果。這是改變速率得到的解族，未聲稱已知同一組速率時仍有多解。
+- **第二份製備。** 只把初始 D 從 1 改為 0，保留同樣的已結合藥量。因此 L=2t 仍為正。第七例用交叉乘積中的 (y−x)(1−8xy)>0 證明單路淨結合 n(t)=−t/(1+2t+8t²) 嚴格遞減。由連續性與 Mathlib 的區間像定理，恰好 [−1/11,−2/37] µmol 中每個讀值各對應一個合法 t。嚴格門檻轉為 n(t)<−12/161。這要求相同起始位點、速率、體積、帶電分率及步長。
+- **重複用藥物庫的反例。** 第八例另取 A=B=2、L=1 µmol、k=2 µmol⁻¹。共同計算只結合 8/11 µmol。各路分開使用整個 L，分母各自只看一個位點庫，會合計 8/7 µmol，超出供應。第九例取共同分率 s，若 L>0，則 L−s(L+A+B)>0 且 k=s/[L−s(L+A+B)]。從觀測量取得 s 仍須至少一個正的可用位點庫。回推結合率另須正步長、正帶電分率和已知正體積。
+
+已核對臨床索引、清冊、外部候選及 Mathlib。`BindingVacancy.competition_step` 的共用空位和外給配體條件無法取代本題的有限藥庫。沿用上游 [phase-transfer](https://github.com/u9401066/nsforge-mcp/blob/157b908b631662b6bb444d37a5a19c61bcda6445/examples/formal/phase-transfer.json) 和 [saturable-pass](https://github.com/u9401066/nsforge-mcp/blob/157b908b631662b6bb444d37a5a19c61bcda6445/examples/formal/saturable-pass.json) 的比例代數，未沿用質量單位。將以下九例存成 `/tmp/sodium-cycle.lean`，在上述固定版 Bridge 執行 `{ echo 'import Mathlib.Topology.Order.IntermediateValue'; sed -n '1p;135,145p;179p;185,193p;205,213p;295p;1019,1041p;1061p;1117,1158p;1178p' lean/FluidKinetics.lean; cat /tmp/sodium-cycle.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。
+
+```lean
+example {R H p dt τ : ℝ} (hr : 0 ≤ R) (hh : 0 ≤ H) (hp : p ∈ Set.Icc 0 1)
+    (hd : 0 ≤ dt) (ht : 0 < τ) :
+    let α := dt/(dt+τ)
+    let f := R*p*α
+    let b := H*(1-p)*α
+    let net := PhaseTransfer.NSForgeExport.value R (p*dt/τ) H ((1-p)*dt/τ)
+    f ∈ Set.Icc 0 R ∧ b ∈ Set.Icc 0 H ∧ net = f-b ∧
+    0 ≤ R-net ∧ 0 ≤ H+net ∧ (R-net)+(H+net) = R+H := by
+  intro α f b net
+  have hu : α ∈ Set.Ico 0 1 := (TissueWater.relaxation_fraction hd ht).2.2.1
+  have hq : 1-p ∈ Set.Icc (0:ℝ) 1 := ⟨sub_nonneg.mpr hp.2, sub_le_self _ hp.1⟩
+  have bound (x y : ℝ) (hx : 0 ≤ x) (hy : y ∈ Set.Icc 0 1) :
+      x*y*α ∈ Set.Icc 0 x :=
+    ⟨mul_nonneg (mul_nonneg hx hy.1) hu.1,
+      (mul_le_of_le_one_right (mul_nonneg hx hy.1) hu.2.le).trans
+        (mul_le_of_le_one_right hx hy.2)⟩
+  have hf := div_nonneg (mul_nonneg hp.1 hd) ht.le
+  have hb := div_nonneg (mul_nonneg hq.1 hd) ht.le
+  have h : PhaseTransfer.NSForgeExport.admissible R (p*dt/τ) H ((1-p)*dt/τ) :=
+    ⟨hr, hh, hf, hb, by positivity⟩
+  refine ⟨bound R p hr hp, bound H (1-p) hh hq, ?_, (PhaseTransfer.donor_bounds h).2.2⟩
+  unfold net PhaseTransfer.NSForgeExport.value f b α
+  rw [show p*dt/τ+(1-p)*dt/τ+1 = (dt+τ)/τ by field_simp; ring]
+  field_simp
+
+open SaturablePass.NSForgeExport
+
+example {C u : ℝ} (hc : 0 ≤ C) (hu : 0 ≤ u) :
+    let r := value C u 1
+    r ∈ Set.Icc 0 C ∧ (1+u)*r = C*u ∧ (r = 0 ↔ C = 0 ∨ u = 0) ∧
+    (0 < C → r < C ∧ u = r/(C-r)) := by
+  intro r
+  obtain ⟨eq, b, z⟩ := SaturablePass.removal_bounds
+    (show admissible C u 1 from ⟨hc,zero_lt_one,hu,by positivity⟩)
+  change 1*r = u*(C-r) at eq
+  refine ⟨b, by linarith, z, ?_⟩
+  intro hp
+  have hl : r < C := by
+    unfold r value
+    rw [div_lt_iff₀ (by positivity : 0 < u+1)]
+    linarith
+  exact ⟨hl, (eq_div_iff (sub_pos.mpr hl).ne').mpr (by linarith)⟩
+
+example {A B L k : ℝ} (ha : 0 ≤ A) (hb : 0 ≤ B) (hl : 0 ≤ L) (hk : 0 ≤ k) :
+    let Z := 1+k*(L+A+B)
+    let a := value A (k*L) (1+k*(A+B))
+    let b := value B (k*L) (1+k*(A+B))
+    a ∈ Set.Icc 0 A ∧ b ∈ Set.Icc 0 B ∧ a+b ∈ Set.Icc 0 L ∧
+    Z*a = A*(k*L) ∧ Z*b = B*(k*L) ∧ a*B = b*A ∧
+    (a+b = 0 ↔ L = 0 ∨ k = 0 ∨ A+B = 0) := by
+  intro Z a b
+  have hz : 0 < Z := by unfold Z; positivity
+  have h (v : ℝ) (hv : 0 ≤ v) := (SaturablePass.removal_bounds
+    (show admissible v (k*L) (1+k*(A+B)) from ⟨hv,by positivity,by positivity,by positivity⟩)).2.1
+  obtain ⟨_, bd, zero⟩ := SaturablePass.removal_bounds
+    (show admissible L (k*(A+B)) (1+k*L) from ⟨hl,by positivity,by positivity,by positivity⟩)
+  have e₁ : k*L+(1+k*(A+B)) = Z := by unfold Z; ring
+  have e₂ : k*(A+B)+(1+k*L) = Z := by unfold Z; ring
+  have eq : a+b = value L (k*(A+B)) (1+k*L) := by
+    unfold a b value
+    rw [e₁,e₂,← add_div]
+    ring
+  rw [← eq] at bd zero
+  rw [mul_eq_zero] at zero
+  refine ⟨h A ha, h B hb, bd, ?_, ?_, ?_, zero⟩
+  · unfold a value; rw [e₁, mul_div_cancel₀ _ hz.ne']
+  · unfold b value; rw [e₁, mul_div_cancel₀ _ hz.ne']
+  · unfold a b value; ring
+
+example (P Q R H D : ℝ) {r h a b : ℝ} (hr : r ∈ Set.Icc 0 R) (hh : h ∈ Set.Icc 0 H)
+    (ha : a ∈ Set.Icc 0 (P+r)) (hb : b ∈ Set.Icc 0 (Q+h)) (hd : a+b ≤ D+r+h) :
+    let fr := P+r-a
+    let fh := Q+h-b
+    let br := R-r+a
+    let bh := H-h+b
+    let drug := D+r+h-(a+b)
+    0 ≤ fr ∧ 0 ≤ fh ∧ 0 ≤ br ∧ 0 ≤ bh ∧ 0 ≤ drug ∧
+    fr+br+fh+bh = P+R+Q+H ∧ drug+br+bh = D+R+H := by
+  dsimp only
+  exact ⟨sub_nonneg.mpr ha.2, sub_nonneg.mpr hb.2,
+    add_nonneg (sub_nonneg.mpr hr.2) ha.1, add_nonneg (sub_nonneg.mpr hh.2) hb.1,
+    sub_nonneg.mpr hd, by ring, by ring⟩
+
+example {t h a b : ℝ} (hr : a-t = 0) (hh : b-h = 0) (hs : t-h = 0)
+    (hl : 16*t ≥ 1) (hu : 8*t ≤ 1) :
+    t ∈ Set.Icc (1/16) (1/8) ∧ h = t ∧ a = t ∧ b = t ∧ t+h-a-b = 0 ∧
+    (t+h > 3/16 ↔ t > 3/32) ∧ (t+h = 3/16 ↔ t = 3/32) := by
+  refine ⟨⟨by linarith,by linarith⟩,by linarith,by linarith,by linarith,by linarith,?_,?_⟩
+  all_goals constructor <;> intro <;> linarith
+
+example {t : ℝ} (ht : t ∈ Set.Icc (1/16) (1/8)) :
+    let off := 4*t/(1/4-t)
+    let onRate := (2/25)*t/(1/4-2*t^2)
+    let k := onRate*(1/4)*(1/2)/(1/100)
+    let A := 1/4+t
+    let bind := fun D : ℝ => value A (k*(D+2*t)) (1+k*(2*A))
+    0 < off ∧ 0 < onRate ∧ value (1/4) (off*(1/4)) 1 = t ∧
+    bind 1 = t ∧ bind 0 - t = -t/(1+2*t+8*t^2) := by
+  intro off onRate k A bind
+  obtain ⟨h₁,h₂⟩ := ht
+  have hp : 0 < t := by linarith
+  have hf : 0 < 1/4-t := by linarith
+  have hg : 0 < 1/4-2*t^2 := by nlinarith
+  have ho : 0 < off := by unfold off; positivity
+  have hn : 0 < onRate := by unfold onRate; positivity
+  have hk : 0 < k := by unfold k; positivity
+  have ha : 0 < A := by unfold A; positivity
+  have he : k*(1/4-2*t^2) = t := by
+    have eq : onRate*(1/4-2*t^2) = (2/25)*t := div_mul_cancel₀ _ hg.ne'
+    unfold k
+    linear_combination (25/2)*eq
+  refine ⟨ho,hn,?_,?_,?_⟩
+  · unfold value
+    rw [div_eq_iff (by positivity : off*(1/4)+1 ≠ 0)]
+    have eq : off*(1/4-t) = 4*t := div_mul_cancel₀ _ hf.ne'
+    linear_combination eq/4
+  · unfold bind value
+    rw [div_eq_iff (by positivity : k*(1+2*t)+(1+k*(2*A)) ≠ 0)]
+    unfold A
+    linear_combination he
+  · unfold bind value
+    rw [sub_eq_iff_eq_add, div_eq_iff (by positivity : k*(0+2*t)+(1+k*(2*A)) ≠ 0)]
+    unfold A
+    field_simp
+    ring_nf
+    nlinarith [congrArg (fun x => x * (t^2)) he]
+
+example :
+    let n := fun x : ℝ => -x/(1+2*x+8*x^2)
+    StrictAntiOn n (Set.Icc (1/16) (1/8)) ∧
+    n '' Set.Icc (1/16) (1/8) = Set.Icc (-1/11) (-2/37) ∧ n (3/32) = -12/161 := by
+  intro n
+  have ha : StrictAntiOn n (Set.Icc (1/16) (1/8)) := by
+    intro x hx y hy hxy
+    have xp : 0 < x := by linarith [hx.1]
+    have yp : 0 < y := by linarith [hy.1]
+    unfold n
+    rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+    have he : 0 < 1-8*x*y := by nlinarith [mul_le_mul hx.2 hy.2 yp.le (by norm_num)]
+    linarith [mul_pos (sub_pos.mpr hxy) he]
+  have hc : ContinuousOn n (Set.Icc (1/16) (1/8)) := by
+    have den : Continuous (fun x : ℝ => 1+2*x+8*x^2) := by fun_prop
+    apply continuousOn_id.neg.div den.continuousOn
+    intro x hx
+    have : 0 < x := by linarith [hx.1]
+    change 1+2*x+8*x^2 ≠ 0
+    positivity
+  refine ⟨ha, ?_, by norm_num [n]⟩
+  rw [hc.image_Icc_of_antitoneOn (by norm_num) ha.antitoneOn]
+  norm_num [n]
+
+example :
+    (1/4:ℝ)*(1/2)*(1/4)/(1/4+1/4) = 1/16 ∧
+    value 2 (2*1) (1+2*(2+2)) + value 2 (2*1) (1+2*(2+2)) = 8/11 ∧
+    value 2 (2*1) (1+2*2) + value 2 (2*1) (1+2*2) > 1 := by
+  norm_num [value]
+
+example {k L A B : ℝ} (hk : 0 ≤ k) (hl : 0 < L) (ha : 0 ≤ A) (hb : 0 ≤ B) :
+    let s := k*L/(1+k*(L+A+B))
+    0 < L-s*(L+A+B) ∧ k = s/(L-s*(L+A+B)) := by
+  intro s
+  have hz : 0 < 1+k*(L+A+B) := by positivity
+  have eq : L-s*(L+A+B) = L/(1+k*(L+A+B)) := by
+    unfold s
+    field_simp
+    ring
+  rw [eq]
+  refine ⟨div_pos hl hz, ?_⟩
+  unfold s
+  field_simp
+```
+
+**適用邊界**　只處理給定目標分率的離散閘門與局部藥量。方向額不識別微觀轉移次數。未驗證跨膜交換、鈉離子或質子收支、完整熱力學詳細平衡、人體速率、病人反應或浮點容差。
