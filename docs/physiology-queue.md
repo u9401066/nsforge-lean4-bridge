@@ -6854,3 +6854,220 @@ example {r : ℝ} (_hr : 0 < r) (N : ℕ) :
 
 - NSForge infer 預檢摘要 `d9e2c4aa26d8b7d23cbb56acfd18d8276d63d30bbb9aa5b7105fa57e24378aac`。四區中前兩區在此例沒有可付的鉀。另兩區水量 x、y（µL），鉀量 k、l（nmol），皆非負。x+y=12，2k=5x，2l=5y，k+l=30。x>6 未定。這個比值只適用於給定組成的合成窗。另核指名供體須獨自支付全窗的兩個分案、每區最多 20 nmol 時的線性假陽性，以及量測在細胞換水前後的差異。
 - 查重 NSForge bed-grant、evaporation-volume、sweat-loss，Bridge BedGrant.bank_balance、TissueWater.water_conserved、TissueKCl.balances。以一次指名扣款和地方保留量代入舊式。只核局部供體、水鹽與合計，未推定皮膚或其他區的實測汗量，也不從總熱反推供體。
+
+### 第一百一十二批處置與重播
+
+**兩區可付鉀量各 20 nmol，全窗須支付 30 nmol。若允許分攤，兩區各付 15 nmol 即可。若指定一區獨自支付，兩種指派都失敗。** [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/08fdbdc97d1c5075d349dd802ff14d3c95ca98e6/examples/infer/regional-evaporation.json)與預檢摘要一致。線性查詢 x>6 回傳 `underdetermined`，兩個水量見證 (x,y) 為 (7,5)、(6,6) µL。這兩例都需要分攤。[同版測例](https://github.com/u9401066/nsforge-mcp/blob/08fdbdc97d1c5075d349dd802ff14d3c95ca98e6/tests/test_regional_evaporation.py)另核單一供體與量測時點。
+
+- **總量與組成。** 第 11 例對照[純蒸發](https://github.com/u9401066/nsforge-mcp/blob/08fdbdc97d1c5075d349dd802ff14d3c95ca98e6/examples/infer/evaporation-volume.json)及[汗液損失](https://github.com/u9401066/nsforge-mcp/blob/08fdbdc97d1c5075d349dd802ff14d3c95ca98e6/examples/infer/sweat-loss.json)。同窗氣道 4 mg、基礎 2 mg、汗液 6 mg，其中汗液蒸發 4 mg、流走 2 mg。取 2.42 J/mg、1000 mg/mL，得到 24.2 J、蒸發 10 µL、總失水 12 µL。Na、K、Cl 按整份汗液計，分別為 300、30、330 nmol。5/2 nmol/µL 是鉀相對於此窗全部失水的比例，汗液本身為 5 nmol/µL。
+- **先留原庫，再扣一次。** 第 1、8、13 例重用[區域濾出上限](https://github.com/u9401066/nsforge-mcp/blob/08fdbdc97d1c5075d349dd802ff14d3c95ca98e6/examples/formal/bed-grant.json)及 [BedGrant.bank_balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/e6c9e5bf58decb8e5d246ba4cf0b18ce0317b14b/lean/FluidKinetics.lean#L475-L528)。每個水或鹽帳獨立使用同量綱的數量。d 為指定區，只有 e_d=E，其他 eᵢ=0。Sᵢ 是原庫，mᵢ 是保留底額，Rᵢ、Lᵢ 是再吸收與淋巴回流。令 stock=Sᵢ−mᵢ−eᵢ、returned=Rᵢ+Lᵢ。須有 Rᵢ+Lᵢ+eᵢ≤Sᵢ−mᵢ。若濾入 Fᵢ 滿足既有分額上限，則扣款後區域量 S′ᵢ≥mᵢ+Fᵢ，血漿及區域總帳滿足 P′+ΣS′ᵢ+E=P+ΣSᵢ。水帳以 mL 計，取底額 10、回流 0.003、失水 0.012。原量 10.014 即使另濾入 0.025 仍不合資格，10.015 則恰可支付。
+- **兩種可行域。** 第 2、6、7、9 例讓前兩區可付鉀量為零，另兩區可付量 U、V 非負。在其餘條件已足夠時，分攤可行等價於 U+V≥30；存在單一合格區等價於 U≥30 或 V≥30。區內扣量向量相同且 E>0 才能識別同一供體。E=0 時向量無法辨別指派。水、鈉、鉀和氯必須全由同一指定區支付，不能把一區的水和另一區的鉀拼成合格的供體。
+
+| U、V (nmol) | 線性分攤 | 指定 x 區獨付 12 µL | 指定 y 區獨付 12 µL |
+| --- | --- | --- | --- |
+| 30、30 | 可行 | 可行，x>6 | 可行，x=0 |
+| 30、20 | 可行 | 可行，x>6 | 不可行 |
+| 20、30 | 可行 | 不可行 | 可行，x=0 |
+| 20、20 | 可行 | 不可行 | 不可行 |
+| 14、14 | 不可行 | 不可行 | 不可行 |
+
+- **內部交換與電荷。** 第 3 至 5 例重用 [TissueWater.water_conserved、positive_volumes](https://github.com/u9401066/nsforge-lean4-bridge/blob/e6c9e5bf58decb8e5d246ba4cf0b18ce0317b14b/lean/FluidKinetics.lean#L234-L254)、[TissueKCl.balances](https://github.com/u9401066/nsforge-lean4-bridge/blob/e6c9e5bf58decb8e5d246ba4cf0b18ce0317b14b/lean/FluidKinetics.lean#L3041-L3086) 與 [UrinaryPotassium.charge_balance](https://github.com/u9401066/nsforge-lean4-bridge/blob/e6c9e5bf58decb8e5d246ba4cf0b18ce0317b14b/lean/FluidKinetics.lean#L2867-L2885)。各自滿足正體積與非負供體等適用條件時，把細胞也納入總量，跨細胞轉移會互相抵銷。單價鹽例令其他電荷項為零，只借用 Na+K=Cl 關係。等量 K、Cl 跨膜不改此局部電荷差。保留底額是換水前的限制，不能當作細胞換水後的保證。
+- **相同末量。** 第 4、10、12 例中，I 為毛細交換結束後的間質水量，J 為其後移入細胞的有號水量，Y 為末量。真正扣款是 I−Y−J。以[既有換水式](https://github.com/u9401066/nsforge-mcp/blob/08fdbdc97d1c5075d349dd802ff14d3c95ca98e6/examples/graph/tissue-water.jsonl)取 I=10.048 mL、細胞水量 10 mL、胞內 3 mOsm、步長與時間常數皆為 1/4 秒。扣 12 µL 後胞外若有 3.0108 mOsm，則 J=0。扣 0 µL 且胞外有 3 mOsm，則 J=12 µL。兩者 Y 都是 10.036 mL。只量末量而缺少內移量或換水前觀察時無法分辨。
+
+查過臨床索引、清冊、外部候選與 Mathlib，指名扣款以有限和上的條件式化簡。將以下十三例存成 `/tmp/regional-evaporation.lean` 後，在上述固定版 Bridge 執行 `{ sed -n '1p;135,145p;179p;185,201p;215,217p;226,254p;295p;390,407p;434p;475,528p;571,597p;614p;1019,1041p;1061p;1117,1158p;1178p;1476,1521p;1525,1569p;2855,2885p;2966p;2971,2989p;3009,3086p;3127p' lean/FluidKinetics.lean; cat /tmp/regional-evaporation.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。既有 `TissueKCl.exchange` 有 `if_pos` 與 `if_neg` 的棄用提示。
+
+```lean
+example {n : ℕ} (d : Fin n) {P A E : ℝ} (S m F R L w : Fin n → ℝ)
+    (ha : 0 ≤ A) (hp : A ≤ P) (he : 0 ≤ E)
+    (hs : ∀ i, 0 ≤ w i) (ht : ∑ i, w i ≤ 1)
+    (hf : ∀ i, F i ∈ Set.Icc 0 (BedGrant.NSForgeExport.value A (w i)))
+    (hr : ∀ i, 0 ≤ R i) (hl : ∀ i, 0 ≤ L i)
+    (h : ∀ i, R i + L i + (if i = d then E else 0) ≤ S i - m i) :
+    let e := fun i => if i = d then E else 0
+    let bank := P - (∑ i, F i) + ∑ i, (R i + L i)
+    let cap := fun i => S i + F i - R i - L i
+    (∑ i, e i) = E ∧ 0 ≤ bank ∧
+    (∀ i, m i + F i ≤ cap i - e i ∧ cap i - e i ≤ cap i) ∧
+    bank + (∑ i, (cap i - e i)) + E = P + ∑ i, S i := by
+  intro e bank cap
+  let u := fun i => S i - m i - e i
+  let r := fun i => R i + L i
+  have hu (i) : r i ∈ Set.Icc 0 (u i) :=
+    ⟨add_nonneg (hr i) (hl i), le_sub_iff_add_le.mpr (h i)⟩
+  obtain ⟨hb, _, eq⟩ := BedGrant.bank_balance ha hp hs ht hf hu
+  have paid : (∑ i, e i) = E := by simp [e]
+  refine ⟨paid, hb, ?_, ?_⟩
+  · intro i
+    have hi : r i ≤ u i := (hu i).2
+    have ei : 0 ≤ e i := by unfold e; split <;> first | assumption | exact le_rfl
+    unfold r u at hi
+    unfold cap
+    exact ⟨by linarith only [hi], sub_le_self _ ei⟩
+  · change bank + (∑ i, (u i - r i + F i)) = P + ∑ i, u i at eq
+    have addBack (i) : cap i - e i = u i - r i + F i + m i := by
+      unfold cap u r
+      ring
+    simp_rw [addBack]
+    rw [Finset.sum_add_distrib]
+    have split : (∑ i, u i) = (∑ i, S i) - (∑ i, m i) - E := by
+      unfold u
+      rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, paid]
+    linarith only [eq,split]
+
+example {n : ℕ} (d t : Fin n) (E : ℝ) :
+    (∀ i, (if i = d then E else 0) = (if i = t then E else 0)) ↔ d = t ∨ E = 0 := by
+  constructor
+  · intro h
+    by_cases e : d = t
+    · exact Or.inl e
+    · exact Or.inr (by simpa [e] using h d)
+  · rintro (rfl|rfl) i <;> simp
+
+example {n : ℕ} (P Q E : ℝ) (before after cell inside outside : Fin n → ℝ)
+    (h : Q + (∑ i, after i) + E = P + ∑ i, before i)
+    (hshift : ∀ i, outside i + inside i = after i + cell i) :
+    Q + (∑ i, outside i) + (∑ i, inside i) + E = P + (∑ i, before i) + ∑ i, cell i := by
+  rw [add_assoc Q, ← Finset.sum_add_distrib]
+  simp_rw [hshift]
+  rw [Finset.sum_add_distrib]
+  linarith only [h]
+
+example {I E α u v C : ℝ} (ok : TissueWater.Shift.NSForgeExport.admissible α u v (I-E) C) :
+    let J := TissueWater.Shift.NSForgeExport.value α u v (I-E) C
+    let Y := I-E-J
+    0 < C+J ∧ 0 < Y ∧ C+J+Y+E = C+I ∧
+    I-Y-J = E ∧ (I-Y = E ↔ J = 0) := by
+  intro J Y
+  obtain ⟨hi, he⟩ := TissueWater.positive_volumes ok
+  have hs : C+J+Y = C+(I-E) := TissueWater.water_conserved α u v (I-E) C
+  refine ⟨hi,he,by linarith only [hs], ?_, ?_⟩
+  · unfold Y
+    ring
+  · unfold Y
+    constructor <;> intro h <;> linarith
+
+example {k l Cl K a b α r : ℝ} (hk : K ∈ Set.Icc 0 Cl)
+    (ok : TissueKCl.NSForgeExport.admissible α b a (l-Cl) (k-K) r) :
+    let Na := UrinaryPotassium.NSForgeExport.value 0 Cl 0 0 K
+    let J := TissueKCl.NSForgeExport.value α b a (l-Cl) (k-K) r
+    Na + K = Cl ∧ (a-J)+(k-K+J)+K = a+k ∧ (b-J)+(l-Cl+J)+Cl = b+l ∧
+    ∀ N : ℝ, (N-Na)+(k-K+J)-(l-Cl+J) = N+k-l := by
+  intro Na J
+  obtain ⟨he, _⟩ := UrinaryPotassium.charge_balance
+    (show UrinaryPotassium.NSForgeExport.admissible 0 Cl 0 0 K from
+      ⟨hk.1.trans hk.2, hk.1, hk.2, le_rfl, le_rfl, le_rfl⟩)
+  have neutral : Na+K = Cl := by simpa [UrinaryPotassium.NSForgeExport.satisfies] using he
+  obtain ⟨_, _, _, _, _, _, h1, h2, _⟩ := TissueKCl.balances ok
+  change (a-J)+(k-K+J) = a+(k-K) at h1
+  change (b-J)+(l-Cl+J) = b+(l-Cl) at h2
+  exact ⟨neutral, by linarith only [h1], by linarith only [h2],
+    fun N => by linarith only [neutral]⟩
+
+example (x y k l : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (ht : x+y = 12) (hk : 2*k = 5*x) (hl : 2*l = 5*y) :
+    k+l = 30 ∧ (x > 6 ↔ k > 15) ∧
+    (x = 0 ↔ k = 0) ∧ (x = 12 ↔ k = 30) ∧
+    ((x = 12 ∨ y = 12) ↔
+      (x = 12 ∧ y = 0 ∧ k = 30 ∧ l = 0) ∨ (x = 0 ∧ y = 12 ∧ k = 0 ∧ l = 30)) ∧
+    x ∈ Set.Icc (0:ℝ) 12 ∧ y ∈ Set.Icc (0:ℝ) 12 := by
+  refine ⟨by linarith, ?_, ?_, ?_, ?_, ⟨hx,by linarith⟩, ⟨hy,by linarith⟩⟩
+  · constructor <;> intro <;> linarith
+  · constructor <;> intro <;> linarith
+  · constructor <;> intro <;> linarith
+  · constructor
+    · rintro (h|h)
+      · exact Or.inl ⟨h,by linarith,by linarith,by linarith⟩
+      · exact Or.inr ⟨by linarith,h,by linarith,by linarith⟩
+    · rintro (⟨h,_⟩|⟨_,h,_⟩)
+      · exact Or.inl h
+      · exact Or.inr h
+
+example {U V : ℝ} (hu : 0 ≤ U) (hv : 0 ≤ V) :
+    ((∃ k ∈ Set.Icc 0 U, 30-k ∈ Set.Icc 0 V) ↔ 30 ≤ U+V) ∧
+    ((∃ k ∈ Set.Icc 0 U, 30-k ∈ Set.Icc 0 V ∧ (k = 0 ∨ k = 30)) ↔
+      30 ≤ U ∨ 30 ≤ V) ∧
+    (U = 20 → V = 20 → (15:ℝ) ≤ U ∧ 30-15 ≤ V ∧ ¬(30 ≤ U ∨ 30 ≤ V)) ∧
+    (U ≤ 14 → V ≤ 14 → U+V < 30) := by
+  refine ⟨?_,?_,?_,by intros; linarith⟩
+  · constructor
+    · rintro ⟨k,⟨_,a⟩,_,b⟩
+      linarith
+    · intro h
+      refine ⟨min 30 U, ⟨le_min (by norm_num) hu, min_le_right _ _⟩,
+        sub_nonneg.mpr (min_le_left _ _), ?_⟩
+      rcases le_total 30 U with b|b
+      · rw [min_eq_left b]
+        linarith
+      · rw [min_eq_right b]
+        linarith
+  · constructor
+    · rintro ⟨k,⟨_,a⟩,⟨_,b⟩,h|h⟩
+      · right
+        linarith
+      · left
+        linarith
+    · rintro (h|h)
+      · exact ⟨30,⟨by norm_num,h⟩,⟨by norm_num,by linarith⟩,Or.inr rfl⟩
+      · exact ⟨0,⟨le_rfl,hu⟩,⟨by norm_num,by linarith⟩,Or.inl rfl⟩
+  · rintro rfl rfl
+    norm_num
+
+example {n : ℕ} (d : Fin n) {E : ℝ} (he : 0 ≤ E)
+    (S m R L : Fin n → ℝ) (old : ∀ i, R i+L i ≤ S i-m i) :
+    (∀ i, R i+L i+(if i = d then E else 0) ≤ S i-m i) ↔
+    E ≤ S d-m d-R d-L d ∧ 0 ≤ E := by
+  constructor
+  · intro h
+    have hd := h d
+    simp only [ite_true] at hd
+    exact ⟨by linarith only [hd],he⟩
+  · rintro ⟨hd,_⟩ i
+    by_cases e : i = d
+    · subst i
+      simp
+      linarith only [hd]
+    · simpa [e] using old i
+
+example :
+    let opening : ℝ := 10
+    let fresh : ℝ := 12/1000
+    let loss : ℝ := 12/1000
+    opening + fresh - loss ≥ 10 ∧ ¬(loss ≤ opening-10) ∧
+    (10+loss)+0-loss ≥ 10 ∧ loss ≤ (10+loss)-10 ∧
+    (12:ℝ) ≤ 12+0 ∧ (30:ℝ) ≤ 0+30 ∧
+    ¬(((12:ℝ) ≤ 12 ∧ (30:ℝ) ≤ 0) ∨ ((12:ℝ) ≤ 0 ∧ (30:ℝ) ≤ 30)) := by
+  norm_num
+
+example (I Y e shift : ℝ) (h : Y = I-e-shift) :
+    (e > 6 ↔ I-Y-shift > 6) ∧
+    ((I-Y = 12 ∧ shift = 12) → e = 0) ∧
+    ((I-Y = 0 ∧ shift = -12) → e = 12) := by
+  refine ⟨by constructor <;> intro <;> linarith,?_,?_⟩ <;> rintro ⟨a,b⟩ <;> linarith
+
+example :
+    (4+2+4 : ℝ)*2.42 = 24.2 ∧ (4+2+6 : ℝ)/1000 = 12/1000 ∧
+    (6:ℝ)*50 = 300 ∧ (6:ℝ)*5 = 30 ∧ (6:ℝ)*55 = 330 ∧
+    (300:ℝ)+30 = 330 ∧ 2*30 = (5:ℝ)*12 := by
+  norm_num
+
+example :
+    let α := TissueWater.Alpha.NSForgeExport.value (1/4) (1/4)
+    let I : ℝ := 10.048
+    let paid := I-12/1000
+    let J := TissueWater.Shift.NSForgeExport.value α 3.0108 3 paid 10
+    let J' := TissueWater.Shift.NSForgeExport.value α 3 3 I 10
+    α = 1/2 ∧ J = 0 ∧ J' = 12/1000 ∧
+    paid-J = 10.036 ∧ I-J' = 10.036 ∧
+    1000*(I-(paid-J)-J) = 12 ∧ 1000*(I-(I-J')-J') = 0 := by
+  norm_num [TissueWater.Alpha.NSForgeExport.value,TissueWater.Shift.NSForgeExport.value]
+
+example :
+    let F := BedGrant.NSForgeExport.value (1/10) (1/4)
+    let R : ℝ := 3/1000
+    let E : ℝ := 12/1000
+    10.014-R-E < 10 ∧ 10 ≤ 10.014-R-E+F ∧
+    10.015-R-E = 10 ∧ 10.015-R-E+F = 10+F := by
+  norm_num [BedGrant.NSForgeExport.value]
+```
+
+**適用邊界**　只核對一個已給定組成、時窗及候選供體的合成收支。未驗證實際區域汗量、汗腺分布、分區熱傳、量測精度或軟體提交順序。
