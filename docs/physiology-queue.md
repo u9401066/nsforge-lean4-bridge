@@ -1074,3 +1074,11 @@ N5 `endplate-shift` 已預檢。核對 [Jonsson 等，PMID 16571968](https://pub
 - `washout` 若 o = 0，引用 `JunctionState.recovery_only` 得 s = prior/(1+dt·recovery)。先前慢態為正時，有限步後仍有 0 < s ≤ prior。此時 ΔV = 0、q = 1，但 q(1−s) < 1。
 
 局部開放比例是輸入。上述證明沒有從暴露或劑量推導開放比例，未驗證藥動學、肌力或臨床分期。精確實數的指數正性也不保證浮點直接求比值的穩定性。
+
+## 第三十六批預作清單
+
+C10 `divalent-sites` 已預檢。[鎂分配綜述](https://pmc.ncbi.nlm.nih.gov/articles/PMC4455825/)與[枸櫞酸採集研究](https://pubmed.ncbi.nlm.nih.gov/9111280/)支持區分游離量與總量，未提供本模型的條件解離常數。先查 `UnboundFraction.as_level`、`CitratePair.unpaired_bounds`、`CitrateCharge.pair_invariant` 及競爭性受體占有率，複用已有的比例界和總電荷恆等式。
+
+- 對任一有限共用位點池 T，給定游離鈣 c、游離鎂 m 與正解離常數 Kc、Km，濃度皆為非負 mmol/L。D=1+c/Kc+m/Km。匯出空位 f=T/D，結合鈣為 fc/Kc，結合鎂為 fm/Km。核對單一位點不可重複占用、質量作用、T=0 與零競爭者邊界。不同配體池各實例化一次。
+- 蛋白和枸櫞酸兩池均使用相同的游離 c、m。令 F 為兩個金屬的「游離加各池結合量減總量」殘差。核對非負候選 x、y 的差式。對池 j 設 Wj=Tj/[Dj(x)Dj(y)]，p=ΣWj/Kcj，q=ΣWj/Kmj，t=ΣWj/(Kcj Kmj)，a=y_c·t，b=y_m·t。F(x)−F(y) 對 x−y 的矩陣為 [[1+p+b,−a],[−b,1+q+a]]。
+- 利用列向量上的 1 範數與逐欄對角優勢，核對 ‖x−y‖₁≤‖F(x)−F(y)‖₁，導出解若存在則唯一、對精確解的誤差不超過殘差。此界限於精確實數。未證明有限次迭代收斂、浮點精度、人體適用性或完整生理平衡。
