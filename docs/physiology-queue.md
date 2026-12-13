@@ -5301,3 +5301,233 @@ example {k L A B : ℝ} (hk : 0 ≤ k) (hl : 0 < L) (ha : 0 ≤ A) (hb : 0 ≤ B
 
 - NSForge infer 預檢摘要 `e34dd62a59c1c3a17b5ae3c21d645c91a8c82fdca99811830213aa544458a76a`。步長 1/4 s，兩種開閉閘門率均為 4 ln 2 每秒，閘門半步兩方向機率各 1/4。初始 C=O=1/2，B=T=0。觀察第一整步末 (C,O,B,T)=(15,13,3,1)/32，只能得中間阻斷機率 f=1/4，另限解除機率 g∈[1/4,1/2]。在相同條件下再走一步，中間 O=27/64、B=5/64，阻斷的淨量 z 由 64z=27f−5g 決定。詢問 256z>19，仍未定。核全段候選及補測第二步前後 B+T 的差、零暴露、供體為零及退化。
 - 查重版 `ce3dea4a508dd604ea740e976a866289d5da273a`，優先以 lean/FluidKinetics.lean 中 NitrogenBalance.washout_bounds 代入 D=1、V=總率·時間，配合既有混合或供體界。檢查機率和小於 1、逆用 −ln(1−f−g) 的條件。不得以電流直接代替阻斷量，不推及獨立製備與人體劑量。
+
+### 第一百零四批處置與重播
+
+**第一步四態末值相同，第二步的阻斷總分率可以區分解除機率。** [固定版 NSForge 輸入](https://github.com/u9401066/nsforge-mcp/blob/450a580779648adc20f63d0306a7c26e2e05022e/examples/infer/nmda-cycle.json)摘要符合清單。線性查詢 `256z₂ > 19` 回傳 `underdetermined`。兩個見證 g=1/4、2/5 各給 256z₂=22、19，後者恰為等號。[同版合成測例](https://github.com/u9401066/nsforge-mcp/blob/450a580779648adc20f63d0306a7c26e2e05022e/tests/test_nmda_cycle_inference.py)另核 g=1/2、門控錯置及補測不相容情形。
+
+- **兩態端點機率。** 速率 a、b 非負且以每秒計，h 為非負秒數。第一例以 D=1、V=(a+b)h 重用 [NitrogenBalance.washout_bounds](https://github.com/u9401066/nsforge-lean4-bridge/blob/ce3dea4a508dd604ea740e976a866289d5da273a/lean/FluidKinetics.lean#L5417-L5432) 的無因次指數界，得 f+g=1−exp(−V)<1。總率為零時明定 f=g=0，與 Lean 對零分母的值一致。零時長也使兩者為零，不能據此推回速率。第二及末例以 Mathlib 的 `Real.exp_log`、`Real.log_exp` 核雙向換算。h>0 且 0<f+g<1 時，總率 r=−ln(1−f−g)/h，兩率為 rf/(f+g)、rg/(f+g)。f+g=1 無有限解。
+- **四態依序更新。** 第三例核對兩個閘門率各 4 ln 2 時，每個 1/8 秒半步的 p=q=1/4。此機率小於單向率乘時長。第四例先按 C→O、T→B 計算 x、y，再讓 O+x 與 B+y 以 f、g 交換 z，最後按更新後兩對庫量算 u、v。對任一對端點機率 i、j，取 d=1−i−j>0，以 i/d、j/d 代入 [PhaseTransfer.donor_bounds](https://github.com/u9401066/nsforge-lean4-bridge/blob/ce3dea4a508dd604ea740e976a866289d5da273a/lean/FluidKinetics.lean#L1129-L1158)，恰得淨額 Ai−Dj。這個代換保留供體界，不能直接把速率乘時長當作兩個參數。五筆移轉合成後各庫非負、總分率不變，Δ(B+T)=z、Δ(O+B)=x+y+u+v。
+- **第二步補測。** 第五至八例取首步期初 (C,O,B,T)=(1/2,1/2,0,0)。中間 B 為零，首步 z₁=1/8 只給 f=1/4。次步結合前 O、B 分別為 27/64、5/64。兩步期間速率與步長相同時，從第二步前後 B+T 的差 z₂ 取得 g=(27f−64z₂)/5。先驗 g∈[1/4,1/2] 對應的可達域恰為 17≤256z₂≤22，嚴格門檻成立恰在 g<2/5。補測 16/256、23/256 皆與先驗衝突。一般兩列中間庫量 (O,B)、(P,Q) 若 OQ−PB≠0，兩筆淨交換量至多容許一對機率。仍須檢查非負與機率和。
+- **錯置和零暴露。** 第九例將第一個閘門額加 1/64、末個同向額減 1/64，維持中間阻斷淨額。各末庫照舊，第一個閘門、結合與末個閘門三式卻都不符。第十例在進入率為零時核 z=−Bg，B 限於第一半步後的阻斷開態。若期初全陷閉，先開出 1/4 才能解除，故 z=−g/4。結合前兩庫皆空時淨額為零。
+
+查過臨床索引、完整清冊、外部候選與 Mathlib，未見已涵蓋此五筆順序和兩步補測的同式。以下十一例沿用上述固定版 Bridge，存成 `/tmp/nmda-cycle.lean` 後執行 `{ sed -n '1p;5p;135,145p;179p;1019,1041p;1061p;1117,1158p;1178p;5407p;5417,5432p;5533p' lean/FluidKinetics.lean; cat /tmp/nmda-cycle.lean; } | lake env lean -DautoImplicit=false --stdin`。本次以 Lean 4.36.0 局部核對通過。
+
+```lean
+example {a b h : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hh : 0 ≤ h) :
+    let w := 1 - Real.exp (-((a+b)*h))
+    let f := a*w/(a+b)
+    let g := b*w/(a+b)
+    0 ≤ f ∧ 0 ≤ g ∧ f+g = w ∧ f+g < 1 ∧
+      (f+g = 0 ↔ a+b = 0 ∨ h = 0) ∧ (a = 0 → f = 0) := by
+  intro w f g
+  have hw := NitrogenBalance.washout_bounds (D := 1) zero_lt_one
+    (mul_nonneg (add_nonneg ha hb) hh)
+  simp only [div_one, one_mul] at hw
+  have hw0 : 0 ≤ w := hw.1.1
+  have he : f+g = w := by
+    unfold f g
+    rcases (add_nonneg ha hb).eq_or_lt with hz|hp
+    · rw [← hz, div_zero, div_zero, add_zero]
+      exact (hw.2.2 (by rw [← hz, zero_mul])).symm
+    · rw [← add_div, ← add_mul, mul_div_cancel_left₀ _ hp.ne']
+  refine ⟨by unfold f; positivity, by unfold g; positivity, he, he.trans_lt hw.2.1, ?_, ?_⟩
+  · rw [he, show w = 1 - Real.exp (-((a+b)*h)) from rfl, sub_eq_zero, eq_comm,
+        Real.exp_eq_one_iff, neg_eq_zero, mul_eq_zero]
+  · intro hz
+    simp [f,hz]
+
+example {f g h : ℝ} (hf : 0 ≤ f) (hg : 0 ≤ g) (hh : 0 < h)
+    (hp : 0 < f+g) (hu : f+g < 1) :
+    let r := -Real.log (1-(f+g))/h
+    let a := r*f/(f+g)
+    let b := r*g/(f+g)
+    let w := 1 - Real.exp (-((a+b)*h))
+    0 < r ∧ 0 ≤ a ∧ 0 ≤ b ∧ a+b = r ∧ w = f+g ∧
+      a*w/(a+b) = f ∧ b*w/(a+b) = g := by
+  intro r a b w
+  have hd := sub_pos.mpr hu
+  have hr : 0 < r := div_pos (neg_pos.mpr (Real.log_neg hd (by linarith))) hh
+  have ht : a+b = r := by
+    unfold a b
+    rw [← add_div, ← mul_add, mul_div_cancel_right₀ _ hp.ne']
+  have hw : w = f+g := by
+    unfold w
+    rw [ht, show r*h = -Real.log (1-(f+g)) from div_mul_cancel₀ _ hh.ne',
+        neg_neg, Real.exp_log hd]
+    ring
+  refine ⟨hr, by unfold a; positivity, by unfold b; positivity, ht, hw, ?_, ?_⟩
+  · rw [ht, hw, show a*(f+g) = r*f from div_mul_cancel₀ _ hp.ne', mul_div_cancel_left₀ _ hr.ne']
+  · rw [ht, hw, show b*(f+g) = r*g from div_mul_cancel₀ _ hp.ne', mul_div_cancel_left₀ _ hr.ne']
+
+example :
+    let rate := 4*Real.log 2
+    let w := 1-Real.exp (-((rate+rate)*(1/8)))
+    rate*w/(rate+rate) = 1/4 ∧
+    (1:ℝ)/4 < rate*(1/8) ∧
+    1-Real.exp (-(rate*(1/4))) = 1/2 := by
+  intro rate w
+  have h : (0:ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hr : 0 < rate := by unfold rate; positivity
+  have e : Real.exp (-Real.log 2) = 1/2 := by
+    rw [Real.exp_neg, Real.exp_log (by norm_num : (0:ℝ) < 2)]
+    norm_num
+  have hw : w = 1/2 := by
+    unfold w
+    rw [show (rate+rate)*(1/8) = Real.log 2 by unfold rate; ring, e]
+    norm_num
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hw]
+    field_simp
+    ring
+  · have x := Real.add_one_lt_exp (neg_ne_zero.mpr h.ne')
+    rw [e] at x
+    unfold rate
+    linarith
+  · rw [show rate*(1/4) = Real.log 2 by unfold rate; ring, e]
+    norm_num
+
+example {C O B T p q f g : ℝ} (hc : 0 ≤ C) (ho : 0 ≤ O) (hb : 0 ≤ B) (ht : 0 ≤ T)
+    (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : p+q < 1)
+    (hf : 0 ≤ f) (hg : 0 ≤ g) (hfg : f+g < 1) :
+    let x := C*p-O*q
+    let y := T*p-B*q
+    let z := (O+x)*f-(B+y)*g
+    let u := (C-x)*p-(O+x-z)*q
+    let v := (T-y)*p-(B+y+z)*q
+    let c := C-x-u
+    let o := O+x-z+u
+    let b := B+y+z+v
+    let t := T-y-v
+    z ∈ Set.Icc (-(B+y)) (O+x) ∧ 0 ≤ c ∧ 0 ≤ o ∧ 0 ≤ b ∧ 0 ≤ t ∧
+      c+o+b+t = C+O+B+T ∧ b+t-(B+T) = z ∧ o+b-(O+B) = x+y+u+v := by
+  intro x y z u v c o b t
+  have pair {A D i j : ℝ} (hA : 0 ≤ A) (hD : 0 ≤ D) (hi : 0 ≤ i)
+      (hj : 0 ≤ j) (hij : i+j < 1) :
+      let n := A*i-D*j
+      n ∈ Set.Icc (-D) A ∧ 0 ≤ A-n ∧ 0 ≤ D+n := by
+    let d := 1-(i+j)
+    have hd : 0 < d := sub_pos.mpr hij
+    have h : PhaseTransfer.NSForgeExport.admissible A (i/d) D (j/d) :=
+      ⟨hA,hD,by positivity,by positivity,by positivity⟩
+    obtain ⟨lim,lo,up,_⟩ := (PhaseTransfer.donor_bounds h).2
+    have e : PhaseTransfer.NSForgeExport.value A (i/d) D (j/d) = A*i-D*j := by
+      unfold PhaseTransfer.NSForgeExport.value
+      rw [show i/d+j/d+1 = 1/d by
+        field_simp
+        unfold d
+        ring]
+      field_simp
+    rw [e] at lim lo up
+    exact ⟨lim,lo,up⟩
+  obtain ⟨_,hC,hO⟩ := pair hc ho hp hq hpq
+  obtain ⟨_,hT,hB⟩ := pair ht hb hp hq hpq
+  obtain ⟨lim,hO',hB'⟩ := pair hO hB hf hg hfg
+  obtain ⟨_,hu,hw⟩ := pair hC hO' hp hq hpq
+  obtain ⟨_,hv,hk⟩ := pair hT hB' hp hq hpq
+  refine ⟨lim,hu,hw,hk,hv,?_,?_,?_⟩ <;> simp only [c,o,b,t] <;> ring
+
+example {f g : ℝ} :
+    let p : ℝ := 1/4
+    let x := (1/2)*p-(1/2)*p
+    let y := 0*p-0*p
+    let z := (1/2+x)*f-(0+y)*g
+    let u := (1/2-x)*p-(1/2+x-z)*p
+    let v := (0-y)*p-(0+y+z)*p
+    let C := 1/2-x-u
+    let O := 1/2+x-z+u
+    let B := y+z+v
+    let T := 0-y-v
+    let m := O+(C*p-O*p)
+    let n := B+(T*p-B*p)
+    (B+T = 1/8 ↔ 4*f = 1) ∧
+    (4*f = 1 → z = 1/8 ∧ u = 1/32 ∧ v = -1/32 ∧
+      C = 15/32 ∧ O = 13/32 ∧ B = 3/32 ∧ T = 1/32 ∧
+      m = 27/64 ∧ n = 5/64 ∧ 64*(m*f-n*g) = 27*f-5*g) := by
+  dsimp
+  constructor
+  · constructor <;> intro e <;> linarith
+  · intro e
+    rw [show f = 1/4 by linarith]
+    norm_num
+    ring
+
+example {z : ℝ} :
+    let f : ℝ := 1/4
+    let g := (27*f-64*z)/5
+    ((∃ r ∈ Set.Icc (1/4:ℝ) (1/2), 64*z = 27*f-5*r) ↔
+      z ∈ Set.Icc (17/256) (22/256)) ∧
+    (∀ r : ℝ, 64*z = 27*f-5*r ↔ r = g) ∧
+    (z ∈ Set.Icc (17/256) (22/256) → 0 < f+g ∧ f+g < 1) ∧
+    (256*z > 19 ↔ g < 2/5) ∧ (256*z = 19 ↔ g = 2/5) := by
+  dsimp [Set.mem_Icc]
+  refine ⟨⟨?_,?_⟩,?_,?_,?_,?_⟩
+  · rintro ⟨r,⟨h₁,h₂⟩,e⟩
+    constructor <;> linarith
+  · rintro ⟨h₁,h₂⟩
+    refine ⟨(27*(1/4)-64*z)/5,⟨?_,?_⟩,?_⟩ <;> linarith
+  · intro r
+    constructor <;> intro e <;> linarith
+  · rintro ⟨h₁,h₂⟩
+    constructor <;> linarith
+  all_goals constructor <;> intro e <;> linarith
+
+example {O B P Q f g i j : ℝ} (h : O*Q-P*B ≠ 0)
+    (hr : O*f-B*g = O*i-B*j) (hs : P*f-Q*g = P*i-Q*j) :
+    f = i ∧ g = j := by
+  constructor
+  · apply mul_left_cancel₀ h
+    linear_combination Q*hr - B*hs
+  · apply mul_left_cancel₀ h
+    linear_combination P*hr - O*hs
+
+example :
+    let z := fun g : ℝ => (27*(1/4)-5*g)/64
+    256*z (1/4) = 22 ∧ 256*z (2/5) = 19 ∧ 256*z (1/2) = 17 ∧
+      1/8+z (1/4) = 27/128 ∧ 1/8+z (1/2) = 49/256 ∧
+      256*z (1/4) > 19 ∧ ¬256*z (2/5) > 19 := by
+  norm_num
+
+example :
+    let x : ℝ := 1/64
+    let z : ℝ := 1/8
+    let u := 1/32-x
+    let v : ℝ := -1/32
+    let c := 1/2-x
+    let o := 1/2+x
+    0 ≤ c ∧ 0 ≤ o-z ∧ c-u = 15/32 ∧ o-z+u = 13/32 ∧
+      z+v = 3/32 ∧ -v = 1/32 ∧
+      x ≠ (1/2-1/2)/4 ∧ z ≠ o/4 ∧ u ≠ (c-(o-z))/4 := by
+  norm_num
+
+example {O B f g : ℝ} (hg : 0 < g) :
+    (O*0-B*g = -(B*g)) ∧ (O*f-0*g = O*f) ∧ ((0:ℝ)*f-0*g = 0) ∧
+    (0:ℝ)*0-(1/4)*g = -g/4 ∧ (0:ℝ)*0-(1/4)*g ≠ -g := by
+  refine ⟨by ring,by ring,by ring,by ring,by linarith⟩
+
+example {a b h : ℝ} (hr : 0 < a+b) (hh : 0 < h) :
+    let w := 1-Real.exp (-((a+b)*h))
+    let f := a*w/(a+b)
+    let g := b*w/(a+b)
+    let r := -Real.log (1-(f+g))/h
+    r = a+b ∧ r*f/(f+g) = a ∧ r*g/(f+g) = b := by
+  intro w f g r
+  have hw : 0 < w := sub_pos.mpr
+    (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos hr hh)))
+  have he : f+g = w := by
+    unfold f g
+    rw [← add_div, ← add_mul, mul_div_cancel_left₀ _ hr.ne']
+  have eq : r = a+b := by
+    unfold r
+    rw [he, show 1-w = Real.exp (-((a+b)*h)) by unfold w; ring,
+      Real.log_exp, neg_neg, mul_div_cancel_right₀ _ hh.ne']
+  refine ⟨eq,?_,?_⟩
+  · rw [eq,he]
+    unfold f
+    field_simp
+  · rw [eq,he]
+    unfold g
+    field_simp
+```
+
+**適用邊界**　給定游離濃度與固定外部條件，分率只描述受體。淨交換無法計數微觀往返，未由分率推算藥物耗量。電流不能直接替代 B+T，獨立製備也不能直接串成兩個連續步。未證四態連續方程的精確聯解、浮點誤差、人體速率或臨床劑量。
