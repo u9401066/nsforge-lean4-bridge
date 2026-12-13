@@ -73,6 +73,9 @@
 | 藥效 · Receptor reserve | 單配體占據一半時，反應也會達到自身最大值的一半嗎？ | [`ReceptorReserve.response_bounds`](../lean/FluidKinetics.lean#L1215) · [`ReceptorReserve.single_ligand`](../lean/FluidKinetics.lean#L1241) | 儲備非負、解離常數正、效能在 (0,1]。半最大反應濃度等於解離常數除以一加儲備乘效能。未驗多配體競爭。 |
 | 神經 · NET availability | 當游離抑制劑濃度上升時，可用轉運體比例如何改變？ | [`UnboundFraction.as_level`](../lean/FluidKinetics.lean#L789) · [`UnboundFraction.site_dependence`](../lean/FluidKinetics.lean#L810) | 抑制常數固定且為正，兩種濃度均用 nmol/L。可用比例嚴格下降，未驗神經傳遞物存量或雙向通量。 |
 | 神經 · Vesicle retention | 兩條競爭的囊泡流出路徑怎樣避免重複扣除？ | [`MixedLevel.balance`](../lean/FluidKinetics.lean#L729) · [`MixedLevel.competing_exits`](../lean/FluidKinetics.lean#L1185) | 接觸量非負，兩條路徑使用相同步末留存量。守恆限於此次分配，合成與回收另記。 |
+| 氣體 · Vapor split | 給定飽和蒸氣分率，何時存在唯一的沖洗前乾載氣分流比例？ | [`VaporSplit.split_bounds`](../lean/FluidKinetics.lean#L1300) · [`VaporSplit.outlet_iff`](../lean/FluidKinetics.lean#L1320) | 飽和分率在 (0,1)，目標在零與飽和之間。假定載氣正且液量充足，未驗實送濃度。 |
+| 氣體 · APL spill | 單次排氣如何避免超出閾值以上的乾氣量？ | [`SaturablePass.removal_bounds`](../lean/FluidKinetics.lean#L1029) · [`SaturablePass.products`](../lean/FluidKinetics.lean#L1043) | 負載一，驅動為非負導通係數乘正步長再除以正順應性。氣體份額非負且合計至多為一，未驗實機閥動態。 |
+| 液體 · Film retention | 額外水膜經過單次排水後，留存與排水量是否守恆？ | [`MixedLevel.balance`](../lean/FluidKinetics.lean#L729) · [`MixedLevel.stock_bounds`](../lean/FluidKinetics.lean#L761) | 產水折成體積後併入額外存量，排水接觸量非負。基礎膜不參與排水，未驗完全乾燥。 |
 
 ## 尚未採用的外部來源
 

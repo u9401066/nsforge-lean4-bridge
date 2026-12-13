@@ -1282,3 +1282,62 @@ theorem single_ligand {reserve efficacy kd : ℝ}
     constructor <;> intro h <;> linarith
 
 end ReceptorReserve
+
+/-! ## V5. Dry carrier split for a feasible saturated stream.
+Normalize by the strictly positive incoming dry carrier amount. -/
+namespace VaporSplit
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 : ℝ) : ℝ := ((x1 * (x0 - (1 : ℝ))) / (x0 * (x1 - (1 : ℝ))))
+def admissible (x0 x1 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x1 < (1 : ℝ)) ∧ (x0 > (0 : ℝ)) ∧ (x0 < (1 : ℝ)) ∧ (x1 ≤ x0) ∧ ((x0 * (x1 - (1 : ℝ))) ≠ (0 : ℝ))
+def satisfies (x0 x1 : ℝ) : Prop := ((((value x0 x1) * x0) * ((1 : ℝ) - x1)) = (x1 * ((1 : ℝ) - x0)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The export uses a negative numerator for positive targets and a
+strictly negative denominator. The saturation bound keeps the split feasible. -/
+theorem split_bounds {s t : ℝ} (h : admissible s t) :
+    satisfies s t ∧ value s t ∈ Set.Icc 0 1 ∧
+    (t = 0 → value s t = 0) ∧ (t = s → value s t = 1) := by
+  obtain ⟨ht, htu, hs, hsu, hts, hn⟩ := h
+  have hd := mul_neg_of_pos_of_neg hs (sub_neg.mpr htu)
+  unfold satisfies value
+  refine ⟨?_, ⟨div_nonneg_of_nonpos (mul_nonpos_of_nonneg_of_nonpos ht
+    (sub_nonpos.mpr hsu.le)) hd.le, (div_le_one_of_neg hd).mpr ?_⟩, ?_, ?_⟩
+  · have eq := div_mul_cancel₀ (t * (s - 1)) hn
+    linarith only [eq]
+  · linarith only [hts]
+  · intro hz
+    simp [hz]
+  · intro he
+    rw [← he] at hn ⊢
+    exact div_self hn
+
+/-- With a physical split, the normalized outlet cannot exceed saturation.
+Matching a requested fraction is equivalent to feasibility and the unique
+split returned by the export, including both endpoints. -/
+theorem outlet_iff {s x : ℝ} (hs : 0 < s) (hsu : s < 1) (hx : x ∈ Set.Icc 0 1) (t : ℝ) :
+    let outlet := x * s / (x * s + (1 - s))
+    outlet ∈ Set.Icc 0 s ∧ (outlet = t ↔ admissible s t ∧ x = value s t) := by
+  have hxs := mul_nonneg hx.1 hs.le
+  have hgap := sub_pos.mpr hsu
+  have hd := add_pos_of_nonneg_of_pos hxs hgap
+  have hb : x * s / (x * s + (1 - s)) ∈ Set.Icc 0 s := by
+    refine ⟨div_nonneg hxs hd.le, (div_le_iff₀ hd).mpr ?_⟩
+    linarith only [mul_nonneg (sub_nonneg.mpr hx.2) (mul_nonneg hs.le hgap.le)]
+  refine ⟨hb, ?_, ?_⟩
+  · intro eq
+    rw [eq] at hb
+    have htu := hb.2.trans_lt hsu
+    have hn := (mul_neg_of_pos_of_neg hs (sub_neg.mpr htu)).ne
+    refine ⟨⟨hb.1, htu, hs, hsu, hb.2, hn⟩, (eq_div_iff hn).mpr ?_⟩
+    linarith only [(div_eq_iff hd.ne').mp eq]
+  · rintro ⟨h, he⟩
+    have eq := (split_bounds h).1
+    unfold satisfies at eq
+    rw [← he] at eq
+    apply (div_eq_iff hd.ne').mpr
+    linarith only [eq]
+
+end VaporSplit

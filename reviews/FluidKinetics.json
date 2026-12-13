@@ -1,90 +1,87 @@
 {
-  "base": "a3c7e472bfe9dc3e1d12664ea5675edf95daab8d",
-  "source_sha256": "af75de64f662ad7eb8df3cc4eaacfe190f2df447b14b8c48195bf9033387f651",
+  "base": "e0fd1eebd9de907de1e2de6a8644e80bc880a2dc",
+  "source_sha256": "8d4c47fd774a9c084c0587d8650c5d290fc8219acafb7b1ce4ae2e11ea507be2",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
       "MixedLevel",
-      "UnboundFraction",
-      "occupancy_half_at_Kd",
-      "occupancy_lt_one",
-      "output_bounds",
-      "dose_response_monotone",
-      "ChemoReserve",
-      "div_eq_div_iff",
-      "const_div_atTop",
-      "saturablepass",
-      "vesicle",
-      "receptor_reserve"
+      "SaturablePass",
+      "oddsToProb_odds",
+      "odds_postProb",
+      "positiveGradient",
+      "vapor",
+      "vapour",
+      "split_ratio",
+      "eq_div_iff",
+      "div_le_one"
     ],
     "limit": 50
   },
-  "input_digest": "5430ad00bab02a4b75b0b592e3642f49f943088eebecfaec85f749d7f818038c",
+  "input_digest": "c3e746fb628e9cab927784d060b573b2d8836a949901fa757342788bb741b155",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "5797d36602607baccd69f8d3d12b0dc45365a949d46d95cd1645ad79161e0a25",
+      "coverage_sha256": "6b246058667df27e69bb7b417b029afc254d414fbb493ec2e5037f9ba9b612d7",
       "skipped": 0,
       "hits": [
-        "159 plasmaUnboundFraction_def",
-        "95 targetOccupancy_lt_one",
-        "187 ChemoReserve.as_hill",
-        "193 ChemoReserve.recruitment",
-        "209 ChemoReserve.saturation",
-        "48 occupancy_half_at_Kd",
-        "59 occupancy_lt_one",
-        "139 MixingReservoir.output_bounds",
         "729 MixedLevel.balance",
         "740 MixedLevel.source_bounds",
         "761 MixedLevel.stock_bounds",
-        "789 UnboundFraction.as_level",
-        "810 UnboundFraction.site_dependence",
         "1029 SaturablePass.removal_bounds",
         "1043 SaturablePass.products",
-        "1069 MixedLevel.shared_plasma"
+        "1069 MixedLevel.shared_plasma",
+        "1185 MixedLevel.competing_exits",
+        "36 ClinicalReuse.DiagTest.oddsToProb_odds",
+        "42 ClinicalReuse.DiagTest.odds_postProb",
+        "68 ClinicalReuse.DiagTest.odds_postProb_indep"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "822 dose_response_monotone"
+        "8 positiveGradient"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
       "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
+        "352 eq_div_iff",
+        "357 eq_div_iff_mul_eq",
         "472 div_eq_div_iff",
         "484 div_eq_div_iff_div_eq_div'"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean": {
-      "coverage_sha256": "7e03a18769d4741cd1860dffdedc910c21e038ed037337a3b42ff974d3ff2cbd",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
+      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
       "skipped": 0,
       "hits": [
-        "251 Filter.Tendsto.const_div_atTop"
+        "43 div_le_one",
+        "69 one_div_le_one_div_of_le",
+        "75 le_of_one_div_le_one_div",
+        "93 one_div_le_one_div",
+        "377 div_le_one_of_ge",
+        "470 div_le_one_of_neg",
+        "491 one_div_le_one_div_of_neg_of_le",
+        "497 le_of_neg_of_one_div_le_one_div",
+        "505 one_div_le_one_div_of_neg",
+        "606 div_le_one_iff"
       ]
     }
   },
-  "limitations": "查固定雙索引與 Mathlib 兩個單檔，Units/Basic 有兩個未解析標頭。上游劑量反應單調性無法辨別占據與反應的半最大位置。N3 與 L3 同式，沿用兩條既有定理。第十二批審查保存於 352b8006323607533a0e8d1a89d011c92100e2d4。",
+  "limitations": "固定雙索引與 Mathlib 兩個單檔的文字檢索，Units/Basic 有兩個未解析標頭。上游呼吸壓差候選未給出蒸氣分流反解。A3、F3 分別沿用 M2、P2 兩對定理。第十三批審查保存在 c5ed106baab0403616c1ef4ac27c1a0842df051e。",
   "decisions": {
-    "MixedLevel.competing_exits": {
+    "VaporSplit.split_bounds": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#761 MixedLevel.stock_bounds",
-      "comparison": "舊式核對保留量與合併流出量。兩個競爭出口都使用同一個步末存量，輸入改用單位權重和兩個非負接觸量之和。",
-      "gap": "引用 stock_bounds 及其使用的 balance，將合併流出量拆成兩筆，核對各筆界、總支出與留存量。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean#470 div_le_one_of_neg",
+      "comparison": "兩個差項的順序令實數匯出分母嚴格為負。上界可直接用 Mathlib 的負分母不等式，化簡後即目標不高於飽和分率。",
+      "gap": "用負分母定理核對可行範圍，代回原平衡關係並驗證零目標與飽和目標的分流。"
     },
-    "ReceptorReserve.response_bounds": {
+    "VaporSplit.outlet_iff": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#740 MixedLevel.source_bounds",
-      "comparison": "以現有訊號與滿反應為兩個來源，權重分別為一與儲備乘訊號。舊式未表達生效訊號與受體儲備的轉換。",
-      "gap": "核對匯出原方程，直接用 source_bounds 收斂至訊號和一之間，補零儲備及訊號兩端點。"
-    },
-    "ReceptorReserve.single_ligand": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Algebra/Order/Field.lean#251 Filter.Tendsto.const_div_atTop",
-      "comparison": "occupancy_half_at_Kd 僅處理占據率且尚待驗。加入正效能與非負儲備後，半最大反應未必位於解離常數。ChemoReserve.saturation 使用同型高濃度極限。",
-      "gap": "引用常數除以趨向無窮之量的極限，核對單配體有效訊號定義域、高濃度反應上限及非負濃度下半最大位置唯一性。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#352 eq_div_iff",
+      "comparison": "既有 oddsToProb_odds 處理單一比例與勝算的往返，沒有分流限制。沖洗前的乾氣混合比例另受飽和上限約束。",
+      "gap": "先證任意物理分流的出口不超過飽和，再用 eq_div_iff 和 split_bounds 取得目標可行且分流唯一的充要條件。"
     }
   }
 }

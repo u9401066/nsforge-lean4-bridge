@@ -1455,6 +1455,8 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	1185	MixedLevel.competing_exits	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1215	ReceptorReserve.response_bounds	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1241	ReceptorReserve.single_ligand	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1300	VaporSplit.split_bounds	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1320	VaporSplit.outlet_iff	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

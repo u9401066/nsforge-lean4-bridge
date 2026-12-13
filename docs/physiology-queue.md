@@ -42,6 +42,9 @@
 | R4 | 受體儲備與反應 | 沿用 D2 的兩來源混合界 | [反應範圍與單配體半最大位置](../lean/FluidKinetics.lean#L1203)已驗，競爭和參數另驗 |
 | N3 | 轉運體可用率 | 完整重用 L3 的比例定理 | [嚴格正值與遞減性](../lean/FluidKinetics.lean#L789)已驗，暴露與轉運量另驗 |
 | S3 | 囊泡兩路流出 | 沿用 P2 的留存與合計外流界 | [分路上界與總收支](../lean/FluidKinetics.lean#L1185)已驗，合成、回收及時序另驗 |
+| V5 | 飽和蒸氣分流 | 沿用 Mathlib 負分母不等式與比例反解 | [分流界、端點與可行唯一性](../lean/FluidKinetics.lean#L1300)已驗，沖洗與液量限制另驗 |
+| A3 | 超過閾值的排氣量 | 直接重用 M2 的移除界及份額分配 | [排氣界與分種收支](../lean/FluidKinetics.lean#L1029)已驗，閥動態與標定另驗 |
+| F3 | 額外水膜排水 | 直接重用 P2 的留存與外流界 | [留存、排水及總量](../lean/FluidKinetics.lean#L729)已驗，產水反應及乾燥另驗 |
 
 ## W1 的交付契約
 
@@ -410,7 +413,7 @@
 
 ### 第十三批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 20 個候選。現有 `occupancy_half_at_Kd` 尚待重驗，處理的是配體占據率。反應還受效能和儲備影響。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/c5ed106baab0403616c1ef4ac27c1a0842df051e/reviews/FluidKinetics.json)比對 20 個候選。現有 `occupancy_half_at_Kd` 尚待重驗，處理的是配體占據率。反應還受效能和儲備影響。
 
 - R4。令 s ∈ [0,1]，r ≥ 0。把 s 與 1 依權重 1 和 rs 混合，`ReceptorReserve.response_bounds` 由 `MixedLevel.source_bounds` 得 s ≤ R ≤ 1，訊號兩端點不變，零儲備時 R = s。以單配體 s = εC/(Kd+C) 代入，要求 Kd > 0、0 < ε ≤ 1、C ≥ 0。`single_ligand` 證明高濃度極限為 ε(1+r)/(1+rε)，達到這個極限一半的唯一濃度為 Kd/(1+rε)。若 ε = 0，反應恆為零，無法指定唯一的半最大濃度。
 - N3。以游離抑制劑濃度及正 Ki 對應 `UnboundFraction.as_level` 的 free、kd。`site_dependence` 保證固定 Ki 時，比例 Ki/(Ki+free) 隨 free 嚴格遞減。零濃度下比例為一，有限非負濃度下比例保持正值。僅套用於可用轉運體，外部模型須另核對暴露量和轉運方向。
@@ -429,3 +432,21 @@
 | F3 `film-retention` | 反應產水折成體積後加在基礎水膜以上的額外液量，非負 mL。單位底數，額外權重為非負排水率乘秒數 | 逐字重用 MixedLevel.balance 與 stock_bounds，比對留存、排水與總量。基礎膜不排出，未涵蓋完全乾燥或副產物 |
 
 驗收時固定各自輸入、單位、定義與定理，對照端點與不可行條件。三者僅針對集總模型的實數式，不含數值後端或實機驗證。
+
+### 第十四批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/729509d0ffec985024e7646c87b1d16f217f5080/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要與 `formal.lean` 的 NSForgeExport。A3、F3 分別沿用 M2、P2 的實數定義，按各自的輸入核對單位。V5 只保留一份匯出。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `vapor-split.json` · VaporSplit (saturation, target) | `1a73e665069f3c48a42c07b404ed68d299844b75b0ff1445ed4e647e46e7feb4` | `0c272ca05022dcfcd758fea76d28ddecc7c5cf129ada39c8f163514eebf3178b` |
+| `apl-spill.json` · SaturablePass (available, drive, load) | `871307d6c7d408029e529e39edb3a8432e48889c89dd674e994283ea1bbc0ed3` | `764b01539fd0ad9acb36a57e8ce49ddcdc81930ce7f4bb268a7a32387b4c8bd6` |
+| `film-retention.json` · MixedLevel (amount, base, extra) | `0b2a085758bca94b901bc9aee36855ea0ae599fea773a47a77e67b636d9c3e6a` | `5ef3bf2d452d4f8234f07ad93f30a40105fea7fd9a130cb32e96f0cd4635dacb` |
+
+### 第十四批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 25 個候選。既有勝算往返定理只還原單一比例，還需要飽和上限和目標可行性。另兩式直接引用原定理。
+
+- V5。設飽和分率 0 < s < 1，目標 t ∈ [0,s]。`VaporSplit.split_bounds` 保留匯出的 x = t(s−1)/(s(t−1))，以負分母不等式證得 x ∈ [0,1]，並驗原式。目標為零及達飽和時，分流分別為零和一。以正載氣量正規化後，`outlet_iff` 對任意 x ∈ [0,1] 證明出口 xs/(xs+1−s) 在 [0,s]，等於 t 的充要條件為目標可行且 x 恰為反解值。超過飽和的目標無解。這裡假設蒸氣充足，未含沖洗或實際送達量。
+- A3。以超閾乾氣量 E、驅動 d = GΔt/C、負載一套用 `SaturablePass.removal_bounds`。排量 Ed/(1+d) 在 [0,E]，E 或 d 為零即無排氣。非負的混合氣份額合計至多為一時，`products` 保證已分配與未分配排量之和等於總排量，加回剩餘超閾量即為 E。單位為 mL STPD。各氣種的實際庫存仍需用相同混合組成核對。
+- F3。令 A 為加入反應產水體積後的額外水膜量，k 為非負排水率乘步長。`MixedLevel.balance` 取 base = 1、extra = k，得留存量 V = A/(1+k)。`stock_bounds` 保證 V、kV 均在 [0,A] 且合計為 A，均用 mL。k 為零時全數留存。基礎水膜另計，未包含材料副產物、膜乾燥或反應動力學。
