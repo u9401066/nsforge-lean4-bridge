@@ -2066,3 +2066,66 @@ F.5 的一對一包合。在兩次平衡之間分別清除游離 A、游離 B �
 - NSForge 線性預檢摘要 `ce53f1b5aff76e4d1f28d8a79f05c51b02974bf4bfaa0582308d9f530da065e5`。合成例以 µmol 計，V Kd=1 µmol。兩藥各自總量從 2 降到 105/64，AB 從 1 降到 49/64。無輸入與交換。三項清除 a、b、c 各在 [0,2/5]。a+c=b+c=23/64，淨包合 n=c−15/64。只給端點時 n>0 未定。補測 64c 為 17、15、6 時方向分別為正、零、負。24 則不可行。另以精確分數驗平衡、單位及每一清除分率。
 - 查 CitrateSpeciation.split_iff 的單庫拆分。若兩藥總清除 L₁、L₂ 已扣除淨交換，三種清除可獨立取至 u、v、w，待核 c 的可行區間為 [max(0,L₁−u,L₂−v),min(w,L₁,L₂)]。由 AB 末量減初量平移該區間得 n 的範圍。檢查空區間、單點及跨零。
 - 查 HemeCompetition.unique_solution、HemeSensitivity.residual_bound、HemeRedistribution.rebalance 與 direction。取清除和交換後尚未重平衡的游離量 F、U 和複合量 W，同一容積且 Kd>0。映射至濃度或以 g=1/(V Kd) 直接核對量的代數。待驗 −W≤n≤min(F,U) 及 n 的符號與 FU−V Kd W 一致。只借用一對一可逆平衡，無人體速率、神經肌肉功能或浮點穩定性的推論。
+
+### 第七十六批處置與重播
+
+用 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/9103f85adf8cc0851cffcef349ffc4d50f7ad971/examples/infer/capture-clearance.json) 重播同版 `nsforge infer`。同一對端點既容許 64c=17 而 n>0，也容許 64c=15 而 n=0，故嚴格正的命題為 `underdetermined`。[補測案例](https://github.com/u9401066/nsforge-mcp/blob/9103f85adf8cc0851cffcef349ffc4d50f7ad971/tests/test_capture_clearance.py) 另以精確分數檢查端點平衡及清除分率。當 64c=6 時 n=−9/64 µmol，方向相反。當 64c=24 時，單看 c 未超過 2/5，但兩種游離清除量皆須為負，故前提不一致。
+
+#### 量的方向與兩個總清除量的交集
+
+V 是同一個平衡池的體積（L），K 是正解離常數（µmol/L）。令 x 為再次平衡後的 AB 量（µmol），n=x−W。由濃度式 K(x/V)=((W+F−x)/V)((W+U−x)/V) 得量的方程 (VK)x=(W+F−x)(W+U−x)。把三種量均除以 VK 才得到無因次表示。不能只把濃度改成物質量而保留 K 的數值。
+
+[可行根唯一性](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L3892) 取兩個總量 W+F、W+U 和 g=1/(VK)。第一例從符合條件的根出發，沿用 [rebalance 與 direction](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L5087)。前者已使用 [residual_bound](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L4939) 的殘差恆等式。方向由 FU−VKW 的正負決定，即使 W=0 也不必除以 W。
+
+第二例令 Δ 為兩次平衡的 AB 末量減初量，另扣已知的 AB 外部淨流入，故 n=Δ+c。a、b、c 依序是清除的游離 A、游離 B 和 AB。兩種總清除量 L₁、L₂ 都含 c。[split_iff](https://github.com/u9401066/nsforge-lean4-bridge/blob/ed527d62aba8bad89991702469065302a40590e3/lean/FluidKinetics.lean#L3491) 處理單一配對總量與加權觀測。取其 T=S=L₁≥0、U=0、A=u、B=w、末項 b=c，得 [max(0,L₁−u),min(L₁,w)]。另一帳換 L₂ 與 v。這只是單帳代換，以下直接消去 a、b，證明兩帳的交集。令 Δ=0 即得 c 本身的區間。
+
+將兩例一起存成 `/tmp/capture.lean`，於上述固定版 Bridge 執行 `cat lean/FluidKinetics.lean /tmp/capture.lean | lake env lean -DautoImplicit=false --stdin`。已用 Lean 4.36.0 核對，未新增具名定理。
+
+```lean
+
+example (V K F U W x : ℝ) (hv : 0 < V) (hk : 0 < K)
+    (hf : 0 ≤ F) (hu : 0 ≤ U) (hw : 0 ≤ W)
+    (hx : x ∈ Set.Icc 0 (min (W + F) (W + U)))
+    (eq : V * K * x = (W + F - x) * (W + U - x)) :
+    let n := x - W
+    n ∈ Set.Icc (-W) (min F U) ∧
+    (0 < n ↔ V * K * W < F * U) ∧
+    (n = 0 ↔ F * U = V * K * W) ∧
+    (n < 0 ↔ F * U < V * K * W) := by
+  have hd := mul_pos hv hk
+  have phys : HemeCompetition.physical (W + F) (W + U) (1 / (V * K)) x := by
+    refine ⟨hx, ?_⟩
+    rw [mul_assoc, ← eq, ← mul_assoc, one_div, inv_mul_cancel₀ hd.ne', one_mul]
+  obtain ⟨ha, _, hnet, hlim, _⟩ :=
+    HemeRedistribution.rebalance hw hf hu (one_div_pos.mpr hd).le phys
+  obtain ⟨pos, zero, neg, _⟩ := HemeRedistribution.direction ha
+  have scale : 1 / (V * K) * F * U = F * U / (V * K) := by ring
+  rw [hnet, scale, lt_div_iff₀ hd, mul_comm W] at pos
+  rw [hnet, scale, div_eq_iff hd.ne', mul_comm W] at zero
+  rw [hnet, scale, div_lt_iff₀ hd, mul_comm W] at neg
+  rw [hnet] at hlim
+  exact ⟨hlim, pos, zero, neg⟩
+
+example (L₁ L₂ u v w Δ n : ℝ) :
+    (∃ a b c : ℝ, a ∈ Set.Icc 0 u ∧ b ∈ Set.Icc 0 v ∧ c ∈ Set.Icc 0 w ∧
+      a + c = L₁ ∧ b + c = L₂ ∧ n = Δ + c) ↔
+    n ∈ Set.Icc (Δ + max (max 0 (L₁ - u)) (L₂ - v))
+                (Δ + min (min w L₁) L₂) := by
+  have shift (lo hi : ℝ) : n ∈ Set.Icc (Δ + lo) (Δ + hi) ↔
+      n - Δ ∈ Set.Icc lo hi := by
+    simp only [Set.mem_Icc]
+    constructor <;> rintro ⟨h, k⟩ <;> constructor <;> linarith
+  rw [shift]
+  simp only [Set.mem_Icc, max_le_iff, le_min_iff]
+  constructor
+  · rintro ⟨a, b, c, ⟨ha, ha'⟩, ⟨hb, hb'⟩, ⟨hc, hc'⟩, h₁, h₂, h⟩
+    exact ⟨⟨⟨by linarith, by linarith⟩, by linarith⟩, ⟨by linarith, by linarith⟩, by linarith⟩
+  · rintro ⟨⟨⟨hc, ha'⟩, hb'⟩, ⟨hc', ha⟩, hb⟩
+    refine ⟨L₁ - (n - Δ), L₂ - (n - Δ), n - Δ, ?_⟩
+    exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩,
+      ⟨by linarith, by linarith⟩, by ring, by ring, by ring⟩
+```
+
+**判讀區間**　下界高於上界表示無可行分解，相等時解唯一。上下界分居零的兩側時，淨包合與淨解離皆可能。合成例 c∈[0,23/64]，Δ=−15/64，故 n∈[−15/64,8/64] µmol。若個別上限另有共用限制、清除率已知或交換量未知，不能把這個只含獨立上限的區間當作該模型的精確可達範圍。
+
+第一例的量界以非負供體及可行平衡根為前提。第二例只刻畫線性收支的可行性，不檢查輸入端點是否真的達平衡。n 是單次重平衡的有號淨變化，無法分辨同時發生的正逆反應總通量。
