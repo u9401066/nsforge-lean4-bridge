@@ -1478,6 +1478,10 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	1834	PoolingBias.identity	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1881	BedGlycolysis.local_bounds	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	1898	BedGlycolysis.proportional	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1939	MuscleShare.allocation	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	1982	AtpRecovery.storage	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2015	BedRecovery.fresh_deficit	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	2045	BedRecovery.credit	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

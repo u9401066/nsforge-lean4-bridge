@@ -1923,3 +1923,139 @@ theorem proportional {n : ℕ} (need supply : Fin n → ℝ) {stock : ℝ}
   exact ⟨mul_nonneg hscale.1.1 (hr i), hm.trans (min_le_left _ _), hm.trans (min_le_right _ _)⟩
 
 end BedGlycolysis
+
+/-! ## M4. Reserve one demand share for muscle, then normalize the other
+weights on the remaining budget. The weights need not equal perfusion. -/
+namespace MuscleShare
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((x2 * ((1 : ℝ) - x0)) / x1)
+def admissible (x0 x1 x2 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ (1 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x2 ≤ x1) ∧ (x1 ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) * x1) = (((1 : ℝ) - x0) * x2))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem allocation {n : ℕ} {muscle : ℝ} (weight : Fin n → ℝ)
+    (hm : muscle ∈ Set.Icc 0 1) (hw : ∀ i, 0 ≤ weight i) (hs : 0 < ∑ i, weight i) :
+    let total := ∑ i, weight i
+    let part := fun i => value muscle total (weight i)
+    (∀ i, admissible muscle total (weight i) ∧ satisfies muscle total (weight i) ∧
+      part i ∈ Set.Icc 0 (1 - muscle)) ∧
+    (∑ i, part i) = 1 - muscle ∧ muscle + ∑ i, part i = 1 := by
+  intro total part
+  let share := fun i => weight i / total
+  have he : ∑ i, share i = 1 := by
+    unfold share total
+    rw [← Finset.sum_div, div_self hs.ne']
+  have hr := sub_nonneg.mpr hm.2
+  have bound (i : Fin n) := (BedGrant.regional_cap hr
+    (show ∀ j, 0 ≤ share j from fun j => div_nonneg (hw j) hs.le) he.le i).2.2
+  have eq (i : Fin n) : part i = BedGrant.NSForgeExport.value (1 - muscle) (share i) := by
+    unfold part value BedGrant.NSForgeExport.value share
+    rw [mul_comm (weight i) (1 - muscle), mul_div_assoc]
+  have hsum : (∑ i, part i) = 1 - muscle := by
+    simp_rw [eq, BedGrant.NSForgeExport.value]
+    rw [← Finset.mul_sum, he, mul_one]
+  refine ⟨?_, hsum, by rw [hsum]; ring⟩
+  intro i
+  have hi : weight i ≤ total :=
+    Finset.single_le_sum (f := weight) (fun j _ => hw j) (Finset.mem_univ i)
+  refine ⟨⟨hm.1, hm.2, hw i, hs, hi, hs.ne'⟩, ?_, (eq i).symm ▸ bound i⟩
+  unfold satisfies value
+  rw [div_mul_cancel₀ _ (show total ≠ 0 from hs.ne'), mul_comm]
+
+end MuscleShare
+
+/-! ## M5. ATP amounts are accepted transfers in mmol in the same step.
+Net storage can be negative. Only its positive part restores the old deficit. -/
+namespace AtpRecovery
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((x0 - x1) + x2)
+def admissible (x0 x1 x2 : ℝ) : Prop := (x2 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := (((value x0 x1 x2) + x1) = (x2 + x0))
+end NSForgeExport
+
+open NSForgeExport
+
+theorem storage {glycolytic hydrolysis oxidative prior : ℝ}
+    (h : admissible glycolytic hydrolysis oxidative) (hp : 0 ≤ prior)
+    (hc : oxidative + glycolytic ≤ hydrolysis + prior) :
+    let net := value glycolytic hydrolysis oxidative
+    let restored := max net 0
+    satisfies glycolytic hydrolysis oxidative ∧ net = oxidative + glycolytic - hydrolysis ∧
+    restored ∈ Set.Icc 0 prior ∧
+    max (oxidative - hydrolysis) 0 ∈ Set.Icc 0 restored ∧
+    max (oxidative - hydrolysis) 0 ≤ oxidative := by
+  obtain ⟨ho, hg, hh⟩ := h
+  have eq : value glycolytic hydrolysis oxidative = oxidative + glycolytic - hydrolysis := by
+    unfold value
+    ring
+  refine ⟨by unfold satisfies; rw [eq, sub_add_cancel], eq, ⟨le_max_right _ _, max_le ?_ hp⟩,
+    ⟨le_max_right _ _, max_le ?_ (le_max_right _ _)⟩, max_le (sub_le_self _ hh) ho⟩
+  · linarith only [eq, hc]
+  · exact (show oxidative - hydrolysis ≤ value glycolytic hydrolysis oxidative by
+      linarith only [eq, hg]).trans (le_max_left _ _)
+
+end AtpRecovery
+
+/-! ## O4. Defer unserved restoration requests instead of charging them
+as a new deficit. Requests and actual uptake use the same time interval. -/
+namespace BedRecovery
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((((0 : ℝ) - x0) + x1) - x2)
+def admissible (x0 x1 x2 : ℝ) : Prop := (x1 ≥ (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ ((x2 + x0) ≤ x1)
+def satisfies (x0 x1 x2 : ℝ) : Prop := ((((value x0 x1 x2) + x2) + x0) = x1)
+end NSForgeExport
+
+open NSForgeExport
+
+theorem fresh_deficit {request recovery uptake : ℝ}
+    (hr : recovery ∈ Set.Icc 0 request) (hu : uptake ∈ Set.Icc 0 request) :
+    let deferred := min recovery (request - uptake)
+    let fresh := value deferred request uptake
+    admissible deferred request uptake ∧ satisfies deferred request uptake ∧
+    fresh = max (request - recovery - uptake) 0 ∧
+    fresh ∈ Set.Icc 0 (request - recovery) ∧
+    recovery - deferred ∈ Set.Icc 0 uptake := by
+  intro deferred fresh
+  have hm := (RenalGlucose.threshold hr.1 (sub_nonneg.mpr hu.2)).1
+  have hf : 0 ≤ deferred := hm.2.1
+  have hl : deferred ≤ recovery := hm.2.2
+  have hupp : deferred ≤ request - uptake := min_le_right _ _
+  have eq : fresh = max (request - recovery - uptake) 0 := by
+    unfold fresh value deferred
+    rcases le_total recovery (request - uptake) with h | h
+    · rw [min_eq_left h, max_eq_left (by linarith only [h])]
+      ring
+    · rw [min_eq_right h, max_eq_right (by linarith only [h])]
+      ring
+  refine ⟨⟨hr.1.trans hr.2, hu.1, hf, by linarith only [hupp]⟩,
+    by unfold satisfies value; ring, eq, ?_, ⟨sub_nonneg.mpr hl, ?_⟩⟩
+  · rw [eq]
+    exact ⟨le_max_right _ _, max_le (sub_le_self _ hu.1) (sub_nonneg.mpr hr.2)⟩
+  · apply sub_le_comm.mp
+    exact le_min (sub_le_self _ hu.1) (sub_le_sub_right hr.2 _)
+
+/-- The supplied restoration measurement is already in oxygen equivalents.
+It cannot exceed served recovery. The discount and prior-debt cap only
+reduce that amount, and unspent delivery never enters the credit. -/
+theorem credit {request recovery uptake prior actual efficiency : ℝ}
+    (hr : recovery ∈ Set.Icc 0 request) (hu : uptake ∈ Set.Icc 0 request)
+    (hp : 0 ≤ prior) (he : efficiency ∈ Set.Icc 0 1)
+    (ha : actual ∈ Set.Icc 0 (recovery - min recovery (request - uptake))) :
+    let fresh := value (min recovery (request - uptake)) request uptake
+    let paid := min prior (efficiency * actual)
+    let next := OxygenBalance.NSForgeExport.value paid fresh prior
+    paid ∈ Set.Icc 0 prior ∧ paid ≤ actual ∧ paid ≤ uptake ∧
+    next + paid = prior + fresh ∧ next ∈ Set.Icc fresh (prior + fresh) ∧
+    (next = 0 ↔ fresh = 0 ∧ prior ≤ efficiency * actual) := by
+  have hb := (fresh_deficit hr hu).2.2.2
+  obtain ⟨hc, hl⟩ := OxygenBalance.capped_credit hp hb.1.1 ha.1 he
+  obtain ⟨hs, _, hn⟩ := OxygenBalance.step hc
+  exact ⟨hc.2.2, hl, hl.trans (ha.2.trans hb.2.2), hs, hn,
+    OxygenBalance.repayment_iff hp hb.1.1 ha.1 he⟩
+
+end BedRecovery

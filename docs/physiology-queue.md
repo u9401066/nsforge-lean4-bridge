@@ -67,6 +67,9 @@
 | O2 | 分區氧攝取 | 引用 Mathlib 最小值的絕對差恆等式 | [攝取界與剩餘輸送量](../lean/FluidKinetics.lean#L1796)已驗，需求及提取分率另驗 |
 | O3 | 合併供需的高估量 | 沿用 C5 差量界及 Mathlib 有限和正值條件 | [偏差公式與嚴格正條件](../lean/FluidKinetics.lean#L1834)已驗，跨時段聚合另驗 |
 | G4 | 共同葡萄糖庫限量 | 引用 R2 局部裁量和有限和分配律 | [各床上限與等比例分配](../lean/FluidKinetics.lean#L1881)已驗，實際扣帳與細胞內代謝另驗 |
+| M4 | 保留肌肉需求份額 | 沿用 W2 的有限區域分配 | [個別上界與份額合計](../lean/FluidKinetics.lean#L1939)已驗，需求來源另驗 |
+| M5 | ATP 淨儲存及回補 | 區分有號存量變化和 O1 的非負欠量 | [舊缺口與氧化回補界](../lean/FluidKinetics.lean#L1982)已驗，生成效率另驗 |
+| O4 | 未供恢復請求與新缺額 | 沿用 R2 的裁量與 O1 的抵扣規則 | [新缺額與回補上界](../lean/FluidKinetics.lean#L2015)已驗，實際回補氧當量另驗 |
 
 ## W1 的交付契約
 
@@ -676,7 +679,7 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 
 ### 第二十一批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 19 個候選。既有氧氣收支、乳酸碳分配各自約束轉移後的總量。局部攝取上限與分區獨立性須另行核對。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/ba2ef935f3bb69fa6c158b31d64db70f03f7b3c6/reviews/FluidKinetics.json)比對 19 個候選。既有氧氣收支、乳酸碳分配各自約束轉移後的總量。局部攝取上限與分區獨立性須另行核對。
 
 - O2。`BedUptake.minimum` 要求 M = abs(D−C)。由 Mathlib 的 `two_nsmul_inf_eq_add_sub_abs_sub` 得 (D+C−M)/2 = min(D,C)。若 C = EF，提取分率 E ∈ [0,1] 且輸送量 F 非負，攝取後剩餘量非負。只要求 M 在 [0,D+C] 仍可能高估。例如 D = 1、C = 3、M = 0 時，匯出解為 2，超過需求。
 - O3。`PoolingBias.identity` 對同一時刻、有限個獨立區域，證明 min(ΣD,ΣC)−Σmin(D,C) 等於 Σmax(D−C,0) 與 Σmax(C−D,0) 的較小者。恰在至少一處需求超過供應，另有一處供應超過需求時，合併估計才嚴格偏高。例如兩區 (D,C) 分別為 (3,1)、(1,3)，局部合計 2，合併先算得 4，偏差 2。單位均為 mL STPD/s。這些量不等同於跨時間累計的氧債。
@@ -691,3 +694,22 @@ NSForge 已預檢三個等式、單位與退化例。既有 `BreathRate.dead_spa
 | M4 `muscle-share` | 指定肌肉需求份額 m 屬於 [0,1]，其他非負權重總和 S 正。各項 w(1−m)/S 非負且和為 1−m | 未證需求等於灌流或量得肌肉耗氧 |
 | M5 `atp-recovery` | 實際氧化 O、糖解 G、水解 H 均非負，單位 mmol。驗淨儲存 O+G−H、在 O+G ≤ H+舊缺額時正部不超舊缺額，優先當期水解時氧化回補 max(O−H,0) 不超總回補 | 不認定可用供體、轉換效率或熱量 |
 | O4 `bed-recovery` | 同期間請求 D 含恢復 R，實耗 U，0 ≤ R,U ≤ D，單位 mL STPD。未供的重複請求 F = min(R,D−U)。新缺額 D−U−F = max(D−R−U,0)。沿用 OxygenBalance 限制舊欠抵扣 | 未使用餘量不能視為還款，恢復請求不逐次累加為新缺額 |
+
+### 第二十二批推導與重播
+
+將 [NSForge 固定版本](https://github.com/u9401066/nsforge-mcp/tree/1c00e6072e0e006ad351f31a9572a2361afc4e7e/examples/formal) 各檔交給同版 `nsforge derive`，比對輸入、模型摘要及 `formal.lean` 的 NSForgeExport。M4 由個別份額推到有限和，M5 加上儲存上限，O4 明定延後量來源及抵扣條件。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `muscle-share.json` · MuscleShare (muscle, others, weight) | `88dc3b59c4f0f3dade74a2389e4f663651d177e2f49ab7a682a417910d83d353` | `31ae02c25baf99a545a9ea85a1b5416c5e373d0b54fb79e46ad49cf60f28795f` |
+| `atp-recovery.json` · AtpRecovery (glycolytic, hydrolysis, oxidative) | `6a90cb3e1e51583b088661b7f8cffa90d7e09ee4ebaf1f60edb2e4112149adfd` | `ddd608c30bd9eaa5b06a57a289920d0597528a19f25f54b5cea84aa7e5fb998c` |
+| `bed-recovery.json` · BedRecovery (deferred, request, uptake) | `c399fa5ebf01d2b9455652cc94413b171a81d251cda52b11ff011df91f0aaa9d` | `0771047465a754b1431c10ca1674be46f9e0e016421ffd7db3599c52d476019d` |
+
+### 第二十二批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 27 個候選。O2 和 G4 處理各區可取得的氧與葡萄糖，本批的輸入須改用同期間實際發生的轉移量。不得以供應上限或未用餘量自動抵銷舊欠。
+
+- M4。給定肌肉需求份額 m ∈ [0,1]，其餘權重 wᵢ 非負且總和 S > 0。`MuscleShare.allocation` 以 wᵢ/S 套用 `BedGrant.regional_cap`，每個非肌肉區取得 wᵢ(1−m)/S，落在 [0,1−m]。這些份額合計恰為 1−m，加上 m 後為一。權重不必是血流份額。
+- M5。以 mmol 計的 O、G、H 分別為氧化生成、糖解生成及水解的 ATP 量。`AtpRecovery.storage` 給出有號變化 Δ = O+G−H。若舊缺額 P ≥ 0 且 O+G ≤ H+P，則 0 ≤ max(Δ,0) ≤ P。採取氧化生成先支付當期水解的分配規則時，氧化回補 max(O−H,0) 不超過 O 及總回補 max(Δ,0)。未驗 ATP 生成效率或水解所用的供體是否足夠。
+- O4。令 D 含恢復請求 R，實耗為 U，R 和 U 均在 [0,D]。單位統一為該期間的 mL STPD。`BedRecovery.fresh_deficit` 用 `RenalGlucose.threshold` 限定延後量 F = min(R,D−U)，證明新缺額 N = D−U−F = max(D−R−U,0)，且已服務的恢復量 R−F 在 [0,U]。若 D = R 且 U = 0，整筆請求延後而 N = 0，不再新增同一筆欠量。
+- 抵扣。令 B 為期初氧欠量，A 為已確認且換算為氧當量的回補，0 ≤ A ≤ R−F，效率 e ∈ [0,1]。`BedRecovery.credit` 引用 `OxygenBalance.capped_credit`、`step` 及 `repayment_iff`。抵扣量 min(B,eA) 不超過 B、A 或 U。期末欠量加抵扣恰為 B+N。期末清零當且僅當 N = 0 且 B ≤ eA。從 ATP 換算氧當量需要獨立係數和實際轉移記錄。

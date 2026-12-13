@@ -1,31 +1,37 @@
 {
-  "base": "cc29321420d7df7af1f7cd63fdaca998e411f7a5",
-  "source_sha256": "4c964c1e6f899635ca068c0c5a5a65b982e0c00c704da31272e72ab321d5b28d",
+  "base": "ea43eca78276aebeb7bbc10901074214f47b7e05",
+  "source_sha256": "3f03371d27ae720b5431662a8b4d899365554f0ad02ac150096deae17c135d98",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
       "BedGrant",
+      "BedGlycolysis",
+      "BedUptake",
+      "OxygenBalance",
       "RenalGlucose",
-      "oxygen_four_stores",
       "LactateRecycling",
-      "CitratePair",
       "mass_balance_twoComp",
-      "inf_sq",
-      "inf_pow",
-      "one_lt_prod_iff_of_one_le",
       "mul_sum",
-      "mul_le_mul_of_nonneg_left",
-      "min_le"
+      "sum_mul",
+      "sum_div",
+      "muscle",
+      "atp_"
     ],
     "limit": 50
   },
-  "input_digest": "498c8053508b40d33ce88fbafe62d04a6ee5a9bc94d4cf5ddcd7d2c9e62eb367",
+  "input_digest": "eff7febe780a1560c6082c6e348220f6da109705c7cb1988e345e37f88fca0a3",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "78cc71619ce406cef80406e54565e229c1c61b47b121923268a2d06256ca94fe",
+      "coverage_sha256": "c5bab4f95362e39906ee8ba8636b907a00d62feb3babbea500091ac19c6fd9e6",
       "skipped": 0,
       "hits": [
-        "142 GasLedger.oxygen_four_stores",
+        "109 mat_pos",
+        "120 dose_ratio_at_pA2",
+        "87 fu_acid_half_at_pKa",
+        "97 fu_base_half_at_pKa",
+        "401 OxygenBalance.step",
+        "410 OxygenBalance.capped_credit",
+        "418 OxygenBalance.repayment_iff",
         "488 BedGrant.regional_cap",
         "497 BedGrant.total_budget",
         "514 BedGrant.bank_balance",
@@ -33,8 +39,9 @@
         "599 RenalGlucose.threshold",
         "628 LactateRecycling.allocation",
         "646 LactateRecycling.carbon_balance",
-        "1488 CitratePair.unpaired_bounds",
-        "1503 CitratePair.transfer"
+        "1796 BedUptake.minimum",
+        "1881 BedGlycolysis.local_bounds",
+        "1898 BedGlycolysis.proportional"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -44,58 +51,53 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean": {
-      "coverage_sha256": "7d8ddd12b5b5dee34ccee733da3fa9130a5c6ec5358d7624afb3fd754a3cb489",
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Field.lean": {
+      "coverage_sha256": "4f870fb3edb7a45406513b28ee8f2808ef45a874b13384435fb4c35e25fe8d1d",
       "skipped": 0,
       "hits": [
-        "151 inf_sq_eq_mul_div_mabs_div"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/BigOperators/Group/Finset.lean": {
-      "coverage_sha256": "fe5a6e59ea4bba2439e32ac0dee1d73d8ffd31fda981565c3de2743a4d6307d3",
-      "skipped": 0,
-      "hits": [
-        "254 one_lt_prod_iff_of_one_le",
-        "370 prod_min_le",
-        "793 one_lt_prod_iff_of_one_le"
+        "25 Finset.sum_div"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean": {
       "coverage_sha256": "19156f9e80a8e96e95814e2c305bf3ee02bda3715ea923bfc259f45575248f7d",
       "skipped": 0,
       "hits": [
+        "59 sum_mul",
         "62 mul_sum",
         "65 sum_mul_sum",
         "69 _root_.Fintype.sum_mul_sum",
-        "83 sum_range_succ_mul_sum_range_succ"
+        "83 sum_range_succ_mul_sum_range_succ",
+        "102 sum_mul_boole",
+        "319 sum_div",
+        "358 sum_div"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 三單檔的文字檢索。上游兩室質量平衡與 GasLedger.oxygen_four_stores 只描述收支，沒有定義區域攝取及合併偏差。LactateRecycling.carbon_balance 處理供給後的碳分配，不能指定糖解量。第二十批審查保存在 bac40f0245a342d1e050410f6d33dd515ce20d5c。",
+  "limitations": "固定雙索引與 Mathlib 兩單檔的文字檢索，沒有未解析標頭。上游兩室收支不足以判定回補量和氧當量。第二十一批審查保存在 ba2ef935f3bb69fa6c158b31d64db70f03f7b3c6。",
   "decisions": {
-    "BedUptake.minimum": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean#151 inf_sq_eq_mul_div_mabs_div",
-      "comparison": "Mathlib 的加法版本 two_nsmul_inf_eq_add_sub_abs_sub 已有二倍最小值的絕對差恆等式。匯出只限制差距的上下界。",
-      "gap": "要求輸入差距確為需求與容量的絕對差，核對原式、局部上下界、非負剩餘輸送量。"
-    },
-    "PoolingBias.identity": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/BigOperators/Group/Finset.lean#254 one_lt_prod_iff_of_one_le",
-      "comparison": "CitratePair.unpaired_bounds 處理合併值減局部總和的差量，但沒有驗證兩種對向不匹配何時造成偏差。",
-      "gap": "沿用差量界，將兩種差分別化為非負餘量和。用 Mathlib 加法版本 Finset.sum_pos_iff_of_nonneg 給出嚴格正偏差的充要條件。"
-    },
-    "BedGlycolysis.local_bounds": {
+    "MuscleShare.allocation": {
       "action": "map",
       "candidate": "docs/proofs.tsv#488 BedGrant.regional_cap",
-      "comparison": "區域份額對共同預算須合計至多為一。各床局部提取分率僅個別受限，不能直接當作全域份額。",
-      "gap": "以相同的非負乘法界驗局部血漿通過量乘濃度與提取分率、零流量及原式。"
+      "comparison": "原分配界使用已知份額。新輸入是非負權重、正權重和及事先保留的肌肉份額。",
+      "gap": "用 Finset.sum_div 按正總和歸一化，引用 regional_cap 證各床不超過剩餘預算，並驗合計恰為一。"
     },
-    "BedGlycolysis.proportional": {
+    "AtpRecovery.storage": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#401 OxygenBalance.step",
+      "comparison": "舊欠餘額要求扣除不超過期初供體，不能直接套到有號的 ATP 淨儲存。糖解的共同庫上界只限制糖來源。",
+      "gap": "分開淨變化及正向回補。在生成量有上限時，驗證總回補不超過期初缺額、氧化回補不超過總回補及氧化生成。"
+    },
+    "BedRecovery.fresh_deficit": {
       "action": "map",
       "candidate": "docs/proofs.tsv#599 RenalGlucose.threshold",
-      "comparison": "BedGrant.total_budget 已限制已知份額之和，新義務是先裁量各床需求，再按共同供體是否足夠決定縮放。",
-      "gap": "引用 threshold 取得局部需求非負性，再以有限和分配律證共同係數在單位區間、每床不超支及總量恰等於供需較小值。"
+      "comparison": "BedUptake.minimum 給當步攝取量。未供部分含重複請求，直接當成新缺額會重複入帳。",
+      "gap": "以 threshold 將延後部分限制在回補請求和未供量之內，再驗證新缺額等於扣除回補需求後的未供正部，以及已服務回補不超實耗。"
+    },
+    "BedRecovery.credit": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#410 OxygenBalance.capped_credit",
+      "comparison": "原政策要求獨立給定可抵銷量，未限制同一時段可服務的回補量。",
+      "gap": "結合 fresh_deficit 的上界，引用 capped_credit、step、repayment_iff，限制抵扣於已實現的氧當量及期初欠量，重用全償條件。"
     }
   }
 }

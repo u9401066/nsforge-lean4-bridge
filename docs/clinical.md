@@ -98,6 +98,9 @@
 | 氧供 · Bed uptake | 單一區域的需氧量和可提取供給同時受限時，攝取量的上限是多少？ | [`BedUptake.minimum`](../lean/FluidKinetics.lean#L1796) | 差距必須是同一時刻的需求與容量之差的絕對值。提取比例在 [0,1] 時，移除後輸送量非負。 |
 | 氧供 · Pooling bias | 先合併各區的氧供需再算攝取量，何時會高估？ | [`PoolingBias.identity`](../lean/FluidKinetics.lean#L1834) | 各區獨立、同一時刻且需求與容量非負。同時存在缺額與餘裕時，偏差嚴格為正。未推定氧債。 |
 | 代謝 · Bed glycolysis | 有限葡萄糖由多區共同使用時，如何限制各區提取量？ | [`BedGlycolysis.local_bounds`](../lean/FluidKinetics.lean#L1881) · [`BedGlycolysis.proportional`](../lean/FluidKinetics.lean#L1898) | 各區先取需求和可提取上限的較小值，總量超過共同庫才等比例縮小。未驗細胞內庫及實際反應。 |
+| 代謝 · Muscle share | 先指定肌肉需氧份額，其他器官的需求如何保持總和不變？ | [`MuscleShare.allocation`](../lean/FluidKinetics.lean#L1939) | 肌肉份額在 [0,1]，其餘權重非負且和嚴格正。份額不代表實際灌流或耗氧。 |
+| 代謝 · ATP recovery | 實際生成的 ATP 有多少可用來回補先前的儲量缺口？ | [`AtpRecovery.storage`](../lean/FluidKinetics.lean#L1982) | 氧化、糖解生成和水解都用 mmol。生成不超過水解加舊缺額時，淨儲存正部不超過舊缺額。未驗轉換效率。 |
+| 氧供 · Bed recovery | 恢復請求連續未獲供應時，如何避免重複累加氧債？ | [`BedRecovery.fresh_deficit`](../lean/FluidKinetics.lean#L2015) · [`BedRecovery.credit`](../lean/FluidKinetics.lean#L2045) | 以同期間的氧量核對，延後部分不列為新缺額。抵扣需獨立確認實際回補氧當量，且不超過已服務的恢復請求。 |
 
 ## 尚未採用的外部來源
 
