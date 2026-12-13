@@ -106,6 +106,7 @@
 | M12 | 單一血批、旁路與有限氣室 | 正接觸血量沿用 M9 的雙向帳，氧與二氧化碳各用 A4 有效容量 | [兩形態收支、分流、零流與合成反例](../lean/FluidKinetics.lean#L5213)已驗，跨步氣路及聯立求解另驗 |
 | M13 | 輸運後以混合出口替換已泵入的血批 | 直接重用 M5 的有號實數式，接回 M12 的有限氣室和接觸支 | [接收池可行性、單次入帳與負庫反例](../lean/FluidKinetics.lean#L5335)已驗，逐物種非負與數值積分另驗 |
 | M14 | 四種乾氣的等量進出與暫態氮平衡 | 重用 P4 的比例提取、A2 的非空分壓與 Mathlib 指數界 | [洗出量、收支、氮反推及反例](../lean/FluidKinetics.lean#L5417)已驗，氮的其他轉移與數值穩定性另驗 |
+| M15 | 共同氧張力下的三型可溶製備 | 重用 H3 的容量混合與 Mathlib 介值定理，逐型量化飽和與結合量 | [Adair 單調性、總氧界、反解及反例](../lean/FluidKinetics.lean#L5553)已驗，材料參數與數值求根另驗 |
 
 ## W1 的交付契約
 
@@ -1656,7 +1657,7 @@ C.8 `nitrogen-balance` 已預檢。M14 在單一剛性氣室引入四種乾氣�
 
 ### 第五十六批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 24 個候選。給定連續均勻混合的指數洗出式，已有的先混後抽或先抽後混公式不能取代它。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/5d48a579302df0bdcfb814ec889500ef4c0e3a17/reviews/FluidKinetics.json)比對 24 個候選。給定連續均勻混合的指數洗出式，已有的先混後抽或先抽後混公式不能取代它。
 
 - `NitrogenBalance.washout_bounds` 以 `Real.exp_le_one_iff`、`Real.exp_pos` 及 `Real.add_one_le_exp` 證 0 ≤ x ≤ V 且 x < D。V = 0 時 x = 0。V 可以大於 D。
 - `species` 用 `CarrierShare.withdrawal` 取 fraction = 1，確保舊氣排出量介於零與初庫之間。另計進氣直接穿過及留存部分，逐種證非負和守恆。零流時無排出、庫存不變。
@@ -1673,3 +1674,23 @@ C.8 `variant-oxygen` 已預檢。考慮同一合成檢體中三份可溶製備 H
 - NSForge 由 Q−αVP=Aa+Ff+Ss 求總氧 Q。V、α 皆正，P、各容量非負，三個飽和分率均在 [0,1]。驗 αVP≤Q≤αVP+A+F+S。以 `FetalSaturation.mix_bounds` 重用容量加權，S=0 時退化為雙曲線。零容量時只剩溶解氧，總飽和度無定義。溶解量只計一次。
 - 先查 Adair 結合多項式 Z(x)=Σ bᵢxⁱ（i=0…4，b₀=1，其餘正，x 為正比例縮放的 P）。飽和度為 Σ i bᵢxⁱ/(4Z)。對 0≤x<y，交叉相乘後可用 i>j 的 (i−j)bᵢbⱼ(yⁱxʲ−xⁱyʲ) 非負項配對，含嚴格正的 (1,0) 項。既有雙曲線 `FetalSaturation.strict_mono` 處理容量混合的單調性。固定材料與體積時，溶解項另給 |P−P′|≤|Q(P)−Q(P′)|/(αV)，即使完全無 Hb 仍成立。區分唯一性與數值迭代收斂。
 - 合成反例以 a=1/4、f=1/2、s=3/4，三型各 1 g，容量分別為 1、5/4、3/2 mL O₂。結合總量 2 mL，容量加權 8/15，等質量平均卻是 1/2。若三型容量改取 (1,2,1) 或 (2,0,2)，兩組總容量與結合總量皆相同，單點無法辨識組成。不推論 HbS 聚合、臨床曲線、變異型 CO 親和力或動態酸鹼反應。
+
+### 第五十七批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/bf6e9306435c6415c6ae7538b5bb96c501386a54/examples/formal/variant-oxygen.json) 交給同版 `nsforge derive`，核對下列兩個摘要與 `formal.lean` 的 NSForgeExport。位置參數依序為 A、F、P、a、f、s、α、S、V。氧量與各型功能容量均以 mL O₂ STPD 計，壓力為 mmHg，三個飽和度無因次。溶解係數 α 與檢體體積 V 分開記錄。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `variant-oxygen.json` · VariantOxygen (adult, fetal, pressure, sat_a, sat_f, sat_s, solubility, soluble, volume) | `8e0608ce07d543c617c0a1c4bfe43afebd955f672f9446a5db43c09f40781588` | `3c80cbb1d1d900a5dad878f36a2d1cd603bffc472e36b45e16307a9b1406268d` |
+
+### 第五十七批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 9 個候選。單一 Hb 濃度的既有證明使用固定常數和每 dL 基準。本項以整份檢體的實量計算，各型容量分開，總溶解量只加一次。
+
+- `VariantOxygen.adair` 驗四階佔位式在非負張力上連續且嚴格遞增，起點為零，值域包含於 [0,1)。首階係數嚴格正，其餘三階只需非負。正的固定壓力縮放可併入各次係數。交叉乘積的差分解為張力差乘正因子，無須除以張力。
+- `capacity` 直接驗匯出等式及上下界。總容量為零時僅剩 αVP，無須賦予總飽和度。`weighted` 要求總容量為正。當 A+F>0，兩次套用 `FetalSaturation.mix_bounds`，先取 F/(A+F)，再取 S/(A+F+S)。S=0 自動回到 H3 的雙曲線，A+F=0 則直接取 s。
+- `pressure_bound` 在共用張力域內只要求各曲線不減。即使各型容量皆為零，正的 αV 仍使總氧嚴格遞增，兩次張力之差的絕對值不超過總氧差的絕對值除以 αV。此處三條曲線須在同一 P 評估，獨立給定三個飽和度僅足以驗正算式。
+- `inverse` 對固定材料與體積、連續不減曲線及 u ≥ 0，套用 `intermediate_value_Icc`。當目標量在 [Q(0),Q(u)] 內，恰有一個 [0,u] 內的張力達標。上一項可用於從總氧殘差估計候選張力誤差，不保證迭代法收斂。
+- `counterexample` 取合成多項式 Z=(1+P/r)⁴，r 分別為 120、40、40/3 mmHg。共同張力 40 mmHg 得到上述三個飽和度。等質量平均低估容量加權飽和度，而相同單點及總容量也不能唯一辨識組成。
+
+只驗固定可溶製備的實數模型，未驗材料常數、跨池輸運、病理聚合、氧化與競爭結合或臨床適用性。

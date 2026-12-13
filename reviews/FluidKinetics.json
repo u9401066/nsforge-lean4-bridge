@@ -1,37 +1,33 @@
 {
-  "base": "cda1111ff1ee69c8134623fbd5dcf20899e09a1c",
-  "source_sha256": "f3b0f3a810ee2f09d82bf2f36feeb955bd980d7b19e7be83465108e93ef2501b",
+  "base": "bf91943087fc271abf7d3d0c53e1a32330ec1ff6",
+  "source_sha256": "fa2294b0a1c7709747930266f2633d2f65a2f51cc28f93c93aba5e5cbb9ae7b3",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "CarrierShare",
-      "WetVolume",
-      "MixingOrder",
-      "GasLedger",
-      "washout",
-      "nitrogen",
-      "exp_le_one_iff",
-      "add_one_le_exp",
-      "exp_log",
-      "log_pos",
-      "mass_balance_twoComp"
+      "Adair",
+      "higher_Hb_higher_CaO₂",
+      "FetalSaturation",
+      "hydrogen_antitone",
+      "pressure_bound",
+      "oxygenation",
+      "div_lt_div_iff₀",
+      "intermediate_value_Icc",
+      "mass_balance_twoComp",
+      "abs_sub_le_iff"
     ],
     "limit": 50
   },
-  "input_digest": "46886be975cff677678e3295ee5edf521a7608fa29c31d1c5bc67db540847705",
+  "input_digest": "91256708c25a1ea21dce1ca200f741a410a8b76f4b6b4b44fa1ad98f0a00e351",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "05a1d5c451622138960ebf71934f715f4304b1d77faf3a8f9a2473018f9257f6",
+      "coverage_sha256": "163832d9541516652a82688c7622d35bb90c40636ce58e049c3f8109c1d8f81f",
       "skipped": 0,
       "hits": [
-        "491 EndplateShift.washout",
-        "142 GasLedger.oxygen_four_stores",
-        "151 GasLedger.absorption_zero_iff",
-        "836 WetVolume.roundtrip",
-        "859 WetVolume.partial_pressures",
-        "2075 CarrierShare.withdrawal",
-        "2116 MixingOrder.contrast",
-        "2145 MixingOrder.direction"
+        "44 higher_Hb_higher_CaO₂",
+        "304 BaseExcess.oxygenation_bounds",
+        "1359 FetalSaturation.mix_bounds",
+        "1376 FetalSaturation.strict_mono",
+        "2761 PhosphateCharge.hydrogen_antitone"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -41,65 +37,59 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Complex/Exponential.lean": {
-      "coverage_sha256": "e6f38902d3e3b7400aad1554c714c2257a139336eb67a32f85864768296289a3",
-      "skipped": 1,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "271 add_one_le_exp_of_nonneg",
-        "335 exp_le_one_iff",
-        "628 add_one_le_exp"
+        "1473 div_lt_div_iff₀"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean": {
-      "coverage_sha256": "6ad6acd26758c58d803c0d08166e0bfa12b9cb2bd6143f1a35d94878f94f1ca0",
+    ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean": {
+      "coverage_sha256": "76f795517eed0fd631275bb8c6f6b508dab6dfd161648a57c62dfad04323eaef",
       "skipped": 0,
       "hits": [
-        "55 exp_log_eq_abs",
-        "58 exp_log",
-        "62 exp_log_of_neg",
-        "66 le_exp_log",
-        "180 log_pos_iff",
-        "187 log_pos",
-        "190 log_pos_of_lt_neg_one",
-        "526 log_pos",
-        "595 log_pos_of_isNat",
-        "606 log_pos_of_isNegNat",
-        "613 log_pos_of_isNNRat",
-        "621 log_pos_of_isRat_neg"
+        "586 intermediate_value_Icc",
+        "592 intermediate_value_Icc'"
       ]
     }
   },
-  "limitations": "固定雙索引及 Mathlib 兩個單檔共 24 個文字候選。Exponential.lean 有一個未解析標頭。上游兩室守恆不涵蓋連續進出與氮量反推。第五十五批審查保存在 1845ac3b93ca94cc6c4c184ed76900fa6c364639。",
+  "limitations": "固定雙索引及 Mathlib 兩個單檔共 9 個文字候選。GroupWithZero/Basic.lean 有 12 個未解析標頭。上游兩室守恆不涵蓋製備混合及共同張力。第五十六批審查保存在 5d48a579302df0bdcfb814ec889500ef4c0e3a17。",
   "decisions": {
-    "NitrogenBalance.washout_bounds": {
+    "VariantOxygen.adair": {
+      "action": "adapt",
+      "candidate": "docs/proofs.tsv#2761 PhosphateCharge.hydrogen_antitone",
+      "comparison": "磷酸鹽的三次式已示範將交叉乘積差分解，但其定義域排除了零，階數與方向均不同。",
+      "gap": "證四階結合式含零端點的連續性、值域和嚴格遞增，容許二至四階係數為零。"
+    },
+    "VariantOxygen.capacity": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#44 higher_Hb_higher_CaO₂",
+      "comparison": "既有氧含量固定單一材料常數，使用每 dL 血液，結論為固定飽和度下的單調性。",
+      "gap": "逐型記錄功能容量，以檢體體積與溶解係數還原實量，證上界、下界及沒有血紅素的情形。"
+    },
+    "VariantOxygen.weighted": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Complex/Exponential.lean#628 add_one_le_exp",
-      "comparison": "指數函數有現成切線下界，對負的周轉比亦成立。",
-      "gap": "將指數下界轉為舊氣排出量對通氣量的上界，再以正值及單調性限制庫存。"
+      "candidate": "docs/proofs.tsv#1359 FetalSaturation.mix_bounds",
+      "comparison": "既有兩曲線分率在閉區間有效，未用三型功能容量還原整體分率。",
+      "gap": "分兩次代入容量占比，核對無第三型或只有第三型的邊界，避免對空庫求分率。"
     },
-    "NitrogenBalance.species": {
+    "VariantOxygen.pressure_bound": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#2075 CarrierShare.withdrawal",
-      "comparison": "已有按比例提取舊庫存的實量界。新鮮氣體中的一部分亦可在同一步直接排出。",
-      "gap": "沿用舊氣提取，核對新舊兩項的排出、留存及無通氣的邊界。"
+      "candidate": "docs/proofs.tsv#1376 FetalSaturation.strict_mono",
+      "comparison": "原證兩條嚴格遞增曲線的凸組合，沒有溶解項給出的最小割線斜率。",
+      "gap": "三條不減曲線即可，以固定正溶解係數與體積證總量嚴格遞增並給出張力誤差界。"
     },
-    "NitrogenBalance.four_gases": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#859 WetVolume.partial_pressures",
-      "comparison": "已知非空氣庫和組成時可直接驗分壓加總。通氣前後的乾氣量需先核對。",
-      "gap": "四項非負氣體在共同洗出量下排出總量等於入口量，期末庫存不變，沿用正乾氣分壓式。"
-    },
-    "NitrogenBalance.recovery": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#142 GasLedger.oxygen_four_stores",
-      "comparison": "外端的吸入和呼出增減已有四庫守恆式。氮無其他轉移時可單獨使用氣室一項。",
-      "gap": "由氮收支反推總通氣量，核對非負域、定庫邊界和零氮分率的解集。"
-    },
-    "NitrogenBalance.counterexample": {
+    "VariantOxygen.inverse": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean#58 exp_log",
-      "comparison": "既有指數與對數互逆可構造舊氣保留恰好一半的周轉比。",
-      "gap": "用同一正通氣量檢驗暫態反推，展示忽略氮庫存改變造成的高估。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean#586 intermediate_value_Icc",
+      "comparison": "介值定理已證連續函數於閉區間的中間值可達。",
+      "gap": "套入三種製備和同一張力下的一次溶解項，利用誤差界及嚴格遞增補上唯一性。"
+    },
+    "VariantOxygen.counterexample": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#1359 FetalSaturation.mix_bounds",
+      "comparison": "正確的兩項凸組合不保證用質量分率能恢復結合量，亦未識別製備組成。",
+      "gap": "用三個同壓的合成 Adair 製備對照兩種權重，再驗相同總容量和總氧對應兩組不同配比。"
     }
   }
 }

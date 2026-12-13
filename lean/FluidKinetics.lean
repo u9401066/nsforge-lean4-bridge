@@ -5531,3 +5531,174 @@ theorem counterexample :
     ring
 
 end NitrogenBalance
+
+/-! ## M15. Three soluble preparations at one oxygen tension.
+    Each fixed positive pressure scale is absorbed into its coefficients.
+    Capacities and total oxygen are amounts, not concentrations. -/
+namespace VariantOxygen
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 x5 x6 x7 x8 : ℝ) : ℝ := ((((x0 * x3) + (x1 * x4)) + ((x2 * x6) * x8)) + (x5 * x7))
+def admissible (x0 x1 x2 x3 x4 x5 x6 x7 x8 : ℝ) : Prop := (x8 > (0 : ℝ)) ∧ (x6 > (0 : ℝ)) ∧ (x2 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x7 ≥ (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x3 ≤ (1 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ (x4 ≤ (1 : ℝ)) ∧ (x5 ≥ (0 : ℝ)) ∧ (x5 ≤ (1 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 x5 x6 x7 x8 : ℝ) : Prop := (((value x0 x1 x2 x3 x4 x5 x6 x7 x8) - ((x8 * x6) * x2)) = (((x0 * x3) + (x1 * x4)) + (x7 * x5)))
+end NSForgeExport
+
+open NSForgeExport
+
+noncomputable def curve (a b c d p : ℝ) : ℝ :=
+  (a*p + 2*b*p^2 + 3*c*p^3 + 4*d*p^4) / (4*(1 + a*p + b*p^2 + c*p^3 + d*p^4))
+
+/-- Pair the unequal powers in the two cross products. The (1,0) pair
+    is strictly positive even when the lower pressure is zero. -/
+theorem adair {a b c d : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) :
+    let s := curve a b c d
+    s 0 = 0 ∧ (∀ p, 0 ≤ p → s p ∈ Set.Ico 0 1) ∧
+    ContinuousOn s (Set.Ici 0) ∧ StrictMonoOn s (Set.Ici 0) := by
+  intro s
+  let n := fun p : ℝ => a*p + 2*b*p^2 + 3*c*p^3 + 4*d*p^4
+  let z := fun p : ℝ => 4*(1 + a*p + b*p^2 + c*p^3 + d*p^4)
+  have hz (p : ℝ) (hp : 0 ≤ p) : 0 < z p := by unfold z; positivity
+  refine ⟨by simp [s, curve], ?_, ?_, ?_⟩
+  · intro p hp
+    change n p / z p ∈ Set.Ico (0 : ℝ) 1
+    refine ⟨div_nonneg (by unfold n; positivity) (hz p hp).le, ?_⟩
+    rw [div_lt_one (hz p hp), ← sub_pos]
+    have gap : z p - n p = 4 + 3*a*p + 2*b*p^2 + c*p^3 := by unfold n z; ring
+    rw [gap]
+    positivity
+  · have hn : Continuous n := by unfold n; fun_prop
+    have hzc : Continuous z := by unfold z; fun_prop
+    exact hn.continuousOn.div hzc.continuousOn (fun p hp => (hz p hp).ne')
+  · intro x hx y hy hxy
+    change 0 ≤ x at hx
+    change 0 ≤ y at hy
+    apply (div_lt_div_iff₀ (hz x hx) (hz y hy)).mpr
+    change n x * z y < n y * z x
+    rw [← sub_pos]
+    have diff : n y * z x - n x * z y =
+        4 * (y - x) * (a + 2*b*(x+y) + 3*c*(x^2+x*y+y^2) + 4*d*(x+y)*(x^2+y^2) +
+          a*b*x*y + 2*a*c*x*y*(x+y) + 3*a*d*x*y*(x^2+x*y+y^2) +
+          b*c*x^2*y^2 + 2*b*d*x^2*y^2*(x+y) + c*d*x^3*y^3) := by
+      unfold n z
+      ring
+    rw [diff]
+    exact mul_pos (mul_pos (by norm_num) (sub_pos.mpr hxy)) (by positivity)
+
+theorem capacity {A F P a f s α S V : ℝ} (h : admissible A F P a f s α S V) :
+    let Q := value A F P a f s α S V
+    satisfies A F P a f s α S V ∧ Q ∈ Set.Icc (α*V*P) (α*V*P + (A+F+S)) ∧
+    (A+F+S = 0 → Q = α*V*P) ∧ (S = 0 → Q = α*V*P + A*a + F*f) := by
+  intro Q
+  obtain ⟨_, _, _, hA, hF, hS, ha, ha1, hf, hf1, hs, hs1⟩ := h
+  have eq : Q = α*V*P + (A*a + F*f + S*s) := by unfold Q value; ring
+  have lower := add_nonneg (add_nonneg (mul_nonneg hA ha) (mul_nonneg hF hf)) (mul_nonneg hS hs)
+  have upper := add_le_add (add_le_add (mul_le_of_le_one_right hA ha1)
+    (mul_le_of_le_one_right hF hf1)) (mul_le_of_le_one_right hS hs1)
+  refine ⟨by unfold satisfies value; ring, ?_, ?_, ?_⟩
+  · rw [eq]
+    exact ⟨le_add_of_nonneg_right lower, add_le_add le_rfl upper⟩
+  · intro hz
+    linarith only [hz, upper, lower, eq]
+  · intro hz
+    rw [eq, hz]
+    ring
+
+/-- Use capacity fractions. Evaluate the first mix only for positive
+    combined adult and fetal capacity. No overall fraction at zero capacity. -/
+theorem weighted {A F P a f s α S V : ℝ} (h : admissible A F P a f s α S V)
+    (ht : 0 < A + F + S) :
+    let mean := (value A F P a f s α S V - V*α*P) / (A+F+S)
+    mean ∈ Set.Icc 0 1 ∧
+    (0 < A+F →
+      let af := FetalSaturation.NSForgeExport.value a f (F/(A+F))
+      mean = FetalSaturation.NSForgeExport.value af s (S/(A+F+S)) ∧ (S = 0 → mean = af)) ∧
+    (A+F = 0 → mean = s) := by
+  intro mean
+  have eq : mean = (A*a + F*f + S*s) / (A+F+S) :=
+    congrArg (fun b => b / (A+F+S)) (show value A F P a f s α S V - V*α*P =
+      A*a + F*f + S*s from (capacity h).1)
+  obtain ⟨_, _, _, hA, hF, hS, ha, ha1, hf, hf1, hs, hs1⟩ := h
+  have hab := add_nonneg hA hF
+  have sole (hz : A+F = 0) : mean = s := by
+    rw [eq, div_eq_iff ht.ne', show A = 0 by linarith only [hz, hA, hF],
+      show F = 0 by linarith only [hz, hA, hF]]
+    ring
+  rcases hab.eq_or_lt with hz | hp
+  · exact ⟨(sole hz.symm).symm ▸ (show s ∈ Set.Icc (0 : ℝ) 1 from ⟨hs, hs1⟩),
+      fun hpos => False.elim (hpos.ne hz), sole⟩
+  let af := FetalSaturation.NSForgeExport.value a f (F/(A+F))
+  have h1 : FetalSaturation.NSForgeExport.admissible a f (F/(A+F)) :=
+    ⟨ha, ha1, hf, hf1, div_nonneg hF hp.le, (div_le_one hp).mpr (le_add_of_nonneg_left hA)⟩
+  obtain ⟨e1, _, b1, _⟩ := FetalSaturation.mix_bounds h1
+  have h2 : FetalSaturation.NSForgeExport.admissible af s (S/(A+F+S)) :=
+    ⟨b1.1, b1.2, hs, hs1, div_nonneg hS ht.le, (div_le_one ht).mpr (le_add_of_nonneg_left hab)⟩
+  obtain ⟨e2, _, b2, hz, _⟩ := FetalSaturation.mix_bounds h2
+  have em : mean = FetalSaturation.NSForgeExport.value af s (S/(A+F+S)) := by
+    unfold FetalSaturation.NSForgeExport.satisfies at e1 e2
+    rw [eq, e2]
+    unfold af
+    rw [e1]
+    field_simp
+    <;> ring
+  exact ⟨em.symm ▸ b2, fun _ => ⟨em, fun h0 => em.trans (hz (by simp [h0]))⟩, sole⟩
+
+/-- No positive hemoglobin floor is needed. The dissolved amount gives
+    a lower bound on every secant, even for non-strict binding curves. -/
+theorem pressure_bound {A F S α V : ℝ} (hA : 0 ≤ A) (hF : 0 ≤ F) (hS : 0 ≤ S)
+    (hα : 0 < α) (hv : 0 < V) {a f s : ℝ → ℝ} {I : Set ℝ}
+    (ha : MonotoneOn a I) (hf : MonotoneOn f I) (hs : MonotoneOn s I) :
+    let Q := fun p => value A F p (a p) (f p) (s p) α S V
+    StrictMonoOn Q I ∧ ∀ p ∈ I, ∀ q ∈ I, |p-q| ≤ |Q p - Q q| / (α*V) := by
+  intro Q
+  have ht := mul_pos hα hv
+  have gap (p : ℝ) (hp : p ∈ I) (q : ℝ) (hq : q ∈ I) (hle : p ≤ q) :
+      (q-p)*(α*V) ≤ Q q - Q p := by
+    have hb := add_le_add (add_le_add (mul_le_mul_of_nonneg_left (ha hp hq hle) hA)
+      (mul_le_mul_of_nonneg_left (hf hp hq hle) hF)) (mul_le_mul_of_nonneg_right (hs hp hq hle) hS)
+    unfold Q value
+    linarith only [hb]
+  constructor
+  · intro p hp q hq hlt
+    exact sub_pos.mp ((mul_pos (sub_pos.mpr hlt) ht).trans_le (gap p hp q hq hlt.le))
+  · intro p hp q hq
+    rw [le_div_iff₀ ht]
+    rcases le_total q p with h | h
+    · rw [abs_of_nonneg (sub_nonneg.mpr h)]
+      exact (gap q hq p hp h).trans (le_abs_self _)
+    · rw [abs_sub_comm p q, abs_of_nonneg (sub_nonneg.mpr h), abs_sub_comm (Q p) (Q q)]
+      exact (gap p hp q hq h).trans (le_abs_self _)
+
+theorem inverse {A F S α V u : ℝ} (hA : 0 ≤ A) (hF : 0 ≤ F) (hS : 0 ≤ S)
+    (hα : 0 < α) (hv : 0 < V) (hu : 0 ≤ u) {a f s : ℝ → ℝ}
+    (ha : MonotoneOn a (Set.Icc 0 u)) (hf : MonotoneOn f (Set.Icc 0 u))
+    (hs : MonotoneOn s (Set.Icc 0 u)) (ca : ContinuousOn a (Set.Icc 0 u))
+    (cf : ContinuousOn f (Set.Icc 0 u)) (cs : ContinuousOn s (Set.Icc 0 u)) :
+    let Q := fun p => value A F p (a p) (f p) (s p) α S V
+    ∀ t ∈ Set.Icc (Q 0) (Q u), ∃! p, p ∈ Set.Icc 0 u ∧ Q p = t := by
+  intro Q t ht
+  have hc : ContinuousOn Q (Set.Icc 0 u) := by
+    unfold Q value
+    fun_prop
+  obtain ⟨p, hp, he⟩ := intermediate_value_Icc hu hc ht
+  have h := (pressure_bound hA hF hS hα hv ha hf hs).1
+  exact ⟨p, ⟨hp, he⟩, fun q hq => h.injOn hq.1 hp (hq.2.trans he.symm)⟩
+
+/-- Three synthetic fourth-power binding polynomials at a common pressure.
+    Equal masses do not imply equal capacities. A single pressure point
+    cannot distinguish two preparations with the same total capacity. -/
+theorem counterexample (α V : ℝ) :
+    let sat := fun r : ℝ => curve (4/r) (6/r^2) (4/r^3) (1/r^4) 40
+    let bound := fun A F S : ℝ => value A F 40 (1/4) (1/2) (3/4) α S V - V*α*40
+    sat 120 = 1/4 ∧ sat 40 = 1/2 ∧ sat (40/3) = 3/4 ∧
+    bound 1 (5/4) (3/2) = 2 ∧
+    bound 1 (5/4) (3/2) / (1 + 5/4 + 3/2) = 8/15 ∧
+    ((1/4 + 1/2 + 3/4) / 3 : ℝ) = 1/2 ∧
+    (1+2+1 : ℝ) = 2+0+2 ∧ bound 1 2 1 = bound 2 0 2 := by
+  intro sat bound
+  have eq (A F S : ℝ) : bound A F S = A*(1/4) + F*(1/2) + S*(3/4) := by
+    unfold bound value
+    ring
+  rw [eq, eq 1 2 1, eq 2 0 2]
+  norm_num [sat, curve]
+
+end VariantOxygen
