@@ -351,3 +351,13 @@
 - M2。以 A、L、D 分別代入 `MixingReservoir.output_bounds` 的 available、volume、displacement。`removal_bounds` 得到 0 ≤ M ≤ A，且 M = 0 恰好對應 A 或 D 為零。`products` 用 `BedGrant.total_budget` 核對任意有限個非負產物份額，總和至多為一。已歸屬產物、未歸屬轉化量和剩餘母藥合計為 A，單位統一為 mg 母藥當量。需要另外換算各產物的實際質量。
 
 這些命題沒有驗證過床分配、接觸量模型、分配係數、游離率、酵素活性或臨床參數，也沒有對跨步累積或有限精度給出誤差界。
+
+## 第十二批預作清單
+
+皮下釋出及共用血漿的試推匯出已與既有實數定義逐字相同。先核對單位與事件，再補聯立守恆及可逆交換的缺口。
+
+| 代號與輸入 | 可重用的定理 | 剩餘義務與適用範圍 |
+|---|---|---|
+| K1 `subcutaneous-release` | `SaturablePass.removal_bounds`、`products` | 可用量 A 為 mg，load=1，drive=PS·dt·fu·n/V 無因次。釋出量 R=A·drive/(1+drive)。依外部可用率 F 分成 F·R 及 (1−F)·R。重用上下界和有限分配，不由此推定 pKa、局部 pH、PS、F 或人體吸收曲線 |
+| N2 `shared-plasma` | `MixedLevel.balance` | 兩段局部存量 Dᵢ 與共同血漿 P 以 µmol 計。aᵢ、bᵢ 為非負正逆向接觸量。amount=P+ΣaᵢDᵢ/(1+aᵢ)，base=1，extra=Σbᵢ/(1+aᵢ)。證 P′=amount/(1+extra) 與 Dᵢ′=(Dᵢ+bᵢP′)/(1+aᵢ) 同時非負且總量不變。局部相鄰段間直接交換共用下列式子。感覺阻斷、解剖映射及作用時間另驗 |
+| L4 `phase-transfer` | 先比對 `PerfusedExchange`、`TissueWater` | 各相 A、B 以 µmol 計。獨立非負係數 a、b。Δ=(aA−bB)/(1+a+b)，含雙向與零係數。驗證供體界及同量借貸。若 b=d/W、W>0，驗證同乘 W 的等價式以避開極小油量的倒數。無油時走無交換分支，不用定理外推。油量、失血與實送體積由下游另核對 |
