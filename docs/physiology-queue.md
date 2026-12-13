@@ -6384,3 +6384,10 @@ example (c : ℝ) :
 ```
 
 **適用邊界**　只有固定條件下兩相同一物質的實數分配和精確補測。兩拍間有流入、流出、清除或游離分率改變時，不能直接用這個比值反推參數。未驗證浮點實作、實測誤差、分子事件或臨床療效。
+
+## 第一百一十批預作清單
+
+以兩個同率半步及其間的有限供體結合檢查乙醯膽鹼酯酶。E 是可用酵素，N 是游離 neostigmine，C 是完整複合物，M 是氨甲醯化的酵素，P 是累計轉化的母藥，皆以 µmol 計。每個半步分別解離 d、轉化 c、再活化 h，中間捕獲 B。再活化恢復酵素，不釋回完整母藥。核 E+C+M、N+C+P 與七筆移轉的順序及可行界。
+
+- NSForge infer 預檢摘要 `2fd4dc1f74782190a30e1aea39033c1c52b0e3c4bfa95a141082a4d826705fe3`。由 (1,1,1,0,0) 到 (113/128,7/8,1,15/128,1/8)。兩段 d+c 各限於 [1/5,1/4]、[1/4,1/3]，僅用線性收支及供體條件，2B>1 仍未定。再核同一拍兩個半步共享速率時，是否仍有可達反例，以及哪些中間觀察可識別。
+- 查重 NSForge examples/formal/heme-competition.json 及 Bridge `0ca81af558cd7a9010e54e9c5e921cf477f0049f` 的 HemeCompetition.unique_solution、HemeSensitivity.residual_bound 與 NitrogenBalance.washout_bounds。中間 B=g(N₁−B)(E₁−B)，g=kₒₙ Δt/(60V)，以兩個半步間的游離量代入。只借用代數，不等同兩種物質或將合成速率外推到人體。
