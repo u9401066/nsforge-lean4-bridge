@@ -87,6 +87,7 @@
 | N5 | 終板電壓與快慢可用率 | 沿用 S1 飽和曲線及 N1 隱式步、恢復與可用率乘積 | [電流平衡與洗出後的慢態](../lean/Nociception.lean#L410)已驗，局部暴露、肌力及臨床外推另驗 |
 | C10 | 鈣鎂競爭兩個共用位點池 | 沿用 L3 空位分率、C5 剩餘量與反三角界 | [雙池割線、誤差上界與條件唯一性](../lean/FluidKinetics.lean#L3245)已驗，存在性及數值誤差另驗 |
 | R9 | 尿枸櫞酸的鈣鎂配對態 | 沿用 R5 三路回收、C4 配對電荷與 R7 尿鈉帳 | [配對總量及可辨認區間](../lean/FluidKinetics.lean#L3430)已驗，管腔再平衡及專屬鈉量另驗 |
+| C11 | 鈣鎂分流與共用位點 | 沿用 C10 位點界、P4 抽取與 W2 分區總帳 | [雙路供體、部分電荷與回流守恆](../lean/FluidKinetics.lean#L3566)已驗，篩分與蛋白電荷另驗 |
 
 ## W1 的交付契約
 
@@ -1122,7 +1123,7 @@ R9 `citrate-speciation` 已預檢。沿用 C10 的 1∶1 共用位點假設。�
 
 ### 第三十七批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 20 個候選。上游兩室總量守恆不會限定兩個同價金屬各占幾個位點。以下可辨認性假設各路回收率未知，允許在 [0,1] 內獨立變動。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/8557b953dbf1b9a48651918bdd91d9d0a26071f4/reviews/FluidKinetics.json)比對 20 個候選。上游兩室總量守恆不會限定兩個同價金屬各占幾個位點。以下可辨認性假設各路回收率未知，允許在 [0,1] 內獨立變動。
 
 - `CitrateSpeciation.paired_total` 在 0 ≤ T 且 T ≤ S ≤ 3T 時，P 是 3(T−P)+P = S 的唯一解，介於 0 和 T。S = T 恰在全數配對時成立，S = 3T 恰在無配對時成立。空庫兩條皆成立。
 - `filtration_balance` 將未配對、配鈣及配鎂三路分別套用 `RenalBalance.step`。每路實際排出量不超過該路濾過量，兩金屬分開守恆。合計後以 a+b 代入 `UrinaryPotassium.charge_balance` 的配對項，將其餘電解質項設為零，沿用該定理引用的 `CitrateCharge.neutral_removal` 和 `CitratePair.transfer`。已驗 S = 3u+a+b、T ≤ S ≤ 3T、P = a+b。
@@ -1138,3 +1139,22 @@ C11 `divalent-transfer` 已預檢。沿用 C10 有限蛋白與枸櫞酸兩種配
 - 一個方向的一種金屬庫存 X mmol，蛋白結合量 XP∈[0,X]，其餘游離和枸櫞酸配對量沿小分子路徑。兩路各自的實際抽取分率 i、p 落在 [0,g]，g≤1 為同一床的分配上限。核對匯出 J=i(X−XP)+p XP，0≤J≤gX，J−iX=(p−i)XP。涵蓋無結合、全結合、等係數與零流。
 - 鈣鎂使用同一組分率。核對兩金屬合計占用的蛋白位點轉移不超過 pP，兩種小錯合物合計不超過 iL，P、L 為兩類位點庫存。固定價態下金屬與枸櫞酸的轉移電荷為 i[2(C+M)−3L]+2(p−i)(CP+MP)，其中 C、M 是兩種金屬總量，CP、MP 為蛋白結合量。這項是部分電荷，並未要求單一微血管邊電中性。
 - 各方向只使用該方向的供體，淋巴和回吸不能各自花完整庫存。未驗證體內篩分係數、血流分配、蛋白電荷、完整滲透作用或浮點精度。
+
+### 第三十八批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/ba268d1e4ca1902ceff6fcb14e46edabfd28b808/examples/formal/divalent-transfer.json) 交給同版 `nsforge derive`，比對兩個摘要及 `formal.lean` 的 NSForgeExport。匯出參數依序為 XP、p、i、X。XP 和 X 都是該方向同一供體在步初的量，單位 mmol。兩種分率均為實際接受的抽取比例。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `divalent-transfer.json` · DivalentTransfer (bound, protein, small, stock) | `5369a1d7690d0de93e7d6bfb5c710c47e50353576ce4297710df3223b040c255` | `526ad7683dc27e23f58bc473dab5febdb2f59492ce8a86ebe884e686072277f6` |
+
+### 第三十八批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 19 個候選。上游兩室總量守恆沒有處理同一金屬在不同載體上的分配。
+
+- `DivalentTransfer.edge_bounds` 對每個子庫 Y 與其分率 h，若 g > 0，取正規化載體總量 g、抽取 h、庫存 gY，套用 `CarrierShare.withdrawal` 得 0 ≤ hY ≤ gY。g = 0 時兩路皆為零。將子庫 X−XP 和 XP 合併得 0 ≤ J ≤ gX。偏差 J−iX = (p−i)XP，因此無蛋白結合或兩路係數相等時 J = iX，全結合時 J = pX。
+- `shared_sites` 取正體積 V（L），以 V 乘 C10 各濃度（mmol/L）得到對應的量。對蛋白和枸櫞酸各用一次 `DivalentSites.sites`。兩種金屬各自符合供體界，合計隨蛋白轉移的占用量 ≤ pP，合計隨小分子轉移的配對量 ≤ iL。這裡 P、L 以 mmol 位點計。
+- 令 JC、JM 為鈣、鎂轉移量。金屬與枸櫞酸的部分電荷 2(JC+JM)−3iL = i[2(C+M)−3L]+2(p−i)(CP+MP)。此式以總量計算，不再加一次配對電荷。未包含蛋白及其他離子。
+- `regional_balance` 對任意有限個區域，以非負份額總和至多一為前提。去程沿用 `BedGrant.regional_cap` 及 `total_budget`。回程要求同區域的回吸與淋巴分率在每種載體上分別合計至多一，兩筆回程才可共用同一庫存。由抽取式對分率可加，先合計分率再套供體界，最後用 `BedGrant.bank_balance` 得所有末量非負且總量守恆。
+
+以上推論未決定各路篩分係數，也未驗證器官灌流、完整電荷與滲透作用、浮點精度或人體效度。

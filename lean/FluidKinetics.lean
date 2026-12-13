@@ -3545,3 +3545,134 @@ theorem identifiable (h : admissible T S) (hu : T - value T S ∈ Set.Icc 0 U) (
       hs ((eq z).mp hz) ((eq lo).mp (ends he.le).1)⟩
 
 end CitrateSpeciation
+
+/-! ## C11. Metal transport through two carrier paths.
+The mobile pool includes free metal and citrate complexes. Protein-bound
+metal follows its protein. All fractions refer to one opening donor. -/
+namespace DivalentTransfer
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((x0 * x1) - (x0 * x2)) + (x2 * x3))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x3 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x0 ≤ x3) ∧ (x2 ≥ (0 : ℝ)) ∧ (x2 ≤ (1 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x1 ≤ (1 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (((value x0 x1 x2 x3) - (x1 * x0)) = (x2 * (x3 - x0)))
+end NSForgeExport
+
+open NSForgeExport
+
+variable {X bound g i p : ℝ}
+
+/-- Both fractions have the same regional ceiling. They apply to
+disjoint portions of X, so the cap is applied only once. -/
+theorem edge_bounds (hx : bound ∈ Set.Icc 0 X) (hg : g ≤ 1)
+    (hi : i ∈ Set.Icc 0 g) (hp : p ∈ Set.Icc 0 g) :
+    let J := value bound p i X
+    admissible bound p i X ∧ satisfies bound p i X ∧
+    J ∈ Set.Icc 0 (g * X) ∧ J - i * X = (p - i) * bound ∧
+    (bound = 0 → J = i * X) ∧ (bound = X → J = p * X) ∧
+    (p = i → J = i * X) ∧ (g = 0 → J = 0) := by
+  intro J
+  have hg0 := hi.1.trans hi.2
+  have part {stock rate : ℝ} (hs : 0 ≤ stock) (hr : rate ∈ Set.Icc 0 g) :
+      rate * stock ∈ Set.Icc 0 (g * stock) := by
+    rcases hg0.eq_or_lt with hz | hpos
+    · have he := le_antisymm (hr.2.trans hz.ge) hr.1
+      simp [he, hz.symm]
+    have hb := (CarrierShare.withdrawal (show
+      CarrierShare.NSForgeExport.admissible rate 1 (g * stock) g
+      from ⟨mul_nonneg hg0 hs, zero_lt_one, le_rfl, hpos, hr.1, hr.2, hpos.ne'⟩)).2.2.1
+    have eq : CarrierShare.NSForgeExport.value rate 1 (g * stock) g = rate * stock := by
+      unfold CarrierShare.NSForgeExport.value
+      field_simp
+    rw [eq] at hb
+    exact hb
+  have hb := part hx.1 hp
+  have hf := part (sub_nonneg.mpr hx.2) hi
+  have he : J = i * (X - bound) + p * bound := by unfold J value; ring
+  have cap : J ∈ Set.Icc 0 (g * X) := by
+    rw [he]
+    exact ⟨add_nonneg hf.1 hb.1, (add_le_add hf.2 hb.2).trans_eq (by ring)⟩
+  refine ⟨⟨hx.1.trans hx.2, hx.1, hx.2, hi.1, hi.2.trans hg, hp.1, hp.2.trans hg⟩,
+    ?_, cap, ?_, ?_, ?_, ?_, ?_⟩
+  · change J - p * bound = i * (X - bound)
+    rw [he, add_sub_cancel_right]
+  · rw [he]; ring
+  · intro hz; rw [he, hz]; ring
+  · intro hz; rw [he, hz]; ring
+  · intro hz; rw [he, hz]; ring
+  · intro hz
+    exact le_antisymm (cap.2.trans_eq (by rw [hz, zero_mul])) cap.1
+
+/-- Convert the C10 concentrations to amounts with a common volume V.
+The final line counts metal and citrate charge only. -/
+theorem shared_sites (P L : DivalentSites.Pool) {c m V : ℝ}
+    (hc : 0 ≤ c) (hm : 0 ≤ m) (hv : 0 < V)
+    (hg : g ≤ 1) (hi : i ∈ Set.Icc 0 g) (hp : p ∈ Set.Icc 0 g) :
+    let CP := V * DivalentSites.ca P c m
+    let MP := V * DivalentSites.mg P c m
+    let CL := V * DivalentSites.ca L c m
+    let ML := V * DivalentSites.mg L c m
+    let C := V * c + CL + CP
+    let M := V * m + ML + MP
+    let JC := value CP p i C
+    let JM := value MP p i M
+    JC ∈ Set.Icc 0 (g * C) ∧ JM ∈ Set.Icc 0 (g * M) ∧
+    p * CP + p * MP ≤ p * (V * P.total) ∧ i * CL + i * ML ≤ i * (V * L.total) ∧
+    2 * (JC + JM) - 3 * (i * (V * L.total)) =
+      i * (2 * (C + M) - 3 * (V * L.total)) + 2 * (p - i) * (CP + MP) := by
+  intro CP MP CL ML C M JC JM
+  have pair (R : DivalentSites.Pool) {f : ℝ} (hf : 0 ≤ f) :
+      let ca := V * DivalentSites.ca R c m
+      let mg := V * DivalentSites.mg R c m
+      0 ≤ ca ∧ 0 ≤ mg ∧ f * ca + f * mg ≤ f * (V * R.total) := by
+    obtain ⟨_, _, _, _, _, ha, hb, both, _⟩ := DivalentSites.sites R hc hm
+    refine ⟨mul_nonneg hv.le ha, mul_nonneg hv.le hb, ?_⟩
+    rw [← mul_add, ← mul_add]
+    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left both.2 hv.le) hf
+  obtain ⟨hcp, hmp, hP⟩ := pair P hp.1
+  obtain ⟨hcl, hml, hL⟩ := pair L hi.1
+  have ec : CP ∈ Set.Icc 0 C :=
+    ⟨hcp, le_add_of_nonneg_left (add_nonneg (mul_nonneg hv.le hc) hcl)⟩
+  have em : MP ∈ Set.Icc 0 M :=
+    ⟨hmp, le_add_of_nonneg_left (add_nonneg (mul_nonneg hv.le hm) hml)⟩
+  obtain ⟨_, _, bc, dc, _⟩ := edge_bounds ec hg hi hp
+  obtain ⟨_, _, bm, dm, _⟩ := edge_bounds em hg hi hp
+  refine ⟨bc, bm, hP, hL, ?_⟩
+  unfold JC JM
+  linear_combination 2 * dc + 2 * dm
+
+/-- Outward paths share a common bank. In each region, reabsorption
+and lymph return draw on the same regional inventory before any inflow. -/
+theorem regional_balance {n : ℕ}
+    {share small protein stock held s₁ s₂ p₁ p₂ : Fin n → ℝ}
+    (hx : bound ∈ Set.Icc 0 X) (hs : ∀ j, 0 ≤ share j) (ht : ∑ j, share j ≤ 1)
+    (hf : ∀ j, small j ∈ Set.Icc 0 (share j) ∧ protein j ∈ Set.Icc 0 (share j))
+    (hr : ∀ j, held j ∈ Set.Icc 0 (stock j) ∧
+      0 ≤ s₁ j ∧ 0 ≤ s₂ j ∧ s₁ j + s₂ j ≤ 1 ∧
+      0 ≤ p₁ j ∧ 0 ≤ p₂ j ∧ p₁ j + p₂ j ≤ 1) :
+    let sent := fun j => value bound (protein j) (small j) X
+    let back := fun j => value (held j) (p₁ j) (s₁ j) (stock j) +
+      value (held j) (p₂ j) (s₂ j) (stock j)
+    let bank := X - (∑ j, sent j) + ∑ j, back j
+    let region := fun j => stock j - back j + sent j
+    (∑ j, sent j) ∈ Set.Icc 0 X ∧ (∀ j, back j ∈ Set.Icc 0 (stock j)) ∧
+    0 ≤ bank ∧ (∀ j, 0 ≤ region j) ∧ bank + (∑ j, region j) = X + ∑ j, stock j := by
+  intro sent back bank region
+  have hX := hx.1.trans hx.2
+  have out (j : Fin n) : sent j ∈ Set.Icc 0 (BedGrant.NSForgeExport.value X (share j)) := by
+    have hj := (BedGrant.regional_cap hX hs ht j).1.2.2
+    rw [BedGrant.NSForgeExport.value, mul_comm]
+    exact (edge_bounds hx hj (hf j).1 (hf j).2).2.2.1
+  have ret (j : Fin n) : back j ∈ Set.Icc 0 (stock j) := by
+    obtain ⟨hb, h₁, h₂, h₃, h₄, h₅, h₆⟩ := hr j
+    have cap := (edge_bounds hb (le_refl (1 : ℝ))
+      ⟨add_nonneg h₁ h₂, h₃⟩ ⟨add_nonneg h₄ h₅, h₆⟩).2.2.1
+    have eq : back j = value (held j) (p₁ j + p₂ j) (s₁ j + s₂ j) (stock j) := by
+      unfold back value
+      ring
+    rw [one_mul] at cap
+    rw [eq]
+    exact cap
+  exact ⟨(BedGrant.total_budget hX hs ht out).1, ret,
+    BedGrant.bank_balance hX le_rfl hs ht out ret⟩
+
+end DivalentTransfer

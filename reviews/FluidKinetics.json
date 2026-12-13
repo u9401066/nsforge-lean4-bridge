@@ -1,43 +1,43 @@
 {
-  "base": "8d4141f7b0019f9b586ee935f00bb66145785677",
-  "source_sha256": "2c7a301ced6c12ea14f4e5dab0bc4a10279e0de12e7697bef0d2a49e2dc32950",
+  "base": "f2af159c0c5c15551a17a066fa1cfc711b273dc8",
+  "source_sha256": "d11b2f9d6d98de8bddfa674a5f7ad9f6638fbea06b8a1e001b37e786503578de",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "RenalBalance",
-      "CitratePair",
+      "DivalentSites",
+      "CarrierShare",
+      "BedGrant",
       "CitrateCharge",
-      "UrinaryPotassium",
       "mass_balance_twoComp",
-      "speciation",
-      "Icc_self",
-      "subsingleton_Icc",
-      "le_min_iff",
-      "max_le_iff",
-      "existsUnique",
-      "identifiable"
+      "competing_exits",
+      "divalent",
+      "source_bounds",
+      "mul_le_mul_of_nonneg_right",
+      "mul_le_of_le_one_left",
+      "add_mul",
+      "mul_sub_left_distrib"
     ],
     "limit": 50
   },
-  "input_digest": "084f72aa3aceb74532c1e3990f0a0fdd9917f3dd4a5f7fb1bd01834786246fbe",
+  "input_digest": "0015fabb4899ea666ade6ee934aa708d530e091c953150f43fb36d5977c05bbe",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "9390175efea00f0b8b2367a70120992bd998314984469343553264b0a343fe94",
+      "coverage_sha256": "7e66dba089fb68238f415c28047244665c560ba5b33b9cb9307ce0a27c963e4f",
       "skipped": 0,
       "hits": [
-        "311 RenalBalance.step",
-        "328 RenalBalance.endpoints",
-        "333 RenalBalance.filtration_ambiguous",
-        "443 RenalBalance.two_stage",
-        "464 RenalBalance.outage",
-        "1488 CitratePair.unpaired_bounds",
-        "1503 CitratePair.transfer",
+        "488 BedGrant.regional_cap",
+        "497 BedGrant.total_budget",
+        "514 BedGrant.bank_balance",
+        "740 MixedLevel.source_bounds",
+        "1185 MixedLevel.competing_exits",
         "1537 CitrateCharge.pair_invariant",
         "1553 CitrateCharge.neutral_removal",
-        "2706 PhosphateCharge.speciation",
-        "2867 UrinaryPotassium.charge_balance",
-        "2890 UrinaryPotassium.filtered_split",
-        "2918 UrinaryPotassium.distal_exchange"
+        "2075 CarrierShare.withdrawal",
+        "3245 DivalentSites.sites",
+        "3314 DivalentSites.one_pool_secant",
+        "3349 DivalentSites.two_pool_secant",
+        "3375 DivalentSites.residual_bound",
+        "3396 DivalentSites.unique_solution"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -47,50 +47,49 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Order/Defs/LinearOrder.lean": {
-      "coverage_sha256": "49419d55150ff1716179e240190b98b4b95621272cf78a3491b8a40ae228a84b",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "15e02ed061b1edfee17a0bfacc425ce9d642b5f10cac4be5f64742219c1ef535",
       "skipped": 0,
       "hits": [
-        "146 max_le_iff"
+        "229 mul_le_mul_of_nonneg_right"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Order/Interval/Set/Basic.lean": {
-      "coverage_sha256": "9756f88181976900e62b74bf4a267861db73651dcf7c77cb99bc4bc6a655df29",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
+      "hits": [
+        "364 mul_le_of_le_one_left"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean": {
+      "coverage_sha256": "72ed6571c95926da5a687c4c7a9113c29c4bd58a25e63fc8963cdbe1d74ad4eb",
       "skipped": 0,
       "hits": [
-        "330 Ioc_subset_Icc_self",
-        "333 Ioo_subset_Icc_self",
-        "466 Icc_self",
-        "484 subsingleton_Icc_of_ge",
-        "489 subsingleton_Icc_iff"
+        "168 one_add_mul",
+        "255 add_mul_self_eq",
+        "345 mul_sub_left_distrib"
       ]
     }
   },
-  "limitations": "固定雙索引與 Mathlib 兩個單檔共 20 個文字候選，未見未解析標頭。上游兩室總量守恆沒有給出鈣鎂拆分的可行區間。第三十六批審查保存在 53ecf3250f41fdc9e18b613e394b23f44ee7af93。",
+  "limitations": "固定雙索引與 Mathlib 三個單檔共 19 個文字候選，Order/GroupWithZero/Basic 有十二個未解析標頭。上游兩室總量守恆未區分共用的蛋白與枸櫞酸位點。第三十七批審查保存在 8557b953dbf1b9a48651918bdd91d9d0a26071f4。",
   "decisions": {
-    "CitrateSpeciation.paired_total": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#1553 CitrateCharge.neutral_removal",
-      "comparison": "原電荷恆等式在給定配對與未配對移出量時求專屬的鈉量，尚未反推配對總量。",
-      "gap": "以總枸櫞酸及專屬鈉為觀察量，驗反向匯出式、配對總量唯一、範圍及兩端。"
-    },
-    "CitrateSpeciation.filtration_balance": {
+    "DivalentTransfer.edge_bounds": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#2867 UrinaryPotassium.charge_balance",
-      "comparison": "舊電荷帳合計所有配對量，另有單物種濾過回收與配對轉移。",
-      "gap": "套三次 RenalBalance.step，分開保持鈣與鎂的量，再用尿液配鈉定理的枸櫞酸部分核對電荷和配對量。"
+      "candidate": "docs/proofs.tsv#2075 CarrierShare.withdrawal",
+      "comparison": "單次混勻抽取給出正載體體積下的供體界，這裡有兩個不重疊的子庫共用同一分區上限。",
+      "gap": "以正分區份額正規化各路，再套原抽取定理。零份額另行處理，合併後核對原式、偏差與端點。"
     },
-    "CitrateSpeciation.split_iff": {
+    "DivalentTransfer.shared_sites": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
-      "comparison": "三個獨立回收量的各自界不足以證明同一總量和專屬鈉下的全體可行拆分。",
-      "gap": "消去未配對及配鈣量，用最大下界、最小上界描述鎂量，並構造可實現每個區間點的回收率，濾過量為零時引用 endpoints。"
+      "candidate": "docs/proofs.tsv#3245 DivalentSites.sites",
+      "comparison": "原位點定理約束單一池的鈣鎂濃度和，未處理兩池的不同抽取分率。",
+      "gap": "統一體積後套兩次位點界，核對金屬轉移量、兩類合計占用與固定價態下的部分電荷差式。"
     },
-    "CitrateSpeciation.identifiable": {
+    "DivalentTransfer.regional_balance": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Order/Interval/Set/Basic.lean#484 subsingleton_Icc_of_ge",
-      "comparison": "退化區間至多有一個元素，但還需確定可達性及空區間的處理。",
-      "gap": "以可行拆分等價式連結區間非空與兩端可達，結合單元素界得到唯一性充要條件和非退化時兩個不同的見證。"
+      "candidate": "docs/proofs.tsv#514 BedGrant.bank_balance",
+      "comparison": "舊分區定理要求去程和回程皆已在可用額度內。淋巴與回吸兩條路徑不能分開重用同一份庫存。",
+      "gap": "去程套 BedGrant.regional_cap 和 edge_bounds，回程分別加總兩路的小分子及蛋白分率，沿用 total_budget 與 bank_balance 確認兩側非負守恆。"
     }
   }
 }
