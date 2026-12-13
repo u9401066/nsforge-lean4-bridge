@@ -1381,3 +1381,11 @@ E.5 `intermediate-hydrolysis` 已預檢。對照有限反應池的一步順序�
 - `stored_only` 對照 h = 0 時兩個合法輸入。若 A > 0 且 e > 0，J 仍為正。將 e 改為零，J 立即歸零。因此沒有本步新增量仍可能發生水解，不能將 J 算成母物質的另一筆移除。
 
 這個收支只追蹤指定結構單元。未證完整分子質量、元素或電荷守恆，亦未驗證溫度、酸鹼、暴露參數及人體效應。
+
+## 第四十七批預作清單
+
+I.1 `tubular-exchange` 已預檢。單一時間步追蹤微量母藥。H 為已濾過量，B 為同一批血漿扣除過濾部分後可用的游離量，J 為由 B 分泌的量，0≤J≤B，三者以 μmol 表示。血側脈衝 P 和尿側脈衝 W 均為正 mL。正向、反向接觸體積 p、u 均為非負 mL。令 b=p/P，a=u/W。最後尿排量 U=[H+J+b(H+B)]/(1+a+b)。
+
+- 直接用 `PhaseTransfer.donor_bounds`，以 donor=B−J、forward=b、receiver=H+J、backward=a 得有號轉移 δ。核對 U=H+J+δ，0≤U≤H+B。只有 U 離開系統。查重 `CarrierShare.withdrawal`、`RenalParent.mass_balance` 與 `RenalCapacity.filtration_balance` 的供體前提。
+- 核對 U(J)−U(0)=J/(1+a+b) 及其界。固定 H、B、J、b 時提高 a 不增加 U。可取 H=B=P=1、W=p=u=J=1/2，得到 a=1、b=1/2、U=H、δ=−1/2。淨排出等於過濾不代表分泌為零。
+- 核對 `AcidBase.lean` 的未電離比例定理與審查狀態，勿把未電離比例與蛋白游離分率混用。此式只驗已給的接觸體積與單步收支。無尿、缺少血側載體、尿液酸鹼檢驗、離子配對、人體清除與長期調節另列，不將零體積代入分母。
