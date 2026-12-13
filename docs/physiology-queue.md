@@ -1019,3 +1019,11 @@ C9 `tissue-kcl` 已預檢。參考 [UniProt Q9UP95](https://www.uniprot.org/unip
 - `no_overshoot` 令 X = a+b−J、Y = c+d+J。供體界保證兩者非負且 X+Y = N。固定體積下，更新後驅力為 D·[1−α(rX+qY)/N]。括號內的係數大於零且至多為一，因此驅力保號、零點不變、絕對值不增。
 
 若接續 W1，須以更新後的完整有效粒子量核對正性，再引用 `TissueWater.water_conserved` 及 `positive_volumes`。移水後體積及權重已變，必須重新計算 D。這些定理未驗證實際轉運速率、活度、主動幫浦或跨步收斂。
+
+## 第三十四批預作清單
+
+R8 `renal-parent` 已預檢。核對 [Li 等，式 1](https://doi.org/10.1002/psp4.13254) 的無分泌濾過模型。先查 `CarrierShare.withdrawal`（取 stock=M·f、draw=F、fraction=1）、`RenalCapacity.filtration_balance`、`UnboundFraction.as_level` 和 `RenalBalance.step`，沿用已證的抽取界。新增重點是同步移除水和原形藥時總濃度變化的方向。
+
+- 母藥量 M≥0 μmol，血漿量 V>0 mL，已濾過水量 F 及實際尿水 W 滿足 0≤W≤F≤V 且 W<V。游離比例 f 和有效回收率 r 各在 [0,1]。H=M·f·F/V，回收 rH，尿排 U=(1−r)H。核對 0≤U≤H≤Mf≤M 與母藥收支。
+- 核對匯出式 Δ=(M−U)/(V−W)−M/V，單位 μmol/mL。M>0 時濃度上升、相等、下降分別由 W 與 f(1−r)F 的大小判定。M=0 時另列。這個判準限於單一濾過子步與總濃度。
+- 記錄 W=0 時尿濃度未定義，實際載體須排除無水而有尿排。游離比例由步前水相決定，不能以中性比例代替。模型未驗證特定藥物回收率、分泌、pH、代謝物或臨床適用性。
