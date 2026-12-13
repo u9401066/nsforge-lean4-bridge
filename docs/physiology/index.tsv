@@ -1,0 +1,119 @@
+batch	topic	anonymous_examples	path	sha256
+001	組織水交換 W1	0	docs/physiology/001.md	23d7533c382393c94cc536e8f608b3fe008f7a904769c8b94baf0817a6357d83
+002	腎排出 R1、熱稀釋 T1、氧欠量 O1	0	docs/physiology/002.md	950eb7c7ed7254f7a2712cdb476f2e771fb654bbd563c3d2220e4f676f4f616e
+003	自主呼吸 V1、心率儲備 S1、接合處 N1	0	docs/physiology/003.md	d8776f5de42cfb33cbfafe60a17024236a0de1db4e97300d6e3ff5df78a34387
+004	肺區開放 L1、肺區通暢度 L2、吸氣分流 D1	0	docs/physiology/004.md	34bcb6f8999c788190f60b7970a1b32d6e653aa903889833dcdf16c328505b83
+005	多區濾出 W2、阻力降幅 S2、腦區水量 C1	0	docs/physiology/005.md	ce4b45a4d88c40ab4199bd49066d553db014a6bb660825fa9f0f07900ea1c733
+006	濾糖 R2、乳酸回收 G1、肝入口 H1、胰島素首渡 H2	0	docs/physiology/006.md	87355f3bb4d735e64827aebbaf9cccc1406e8756807f4300d805e82e0cb51e10
+007	腔靜脈分配 V2、室隔位移 V3、低剪切黏度 V4	0	docs/physiology/007.md	3033f1e9014ff859dc6a2fd08ec6f91456e345055a628765be5ad888d871d32d
+008	事件頻率 E1、MetHb 比例 M1、保存保留比例 P1	0	docs/physiology/008.md	afefe05d8bf3d6e2baeee1e64bae8ef0b9d45dc69e66c1e537632684a02e685e
+009	受者 2,3-DPG D2、血漿磷酸鹽 P2、Lidocaine 游離分率 L3	0	docs/physiology/009.md	c09b7ead406756e35c434d14c54d70e543ccb343d3638312f90600bf19f26335
+010	乾濕氣體 A2、有限水合 C2、尿碳酸氫鹽 R3	0	docs/physiology/010.md	994843cf4c00c8c1fbbfbe8471b2d321efe22a0e5620a247f3a4f6fb27f070a2
+011	器官氣體 G2、分區藥物 P3、單步轉化 M2	0	docs/physiology/011.md	f810071c2653c0a00dff14565e17aacc3816574371ccad4353edd6b668db2e99
+012	皮下釋出 K1、共同血漿 N2、雙相轉移 L4	0	docs/physiology/012.md	7feb26b1f54a6ab065c2aaf57b4ccbe5a76eede5c54f5bddfd6b22645eec3291
+013	受體儲備 R4、轉運體可用率 N3、囊泡流出 S3	0	docs/physiology/013.md	95a0f7b39ba27fcc30d29ebfd3ddc10283b29986ef19403f9b1849fefbd128b1
+014	飽和蒸氣 V5、超閾排氣 A3、水膜排水 F3	0	docs/physiology/014.md	6b91f596dcc8678845fcb3eaa2f7cc3bc737b227432c539c304af2b7954af305
+015	GABA 兩態 G3、冠脈效應室 C3、血紅素混合 H3	0	docs/physiology/015.md	db31eb615f1b39732a936b5c28be1a14f38d09ac5645f4a7981a2e2eaf5aacd0
+016	兩點校正 I1、交換器釋水 H4、基線漂移 T2	0	docs/physiology/016.md	ceca590a403d806480e96713767997b82e5fb6037f156853710470dc7b2bcc72
+017	膜材料吸附 M3、浴槽熱交換 H5、因子 X 活化 X1、封閉比例 W3	0	docs/physiology/017.md	049ea0b6f368d0df888f1eca09ffaa226f42b9df7d9178b9f889836f9288d97e
+018	枸櫞酸電荷 C4、枸櫞酸配對 C5、尿枸櫞酸 R5	0	docs/physiology/018.md	c1ebe536596ecafd31e463b4c869d2b56ebbb8ad4da651e56f2338961bb80d50
+019	含水阻力 H6、閥流量 V6、接點漏氣 D3	0	docs/physiology/019.md	4ccd7136e53a097989d372455b82d08f90b3a5af94377ca923a067bbe6f939f5
+020	兩相存量 N4、吸氣負荷 V7、張力增益 S4	0	docs/physiology/020.md	fa587b47f7d8b8ed7ce8a66a783360c6a00c78d49cac01af3dac7f213effecdd
+021	分區氧攝取 O2、供需合併偏差 O3、分區糖解 G4	0	docs/physiology/021.md	dbe89f27f9f82b6f523b6f3b3b1e3082700e9b14a4b445b2ae729e9f37b6ca95
+022	肌肉需求 M4、ATP 回補 M5、重複恢復請求 O4	0	docs/physiology/022.md	3cbfef59e622da9af39bdaf35f9737035ff2e26c5cb37b1abddccedf13d4fda0
+023	動靜脈路由 O5	0	docs/physiology/023.md	b0c85a701e26e0905681a97a62233175aaeafce5902b104a7b5443a8e67152b3
+024	共同載體 P4、混合順序 P5	0	docs/physiology/024.md	21acd549d63711b05719fe16eecbc555bb1bde7b3c9f31598c7ba5d0cd7e2935
+025	跨界熱收支 H7、核心熱容量 H8	0	docs/physiology/025.md	cbf8ed03474069d95fa1c1cc2b811ea1072c81d2337d6557b7423899457955b6
+026	雙相水合與氯交換 C6 · anion-exchange	0	docs/physiology/026.md	72c5453998d72c801a9a7d3e5937dcd09576a85802bb8d7cfcc8af3492bf9d9a
+027	紅血球水移 W4 · erythrocyte-transit	0	docs/physiology/027.md	cf2825d970a2f823797022bbf80d99a2ec31b28f3cbce35eaefd83a996d56f16
+028	靜脈庫來源 C7 · venous-cohorts	0	docs/physiology/028.md	5d8f5cd34daf105b92b5437eb80eb896215fd17231dfebd2986708df483f8442
+029	全血與標準鹼剩餘 C8 · base-excess	0	docs/physiology/029.md	17c66a308cbd795fa94b78b6b1bc5be8efe6fc6cf3a7502a44b5882921f30d1d
+030	磷酸鹽負電荷 P6 · phosphate-charge	0	docs/physiology/030.md	81a06dc0b8cba86436028e4adcd5184f08820173ea805b4675b6122327166d52
+031	腎血漿與濾過上限 R6 · renal-capacity	0	docs/physiology/031.md	98c7220345f9b92713773456bae6e39cdd0f3bb874b70007cfe1ee2c94390c4c
+032	尿鉀與遠端交換 R7 · urinary-potassium	0	docs/physiology/032.md	0777a35b3d32e2d99ac43540932e6b2e595fcba67267faf701878d6c557f23c1
+033	組織鉀氯轉運 C9 · tissue-kcl	0	docs/physiology/033.md	a7e66c58f20829f3e45e0df126520e67f4454c4c78748660ea47d728382dcd5b
+034	腎排母藥 R8 · renal-parent	0	docs/physiology/034.md	b492c5819cc09781b2f54c3467ae7ec0cef40803e852983d4c1108bab91680a2
+035	終板快慢可用率 N5 · endplate-shift	0	docs/physiology/035.md	4771a4423d0bf00e90b806573099960c61f139dbd5495c6ddf792d3ceb48b7bb
+036	鈣鎂競爭 C10 · divalent-sites	0	docs/physiology/036.md	87a6eed43b4372f3458025e15b7ac99267f68fbc2e8ae475921cadb72d28253b
+037	尿枸櫞酸形態 R9 · citrate-speciation	0	docs/physiology/037.md	3270fd5dc1e824b07af9fa1f5534b7aef515b3eebb201a25cbea569cd943c626
+038	鈣鎂載體分流 C11 · divalent-transfer	0	docs/physiology/038.md	bc9d1088c4cd984d4556b413b892f32e0435514249c8d7d4f93ae092a265c680
+039	非氧結合權重 M6 · heme-weight	0	docs/physiology/039.md	c2b62865fde4fc3cb2327ccdd6c77979934da235f2d8c485e5fcf28bcc02c825
+040	氧化還原分率換算 M7 · heme-redox-share	0	docs/physiology/040.md	5a3b88c9882be5606074b004f0bc9d761ae937750fc6f6415ad8ecd4b7d7557c
+041	封閉檢體 CO 平衡 M8 · heme-competition	0	docs/physiology/041.md	b7898db80ad756e88332fb9a4aa4596dcffbadd1af47a508460fcf62004558d4
+042	串聯導通量 A4 · series-capacity	0	docs/physiology/042.md	8a9dda533ce72af28d391af8ccccc28f17a33a5b06de0b80af2195141006c093
+043	均混管路實送差額 E.8 · delivery-offset	0	docs/physiology/043.md	ae72ed6f3600354ef61fd90e8990076a55a72aef4e5d3a7772f80729a54add8b
+044	管路固化 E.11 · line-precipitate	0	docs/physiology/044.md	0163883519105d2fbd4b5e044e6d917a6cafff1c41b250cdb2d8645b0238ed58
+045	競爭抑制移除差 E4 · inhibition-loss	0	docs/physiology/045.md	9f5da3e4a423ceae0a3a7aca8c5fc29a79e3f22347e060d44046d76d2cb87afa
+046	中間體水解 E5 · intermediate-hydrolysis	0	docs/physiology/046.md	289bebe5bc77ea9edd91c40e8ab6b124f20408992e1a025f92ffd8cf8c7cdf6a
+047	腎小管交換 R10 · tubular-exchange	0	docs/physiology/047.md	30bb8bd6b1f38a3020c63c6de9c6e452ea68d8b1cd44ba32326e1174a46cfb83
+048	合成氣源可達流量 D4 · source-capacity	0	docs/physiology/048.md	7f3e4333d7d8b1cfb1ea0b33f3c5142e36725635558e47332bc6123163f5a00a
+049	混合氣體有號餘量 D5 · source-margin	0	docs/physiology/049.md	5eba7a33234940381fc5b9d6d6cc2cbccd9f64e91c36bbf0eda8f15e1ee4f593
+050	兩刻平均動脈壓差 S5 · shock-pressure-pair	0	docs/physiology/050.md	6f33e1967898c12a1215e2b558dff9a373e62204f095e266fd101b5dd46efa04
+051	有限氣室接觸 M9 · heme-contact	0	docs/physiology/051.md	5188bd58ad9c8f22eb08d146519069a8a78200a4907e17e6bb36f12a9fca04cc
+052	局部氧合響應 M10 · heme-sensitivity	0	docs/physiology/052.md	cf3a68bd15793d23a20d7210d13432b212d635786216373f79afce0db5cbc6e2
+053	血池內重分配 M11 · heme-redistribution	0	docs/physiology/053.md	160f354e60bdc4272fdb6109722ab899f0121aabf4be7122a80063054b21142f
+054	單一血批有限接觸 M12 · heme-perfusion	0	docs/physiology/054.md	8de4672731296ac89cac5e0486bc53f13abb9149fcaa9d133b23b9e6f09a7e7d
+055	接收池替換 M13 · heme-settlement	0	docs/physiology/055.md	f54b3954b8ed93ac9890774255aa7f00ba005e307f23d77367b2f4956bb98c20
+056	暫態氮平衡 M14 · nitrogen-balance	0	docs/physiology/056.md	7856bb4ce1f5be180c3acdb66a07aab954d0e25d41eb59f17ea1b68e1cf36251
+057	三型製備共同氧張力 M15 · variant-oxygen	0	docs/physiology/057.md	222fc2b17bdd10834b9bc516b0c020189d15487ebe6734433c3bcaa4435f8b29
+058	純態雙溫位點校準 T3 · thermal-carbamate	0	docs/physiology/058.md	e8dd7e88bc7f9309112a7e49edbbc83e970c476b13923167473772fb792c2e67
+059	給藥紀錄與血漿採樣對時、成人基準	0	docs/physiology/059.md	c9364ecac66f68318c164b76ae2b5eb17fc65406607ce8ed2088ecf55b26ef45
+060	ECG、脈波傳遞與袖帶校時	0	docs/physiology/060.md	b26a8af02e228c6fbea945610451b4351a103cc4f3eba00a6d1214fcf6173270
+061	血氧有效時段與肺循環轉移	0	docs/physiology/061.md	507fec9a1be65c3011c5b05d365f21af8d73cbb805b076567906a835226eb588
+062	分支示蹤、肺葉位移與區域實送	0	docs/physiology/062.md	4ff5f03e07e77b27076b417e9fa977d78048e6eb833ed1ee042a92f3d97af56e
+063	全血 ACT 與血漿 anti-Xa 配對	0	docs/physiology/063.md	d4fcbb2c37cc5a78090dd589b257f1486319d2b8373884f4f195af1964ee94fe
+064	行為、甦醒、痛覺與等效刺激	0	docs/physiology/064.md	069f45e27054a4905d87fd64a0033742c21d83cd3502a4f52c7fd5523c344b79
+065	TOF、BIS、逆轉與復發追蹤	0	docs/physiology/065.md	dce5edbd799f5f90dcea154f7057eb02aa327506141ea73369a15be49f081500
+066	低氧灌流、洗出、受體與心室負荷	0	docs/physiology/066.md	ea83a935906746ea1fad1bd6f6adbbf5c2f71fe2810e086b84f9117755ecabd4
+067	笑氣、腔靜脈回流、灌流與壓力反射	0	docs/physiology/067.md	1e1016bc92b6cf37a3d625b5aec6ebf9651708df362e13e5201a3bc34ce1ebfc
+068	肌肉耗氧、鈣、輔助藥物與適應	0	docs/physiology/068.md	5b3bb5b6344048d50d66ab7484e245f8fcfa192d0ba6a120b5e5bd0890e76c36
+069	多站位供氧與斷線時鐘	0	docs/physiology/069.md	afe9e7cffbbc42057462025a3dcf5505275d76cf4a8f264f871b8481176583aa
+070	R11 有限多配體的共同空位 · dual-binding	0	docs/physiology/070.md	84e7c5d9c6578ba30d2903632063f69cbb8cd944e3f743863cd15808a7d6f8c0
+071	蒸發外流與潛熱 · evaporation-volume	0	docs/physiology/071.md	2102ead6faff3a256ba20ea3d5455b0875c018876c6b2d7922b2992a20f54308
+072	旁路血漿運送 · plasma-exchange	0	docs/physiology/072.md	ff8b1379cb4e6d7d8536f4e38f45ce8ec2c646d5588d50be8723a00e105db1ef
+073	濕式鹼石灰吸收劑 · absorber-heat	2	docs/physiology/073.md	196cd79493730dcbeb36ed51ac14bb91cd6c587048740e1e8b4d7b990af38632
+074	枸櫞酸與鈣鎂配對 · citrate-pairs	1	docs/physiology/074.md	ed72ca30e5b9edbd74d98ea1812b141b1efe5c28e2005a91316b01533dac6515
+075	單一受體競爭 · competitive-signal	1	docs/physiology/075.md	2424203f353d35abe7181d401318951742eb0b4f374b00bf00ddaa1f44fbf462
+076	一對一包合與清除 · capture-clearance	2	docs/physiology/076.md	183d39bc206835f354ac653d155358694a51cc81c007db4ae27311e1f52c5a05
+077	呼吸拮抗與劑量反推 · respiratory-shift	3	docs/physiology/077.md	c83b012bd05e0e9af178804b534a84c4cd4ab2e0fd462d09ce57dd15460aeafd
+078	溫度、深度與基線代謝 · basal-demand	2	docs/physiology/078.md	8d7a62c4fbf8021b688dcd7a0866812673169ab0385272f8791e653d333c8bc7
+079	並聯灌流床與局部供氧 · parallel-beds	3	docs/physiology/079.md	fd8594d802ab0361a727c3a0635ef72b21af74ddb1e2cf1ab074fed554eee62f
+080	顯汗水鹽與蒸發熱 · sweat-loss	3	docs/physiology/080.md	6e20777911c11276dc3b6fa7d9cf2b82a3efa7da085b44b6ed7048dd157de492
+081	Figge 弱酸與磷酸鹽 · figge-phosphate	4	docs/physiology/081.md	b98c27e8f0bf086fd0e601dae4a3cf743384f3ded26ed38161420460686a101f
+082	手肌 TOF 與誘發電壓 · hand-activation	4	docs/physiology/082.md	30faa9ef406d0486546ce1198cf3a2e6516b6759717e38ff51634993f2fa988c
+083	藥效反應週轉 · response-turnover	4	docs/physiology/083.md	647572980b19f7ea6d1b5e828b64d9514fe07697e3d9db3bc107d0a67a4de306
+084	同一刺激的等效線 · stimulus-isobole	5	docs/physiology/084.md	5b6d0e594214a6cc00a2bb50e0070a146ac383b47f65a92e62537b4645901b87
+085	逐口雙向乾氣收支 · bidirectional-gas	5	docs/physiology/085.md	d2f84cc26810f7c4237309635a01fbc9b83896504c7d3095f4ccc926b0d0ed24
+086	循環庫的分流與外流 · blood-partition	7	docs/physiology/086.md	481ad9737a324f2e2e19ae2fa4ef522baf98e2deed62fc2a34f0efa8d7f6ef60
+087	定時集尿與末拍偏差 · urine-window	7	docs/physiology/087.md	e64ae6b6ade7c370f40105a992646ef1f91ee8076b59943eb50e94bb7b7ce7b9
+088	管路壓降與 Reynolds 數 · airway-reynolds	7	docs/physiology/088.md	b4c0fa4066227cc5d5d215f4d237e40e07913980f8659711e995238bc0624a93
+089	凝血反應與抑制 · inhibition-extents	7	docs/physiology/089.md	5412f0be0dcb5294b46c3cdb26ece424d1b52c3f345e741c86c0f21b52e23f97
+090	QT、JT 與機械對時 · beat-jt	9	docs/physiology/090.md	d9ebd1e00e32e2fea1f8da4d125644e82e38065945b04ddd6cdf06469e854e52
+091	三個血量庫的環流 · loop	8	docs/physiology/091.md	f5ae838adb0a477fa14235985413f05aec7cba0e0f9afef962753185e4d21961
+092	有限水力網路 · relaxation	8	docs/physiology/092.md	1af135dae3f8a599581d504d981cbd8efb3b8908698b90d0f282685d22895897
+093	Donnan 平衡與固定負電荷	7	docs/physiology/093.md	c40c6403882283b98640d85f7965a69e657125cef01559caf04db0271d96cef4
+094	體重與消失速率的異速縮放 · allometry	7	docs/physiology/094.md	1f260dde19cc7b3a552d8f9cd8e2907d0f6de7f5c9a3531e3ce4b0783cfc7e08
+095	油氣分配與不動端點 · oil	7	docs/physiology/095.md	81c0c6f0b221a82ab8bc5cfabfffac5ae47aa72471facaad6a5d6119b14f4eb1
+096	蛋白競爭與可逆結合 · protein	7	docs/physiology/096.md	9e851a520c110647e36ae8c1d0597b1bbbafe850b15a3c671b5e671c42c373a8
+097	神經肌肉接合處的乙醯膽鹼 · cleft	8	docs/physiology/097.md	22cfab947f413ce31ff52cfbaa057cdfacd41973356bdd94a5cda19ebe737fb6
+098	磷酸鹽三階解離 · phosphate	7	docs/physiology/098.md	70f6aeab7c1d7719adfd367ac421971e951c702d97e0361eddfdf5506f135b09
+099	Adair 五態 · adair	10	docs/physiology/099.md	3848edf1699ed41927f8f2f42c280f650bef2b2cd2dcfbf47f873bd7457a198c
+100	端胺反應與 carbamate · carbamate	11	docs/physiology/100.md	32959304213ab2b016b9b56a3070269b7c0c72a7201c368cd12f9496cd96d62a
+101	中間體水解 · hydrolysis	10	docs/physiology/101.md	70b0836815ea9f90bfc9c8f28b0bf04a3bdd32038b4decacb2b4072054578ed0
+102	GABA 聯合位點 · gaba-states	12	docs/physiology/102.md	ff5a18be008f27960358ec9e551f2e22386a09b728ecdc4434ee5b6320413fa1
+103	局部鈉通道 · sodium-cycle	9	docs/physiology/103.md	1f20d7c4d1cf2e63bf090412315f10ad0155aff2e5ab659620c500f064b03b68
+104	NMDA 四態 · nmda-cycle	11	docs/physiology/104.md	a04b3cd94e828e04824a963b655d9e19e7505598c47ec2d285886214f33ee34a
+105	體外多路血漿交換 · plasma-window	9	docs/physiology/105.md	e652eaa451ae7b59e2bb39a10f3eda77c39541fc167677514b6dca90ded45c4a
+106	游離濃度與持定位點 · held-sites	8	docs/physiology/106.md	8348740de61ddfd5ccd7210f3cb38953e0cd900b22f945095610611df617111b
+107	μ 受體三態 · mor-cycle	10	docs/physiology/107.md	a30297eeeffb4e23301b75bf973039641826122073aebe793e7bf682bde7e6ae
+108	肌肉 ATP 週轉與鎂 · muscle-turnover	12	docs/physiology/108.md	89d74d307f6614799997ffbe002f50ae027af524e1dd01866d3607fa1f5c22d0
+109	兩相藥物交換 · phase-window	11	docs/physiology/109.md	e463c2678ee7162044a16c3119f81e3fd07fbb7b7685df606991a80500d96bee
+110	乙醯膽鹼酯酶的半步轉移 · esterase-cycle	14	docs/physiology/110.md	80ccc0269726f6c9e7b5fdd633fa19548a855362fcc4f4e9d18a505447fb25c3
+111	球面壓力與開放條件 · interface-pressure	12	docs/physiology/111.md	f645959e99988a572c2d1cdae68e80555909220ac17315bdbfe605215ca9dc35
+112	分區蒸發的水鹽供體 · regional-evaporation	13	docs/physiology/112.md	5dad45259d45fd527c690b45787aa50f199302712f98cdb64ed9f1e3196a9bdd
+113	分段顯汗峰值 · sweat-peak	12	docs/physiology/113.md	48f667f9f346eef392300213392b69feb00e158bd9faf05fb934bbbb320adf68
+114	器官與閉腔共享灌流 · cavity-perfusion	11	docs/physiology/114.md	5bd7affa40b6bcdab7c8f66333c675aceb9a292bc95fba938f79177efc337edb
+115	濕氣體有效容積與參照分壓 · carrier-pressure	12	docs/physiology/115.md	ac6ef9199b3866f6238c8099e45846040dbd2099657755c6f2ec39e1fd00f514
+116	逐型血紅素阻斷 · variant-blockade	7	docs/physiology/116.md	e3076647637643c9be95b9fb03becd803d47b4888a0be0654807c49060204034
+117	門脈乳酸首渡 · portal-lactate	10	docs/physiology/117.md	e74f93b22dceb127e25f4a78ebd0b0f84df42fb552ebea819e4885ebe6e24995
+118	液態汗顯焓與熱容量 · runoff-enthalpy	12	docs/physiology/118.md	586f484fd3c536e709ece0748ec82a12683831b19ba268db1a245b040424acc8

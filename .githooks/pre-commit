@@ -13,6 +13,13 @@ git diff --cached --check
 files=$(git diff --cached --name-only --diff-filter=ACMR)
 changed() { grep -Eq "$1" <<<"$files"; }
 modules=$(sed -n 's|^lean/\([A-Za-z0-9_]*\)\.lean$|\1|p' <<<"$files")
+if ! git diff --cached --quiet -- docs/physiology docs/physiology-queue.md docs/proof-gaps.md scripts/physiology_index.py; then
+    paths=(docs/physiology docs/physiology-queue.md docs/proof-gaps.md scripts/physiology_index.py)
+    if ! git diff --quiet -- "${paths[@]}" || [[ -n "$(git ls-files --others --exclude-standard -- docs/physiology)" ]]; then
+        echo "Stage the matching physiology notes and indexes before checking them"; exit 1
+    fi
+    python3 scripts/physiology_index.py
+fi
 if changed '^(scripts/(review_proofs.py|test_review_proofs.py|ReviewTypes.lean)|reviews/)'; then
     lake env python3 scripts/test_review_proofs.py
 fi
