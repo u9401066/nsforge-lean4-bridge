@@ -1,42 +1,42 @@
 {
-  "base": "92e73487023d7e106e6a629d675fcf4f20548983",
-  "source_sha256": "3f3acbcb8d16cc850882049f02b7d6fa3f17beecdc8dae8623b2cb96ee318d85",
+  "base": "bd1284fd65b64729aeadc52a216eb6c203eb80c8",
+  "source_sha256": "f2d4891de4c5731a11d635cc1934c283886f686d73a339fac7a8130c9466411d",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "HemeContact",
-      "SeriesCapacity",
+      "HemePerfusion",
+      "AtpRecovery",
       "HemeRedistribution",
+      "GasLedger",
       "RouteResidual",
-      "CarrierShare",
-      "perfusion",
-      "mul_div_cancel",
-      "mass_balance_twoComp",
-      "div_mul_eq_mul_div"
+      "OxygenBalance",
+      "sub_nonneg",
+      "mass_balance_twoComp"
     ],
     "limit": 50
   },
-  "input_digest": "e5b630231463acd75f9ca30675e81e84d4183f4f29d02eeabfffe52ae69593e2",
+  "input_digest": "d2a28883853fd5caf579a5f6bf51d4ee17e36c706dcd7004910a61683474866b",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "675af3a551e1156a8decf92700383049625e8965d152eabe1d29d5f0e11c8687",
+      "coverage_sha256": "1fd72fbc504a242416714a3bbdecb00bb76fe8fb49e23fdc2e8c949b4d974984",
       "skipped": 0,
       "hits": [
+        "142 GasLedger.oxygen_four_stores",
+        "151 GasLedger.absorption_zero_iff",
         "176 RouteResidual.worst",
         "212 RouteResidual.cancellation",
-        "2075 CarrierShare.withdrawal",
-        "4016 SeriesCapacity.bounds",
-        "4040 SeriesCapacity.common_scale",
-        "4060 SeriesCapacity.resistance",
-        "4068 SeriesCapacity.floor_bias",
-        "4752 HemeContact.effective_binding",
-        "4790 HemeContact.physical_balance",
-        "4840 HemeContact.direction",
-        "4856 HemeContact.counterexample",
+        "401 OxygenBalance.step",
+        "410 OxygenBalance.capped_credit",
+        "418 OxygenBalance.repayment_iff",
+        "1982 AtpRecovery.storage",
         "5087 HemeRedistribution.rebalance",
         "5125 HemeRedistribution.direction",
         "5153 HemeRedistribution.amount_balance",
-        "5179 HemeRedistribution.counterexample"
+        "5179 HemeRedistribution.counterexample",
+        "5213 HemePerfusion.parcel",
+        "5245 HemePerfusion.finite_contact",
+        "5289 HemePerfusion.membrane",
+        "5317 HemePerfusion.counterexample"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -46,56 +46,36 @@
         "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Group/Basic.lean": {
-      "coverage_sha256": "eb2743167b32b1952b86dac6e26d61541cabd34d803da79095cc948572813820",
-      "skipped": 13,
-      "hits": [
-        "567 div_mul_eq_mul_div",
-        "739 div_mul_div_cancel",
-        "959 mul_div_cancel_left",
-        "962 mul_div_cancel",
-        "976 mul_mul_div_cancel",
-        "984 div_mul_div_cancel'"
-      ]
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Basic.lean": {
+      "coverage_sha256": "9b4c56517873093586f33625f9dc46b5d44c573cc6950bce7874a6171b3badcd",
+      "skipped": 0,
+      "hits": []
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
-      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
-      "skipped": 2,
-      "hits": [
-        "377 div_mul_div_cancel₀",
-        "383 mul_div_cancel_of_imp",
-        "456 mul_div_cancel_left_of_imp",
-        "459 mul_div_cancel_of_imp'",
-        "462 mul_div_cancel₀",
-        "510 div_mul_div_cancel₀'"
-      ]
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Basic.lean": {
+      "coverage_sha256": "231ba01a34ae13d2719953edd8bcc42ca5549fd6a18c00bee433511d55b18d14",
+      "skipped": 0,
+      "hits": []
     }
   },
-  "limitations": "固定雙索引及 Mathlib 兩個單檔共 28 個文字候選，分別有 13、2 個未解析標頭。上游兩室總量帳沒有有限氣室與分流換算。第五十三批審查保存在 fa96d6231457de2fbee981b583cf6e7acaad5bc3。",
+  "limitations": "固定雙索引及 Mathlib 兩個單檔共 17 個文字候選，無未解析標頭。上游兩室守恆不能推出接收池非負，Mathlib 的加法序引理沿用於個別不等式。第五十四批審查保存在 7266def8717788c83a83c97c716f3750cf075dd8。",
   "decisions": {
-    "HemePerfusion.parcel": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#5153 HemeRedistribution.amount_balance",
-      "comparison": "原先血池內部轉移不改變總量。此處只有部分血量經過接觸，兩形態的變量不一定相消。",
-      "gap": "分開核對旁路及接觸體積，求兩形態實量變化和總量。零接觸血量時，任意假設出口都給出零增量。"
-    },
-    "HemePerfusion.finite_contact": {
+    "HemeSettlement.feasibility": {
       "action": "map",
-      "candidate": "docs/proofs.tsv#4790 HemeContact.physical_balance",
-      "comparison": "M9 的有限氣室收支按每升全血計量。實際可用氣量和膜係數必須先按接觸體積正規化。",
-      "gap": "以同一正接觸體積正規化三項，再恢復氣庫、末壓差和供體界，引用 M9 方向並合併旁路。"
+      "candidate": "docs/proofs.tsv#1982 AtpRecovery.storage",
+      "comparison": "M5 的輸出與三個非負前提逐字相同，可取 prior=T+M。只用有號等式，不做 ATP 回補的正部截斷。",
+      "gap": "補上已排走量與接收池關係，求兩個可行條件、恰空和無交換邊界。"
     },
-    "HemePerfusion.membrane": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#4016 SeriesCapacity.bounds",
-      "comparison": "已有正和串聯容量界及零端點，尚未連結單步氣庫的壓降。",
-      "gap": "將氣室容量和整步接觸量視為同單位參數，核對等效參數給出的交換量與兩側末壓差形式一致。"
-    },
-    "HemePerfusion.counterexample": {
+    "HemeSettlement.single_post": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#4856 HemeContact.counterexample",
-      "comparison": "舊例的正向接觸可作為接觸支參照，未包含旁路及兩形態相消。",
-      "gap": "對照同一批分流與全接觸的有號實量，另檢查結合增加與溶解減少相等時零淨交換。"
+      "candidate": "docs/proofs.tsv#5213 HemePerfusion.parcel",
+      "comparison": "M12 已證整批交換 J 等於混合實量與泵送實量之差，未檢查輸運後的接收池。",
+      "gap": "將同一筆 J 登入氣室和接收池。合計守恆且氣室有足夠庫存時仍須檢查接收池供體界。"
+    },
+    "HemeSettlement.counterexample": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#5245 HemePerfusion.finite_contact",
+      "comparison": "M12 的非負界約束氣室與接觸血批，未涵蓋已排出的量。",
+      "gap": "精確有理數構造有限接觸成立且四庫守恆但接收池為負的例子。"
     }
   }
 }

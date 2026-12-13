@@ -5325,3 +5325,79 @@ theorem counterexample :
   norm_num [admissible, value]
 
 end HemePerfusion
+
+namespace HemeSettlement
+
+open AtpRecovery.NSForgeExport
+
+/-- Replace a parcel already counted in T. M5 gives the signed candidate,
+    before taking a positive part. A negative result must remain detectable. -/
+theorem feasibility {M P T Q L : ℝ} (h : admissible M P T) (hT : T = Q + P - L) :
+    let R := value M P T
+    satisfies M P T ∧ R = T + (M - P) ∧ R = Q + M - L ∧
+    (0 ≤ R ↔ P ≤ T + M) ∧ (0 ≤ R ↔ L ≤ Q + M) ∧
+    (R = 0 ↔ L = Q + M) ∧ (M = P → R = T) := by
+  intro R
+  obtain ⟨hs, he, _⟩ := AtpRecovery.storage (prior := T + M) h
+    (add_nonneg h.1 h.2.1) (le_add_of_nonneg_left h.2.2)
+  have er : R = Q + M - L := by unfold R; linarith only [he, hT]
+  refine ⟨hs, ?_, er, ?_, ?_, ?_, ?_⟩
+  · unfold R
+    linarith only [he]
+  · unfold R
+    rw [he, sub_nonneg]
+  · rw [er, sub_nonneg]
+  · rw [er, sub_eq_zero, eq_comm]
+  · intro hmp
+    unfold R
+    linarith only [he, hmp]
+
+/-- The upper donor bound on J comes from finite contact. Its lower bound
+    for the receiving stock is determined by T, not the entire pumped parcel. -/
+theorem single_post {B d F x s V G T Q L : ℝ}
+    (h : HemePerfusion.NSForgeExport.admissible B d F x s V)
+    (ht : 0 ≤ T) (hT : T = Q + V * (B + F) - L)
+    (hgas : HemePerfusion.NSForgeExport.value B d F x s V ≤ G) :
+    let P := V * (B + F)
+    let M := V * (s * (B + F) + (1 - s) * (x + d))
+    let J := HemePerfusion.NSForgeExport.value B d F x s V
+    let R := value M P T
+    admissible M P T ∧ R = T + J ∧ 0 ≤ G - J ∧ (G - J) + R = G + T ∧
+    (0 ≤ R ↔ -T ≤ J) ∧ (0 ≤ R ↔ L ≤ Q + M) := by
+  intro P M J R
+  have part : J + P = M := (HemePerfusion.parcel h).1
+  obtain ⟨hv, hs, hsu, hb, hf, hx, hd⟩ := h
+  have hgap := sub_nonneg.mpr hsu
+  have hm : 0 ≤ M := by unfold M; positivity
+  have ha : admissible M P T := ⟨ht, hm, mul_nonneg hv (add_nonneg hb hf)⟩
+  obtain ⟨_, he, _, _, hl, _⟩ := feasibility ha hT
+  have er : R = T + J := by unfold R; linarith only [he, part]
+  refine ⟨ha, er, sub_nonneg.mpr hgas, ?_, ?_, hl⟩
+  · linarith only [er]
+  · rw [er, neg_le_iff_add_nonneg']
+
+/-- With no binding and no bypass, the chamber and outgoing parcel are
+    feasible. Prior drainage can still overdraw the receiving stock. -/
+theorem counterexample :
+    let J := HemePerfusion.NSForgeExport.value 0 (1/6) (19/24) 0 0 (1/10)
+    let P : ℝ := 152/1920
+    let M : ℝ := 32/1920
+    let T : ℝ := 117/1920
+    let R := value M P T
+    J ∈ Set.Icc (-(1/10) * (0 + 19/24)) 0 ∧
+    J = (3/4) * ((0 - J)/(3/4) - 1/6) ∧ J = -1/16 ∧
+    M = P + J ∧ T = P - 35/1920 ∧ admissible M P T ∧
+    R = -3/1920 ∧ R < 0 ∧
+    (0 - J) + R + (35/1920 - 5/1920) + (1/5 + 5/1920 - P) = 1/5 := by
+  intro J P M T R
+  have ha : HemePerfusion.NSForgeExport.admissible 0 (1/6) (19/24) 0 0 (1/10) := by
+    norm_num [HemePerfusion.NSForgeExport.admissible]
+  obtain ⟨_, hlim, _, _, hflow, _⟩ := HemePerfusion.finite_contact ha
+    (show (0 : ℝ) < 1/10 by norm_num) (by norm_num) (le_refl 0)
+    (show (0 : ℝ) < 3/4 by norm_num) (show (0 : ℝ) ≤ 3/4 by norm_num)
+    zero_lt_one (show (0 : ℝ) ≤ 1/6 by norm_num) (by norm_num)
+    (by norm_num [TissueWater.Alpha.NSForgeExport.value])
+  refine ⟨hlim, hflow, ?_⟩
+  norm_num [J, R, M, P, T, admissible, value, HemePerfusion.NSForgeExport.value]
+
+end HemeSettlement

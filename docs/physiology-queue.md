@@ -104,6 +104,7 @@
 | M10 | 有效 CO 根的誤差和局部氧合響應 | 重用 M8 判別式與 M9 有效量，從有限差求正式導數 | [界、殘差、沿路徑微分及條件氧斜率](../lean/FluidKinetics.lean#L4899)已驗，多變量聯解與收斂另驗 |
 | M11 | 輸運後單一血池的 CO 重分配 | 沿用 M10 殘差分解及 M8 可行根，分池換算再加總 | [供體界、方向、體積與克當量收支、配對反例](../lean/FluidKinetics.lean#L5087)已驗，跨池輸運與外部氣體另驗 |
 | M12 | 單一血批、旁路與有限氣室 | 正接觸血量沿用 M9 的雙向帳，氧與二氧化碳各用 A4 有效容量 | [兩形態收支、分流、零流與合成反例](../lean/FluidKinetics.lean#L5213)已驗，跨步氣路及聯立求解另驗 |
+| M13 | 輸運後以混合出口替換已泵入的血批 | 直接重用 M5 的有號實數式，接回 M12 的有限氣室和接觸支 | [接收池可行性、單次入帳與負庫反例](../lean/FluidKinetics.lean#L5335)已驗，逐物種非負與數值積分另驗 |
 
 ## W1 的交付契約
 
@@ -1600,7 +1601,7 @@ C.8 `heme-perfusion` 已預檢。先處理實際流經單一路徑的合成血�
 
 ### 第五十四批判讀
 
-[查重審查](../reviews/FluidKinetics.json)比對 28 個候選。M11 在總 CO 已定後分配兩種形態，本項還需把氣室與接觸支的交換列入總量。兩項不能各自再從氣相扣款。
+[查重審查](https://github.com/u9401066/nsforge-lean4-bridge/blob/7266def8717788c83a83c97c716f3750cf075dd8/reviews/FluidKinetics.json)比對 28 個候選。M11 在總 CO 已定後分配兩種形態，本項還需把氣室與接觸支的交換列入總量。兩項不能各自再從氣相扣款。
 
 - `HemePerfusion.parcel` 證旁路 Vs 與接觸量 v 合計 V。兩種形態的有號實量分別為 v(x−B)、v(d−F)，相加即 J。若 V = 0 或 s = 1，無論假設什麼出口值，J 都為零。故應直接略過接觸，不必產生虛構的出口讀值。
 - `finite_contact` 要求 v > 0，血相溶解容量 β 正，d = βp，並滿足 M9 的有效平衡式。G、K、D 分別除以 v，β 已按每 L 表示。以 `HemeContact.physical_balance` 還原 J 和真實氣庫 KP = G−J，證 −v(B+F) ≤ J ≤ G，末氣庫加混合後血量所含 CO 等於初始總量。再由 `HemeContact.direction` 核對 D > 0 時 J 的方向取決於末端 P−p，D = 0 時 J = 0。
@@ -1616,3 +1617,22 @@ C.8 `heme-settlement` 已預檢。M12 接觸後，必須先核對能否把混合
 - NSForge 解 R+P=T+M。R 是有號候選量。已逐字比對 Lean 輸出與 `AtpRecovery.NSForgeExport` 相同，參數依序映射 M、P、T 到 glycolytic、hydrolysis、oxidative。重用 `AtpRecovery.storage` 的等式，取 prior=T+M。只共用實數代數與 mmol 單位，不套用 ATP 的臨床語意，也不取正部截斷。
 - 補證 T=Q+P−L 時 R=Q+M−L，且 R≥0 ↔ P≤T+M ↔ L≤Q+M。用 M12 的 `HemePerfusion.parcel`、`finite_contact` 與 M11 的 `HemeRedistribution.amount_balance` 核對交換前後。血側只加 M−P，氣室扣同量，池內再分配不改變合計。沿用 `GasLedger.oxygen_four_stores` 核對同單位的四庫總帳。氧、二氧化碳與兩種 CO 形態各有獨立的非負條件。
 - 反例取無 Hb 的合成血批。單位 mmol，P=152/1920，T=117/1920，M=32/1920。接觸量 v=1/10 L，入口溶解濃度 19/24 mmol/L，初氣量為零，K=D=3/4，溶解係數為 1，末血側分壓 1/6，交換 J=−1/16。氣室與出口皆非負，R 卻為 −3/1920。即使全域守恆也必須拒絕。另驗恰好歸零及無交換。未涵蓋數值積分收斂、多區通氣或臨床效度。
+
+### 第五十五批推導與重播
+
+將 [NSForge 固定輸入](https://github.com/u9401066/nsforge-mcp/blob/1726ee46b0ed9542a5dbae9db4b1ff3956d2f4cd/examples/formal/heme-settlement.json) 交給同版 `nsforge derive`。核對下列兩個摘要後，將 `formal.lean` 與 M5 的 `atp-recovery.json` 匯出逐位元組比對。兩者 SHA-256 均為 `88a005c6e05bec244bcd7ece43b6188982ebf09ebd79ed192bc4b3d4455f30af`。新命名空間 `HemeSettlement` 直接使用原定義，保留獨立的輸入與模型摘要。M、P、T 分別為混合出口量、已泵入量、輸運後池量，皆為同一物質的 mmol。
+
+| 檔案與位置參數 | 輸入 SHA-256 | 模型 SHA-256 |
+|---|---|---|
+| `heme-settlement.json` · AtpRecovery (mixed, pumped, transported) | `81b617a1e360c2f84e4e269c7bbc72d48d15ba157f81ec47032355157e9e5c41` | `3800991011164ac593746b6927a4987ede990038a642639d15e8d76279e26564` |
+
+### 第五十五批判讀
+
+[查重審查](../reviews/FluidKinetics.json)比對 17 個候選。M12 檢查氣室和出口血批。若泵入的物質已部分排出接收池，即使這兩端都可行，替換仍可能使接收池變負。
+
+- `HemeSettlement.feasibility` 取 `AtpRecovery.storage` 的 prior = T+M，重用原式 R+P = T+M。設 Q 為期初池量，L 為排走量，若 T = Q+P−L，則 R = Q+M−L。非負等價於 P ≤ T+M，也等價於 L ≤ Q+M。等號表示剛好歸零，M = P 時池量維持 T。負值應拒絕，取正部會破壞守恆。
+- `single_post` 由 `HemePerfusion.parcel` 取 J = M−P。M12 的 `finite_contact` 可給出 J ≤ G，保證末氣庫 G−J 非負。接收池另需 −T ≤ J。把同一筆 J 加到 T、從 G 減去，則 (G−J)+R = G+T。即使合計可行，各形態仍要分開查驗。
+- `counterexample` 用 `finite_contact` 核實上列無 Hb 的合成反例。取 Q = 0、L = 35/1920、回流量 5/1920，四庫合計維持 1/5 mmol，但 R = −3/1920 mmol。
+- 另可獨立代入 [四庫等式](../lean/BloodGas.lean#L142)。令 inspired = expired = 0、uptake = J、pumped = P、drained = L，則動脈項恰為 R。若有外加量 i，可取 consumed = −i，四庫合計增加 i−lost。逐池使用 [M11 形態換算](../lean/FluidKinetics.lean#L5153) 時須先滿足轉移界、正體積及正換算係數。形態間再分配不改變總量，無須再次登記 J。
+
+以上是單步實數等式。各氣體及血紅素形態須各自使用一致單位，不得把不同成分或單位混加。未驗跨模組整合、數值積分、通氣控制或臨床效度。
