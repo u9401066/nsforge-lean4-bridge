@@ -825,3 +825,11 @@ C6 `anion-exchange`。NSForge 已預檢有理式與零交換界。重用 `Capill
 - `phase_balance` 取兩相曝光 ep、er 非負，a = 1/(ep+1)，b = 1/(er+1)。將 `CapillaryHydration.mixed_step` 分別用於非負初值 p、r 與目標 tp、tr 得 P、R，兩者非負。`residual` 的差值及極限只適用於這一步。對上式求得的有號 J，末量 Bp = P+aJ、Br = R−bJ。各相碳酸氫根與氯的合量變化分別等於 Rp = ep(tp−Bp)、Rr = er(tr−Br)，總氯不變，總碳酸氫根變化為 Rp+Rr。各相反應量可為負，J 不另計為外源碳。
 
 僅驗固定目標、固定水量下的一次局部接觸，未識別相間溶解氣通量，未驗整體平衡、參數或數值精度。
+
+## 第二十七批預作清單
+
+W4 `erythrocyte-transit` 已由 NSForge 預檢縮放殘差，輸出 mOsm/L。先重用 `TissueWater.relaxation_fraction`、`step_admissible`、`solves_transfer`、`water_conserved` 及 `positive_volumes`。比對既有定理、Mathlib 與外部索引，僅補座標等價和出口方向。
+
+- 令參考血漿水 p 和紅血球水 r 為正，W=p+r，以每升全血計。入口座標 v、候選出口 u。兩相體積為 wp(x)=p(1−xr/W)、wr(x)=r(1+xp/W)，入口與出口皆為正。出口因子 Ep=wp(u)/p、Er=wr(u)/r。當次有效滲透濃度 I、O 為細胞和血漿各自的 mOsm/L 相水，皆正。令 ni=wr(u)I、ne=wp(u)O，N=ni+ne。
+- 驗匯出值 (1−α)N(u−v)−α W Er Ep(I−O) 為零，恰等價於 wr(u)−wr(v)=TissueWater.Shift.NSForgeExport.value α ne ni (wp v) (wr v)。連結兩相反向轉移及正性。α=0 時 u=v，α=1 時 I=O，0<α<1 時核對水流方向與出口濃度差。
+- 有限接觸用 α=t/(t+τ)，非負秒數與正時間常數。這是朝有效等滲水份額的鬆弛假設。證明只針對給定候選量，不推論含非理想滲透物、兩相水合、氣體的聯立解存在唯一或人體時間常數。
