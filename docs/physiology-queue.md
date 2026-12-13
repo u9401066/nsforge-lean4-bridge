@@ -797,3 +797,11 @@ NSForge 已預檢兩式並比對現有匯出。先重用 `HeatLedger.balance` �
 - 當 E = 0，`mixing_bounds` 以 G/(C−L) 作為無因次接觸量，直接套用 `CapillaryHydration.mixed_step` 及其引用的 `MixedLevel.source_bounds`，得到末溫 T+Δ 介於 T、I 之間。僅抽取而無回流時 Δ = 0。若 C ≤ L，這個映射不適用。任意有號 E 下沒有給出溫度生理範圍保證。
 
 此處未驗理想混合、血液比熱、實際浴槽輸熱、感測器時序及浮點求值。
+
+## 第二十六批預作清單
+
+C6 `anion-exchange`。NSForge 已預檢有理式與零交換界。重用 `CapillaryHydration.mixed_step` 和 `residual` 給出未交換前的兩相水合解 P、R。既有 `PhaseTransfer.donor_bounds` 可檢查已知非負出口時的氯交換，但不能預設此非負性。查 Mathlib 及外部索引後補以下義務。
+
+- 每升全血計，血漿及細胞初始氯量為 U、V。令 0<a,b≤1 為各自的 1/(1+水合曝光)，g≥0 為交換曝光 L/mmol，P、R、U、V 非負。令 S=P+R+bU+aV，Δ=1+2gS+g²[(P+R−bU−aV)²+4(aR+bP)(U+V)]。匯出的 discroot 須另證為 √Δ。
+- 驗 J=2g(RU−PV)/(1+gS+√Δ) 是 J=g[(R−bJ)(U−J)−(P+aJ)(V+J)] 的唯一四庫非負解，包含 a=b 及 g=0。正向為細胞釋出碳酸氫根及取得等量氯。核對兩相的水合與交換收支、總氯守恆和淨水合量等於總碳酸氫根變化。
+- 只涉及固定候選水量與反應目標的一次混合接觸。不證肺膜、酸鹼和水的整體聯立解、動力學常數或浮點精度。
