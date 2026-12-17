@@ -6,6 +6,29 @@
 
 可用 `rg '尿|renal' docs/physiology/index.tsv` 搜尋，再讀取命中列的檔案。要重現歷史結果請依原文所列版本和命令操作。[分檔前原文](https://github.com/u9401066/nsforge-lean4-bridge/blob/52450a37ac29f0e99b5de5645cc6dcdac64d4dc0/docs/physiology-queue.md) 保留最初的行號。
 
+## 架構與流程
+
+**生理批次與定理狀態**
+
+```mermaid
+flowchart LR
+    N1["生理問題"] --> N2["批次紀錄"] --> N3["匿名例子"]
+    N1 --> N4["具名宣告"] --> N5["清冊狀態"]
+```
+
+**按主題重播**
+
+```mermaid
+flowchart LR
+    N1["搜尋批次"] --> N2["找當時版本"] --> N3["閱讀單位與假設"] --> N4["選取對應例子"]
+```
+
+### 操作畫面
+
+用「腎」查本機批次索引，取得主題及紀錄位置。
+
+![用「腎」查本機批次索引，取得主題及紀錄位置](screenshots/renal.png)
+
 | 批次 | 問題與輸入 | 匿名例數 | 批內定位 |
 |---|---|---:|---|
 | <a name="w1-的交付契約"></a><a name="w1-推導與重播"></a><a name="w1-判讀"></a><a name="候選問題的條件分析"></a>001 | [組織水交換 W1](physiology/001.md) | 0 | [重播](physiology/001.md#w1-推導與重播) · [判讀](physiology/001.md#w1-判讀) |

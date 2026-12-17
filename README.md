@@ -6,6 +6,36 @@ Searchable Lean 4 proofs for clinical mathematics. Each entry links to a formal 
 
 [Proof reuse · 查重與重播](docs/reuse-review.md) · [Clinical questions · 臨床問題](docs/clinical.md) · [Proof inventory](docs/proof-catalog.md) · [Physiology replays · 生理重播](docs/physiology-queue.md) · [Upstream sources](docs/external-reuse.md) · [Open questions](docs/proof-gaps.md) · [Agent contract](agent-contract.json)
 
+## Architecture and workflow
+
+**What is searchable**
+
+```mermaid
+flowchart LR
+    N1["Lean declarations"] --> N2["Proof reports"] --> N3["Catalog"]
+    N3 --> N4["Clinical index"]
+    N5["External sources"] --> N6["Reuse review"]
+```
+
+**Before adding a proof**
+
+```mermaid
+flowchart LR
+    N1["Search existing statements"] --> N2["Compare types and assumptions"]
+    N2 --> N3["Reuse and cite"]
+    N2 --> N4["Record the missing claim before proving"]
+```
+
+### Example output
+
+The local Bayes search returns the declaration, source location and assumptions. No new Lean build runs here.
+
+![The local Bayes search returns the declaration, source location and assumptions](docs/screenshots/bayes.png)
+
+A local catalog query separates checked and pending declarations and shows the Windkessel entry.
+
+![A local catalog query separates checked and pending declarations and shows the Windkessel entry.](docs/screenshots/proofs.png)
+
 ## Find a result
 
 | Question | Start here |

@@ -2,6 +2,33 @@
 
 先問需要哪條推論，再找可重用的定理。既有證明足夠時直接引用並記錄前提，停止新增宣告。若模型只差參數化，優先證明映射。搜尋沒命中只能說明查詢範圍，不能據此宣稱首證。
 
+## 架構與流程
+
+**查重需要的三組證據**
+
+```mermaid
+flowchart LR
+    N1["本庫清冊"] --> N2["候選集合"]
+    N3["Mathlib"] --> N2
+    N4["外部索引"] --> N2
+```
+
+**審查結論**
+
+```mermaid
+flowchart LR
+    N1["核對名稱及型別"] --> N2["比較假設"]
+    N2 --> N3["直接引用"]
+    N2 --> N4["補充變數映射"]
+    N2 --> N5["記錄新增義務"]
+```
+
+### 操作畫面
+
+查詢既有 TSV，區分已驗與待驗，另列 Windkessel 具名宣告。
+
+![查詢既有 TSV，區分已驗與待驗，另列 Windkessel 具名宣告](screenshots/proofs.png)
+
 ## Codex 試用案例
 
 在隔離的 Codex CLI 設定安裝 [NSForge 0.3.0 外掛](https://github.com/u9401066/nsforge-mcp/tree/1ae8f964532ed5e46599afdb5056f5eec2976e2d/plugins/nsforge)，直接用隨附的搜尋程式。針對 [Stoodfast 的固定版本](https://github.com/mark-hallam/stoodfast-lean/blob/7b1c15a06b9442f39abb4b79c4e30c23312b3252/Stoodfast/Medicine/TwoCompartment.lean)，原本的字面名稱 two compartment 沒命中。新 terms 查詢能同時找到 biexp 和 twoComp 兩組共六項。這次把五條漏列的宣告補進上游候選，原先已有三條。上游程式碼只做文字與前提審查，未載入 Lean 執行。

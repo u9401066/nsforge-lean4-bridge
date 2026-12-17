@@ -101,6 +101,8 @@ def inventory(required=None):
           "", "[逐條清單](proofs.tsv) · [缺口、判準與重驗](proof-gaps.md)", "",
           "逐檔檢查。數量包含 private 輔助定理，排除 Lean 自動產生的結構投影。"
           "通過表示在所列前提下成立。臨床適用性須另行審查。", "",
+          (DOCS / "visuals/proof-catalog.md.inc").read_text(encoding="utf-8").rstrip(),
+          "",
           *sources, *sections, f"## 跨模組同名宣告（{len(duplicates)} 組）", "",
           "以模組與宣告全名共同定位。以下是共同匯入時的名稱衝突候選，未判定命題等價。", "",
           *(duplicates or ["無"])]

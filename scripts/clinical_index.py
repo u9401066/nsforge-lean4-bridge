@@ -45,6 +45,8 @@ def build():
         "",
         "[全部宣告](proof-catalog.md) · [逐項資料](clinical.jsonl) · [外部版本](upstream.lock.json)",
         "",
+        (DOCS / "visuals/clinical.md.inc").read_text(encoding="utf-8").rstrip(),
+        "",
         "| 主題 | 臨床問題 | 已檢查的 Lean 宣告 | 前提及限制 |",
         "|---|---|---|---|",
     ]

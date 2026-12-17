@@ -1,0 +1,10 @@
+# Document path, then required screenshot paths from the repository root (tab-separated).
+README.md	docs/screenshots/bayes.png	docs/screenshots/proofs.png
+docs/clinical.md	docs/screenshots/bayes.png
+docs/external-reuse.md
+docs/physiology-queue.md	docs/screenshots/renal.png
+docs/physiology/topics.md
+docs/proof-catalog.md	docs/screenshots/proofs.png
+docs/proof-gaps.md
+docs/responsibilities.md
+docs/reuse-review.md	docs/screenshots/proofs.png

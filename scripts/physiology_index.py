@@ -7,13 +7,15 @@ import re
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 BATCHES = DOCS / "physiology"
-INTRO = """# 生理模型預作清單
+INTRO = f"""# 生理模型預作清單
 
 [數學問題與重用條件](physiology/topics.md) · [具名定理清冊](proofs.tsv) · [缺口](proof-gaps.md) · [批次 TSV](physiology/index.tsv)
 
 依問題選一批，核對輸入版本、假設、單位和反例。具名定理須回查清冊的模組、宣告與狀態。匿名例數只計該頁 Lean 程式區塊內的 `example`，沒有程式區塊的批次仍可能引用定理。例數不表示已驗定理數或臨床有效性。
 
 可用 `rg '尿|renal' docs/physiology/index.tsv` 搜尋，再讀取命中列的檔案。要重現歷史結果請依原文所列版本和命令操作。[分檔前原文](https://github.com/u9401066/nsforge-lean4-bridge/blob/52450a37ac29f0e99b5de5645cc6dcdac64d4dc0/docs/physiology-queue.md) 保留最初的行號。
+
+{(DOCS / 'visuals/physiology-queue.md.inc').read_text(encoding='utf-8').rstrip()}
 
 | 批次 | 問題與輸入 | 匿名例數 | 批內定位 |
 |---|---|---:|---|

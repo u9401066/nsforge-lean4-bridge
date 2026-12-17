@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+python3 .githooks/visual-docs || exit 1
 if [[ "${1:-}" == "--replay" ]]; then
     python3 scripts/review_proofs.py --replay "${2:-}"
     exit

@@ -4,6 +4,29 @@
 
 [全部宣告](proof-catalog.md) · [逐項資料](clinical.jsonl) · [外部版本](upstream.lock.json)
 
+## 架構與流程
+
+**從臨床問題找到可引用的命題**
+
+```mermaid
+flowchart LR
+    N1["問題索引"] --> N2["已查核宣告"] --> N3["Lean 原始碼"]
+    N1 --> N4["未採用來源"] --> N5["缺少的條件"]
+```
+
+**以 Bayes 為例**
+
+```mermaid
+flowchart LR
+    N1["搜尋關鍵字"] --> N2["限縮已查核狀態"] --> N3["閱讀分母與機率前提"] --> N4["另查族群校準"]
+```
+
+### 操作畫面
+
+本機 Bayes 查詢回傳具名宣告、來源與限制。畫面讀取索引，未重新編譯 Lean。
+
+![本機 Bayes 查詢回傳具名宣告、來源與限制](screenshots/bayes.png)
+
 | 主題 | 臨床問題 | 已檢查的 Lean 宣告 | 前提及限制 |
 |---|---|---|---|
 | 診斷 · Bayes | 一次檢查如何更新後驗勝算與機率？ | [`ClinicalReuse.DiagTest.odds_postProb`](../lean/DiagnosticTests.lean#L42) · [`ClinicalReuse.DiagTest.postProb_eq_oddsToProb`](../lean/DiagnosticTests.lean#L53) | 先驗在 [0,1)，分子非負、分母正。沒有提供特定族群的 LR 校準。 |
