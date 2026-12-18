@@ -2200,6 +2200,8 @@ topic	module	line	name	status	axioms
 監測與血流動力學	PulseVariation	31	PulseExport.solves_ppv	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	PulseVariation	48	PulseExport.scale_ambiguity	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	Windkessel	6	CRB.windkessel_scaling	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	Windkessel	26	CRB.paired_pressure_iff	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	Windkessel	43	CRB.paired_pressure_common_shift	checked	Classical.choice,Quot.sound,propext
 診斷試驗與條件相依	DiagnosticTests	25	_private.DiagnosticTests.0.ClinicalReuse.DiagTest.den_pos	checked	Classical.choice,Quot.sound,propext
 診斷試驗與條件相依	DiagnosticTests	31	ClinicalReuse.DiagTest.one_sub_postProb	checked	Classical.choice,Quot.sound,propext
 診斷試驗與條件相依	DiagnosticTests	36	ClinicalReuse.DiagTest.oddsToProb_odds	checked	Classical.choice,Quot.sound,propext

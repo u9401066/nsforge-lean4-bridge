@@ -36,6 +36,7 @@ flowchart LR
 | 血流動力 · PPV derivation | 自動求出的 PPV 能否代回原方程並沿用既有界限？ | [`PulseExport.solves_ppv`](../lean/PulseVariation.lean#L31) | 0 < lo ≤ hi 且單位一致。只檢查固定的實數運算樹，不保證浮點電路或預測結果。 |
 | 血流動力 · PPV identifiability | 只知道 PPV，能還原兩個絕對脈壓嗎？ | [`PulseExport.scale_ambiguity`](../lean/PulseVariation.lean#L48) | 0 < lo ≤ hi 且正縮放係數不為 1。低壓改變但 PPV 不變，縮放後仍滿足原式。未加入其他觀測或儀器範圍。 |
 | 血流動力 · Windkessel | 固定壓力與導數能否識別阻力、順應性和流入量？ | [`CRB.windkessel_scaling`](../lean/Windkessel.lean#L6) | 正 R、正 k 下，C 和 Q 乘 k、R 除以 k 仍滿足方程。未處理額外流量資訊。 |
+| 監測 · Paired pressure | 兩台同步顯示器可分辨局部偏移改變與共同漂移嗎？ | [`CRB.paired_pressure_iff`](../lean/Windkessel.lean#L26) · [`CRB.paired_pressure_common_shift`](../lean/Windkessel.lean#L43) | 同單位、兩時點、四筆各有絕對誤差界 ε。局部改變與差中差相差至多 4ε 恰可相容。任一時點的共同偏移均不可見。未限制共同訊號與初始校正，不能據此判定真壓或設備故障。 |
 | 藥動 · Bolus kinetics | 單室推導是否滿足初值、質量平衡與消除微分方程？ | [`BolusExport.as_bolus`](../lean/Convolution.lean#L162) · [`BolusExport.solves_bolus`](../lean/Convolution.lean#L169) · [`BolusExport.elimination_ode`](../lean/Convolution.lean#L182) | 已知正質量、正容積及正清除率，瞬間混合後無新輸入。未驗浮點近似、其他房室或吸收。 |
 | 藥動 · Bolus identifiability | 僅靠血中濃度能區分清除率與分布容積嗎？ | [`BolusExport.identify_two_samples`](../lean/Convolution.lean#L199) · [`BolusExport.normalized_invariant`](../lean/Convolution.lean#L220) | 已知質量與起始時間，兩個不同時點的精確絕對濃度足以唯一識別。僅觀察正規化曲線有共同尺度歧義。未保證噪音下穩定。 |
 | 藥動 · Repeated dosing | 重複輸入的穩態峰值是否為不動點？ | [`ClinicalReuse.RepeatedDosing.peakSS_fixed`](../lean/DosingKinetics.lean#L26) | r ≠ 1 的代數恆等式。穩態解讀還需限制殘留比例與收斂條件。 |

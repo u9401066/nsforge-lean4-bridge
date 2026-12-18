@@ -32,15 +32,16 @@ The local Bayes search returns the declaration, source location and assumptions.
 
 ![The local Bayes search returns the declaration, source location and assumptions](docs/screenshots/bayes.png)
 
-A local catalog query separates checked and pending declarations and shows the Windkessel entry.
+A local catalog query separates checked and pending declarations and lists the three declarations in Windkessel.
 
-![A local catalog query separates checked and pending declarations and shows the Windkessel entry.](docs/screenshots/proofs.png)
+![A local catalog query separates checked and pending declarations and lists the three declarations in Windkessel.](docs/screenshots/proofs.png)
 
 ## Find a result
 
 | Question | Start here |
 |---|---|
 | Can likelihood ratios be multiplied for two positive tests? | [Diagnostic tests and conditional dependence](lean/DiagnosticTests.lean) |
+| Can two displays detect a common pressure drift? | [Sharp four-reading error bound and common-shift invariance](lean/Windkessel.lean#L26) · [reuse review](reviews/Windkessel.json) |
 | Does pressure determine resistance and compliance? | [Windkessel scaling](lean/Windkessel.lean) |
 | Can two exact concentrations identify clearance and volume? | [One-compartment bolus](lean/Convolution.lean#L199) |
 | What bounds apply to pulse pressure variation? | [Pulse variation](lean/PulseVariation.lean) |

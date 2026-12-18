@@ -1,0 +1,68 @@
+{
+  "base": "0480778b955c171ebe43fde285fab50ff9e7ba09",
+  "source_sha256": "3c3db5fa5b4b4c1e1c41f8f6fcdcc1d73169ae150735444e67fe705da2650581",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "query": {
+    "terms": [
+      "paired_offset",
+      "common_mode",
+      "monitor_bias",
+      "shared_bias",
+      "windkessel_scaling",
+      "offset_change",
+      "sensor_drift",
+      "measurement_error",
+      "mabs_le",
+      "mass_balance_twoComp"
+    ],
+    "limit": 50
+  },
+  "input_digest": "3b129455600b7c71679ce27af8d8d430707fdebbde2eb70c5673a7dec364e71e",
+  "sources": {
+    "docs/proofs.tsv": {
+      "coverage_sha256": "8ede283629e3663a512bbc15ea5d7167005a9a4d2e757a722c2b4f35adb0e748",
+      "skipped": 0,
+      "hits": [
+        "6 CRB.windkessel_scaling"
+      ]
+    },
+    "docs/external-proofs.tsv": {
+      "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
+      "skipped": 0,
+      "hits": [
+        "264 mass_balance_twoComp"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Abs.lean": {
+      "coverage_sha256": "112dfa5ad042ece9ac698938ad308c9fc0becc600d3723b28097a1055c0e20fa",
+      "skipped": 0,
+      "hits": [
+        "37 mabs_mul_eq_mul_mabs_le",
+        "62 mabs_le",
+        "68 inv_le_of_mabs_le",
+        "72 le_of_mabs_le",
+        "108 mabs_div_mabs_le_mabs_div",
+        "115 mabs_div_mabs_le_mabs_mul",
+        "119 mabs_mabs_div_mabs_le_mabs_div",
+        "143 mabs_le_max_mabs_mabs",
+        "150 min_mabs_mabs_le_mabs_max",
+        "156 min_mabs_mabs_le_mabs_min"
+      ]
+    }
+  },
+  "limitations": "已查臨床主題、生理批次、本庫與外部 TSV，另選 Mathlib 的有序群絕對值單檔。關鍵詞和局部索引可能漏掉重新命名的區間可行性命題。外部 twoComp 質量平衡涉及非負狀態與分室交換，無四個讀值及兩時點誤差。搜尋使用 NSForge 06562e359311a7289621801ca00989463f42621f，未執行外部程式。實數模型允許共同訊號和初始偏移任意，沒有給定絕對真壓、共源證據或臨床精度。",
+  "decisions": {
+    "CRB.paired_pressure_iff": {
+      "action": "extend",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Abs.lean#62 mabs_le",
+      "comparison": "Mathlib 以 to_additive 產生 abs_le，將單一絕對值限制拆為兩個不等式。它沒有四個同步壓力誤差共用潛在訊號的存在量詞。",
+      "gap": "先證差中差離局部改變至多四倍等幅誤差，再把殘差均分為正負四份，顯式構造兩期共同訊號與初始局部偏移的聯合解，涵蓋等號。"
+    },
+    "CRB.paired_pressure_common_shift": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#6 CRB.windkessel_scaling",
+      "comparison": "既有尺度對稱需正阻力與正比例，固定壓力並改變流量、順應性與阻力。顯示偏移使用加性模型，允許兩期不同的共同偏移。",
+      "gap": "對任意共同改變與任意待驗局部改變，以可行性等價式證明整個相容集合不變，未由此辨識真壓或判斷哪一台設備有誤。"
+    }
+  }
+}
