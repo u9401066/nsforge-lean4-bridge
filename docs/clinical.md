@@ -177,6 +177,7 @@ flowchart LR
 | 監測 · ECG path interpolation | 相同權重的九電位插值如何投影到十二導程？ | [`ElectrodeProjection.record_path`](../lean/PulseVariation.lean#L271) | 理想同步電位的仿射組合保留到所有導程。人體位移是否符合插值仍須獨立校準。 |
 | 監測 · ECG path uncertainty | 端點和當次讀值都有誤差，能排除哪些路徑比例？ | [`ElectrodeProjection.path_residual`](../lean/PulseVariation.lean#L282) · [`ElectrodeProjection.path_diameter`](../lean/PulseVariation.lean#L298) | 單位區間內分別計入端點、當次和模型偏差。僅端點有差異時可除以其差估算寬度，逐點通過無法保證多通道共同可行。 |
 | 監測 · ECG path ambiguity | 兩端與訊號方向已知，能否直接換算移動距離？ | [`ElectrodeProjection.endpoint_ambiguity`](../lean/PulseVariation.lean#L312) | 同端點的仿射與平方路徑可在不同比例給出相同讀值。缺少中間位置校準及人體距離映射時不能推論公分。 |
+| 監測 · ECG path order | 只有誤差區間且允許同位觀測時，能否排除校驗點某一側？ | [`IntervalSelection.monotone_iff`](../lean/PulseVariation.lean#L333) | 有限區間能共同選成非遞減訊號，等價於每個較早下界不超過較晚上界。同位雙向檢查，遞減使用對偶序。逐導程成立無法保證共同心源。 |
 
 ## 尚未採用的外部來源
 

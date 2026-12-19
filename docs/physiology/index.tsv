@@ -120,4 +120,5 @@ batch	topic	anonymous_examples	path	sha256
 119	十二導程心電圖的正反向推導與貼片交換 · ECG lead placement	0	docs/physiology/119.md	620ad2c061ecf012c92b3c316379d09d12415d199c1504e3f6d74043c4cc1e33
 120	不等心搏間隔的心輸出與灌流 · AF cardiac output	0	docs/physiology/120.md	e6d5820f0987de0339c93eb04cefd8e816ac8f120bd033a2c0786314c6172289
 121	心電圖九個測量接點的重接與歧義 · ECG wiring	0	docs/physiology/121.md	e1cb1367c67ac68e4935589161274f4a4efbdd21634baf2dcfca99c617f7bcef
-122	心電圖貼片校準路徑的誤差與辨識界限 · ECG path	0	docs/physiology/122.md	11eabe551fd554542980c0d88fc81508e30711fd78d890b0aaee01930447a4e2
+122	心電圖貼片校準路徑的誤差與辨識界限 · ECG path	0	docs/physiology/122.md	336df3be71329425f7be7f7b46c0dd8209bf0c43246d45708f8bdbc1bda74b37
+123	校驗點兩側的單調區間判準 · ECG path order	0	docs/physiology/123.md	817ad46f675f0420ea8cf0cee663084e9c16475680ff7290a9f33b3ac88aaa84

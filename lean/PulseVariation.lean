@@ -322,3 +322,41 @@ theorem endpoint_ambiguity (A B : ℝ) (h : A ≠ B) :
     norm_num [h]
 
 end ElectrodeProjection
+
+/-! ## Ordered observations with bounded errors -/
+namespace IntervalSelection
+
+/-- A finite family of closed intervals admits one nondecreasing signal
+through all observations exactly when no earlier lower bound exceeds a
+later upper bound. Use the dual order on positions for a decreasing signal.
+Repeated positions must share one value, including at calibration anchors. -/
+theorem monotone_iff {ι α β : Type*} [Finite ι] [Preorder α] [LinearOrder β] [Nonempty β]
+    (pos : ι → α) (lo hi : ι → β) :
+    (∃ f : α → β, Monotone f ∧ ∀ i, f (pos i) ∈ Set.Icc (lo i) (hi i)) ↔
+      ∀ i j, pos i ≤ pos j → lo i ≤ hi j := by
+  constructor
+  · rintro ⟨f, hf, h⟩ i j hij
+    exact (h i).1.trans ((hf hij).trans (h j).2)
+  · intro h
+    classical
+    letI := Fintype.ofFinite ι
+    -- A bottom for this data alone makes every prefix nonempty.
+    obtain ⟨base, hbase⟩ := Finite.exists_ge lo
+    let earlier (x : α) := insert base ((Finset.univ.filter (fun i => pos i ≤ x)).image lo)
+    have ne (x) : (earlier x).Nonempty := Finset.insert_nonempty _ _
+    refine ⟨fun x => (earlier x).max' (ne x), ?_, ?_⟩
+    · intro x y hxy
+      exact Finset.max'_subset (ne x) (Finset.insert_subset_insert _ (Finset.image_subset_image
+        (Finset.monotone_filter_right _ fun _ _ hx => hx.trans hxy)))
+    · intro j
+      constructor
+      · exact Finset.le_max' (earlier (pos j)) _ (Finset.mem_insert_of_mem
+          (Finset.mem_image_of_mem lo (Finset.mem_filter.mpr ⟨Finset.mem_univ j, le_rfl⟩)))
+      · apply Finset.max'_le
+        intro v hv
+        rcases Finset.mem_insert.mp hv with rfl | hm
+        · exact (hbase j).trans (h j j le_rfl)
+        · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hm
+          exact h i j (Finset.mem_filter.mp hi).2
+
+end IntervalSelection

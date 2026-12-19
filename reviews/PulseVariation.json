@@ -1,40 +1,37 @@
 {
-  "base": "45ee40d5feec2d057ea97100adcffff1b852dabe",
-  "source_sha256": "747cd247ddaffb574b6352dae0006f0d985a4f37d3c393b38eb6f096707b47dc",
+  "base": "f11171a3dd4e9eff5bc31d6d43d21d64170044ff",
+  "source_sha256": "db730f7258c3f35b501c5dcea2996f1669e232e223bcd1a6b595f130b7c28e4a",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "ElectrodeProjection",
-      "path_residual",
+      "monotone_intervals_iff",
+      "monotone_selection",
+      "paired_pressure_iff",
       "endpoint_ambiguity",
-      "hysteresis_triangle",
-      "mabs_mul_le",
-      "mabs_div_le",
-      "abs_mul",
-      "lineMap_apply_ring",
-      "lineMap_eq_lineMap_iff",
-      "dist_lineMap_lineMap",
-      "lineMap_vsub_lineMap",
-      "sq_lt_sq"
+      "exists_monotone_extension",
+      "monovaryOn_iff_exists_monotoneOn",
+      "monotone_filter_right",
+      "exists_ge",
+      "image_subset_image",
+      "isGreatest_max",
+      "le_max",
+      "insert_subset_insert"
     ],
     "limit": 50
   },
-  "input_digest": "bfb289ae278d47168c90e4b503770992109ca9551fd306befe8f59af86af9a35",
+  "input_digest": "d7a5a93e7dbb31e26a33d0f9696f6d7e0c2f196310e0604d373c98810853799c",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "f67b94f87be714aa26afbca93bb36937dc8f35e21ee981c43ad19ea22a309b0c",
+      "coverage_sha256": "3fcb12ff20afa55f32af6bcaddd1a54317468a7ff2a7100bc0cab7ec4d2e1474",
       "skipped": 0,
       "hits": [
-        "140 hysteresis_triangle",
-        "87 ElectrodeProjection.from_basis",
-        "96 ElectrodeProjection.reconstruct",
-        "109 ElectrodeProjection.same_iff_common_shift",
-        "131 ElectrodeProjection.swap_arms",
-        "142 ElectrodeProjection.perturbation",
-        "154 ElectrodeProjection.calibrated_recovery",
-        "163 ElectrodeProjection.planar_ambiguity",
-        "207 ElectrodeProjection.rewire_inverse",
-        "234 ElectrodeProjection.rewire_eq_iff"
+        "67 circadianCL_le_max",
+        "115 apparentCL_le_maxCL",
+        "172 tmddElimRate_le_max",
+        "84 autoinduction_le_max",
+        "112 clamped_le_max",
+        "312 ElectrodeProjection.endpoint_ambiguity",
+        "26 CRB.paired_pressure_iff"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -42,91 +39,72 @@
       "skipped": 0,
       "hits": []
     },
-    ".lake/packages/mathlib/Mathlib/LinearAlgebra/AffineSpace/AffineMap.lean": {
-      "coverage_sha256": "d754f2f66e6420cfcf44d20fd90a35ea341ff13b9510dba9abcb3e4adacda927",
+    ".lake/packages/mathlib/Mathlib/Order/Monotone/Extension.lean": {
+      "coverage_sha256": "ca1906967e5ff4583255cceaa9175b89febf01ecd9bbf2bb262c87618e33cad0",
       "skipped": 0,
       "hits": [
-        "540 lineMap_apply_ring'",
-        "543 lineMap_apply_ring",
-        "570 lineMap_eq_lineMap_iff",
-        "638 lineMap_vsub_lineMap"
+        "31 MonotoneOn.exists_monotone_extension"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Normed/Affine/AddTorsor.lean": {
-      "coverage_sha256": "b027b63a6177325d43919032c949c32aab0c2fe63f8d43bafc818c86406311f7",
+    ".lake/packages/mathlib/Mathlib/Order/Monotone/MonovaryOrder.lean": {
+      "coverage_sha256": "417c62117757947da8535534ed113a50fdffec09be820f1e4e6023eb2208702b",
       "skipped": 0,
       "hits": [
-        "74 dist_lineMap_lineMap",
-        "81 nndist_lineMap_lineMap"
+        "47 monovaryOn_iff_exists_monotoneOn"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Abs.lean": {
-      "coverage_sha256": "169052fd3b9460462d47aa5eb0327b84ce3aa4549e737914d3c8c1aee23ec6d0",
+    ".lake/packages/mathlib/Mathlib/Data/Finset/Filter.lean": {
+      "coverage_sha256": "551d6d315655170f3667840d6b3b1dcd1f6d44e7cbebd33b9d4b36b2d87971d1",
       "skipped": 0,
       "hits": [
-        "52 abs_mul",
-        "78 abs_mul_abs_self",
-        "81 abs_mul_self",
-        "116 sq_lt_sq",
-        "119 sq_lt_sq'",
-        "128 abs_lt_of_sq_lt_sq",
-        "131 abs_lt_of_sq_lt_sq'"
+        "191 monotone_filter_right"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Abs.lean": {
-      "coverage_sha256": "112dfa5ad042ece9ac698938ad308c9fc0becc600d3723b28097a1055c0e20fa",
+    ".lake/packages/mathlib/Mathlib/Data/Fintype/Order.lean": {
+      "coverage_sha256": "1211926d2cb23fe5c16d5ed36a6097f33eb765a30b515dccffb0094c28f88b6e",
       "skipped": 0,
       "hits": [
-        "37 mabs_mul_eq_mul_mabs_le",
-        "55 mabs_mul_eq_mul_mabs_iff",
-        "76 mabs_mul'",
-        "84 mabs_div_le_iff",
-        "92 div_le_of_mabs_div_le_left",
-        "96 div_le_of_mabs_div_le_right",
-        "115 mabs_div_mabs_le_mabs_mul",
-        "125 mabs_div_le_of_one_le_of_le",
-        "177 mabs_div_le",
-        "183 mabs_div_le_max_div",
-        "192 mabs_mul_three",
-        "196 mabs_div_le_of_le_of_le",
-        "201 eq_of_mabs_div_le_one",
-        "209 eq_of_mabs_div_le_all",
-        "213 mabs_div_le_one"
+        "201 Finite.exists_ge",
+        "208 Set.Finite.exists_ge"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean": {
-      "coverage_sha256": "7d8ddd12b5b5dee34ccee733da3fa9130a5c6ec5358d7624afb3fd754a3cb489",
+    ".lake/packages/mathlib/Mathlib/Data/Finset/Max.lean": {
+      "coverage_sha256": "3747df7b0a80fa1057567663a435ea10e97257641534bdfd8af20e923b2b676e",
       "skipped": 0,
       "hits": [
-        "123 mabs_mul_le"
+        "92 le_max",
+        "100 le_max_of_eq",
+        "144 le_max'",
+        "152 isGreatest_max'",
+        "174 min'_le_max'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Data/Finset/Insert.lean": {
+      "coverage_sha256": "78be8b7193da3b91ca1264b5f0f162e12974eca9bf0a7a743938703aeddf7883",
+      "skipped": 1,
+      "hits": [
+        "453 insert_subset_insert",
+        "456 insert_subset_insert_iff"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Data/Finset/Image.lean": {
+      "coverage_sha256": "869a962ec4bf5119fbee7e8d9ad351b1b9d6bb873cec470a2f4ad2bee564ca7f",
+      "skipped": 1,
+      "hits": [
+        "405 image_subset_image",
+        "437 image_subset_image_iff",
+        "443 image_subset_image_iff_of_injOn",
+        "491 erase_image_subset_image_erase"
       ]
     }
   },
-  "limitations": "在 Bridge 舊清冊 2,247 筆、14 筆上游候選與鎖定版 Mathlib 的仿射映射、距離、絕對值共五檔做離線字面查詢，保留全部 39 筆結果。沒有執行上游程式。從 mabs_mul_le 核對加法版 abs_add_le，不能排除未索引、異名或自動生成的等價定理。前一批接線覆核留在 45ee40d5feec2d057ea97100adcffff1b852dabe。",
+  "limitations": "在 Bridge 前一版清冊 2,251 筆、上游 14 筆和 Mathlib 七個單檔查詢，保留 23 筆命中。另查閱 Insert 第 471 行 cons_induction 及 Image 第 642 行 mem_subtype 的未解析標頭，並直接核對 Max 第 213 行 max'_subset。文字檢索可能遺漏異名、未索引來源與含撇號的片段。未執行上游程式。校準路徑的前一批審查見 f11171a3dd4e9eff5bc31d6d43d21d64170044ff。",
   "decisions": {
-    "ElectrodeProjection.record_path": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#87 ElectrodeProjection.from_basis",
-      "comparison": "原有九電位導程映射用兩個肢導程和六個胸導程生成其餘讀值，未表達同一條路徑上兩端訊號的插值。Mathlib 的 lineMap_apply_ring 提供仿射組合。",
-      "gap": "以同一比例混合所有測量電位，逐項展開既有 recordNine 和 Wilson 端，證明對十二導程投影等價。未假設人體空間中的位移符合這個混合。"
-    },
-    "ElectrodeProjection.path_residual": {
+    "IntervalSelection.monotone_iff": {
       "action": "extend",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean#123 mabs_mul_le",
-      "comparison": "三角不等式的加法版本 abs_add_le 可直接限制兩項和，尚需將兩端誤差、當次讀值偏差與模型誤差分離。既有 hysteresis_triangle 只作三點距離比較。",
-      "gap": "由 x 屬於閉單位區間證明權重非負，將四項誤差依確切係數分解，套用 abs_mul、abs_add_le 得到逐點必要界。"
-    },
-    "ElectrodeProjection.path_diameter": {
-      "action": "adapt",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Normed/Affine/AddTorsor.lean#74 dist_lineMap_lineMap",
-      "comparison": "既有距離公式處理精確的仿射映射。此處起點是兩個讀值殘差都相容於同一個 Y，各有自己的容許誤差，必須保留這兩個預算。",
-      "gap": "直接將兩個有號殘差相減，用三角不等式和 abs_mul 推出比例差的界。只有觀測端點相異才除以其差的絕對值。"
-    },
-    "ElectrodeProjection.endpoint_ambiguity": {
-      "action": "extend",
-      "candidate": ".lake/packages/mathlib/Mathlib/LinearAlgebra/AffineSpace/AffineMap.lean#570 lineMap_eq_lineMap_iff",
-      "comparison": "Mathlib 已證同一非退化仿射路徑的讀值可唯一決定參數，但未允許未知的非線性參數化。舊有 planar_ambiguity 只討論共平面心源。",
-      "gap": "用 sq_lt_sq 證明平方在單位區間嚴格遞增，構造兩端相同且中間觀測一致的不同位置。套用仿射路徑的相等判準排除相同位置重合。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Order/Monotone/Extension.lean#31 MonotoneOn.exists_monotone_extension",
+      "comparison": "Mathlib 的延伸定理要求已知取值並在指定集合上單調。MonovaryOrder 可改變索引的次序。此處固定位置次序，僅給各點的區間，允許多次讀值位於同一座標。配對壓力定理處理四個讀值的代數差，不提供單調選值條件。",
+      "gap": "由每對位置的界限比較建構整個前序域上的單調函數。以 Finite.exists_ge 補空前綴，沿用 Finset.monotone_filter_right、image_subset_image 和 max'_subset 證明前綴最大下界滿足所有約束。反方向直接用單調性，遞減沿用對偶序。"
     }
   }
 }
