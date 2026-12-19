@@ -172,6 +172,8 @@ flowchart LR
 | 循環 · AF cardiac output | 心房顫動的 RR 不等時，心輸出仍可用心率乘平均每搏量嗎？ | [`BeatWindow.integral_partition`](../lean/CardiacOutput.lean#L302) · [`BeatWindow.irregular`](../lean/CardiacOutput.lean#L322) | 非空正長度區間的 SV 是同段有號流量積分。心率按完整區間計數，輸出按時間加權。未估計搏量。 |
 | 循環 · AF averaging bias | 等權平均瞬時心率或逐搏輸出有多少誤差？ | [`BeatWindow.two_beat_bias`](../lean/CardiacOutput.lean#L348) · [`BeatWindow.numerical_counterexamples`](../lean/CardiacOutput.lean#L360) | 兩個正間隔的精確偏差與兩組合成反例。未檢查臨床誤差分布或浮點誤差。 |
 | 循環 · AF carry and perfusion | 射血跨越窗界，怎樣從總流入估算總灌流？ | [`BeatWindow.carry_balance`](../lean/CardiacOutput.lean#L374) · [`BeatWindow.storage_gap`](../lean/CardiacOutput.lean#L392) | 有限互斥脈衝組按同一終點計算尾量。動脈儲血需滿足控制體積收支，未推論區域灌流、壓力波形或 SpO₂。 |
+| 監測 · ECG wiring | 任意交換九個訊號電極後，能從十二導程逆接還原嗎？ | [`ElectrodeProjection.rewire_inverse`](../lean/PulseVariation.lean#L207) | 輸入為理想同步九電位生成的導程。可跨肢體與胸部排列，每個來源僅用一次，排除 RL 及接觸改變。不可保證任意十二讀值都可逆。 |
+| 監測 · ECG wiring ambiguity | 同一組電位在兩個不同接法下何時產生相同的波形？ | [`ElectrodeProjection.rewire_eq_iff`](../lean/PulseVariation.lean#L234) | 固定來源與兩個雙射時，逐點各插座電位相等為充要條件。整段等價須各時刻成立。單一瞬間或稀疏取樣無法定位貼片。 |
 
 ## 尚未採用的外部來源
 

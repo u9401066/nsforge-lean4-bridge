@@ -177,3 +177,79 @@ theorem planar_ambiguity (p : ℝ → Fin 3 → ℝ) (hp : ∀ t, p t 2 = 0)
     simp only [dotProduct_add, dotProduct_single, hp t, zero_mul, add_zero]
 
 end ElectrodeProjection
+
+/-! ## Pure rewiring of the same nine signals
+
+A permutation maps a recorder socket to its source electrode. Sockets may
+cross between limbs and chest. The driven right leg, simultaneous contact
+changes and lead-specific filtering are outside this model. -/
+namespace ElectrodeProjection
+
+/-- The three limb sockets R, L, F in order, then six chest sockets. -/
+abbrev Socket := Fin 3 ⊕ Fin 6
+
+noncomputable def recordNine (x : Socket → ℝ) : Tracing :=
+  leads (x (.inl 0)) (x (.inl 1)) (x (.inl 2)) (fun i => x (.inr i))
+
+/-- Recover a representative from the eight independent leads at W = 0. -/
+noncomputable def recoverNine (y : Tracing) : Socket → ℝ :=
+  let R := 0 - (y.I + y.II) / 3
+  fun
+  | .inl i => ![R, R + y.I, R + y.II] i
+  | .inr i => y.V i
+
+noncomputable def rewire (σ : Equiv.Perm Socket) (y : Tracing) : Tracing :=
+  recordNine (fun i => recoverNine y (σ i))
+
+/-- On realizable inputs, reconstructing before a permutation gives the same
+leads as routing the raw potentials. Reconstruct again and use the inverse to
+restore all twelve leads, even when the Wilson reference changed. -/
+theorem rewire_inverse (x : Socket → ℝ) (σ : Equiv.Perm Socket) :
+    rewire σ (recordNine x) = recordNine (x ∘ σ) ∧
+    rewire σ.symm (rewire σ (recordNine x)) = recordNine x := by
+  have route (z : Socket → ℝ) (ρ : Equiv.Perm Socket) :
+      rewire ρ (recordNine z) = recordNine (z ∘ ρ) := by
+    have hrec : recordNine (recoverNine (recordNine z)) = recordNine z := by
+      let y := recordNine z
+      have hry := (reconstruct y.I y.II 0 y.V).2
+      simp only [add_zero] at hry
+      exact hry.trans (from_basis (z (.inl 0)) (z (.inl 1)) (z (.inl 2))
+        (fun i => z (.inr i))).symm
+    obtain ⟨k, hr, hl, hf, hc⟩ := (same_iff_common_shift _ _ _ _ _ _ _ _).mp hrec.symm
+    have hs : ∀ i, recoverNine (recordNine z) i = z i + k := by
+      rintro (i | i)
+      · fin_cases i <;> assumption
+      · exact hc i
+    symm
+    apply (same_iff_common_shift _ _ _ _ _ _ _ _).mpr
+    exact ⟨k, hs (ρ (.inl 0)), hs (ρ (.inl 1)), hs (ρ (.inl 2)), fun i => hs (ρ (.inr i))⟩
+  refine ⟨route x σ, ?_⟩
+  rw [route, route]
+  simp [Function.comp_def]
+
+/-- Two permutations of a fixed input produce identical leads exactly when
+the signals routed to each socket coincide. The sum of the nine potentials
+is fixed by permutation, forcing the common shift to vanish. Apply this
+pointwise across all times to compare two complete synchronized traces. -/
+theorem rewire_eq_iff (x : Socket → ℝ) (σ τ : Equiv.Perm Socket) :
+    rewire σ (recordNine x) = rewire τ (recordNine x) ↔ ∀ i, x (σ i) = x (τ i) := by
+  rw [(rewire_inverse x σ).1, (rewire_inverse x τ).1]
+  constructor
+  · intro h
+    obtain ⟨k, hr, hl, hf, hc⟩ := (same_iff_common_shift _ _ _ _ _ _ _ _).mp h
+    have hs : ∀ i, x (τ i) = x (σ i) + k := by
+      rintro (i | i)
+      · fin_cases i <;> assumption
+      · exact hc i
+    have totals : (∑ i, x (τ i)) = ∑ i, (x (σ i) + k) :=
+      Finset.sum_congr rfl fun i _ => hs i
+    rw [Equiv.sum_comp τ x, Finset.sum_add_distrib, Equiv.sum_comp σ x] at totals
+    have hz : k = 0 := by
+      norm_num [Socket, nsmul_eq_mul] at totals
+      exact totals
+    intro i
+    simpa only [hz, add_zero] using (hs i).symm
+  · intro h
+    exact congrArg recordNine (funext h)
+
+end ElectrodeProjection

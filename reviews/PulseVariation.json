@@ -1,33 +1,37 @@
 {
-  "base": "d5415c1df7367f410a2116afa0cde3278d85245b",
-  "source_sha256": "0cb458897a636cbd9906e800733b615deab266ee1be489c048b78b58ffe3bc2b",
+  "base": "661c1be15f6e16ded5ab007b5c0854ad58383a81",
+  "source_sha256": "531d203bff1a7ddaa2ed02e53d73ce51b83796c850181a505f96ef7ce90fe9bc",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "Einthoven",
+      "rewire",
+      "wiring",
       "ECG",
-      "Wilson",
-      "electrode",
-      "paired_pressure",
-      "scale_ambiguity",
-      "dotProduct_add",
-      "dotProduct_single",
-      "mulVec_mulVec",
-      "one_mulVec",
-      "mulVec_injective_of_isUnit",
-      "exists_ne_zero_dotProduct_eq_zero"
+      "ElectrodeProjection",
+      "from_basis",
+      "reconstruct",
+      "same_iff_common_shift",
+      "swap_arms",
+      "apply_symm_apply",
+      "prod_comp",
+      "prod_equiv",
+      "sum_comp"
     ],
     "limit": 50
   },
-  "input_digest": "cf2991e25edae7b2dd557b5831e0d949741b3af3cad2aef98245e542319065ae",
+  "input_digest": "798d8461419a0b4d81ac66b6ad13f885d47631b8d073e048495f599ca768e47a",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "0d16cd824680ed376f4b675db194ae4005846d616cc785ab71f5d20b85b9aed5",
+      "coverage_sha256": "d23b4d7ab7875d3993ca7c5f3d40ee5fdf20a1b9924eeabb8e9d2c9bee258f06",
       "skipped": 0,
       "hits": [
-        "48 PulseExport.scale_ambiguity",
-        "26 CRB.paired_pressure_iff",
-        "43 CRB.paired_pressure_common_shift"
+        "87 ElectrodeProjection.from_basis",
+        "96 ElectrodeProjection.reconstruct",
+        "109 ElectrodeProjection.same_iff_common_shift",
+        "131 ElectrodeProjection.swap_arms",
+        "142 ElectrodeProjection.perturbation",
+        "154 ElectrodeProjection.calibrated_recovery",
+        "163 ElectrodeProjection.planar_ambiguity"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -35,68 +39,40 @@
       "skipped": 0,
       "hits": []
     },
-    ".lake/packages/mathlib/Mathlib/Data/Matrix/Mul.lean": {
-      "coverage_sha256": "7efb5d71bb6199edaf8043ea9d734096a830b2a9bb321cd07d3e0b02b8f45b2d",
-      "skipped": 1,
+    ".lake/packages/mathlib/Mathlib/Logic/Equiv/Defs.lean": {
+      "coverage_sha256": "7ccaa3188ea200914defa3c96b8bf6525c39fcd5c67430d86ed6f7efeea19563",
+      "skipped": 0,
       "hits": [
-        "128 dotProduct_add",
-        "194 dotProduct_single",
-        "210 dotProduct_single_one",
-        "261 exists_ne_zero_dotProduct_eq_zero",
-        "682 smul_vecMulVec",
-        "914 mulVec_mulVec",
-        "926 vecMul_vecMulVec",
-        "931 vecMulVec_mulVec",
-        "936 mul_vecMulVec",
-        "946 vecMulVec_mul_vecMulVec",
-        "1029 one_mulVec",
-        "1160 mulVec_injective_of_isUnit"
+        "247 apply_symm_apply",
+        "830 ofBijective_apply_symm_apply"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/Finset/Defs.lean": {
+      "coverage_sha256": "5743ce697034544e12fd148abf70f516d1c4cbc6003db914ac0fc1a55e71fa8b",
+      "skipped": 0,
+      "hits": [
+        "419 _root_.Equiv.Perm.prod_comp",
+        "425 _root_.Equiv.Perm.prod_comp'",
+        "537 prod_equiv",
+        "735 prod_equiv",
+        "739 _root_.Function.Bijective.prod_comp",
+        "743 _root_.Equiv.prod_comp"
       ]
     }
   },
-  "limitations": "只對舊清冊、上游文字候選及鎖定 Mathlib 的 Data/Matrix/Mul 單檔做名稱查詢。15 筆均已保留，矩陣檔有 1 個未解析標頭。未命中 ECG 專名不能排除異名、跨檔或未索引定理。電位與線性場假設無法認證實際貼片位置、訊號品質或診斷。",
+  "limitations": "以固定版 Bridge 2,245 筆清冊、14 筆上游候選、Mathlib 的 Logic/Equiv/Defs 和 Algebra/BigOperators/Group/Finset/Defs 做字面查詢。15 筆均保留，未執行上游程式。另對照 prod_comp 的加法版本 Equiv.sum_comp，產生的名稱未必直接出現在原始碼。沒有涵蓋未索引庫或所有等價表述。舊版七條 ECG 審查在 661c1be15f6e16ded5ab007b5c0854ad58383a81。",
   "decisions": {
-    "ElectrodeProjection.from_basis": {
+    "ElectrodeProjection.rewire_inverse": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#26 CRB.paired_pressure_iff",
-      "comparison": "舊題是兩台血壓計在兩時刻的誤差相容條件，無 Goldberger 或 Wilson 參考。",
-      "gap": "同時刻兩肢導程及六胸導程決定其餘四列，誤接時這些代數式仍可能成立。"
+      "candidate": "docs/proofs.tsv#96 ElectrodeProjection.reconstruct",
+      "comparison": "既有構造固定任意 Wilson 基準。swap_arms 只交換雙臂，Wilson 端不變。跨肢、胸的排列會改變參考端，不能假定九個電位可絕對還原。",
+      "gap": "用 from_basis 和 reconstruct 證明 W=0 仍重建同一個同步記錄，再用 same_iff_common_shift 證明任意排列保留共模等價，最後套 Equiv.apply_symm_apply 還原全部導程。"
     },
-    "ElectrodeProjection.reconstruct": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#43 CRB.paired_pressure_common_shift",
-      "comparison": "原題陳述共同位移不改可行性，沒有從八個量反建九個電位。",
-      "gap": "對任意指定的 Wilson 電位給出明確解，核對所有十二導程與該參考。"
-    },
-    "ElectrodeProjection.same_iff_common_shift": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#43 CRB.paired_pressure_common_shift",
-      "comparison": "原題對四個壓力讀值施加共模偏移，保留相容性。此處相等的是九電位產生的十二導程。",
-      "gap": "同時證明偏移充分且必要，亦須從六個胸導程還原共用偏移。"
-    },
-    "ElectrodeProjection.swap_arms": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#43 CRB.paired_pressure_common_shift",
-      "comparison": "共模加法不交換測點。右臂和左臂對調會改變不同列的順序或極性。",
-      "gap": "逐一核對 I 反號、II 和 III 互換、aVR 和 aVL 互換、aVF 及六個胸導程不變。"
-    },
-    "ElectrodeProjection.perturbation": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#26 CRB.paired_pressure_iff",
-      "comparison": "局部偏移在雙表比較時僅改變一表。右臂電位也進入所有胸導程的共同參考。",
-      "gap": "推導胸導程的直接改變與右臂電位變動的負三分之一，並核對六個肢導程。"
-    },
-    "ElectrodeProjection.calibrated_recovery": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Data/Matrix/Mul.lean#914 mulVec_mulVec",
-      "comparison": "Mathlib 給出連續兩次矩陣向量乘法的合成，來源資料矩陣可為長方形。",
-      "gap": "以實數三維相對導程場和已知左逆作映射，套用合成與 one_mulVec，避免另證一般矩陣定理。"
-    },
-    "ElectrodeProjection.planar_ambiguity": {
+    "ElectrodeProjection.rewire_eq_iff": {
       "action": "adapt",
-      "candidate": ".lake/packages/mathlib/Mathlib/Data/Matrix/Mul.lean#261 exists_ne_zero_dotProduct_eq_zero",
-      "comparison": "單一向量有非零正交向量，沒有保證整段波形共享同一不可見方向。",
-      "gap": "整段來源都在指定平面時，以 dotProduct_add 和 dotProduct_single 證六胸場可有非零改動，十二導程各時刻皆相同。"
+      "candidate": "docs/proofs.tsv#109 ElectrodeProjection.same_iff_common_shift",
+      "comparison": "一般兩個輸入只可辨識到共同偏移。若兩者僅是同一九電位向量的排列，則總和不變。單一時刻的等值不能推出兩個完整來源訊號等同。",
+      "gap": "沿用前向重接與共模充要條件，再用 Equiv.sum_comp 及九個非空接點消去共同偏移，得到各插座實收電位相同的充要條件。"
     }
   }
 }
