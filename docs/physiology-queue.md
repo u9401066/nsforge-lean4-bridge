@@ -149,3 +149,5 @@ flowchart LR
 | <a name="第一百一十六批預作清單"></a><a name="第一百一十六批處置與重播"></a>116 | [逐型血紅素阻斷 · variant-blockade](physiology/116.md) | 7 | [重播](physiology/116.md#第一百一十六批處置與重播) |
 | <a name="第一百一十七批預作清單"></a><a name="第一百一十七批處置與重播"></a>117 | [門脈乳酸首渡 · portal-lactate](physiology/117.md) | 10 | [重播](physiology/117.md#第一百一十七批處置與重播) |
 | <a name="第一百一十八批預作清單"></a><a name="第一百一十八批處置與重播"></a>118 | [液態汗顯焓與熱容量 · runoff-enthalpy](physiology/118.md) | 12 | [重播](physiology/118.md#第一百一十八批處置與重播) |
+| <a name="第-119-批的電位與向量"></a><a name="第-119-批的反推與判讀"></a><a name="第-119-批的來源與重播"></a>119 | [十二導程心電圖的正反向推導與貼片交換 · ECG lead placement](physiology/119.md) | 0 | [判讀](physiology/119.md#第-119-批的反推與判讀) · [重播](physiology/119.md#第-119-批的來源與重播) |
+| <a name="第-120-批的連續流量與逐搏配對"></a><a name="第-120-批的偏差與判讀"></a><a name="第-120-批的來源與重播"></a>120 | [不等心搏間隔的心輸出與灌流 · AF cardiac output](physiology/120.md) | 0 | [判讀](physiology/120.md#第-120-批的偏差與判讀) · [重播](physiology/120.md#第-120-批的來源與重播) |

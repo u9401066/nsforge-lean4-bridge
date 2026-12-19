@@ -21,6 +21,7 @@ flowchart LR
     N2 --> N3["直接引用"]
     N2 --> N4["補充變數映射"]
     N2 --> N5["記錄新增義務"]
+    N5 --> N6["檢查公理及共同匯入"]
 ```
 
 ### 操作畫面
@@ -53,6 +54,10 @@ git hook run pre-commit -- --reuse TwoCompAnalytical
 ```
 
 第一行 hook 從最近一次審查的 Git 版本還原原始清冊、上游索引與 Mathlib 檔案，在臨時目錄重跑查詢並逐一比對候選及覆蓋摘要。第二行只對指定的本地暫存模組做 Lean 型別審查。更新外掛後優先重播固定案例。若候選改變，記下原因、漏查或誤判、對決策的影響，再建立新案例。保留歷史紀錄。
+
+## 共同匯入兩個模組
+
+[十二導程](physiology/119.md) 與[逐搏輸出](physiology/120.md) 可在同一個 Lean 檔中使用。依 `lake-manifest.json` 還原套件，若缺少快取，先取得 `Mathlib.Tactic` 和 `Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic`。在庫根目錄使用 `git hook run pre-commit -- --proof-pair PulseVariation CardiacOutput`，僅重建指定兩個模組的本機公理報告並測試共同匯入。此指令讀取目前工作檔。候選重播仍應分別使用 `--replay`，暫存型別查重仍應使用 `--reuse`。提交時照常執行暫存變更的選測。
 
 ## 新定理的本機流程
 

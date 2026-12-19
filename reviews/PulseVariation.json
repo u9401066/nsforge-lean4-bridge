@@ -1,0 +1,102 @@
+{
+  "base": "d5415c1df7367f410a2116afa0cde3278d85245b",
+  "source_sha256": "0cb458897a636cbd9906e800733b615deab266ee1be489c048b78b58ffe3bc2b",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "query": {
+    "terms": [
+      "Einthoven",
+      "ECG",
+      "Wilson",
+      "electrode",
+      "paired_pressure",
+      "scale_ambiguity",
+      "dotProduct_add",
+      "dotProduct_single",
+      "mulVec_mulVec",
+      "one_mulVec",
+      "mulVec_injective_of_isUnit",
+      "exists_ne_zero_dotProduct_eq_zero"
+    ],
+    "limit": 50
+  },
+  "input_digest": "cf2991e25edae7b2dd557b5831e0d949741b3af3cad2aef98245e542319065ae",
+  "sources": {
+    "docs/proofs.tsv": {
+      "coverage_sha256": "0d16cd824680ed376f4b675db194ae4005846d616cc785ab71f5d20b85b9aed5",
+      "skipped": 0,
+      "hits": [
+        "48 PulseExport.scale_ambiguity",
+        "26 CRB.paired_pressure_iff",
+        "43 CRB.paired_pressure_common_shift"
+      ]
+    },
+    "docs/external-proofs.tsv": {
+      "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Data/Matrix/Mul.lean": {
+      "coverage_sha256": "7efb5d71bb6199edaf8043ea9d734096a830b2a9bb321cd07d3e0b02b8f45b2d",
+      "skipped": 1,
+      "hits": [
+        "128 dotProduct_add",
+        "194 dotProduct_single",
+        "210 dotProduct_single_one",
+        "261 exists_ne_zero_dotProduct_eq_zero",
+        "682 smul_vecMulVec",
+        "914 mulVec_mulVec",
+        "926 vecMul_vecMulVec",
+        "931 vecMulVec_mulVec",
+        "936 mul_vecMulVec",
+        "946 vecMulVec_mul_vecMulVec",
+        "1029 one_mulVec",
+        "1160 mulVec_injective_of_isUnit"
+      ]
+    }
+  },
+  "limitations": "只對舊清冊、上游文字候選及鎖定 Mathlib 的 Data/Matrix/Mul 單檔做名稱查詢。15 筆均已保留，矩陣檔有 1 個未解析標頭。未命中 ECG 專名不能排除異名、跨檔或未索引定理。電位與線性場假設無法認證實際貼片位置、訊號品質或診斷。",
+  "decisions": {
+    "ElectrodeProjection.from_basis": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#26 CRB.paired_pressure_iff",
+      "comparison": "舊題是兩台血壓計在兩時刻的誤差相容條件，無 Goldberger 或 Wilson 參考。",
+      "gap": "同時刻兩肢導程及六胸導程決定其餘四列，誤接時這些代數式仍可能成立。"
+    },
+    "ElectrodeProjection.reconstruct": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#43 CRB.paired_pressure_common_shift",
+      "comparison": "原題陳述共同位移不改可行性，沒有從八個量反建九個電位。",
+      "gap": "對任意指定的 Wilson 電位給出明確解，核對所有十二導程與該參考。"
+    },
+    "ElectrodeProjection.same_iff_common_shift": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#43 CRB.paired_pressure_common_shift",
+      "comparison": "原題對四個壓力讀值施加共模偏移，保留相容性。此處相等的是九電位產生的十二導程。",
+      "gap": "同時證明偏移充分且必要，亦須從六個胸導程還原共用偏移。"
+    },
+    "ElectrodeProjection.swap_arms": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#43 CRB.paired_pressure_common_shift",
+      "comparison": "共模加法不交換測點。右臂和左臂對調會改變不同列的順序或極性。",
+      "gap": "逐一核對 I 反號、II 和 III 互換、aVR 和 aVL 互換、aVF 及六個胸導程不變。"
+    },
+    "ElectrodeProjection.perturbation": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#26 CRB.paired_pressure_iff",
+      "comparison": "局部偏移在雙表比較時僅改變一表。右臂電位也進入所有胸導程的共同參考。",
+      "gap": "推導胸導程的直接改變與右臂電位變動的負三分之一，並核對六個肢導程。"
+    },
+    "ElectrodeProjection.calibrated_recovery": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Data/Matrix/Mul.lean#914 mulVec_mulVec",
+      "comparison": "Mathlib 給出連續兩次矩陣向量乘法的合成，來源資料矩陣可為長方形。",
+      "gap": "以實數三維相對導程場和已知左逆作映射，套用合成與 one_mulVec，避免另證一般矩陣定理。"
+    },
+    "ElectrodeProjection.planar_ambiguity": {
+      "action": "adapt",
+      "candidate": ".lake/packages/mathlib/Mathlib/Data/Matrix/Mul.lean#261 exists_ne_zero_dotProduct_eq_zero",
+      "comparison": "單一向量有非零正交向量，沒有保證整段波形共享同一不可見方向。",
+      "gap": "整段來源都在指定平面時，以 dotProduct_add 和 dotProduct_single 證六胸場可有非零改動，十二導程各時刻皆相同。"
+    }
+  }
+}

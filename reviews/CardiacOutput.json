@@ -1,109 +1,111 @@
 {
-  "base": "08971a9bbd719d58b05fd329652ebd7824640f0e",
-  "source_sha256": "b36f99ca6d7ce2dab7cf14d4145369ca9c90d970f821647c48b276d4e1878499",
+  "base": "d5415c1df7367f410a2116afa0cde3278d85245b",
+  "source_sha256": "07bfa80f49140766865898b0d4d5a9acc38650ab22e9c467f34913588a03a51e",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "LungRecruitment",
-      "RenalBalance",
-      "transfer_direction",
-      "clamped_bound",
-      "capped_step",
-      "septal",
-      "shear",
-      "positiveGradient",
-      "radiusRatioReverse",
-      "min_le_right",
-      "div_mul_cancel₀",
-      "continuous_inf"
+      "CO_pos",
+      "strokeVolume",
+      "FlowAllocation",
+      "HeatLedger",
+      "mass_balance_twoComp",
+      "prod_range_div",
+      "sum_integral_adjacent_intervals",
+      "integral_finsetSum",
+      "integral_sub",
+      "integral_add_adjacent_intervals",
+      "RR_interval",
+      "cardiac_output"
     ],
-    "limit": 45
+    "limit": 50
   },
-  "input_digest": "a0325154451225f4335b2c94a545720541862b98e3530abf909b27d0f22b434c",
+  "input_digest": "789c8893349228a44976507f1d288d2856d4ad447e3bd7f32b457edf86c2d831",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "9624d52f96b8a2255e78122bc4caccdbba28755ef803b8ed6a99baa12735f910",
+      "coverage_sha256": "0d16cd824680ed376f4b675db194ae4005846d616cc785ab71f5d20b85b9aed5",
       "skipped": 0,
       "hits": [
-        "311 LungRecruitment.implicit_step",
-        "331 LungRecruitment.no_overshoot",
-        "149 MixingReservoir.capped_step",
-        "257 TissueWater.transfer_direction",
-        "311 RenalBalance.step",
-        "328 RenalBalance.endpoints",
-        "333 RenalBalance.filtration_ambiguous",
-        "443 RenalBalance.two_stage",
-        "464 RenalBalance.outage",
-        "122 clamped_bound"
+        "66 cardiac_output_balance_holds",
+        "67 cardiacOutput_pos",
+        "76 cardiacOutput_mono",
+        "152 strokeVolume_eq",
+        "193 cardiacOutput_double",
+        "204 log_cardiacOutput",
+        "149 FlowAllocation.split_residual",
+        "154 FlowAllocation.exact_split",
+        "60 CO_pos",
+        "133 HeatLedger.balance",
+        "139 HeatLedger.hidden_exchange",
+        "146 HeatLedger.shiver_bounds"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "150 radiusRatioReverse",
-        "8 positiveGradient"
+        "264 mass_balance_twoComp"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
-      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
-      "skipped": 2,
-      "hits": [
-        "339 div_mul_cancel₀"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Order/Defs/LinearOrder.lean": {
-      "coverage_sha256": "49419d55150ff1716179e240190b98b4b95621272cf78a3491b8a40ae228a84b",
+    ".lake/packages/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean": {
+      "coverage_sha256": "94104539dafa6c116905032b06e859ca623ccb70a51b052ff3ccff4c81dcad4a",
       "skipped": 0,
       "hits": [
-        "165 min_le_right"
+        "785 integral_finsetSum",
+        "796 integral_sub",
+        "1087 integral_add_adjacent_intervals_cancel",
+        "1099 integral_add_adjacent_intervals",
+        "1104 sum_integral_adjacent_intervals_Ico",
+        "1119 sum_integral_adjacent_intervals"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Topology/Order/Lattice.lean": {
-      "coverage_sha256": "e846a8476452b760fcda03e79da2b8f800a330622c5b2c33f8cdd108c8ded888",
-      "skipped": 0,
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean": {
+      "coverage_sha256": "54ca4b75946bf893c51f08859b50df97218fe413c6e475e1aa15823d333e6a48",
+      "skipped": 1,
       "hits": [
-        "74 continuous_inf"
+        "928 prod_range_div",
+        "935 prod_range_div'",
+        "942 eq_prod_range_div",
+        "946 eq_prod_range_div'"
       ]
     }
   },
-  "limitations": "只檢索固定雙清冊及三個 Mathlib 單檔，Units/Basic 有兩個未解析標頭。上游正壓差與半徑比例僅為文字候選。V2 兩段匯出已與 L1 和 R1 比對一致，僅引用既有命題。沒有窮舉所有低剪切模型。",
+  "limitations": "查詢舊清冊、外部文字索引及 Mathlib 的 IntervalIntegral/Basic 與 Group/Finset/Basic。23 筆均保留，後者略過 1 個標頭。命名查詢無法涵蓋全部生成引理，另核對 prod_range_div 生成的加法版本 Finset.sum_range_sub。上游 mass_balance_twoComp 是兩室藥量在無限區間的清除，沒有逐搏配對或有限窗邊界。未查到同名命題不代表首證。",
   "decisions": {
-    "SeptalShift.equilibrium": {
+    "BeatWindow.integral_partition": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#339 div_mul_cancel₀",
-      "comparison": "沿用非零分母乘除消去，兩側正順應性另允許用倒數和表示。",
-      "gap": "核對右減左的匯出原式、串聯等效順應性乘積和零位移條件。"
+      "candidate": ".lake/packages/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#1119 sum_integral_adjacent_intervals",
+      "comparison": "Mathlib 已有一般區間的積分加總。此處每搏量綁定正長度時段和同一流量定義。",
+      "gap": "重用積分拼接與 Finset.sum_range_sub，得到非空總時長為正及 mL/s 換算 L/min 的逐搏恆等式。"
     },
-    "SeptalShift.direction": {
-      "action": "adapt",
-      "candidate": "docs/proofs.tsv#257 TissueWater.transfer_direction",
-      "comparison": "舊模型的有號水量以兩側濃度差為驅動。新量為平衡容積位移，正向取決於充盈壓差，沒有跨腔血液交換。",
-      "gap": "用正增益與正順應性，證明右減左壓差的兩種符號分別對應原始位移的符號。"
-    },
-    "SeptalShift.bounded_pair": {
+    "BeatWindow.irregular": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#149 MixingReservoir.capped_step",
-      "comparison": "既有庫存封頂只限制單側流出。此處容許雙向位移，每一側有各自的可用參考容積。",
-      "gap": "重用最小與最大值的次序界限，驗證一次限幅後兩側非負、和不變、範圍內位移不變。"
+      "candidate": "docs/proofs.tsv#60 CO_pos",
+      "comparison": "舊命題只給正心率、正搏量的乘積正性，沒有週期索引或加權平均。",
+      "gap": "各 RR 正，搏量可為零或負，導出計數心率乘平均搏量與按時間加權的相等式。"
     },
-    "LowShear.multiplier": {
-      "action": "adapt",
-      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
-      "comparison": "舊式有非負基數與折減比例。黏度倍率另有基準一，折減比例由剪切和正交界值組成。",
-      "gap": "核對比例匯出式、含血比容的精細上界及只含增益的上界。"
-    },
-    "LowShear.antitone": {
+    "BeatWindow.two_beat_bias": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#311 RenalBalance.step",
-      "comparison": "單一比例界不直接比較兩個剪切率。須在相同增益、血比容和交界值下討論方向。",
-      "gap": "使用倍率的分率表示，證明低剪切區間的剪切增加時倍率不增。"
+      "candidate": "docs/proofs.tsv#152 strokeVolume_eq",
+      "comparison": "舊命題從體重冪次縮放律推搏量。此處兩段時長皆正，容許搏量與時長同時變化。",
+      "gap": "證明先平均瞬時率再乘平均搏量及先算逐搏輸出再等權平均，兩種偏差各有不同因式。"
     },
-    "LowShear.transition": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Order/Lattice.lean#74 continuous_inf",
-      "comparison": "以最小值連續性處理截於交界值的剪切輸入。數學連續性不提供流變定律的實證。",
-      "gap": "驗低端零剪切值、兩段銜接、交界點連續與高剪切側倍率為一。"
+    "BeatWindow.numerical_counterexamples": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#60 CO_pos",
+      "comparison": "乘積為正無法區分多種都為正的平均方式。兩組時間與搏量皆為合成常數。",
+      "gap": "以精確實數檢查固定搏量的偏差，及間隔與搏量同時改變時 4.8、5.4 和 4.5 L/min。"
+    },
+    "BeatWindow.carry_balance": {
+      "action": "adapt",
+      "candidate": ".lake/packages/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#785 integral_finsetSum",
+      "comparison": "有限和可移入積分，但仍須處理窗前開始或越過窗尾的脈衝。",
+      "gap": "將互斥的舊事件和新事件分組，合用 integral_add_adjacent_intervals 逐項扣掉窗後尾量，避免誤將整搏塞入短窗。"
+    },
+    "BeatWindow.storage_gap": {
+      "action": "adapt",
+      "candidate": ".lake/packages/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#796 integral_sub",
+      "comparison": "積分可對兩個可積流量相減。FlowAllocation.exact_split 只描述同刻靜態分流。",
+      "gap": "以單一控制體積的有號儲量收支為前提，推導輸入與總灌流均值的差量及兩者相等的充要條件。"
     }
   }
 }

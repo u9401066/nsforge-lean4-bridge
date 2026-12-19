@@ -1371,6 +1371,12 @@ topic	module	line	name	status	axioms
 生理系統	CardiacOutput	229	LowShear.multiplier	checked	Classical.choice,Quot.sound,propext
 生理系統	CardiacOutput	253	LowShear.antitone	checked	Classical.choice,Quot.sound,propext
 生理系統	CardiacOutput	264	LowShear.transition	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	302	BeatWindow.integral_partition	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	322	BeatWindow.irregular	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	348	BeatWindow.two_beat_bias	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	360	BeatWindow.numerical_counterexamples	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	374	BeatWindow.carry_balance	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	392	BeatWindow.storage_gap	checked	Classical.choice,Quot.sound,propext
 生理系統	Coagulation	57	more_heparin_higher_act	pending	""
 生理系統	Coagulation	67	no_heparin_baseline	pending	""
 生理系統	Coagulation	75	dilution_reduces_factor	pending	""
@@ -2199,6 +2205,13 @@ topic	module	line	name	status	axioms
 監測與血流動力學	PulseVariation	8	CRB.pulseVariation_bounds	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	PulseVariation	31	PulseExport.solves_ppv	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	PulseVariation	48	PulseExport.scale_ambiguity	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	PulseVariation	87	ElectrodeProjection.from_basis	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	PulseVariation	96	ElectrodeProjection.reconstruct	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	PulseVariation	109	ElectrodeProjection.same_iff_common_shift	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	PulseVariation	131	ElectrodeProjection.swap_arms	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	PulseVariation	142	ElectrodeProjection.perturbation	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	PulseVariation	154	ElectrodeProjection.calibrated_recovery	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	PulseVariation	163	ElectrodeProjection.planar_ambiguity	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	Windkessel	6	CRB.windkessel_scaling	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	Windkessel	26	CRB.paired_pressure_iff	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	Windkessel	43	CRB.paired_pressure_common_shift	checked	Classical.choice,Quot.sound,propext

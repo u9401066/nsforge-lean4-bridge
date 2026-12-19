@@ -117,3 +117,5 @@ batch	topic	anonymous_examples	path	sha256
 116	逐型血紅素阻斷 · variant-blockade	7	docs/physiology/116.md	e3076647637643c9be95b9fb03becd803d47b4888a0be0654807c49060204034
 117	門脈乳酸首渡 · portal-lactate	10	docs/physiology/117.md	e74f93b22dceb127e25f4a78ebd0b0f84df42fb552ebea819e4885ebe6e24995
 118	液態汗顯焓與熱容量 · runoff-enthalpy	12	docs/physiology/118.md	586f484fd3c536e709ece0748ec82a12683831b19ba268db1a245b040424acc8
+119	十二導程心電圖的正反向推導與貼片交換 · ECG lead placement	0	docs/physiology/119.md	ad380961157e50af2105fe88d784465e83e27db69e2e33fc72a415a7a895811e
+120	不等心搏間隔的心輸出與灌流 · AF cardiac output	0	docs/physiology/120.md	e6d5820f0987de0339c93eb04cefd8e816ac8f120bd033a2c0786314c6172289

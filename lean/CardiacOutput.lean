@@ -1,5 +1,5 @@
 import Mathlib.Tactic
-
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Experiment 028: Cardiac Output & Drug Distribution
 
@@ -283,3 +283,124 @@ theorem transition {gain hematocrit threshold : ℝ} (ht : 0 < threshold) :
     ring
 
 end LowShear
+
+/-! ## Cardiac output in finite windows
+
+Flow is signed mL/s, times are seconds, and integrals and stroke volumes
+are mL. No stationarity, rhythm classification or waveform shape is assumed.
+A beat volume here is assigned to the same interval as its duration. -/
+namespace BeatWindow
+open MeasureTheory
+
+noncomputable def rate (ml seconds : ℝ) : ℝ := 60 * ml / (1000 * seconds)
+
+noncomputable def meanFlow (Q : ℝ → ℝ) (a b : ℝ) : ℝ :=
+  rate (∫ t in a..b, Q t) (b - a)
+
+/-- Exact conversion from a continuous-time integral to a matched beat
+ledger. Strictly positive intervals give a positive total duration. -/
+theorem integral_partition {n : ℕ} (hn : 0 < n) (t SV : ℕ → ℝ) (Q : ℝ → ℝ)
+    (ht : ∀ i < n, t i < t (i + 1))
+    (hi : ∀ i < n, IntervalIntegrable Q volume (t i) (t (i + 1)))
+    (hv : ∀ i < n, SV i = ∫ x in t i..t (i + 1), Q x) :
+    0 < t n - t 0 ∧
+    meanFlow Q (t 0) (t n) =
+      rate (∑ i ∈ Finset.range n, SV i) (∑ i ∈ Finset.range n, (t (i + 1) - t i)) := by
+  have hsum : (∑ i ∈ Finset.range n, SV i) = ∫ x in (t 0)..(t n), Q x := by
+    rw [← intervalIntegral.sum_integral_adjacent_intervals hi]
+    exact Finset.sum_congr rfl fun i him => hv i (Finset.mem_range.mp him)
+  constructor
+  · rw [← Finset.sum_range_sub t n]
+    exact Finset.sum_pos (fun i him => sub_pos.mpr (ht i (Finset.mem_range.mp him)))
+      ⟨0, Finset.mem_range.mpr hn⟩
+  · rw [hsum, Finset.sum_range_sub]
+    rfl
+
+/-- With nonempty matched beats, CO is count-based heart rate times the
+per-beat mean volume, and also the duration-weighted mean of beat rates.
+Zero and negative net volumes are allowed. -/
+theorem irregular {n : ℕ} (hn : 0 < n) (RR SV : ℕ → ℝ)
+    (hr : ∀ i < n, 0 < RR i) :
+    let T := ∑ i ∈ Finset.range n, RR i
+    let S := ∑ i ∈ Finset.range n, SV i
+    0 < T ∧ rate S T = (60 * n / T) * (S / n) / 1000 ∧
+      rate S T = (∑ i ∈ Finset.range n, RR i * rate (SV i) (RR i)) / T := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have ht := Finset.sum_pos (s := Finset.range n) (f := RR)
+    (fun i him => hr i (Finset.mem_range.mp him)) ⟨0, Finset.mem_range.mpr hn⟩
+  refine ⟨ht, ?_, ?_⟩
+  · unfold rate
+    field_simp
+  · have he : (∑ i ∈ Finset.range n, RR i * rate (SV i) (RR i)) =
+        (60 / 1000 : ℝ) * ∑ i ∈ Finset.range n, SV i := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i him
+      have h := hr i (Finset.mem_range.mp him)
+      unfold rate
+      field_simp
+    rw [he]
+    unfold rate
+    ring
+
+/-- Two common shortcuts have different signed errors. Both formulas report
+shortcut minus actual L/min, including when the two errors have opposite signs. -/
+theorem two_beat_bias {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (u v : ℝ) :
+    let co := rate (u + v) (a + b)
+    (60 / a + 60 / b) / 2 * ((u + v) / 2) / 1000 - co =
+      60 * (u + v) * (a - b)^2 / (4000 * a * b * (a + b)) ∧
+    (rate u a + rate v b) / 2 - co =
+      60 * (b - a) * (u * b - v * a) / (2000 * a * b * (a + b)) := by
+  have hab := add_pos ha hb
+  dsimp [rate]
+  constructor <;> field_simp <;> ring
+
+/-- The constant-volume case isolates rate averaging bias. The second case
+shows how equal beat weighting can err on the opposite side. -/
+theorem numerical_counterexamples :
+    60 * (2 : ℝ) / (1/2 + 3/2) = 60 ∧
+    (60 / (1/2 : ℝ) + 60 / (3/2)) / 2 = 80 ∧
+    rate (70 + 70) (1/2 + 3/2) = 4.2 ∧
+    (rate 70 (1/2) + rate 70 (3/2)) / 2 = 5.6 ∧
+    rate (30 + 90) (1/2 + 1) = 4.8 ∧
+    (60 / (1/2 : ℝ) + 60 / 1) / 2 * ((30 + 90) / 2) / 1000 = 5.4 ∧
+    (rate 30 (1/2) + rate 90 1) / 2 = 4.5 := by
+  norm_num [rate]
+
+/-- Partial windows. Split a finite pulse train into prior and newly assigned
+pulses. The latter contribute their whole assigned volumes from a to horizon,
+the former only their remaining tails at a. Subtract all tails after b.
+The horizon must cover the pulse support to interpret these as full volumes. -/
+theorem carry_balance (prior fresh : Finset ℕ) (hd : Disjoint prior fresh)
+    (pulse : ℕ → ℝ → ℝ) (a b horizon : ℝ)
+    (hw : ∀ i ∈ prior ∪ fresh, IntervalIntegrable (pulse i) volume a b)
+    (ht : ∀ i ∈ prior ∪ fresh, IntervalIntegrable (pulse i) volume b horizon) :
+    let assigned := ∑ i ∈ fresh, ∫ t in a..horizon, pulse i t
+    let carryIn := ∑ i ∈ prior, ∫ t in a..horizon, pulse i t
+    let carryOut := ∑ i ∈ prior ∪ fresh, ∫ t in b..horizon, pulse i t
+    (∫ t in a..b, ∑ i ∈ prior ∪ fresh, pulse i t) = assigned + carryIn - carryOut := by
+  dsimp only
+  rw [intervalIntegral.integral_finsetSum hw, add_comm, ← Finset.sum_union hd,
+    ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro i him
+  exact eq_sub_of_add_eq (intervalIntegral.integral_add_adjacent_intervals (hw i him) (ht i him))
+
+/-- An arterial reservoir separates net input from total distal outflow.
+The finite-window means agree exactly when the stored amount is unchanged.
+The conservation law is an explicit premise about this control volume. -/
+theorem storage_gap (Q P : ℝ → ℝ) (stored : ℝ → ℝ) {a b : ℝ} (hab : a < b)
+    (hQ : IntervalIntegrable Q volume a b) (hP : IntervalIntegrable P volume a b)
+    (hstore : stored b - stored a = ∫ t in a..b, Q t - P t) :
+    meanFlow Q a b - meanFlow P a b = rate (stored b - stored a) (b - a) ∧
+    (meanFlow Q a b = meanFlow P a b ↔ stored b = stored a) := by
+  have hgap : meanFlow Q a b - meanFlow P a b = rate (stored b - stored a) (b - a) := by
+    rw [hstore, intervalIntegral.integral_sub hQ hP]
+    unfold meanFlow rate
+    ring
+  refine ⟨hgap, ?_⟩
+  rw [← sub_eq_zero, hgap]
+  have hden : 1000 * (b - a) ≠ 0 := (mul_pos (by norm_num) (sub_pos.mpr hab)).ne'
+  simp [rate, div_eq_zero_iff, hden, sub_eq_zero]
+
+end BeatWindow

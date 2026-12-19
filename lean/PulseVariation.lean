@@ -59,3 +59,121 @@ theorem scale_ambiguity {hi lo k : ℝ} (hlo : 0 < lo) (hle : lo ≤ hi)
     exact mul_div_mul_left _ _ hk.ne'
 
 end PulseExport
+
+/-! ## Twelve synchronous ECG leads from nine measuring potentials
+
+R, L, F are right arm, left arm and left leg. C indexes the six chest
+potentials. The driven right leg is outside this ideal observation map.
+All equations apply pointwise in time, before lead-specific processing. -/
+namespace ElectrodeProjection
+
+structure Tracing where
+  I : ℝ
+  II : ℝ
+  III : ℝ
+  aVR : ℝ
+  aVL : ℝ
+  aVF : ℝ
+  V : Fin 6 → ℝ
+
+noncomputable def wilson (R L F : ℝ) : ℝ := (R + L + F) / 3
+
+noncomputable def leads (R L F : ℝ) (C : Fin 6 → ℝ) : Tracing :=
+  ⟨L - R, F - R, F - L, R - (L + F) / 2, L - (R + F) / 2, F - (R + L) / 2,
+    fun i => C i - wilson R L F⟩
+
+/-- I, II and V1–V6 generate the complete tracing. This relation also holds
+for consistently mislabelled electrodes. -/
+theorem from_basis (R L F : ℝ) (C : Fin 6 → ℝ) :
+    let y := leads R L F C
+    y = ⟨y.I, y.II, y.II - y.I, -(y.I + y.II) / 2,
+      y.I - y.II / 2, y.II - y.I / 2, y.V⟩ := by
+  simp only [leads, Tracing.mk.injEq, true_and, and_true]
+  exact ⟨by ring, by ring, by ring, by ring⟩
+
+/-- Conversely every choice of the eight independent measurements has an
+explicit realization at any chosen Wilson reference W. -/
+theorem reconstruct (I II W : ℝ) (V : Fin 6 → ℝ) :
+    let R := W - (I + II) / 3
+    wilson R (R + I) (R + II) = W ∧
+    leads R (R + I) (R + II) (fun i => V i + W) =
+      ⟨I, II, II - I, -(I + II) / 2, I - II / 2, II - I / 2, V⟩ := by
+  have hw : wilson (W - (I + II) / 3) (W - (I + II) / 3 + I)
+      (W - (I + II) / 3 + II) = W := by unfold wilson; ring
+  refine ⟨hw, ?_⟩
+  simp only [leads, Tracing.mk.injEq, hw, add_sub_cancel_right]
+  exact ⟨by ring, by ring, by ring, by ring, by ring, by ring, trivial⟩
+
+/-- Complete characterization of indistinguishable electrode potentials.
+The common offset is arbitrary at each instant. -/
+theorem same_iff_common_shift (R L F R' L' F' : ℝ) (C C' : Fin 6 → ℝ) :
+    leads R L F C = leads R' L' F' C' ↔
+    ∃ k : ℝ, R' = R + k ∧ L' = L + k ∧ F' = F + k ∧ ∀ i, C' i = C i + k := by
+  constructor
+  · intro h
+    have hl : L - R = L' - R' := congrArg Tracing.I h
+    have hf : F - R = F' - R' := congrArg Tracing.II h
+    refine ⟨R' - R, by ring, by linarith, by linarith, ?_⟩
+    intro i
+    have hc : C i - wilson R L F = C' i - wilson R' L' F' :=
+      congrArg (fun y => y.V i) h
+    unfold wilson at hc
+    linarith
+  · rintro ⟨k, rfl, rfl, rfl, hc⟩
+    simp only [leads, wilson, Tracing.mk.injEq]
+    refine ⟨by ring, by ring, by ring, by ring, by ring, by ring, ?_⟩
+    funext i
+    rw [hc]
+    ring
+
+/-- Exact pointwise signature of an isolated RA/LA exchange with all other
+electrodes fixed. Observing the signature does not establish its cause. -/
+theorem swap_arms (R L F : ℝ) (C : Fin 6 → ℝ) :
+    let y := leads R L F C
+    leads L R F C = ⟨-y.I, y.III, y.II, y.aVL, y.aVR, y.aVF, y.V⟩ := by
+  simp only [leads, wilson, Tracing.mk.injEq, true_and]
+  refine ⟨by ring, by ring, ?_⟩
+  funext i
+  ring
+
+/-- A right-arm voltage perturbation shifts every Wilson-referenced lead.
+A chest-only perturbation is local. Set one input change to zero to isolate
+the other. Voltage changes need a separate geometric or contact model. -/
+theorem perturbation (R L F dR : ℝ) (C dC : Fin 6 → ℝ) :
+    let y := leads R L F C
+    leads (R + dR) L F (C + dC) =
+      ⟨y.I - dR, y.II - dR, y.III, y.aVR + dR, y.aVL - dR / 2, y.aVF - dR / 2,
+       fun i => y.V i + dC i - dR / 3⟩ := by
+  simp only [leads, wilson, Tracing.mk.injEq, Pi.add_apply, true_and]
+  refine ⟨by ring, by ring, by ring, by ring, by ring, ?_⟩
+  funext i
+  ring
+
+/-- Recover the relative lead-field vector from its projections only when
+a calibrated source matrix and a left inverse are supplied. -/
+theorem calibrated_recovery {n : ℕ}
+    (P : Matrix (Fin n) (Fin 3) ℝ) (B : Matrix (Fin 3) (Fin n) ℝ)
+    (h : B * P = 1) (w : Fin 3 → ℝ) :
+    B.mulVec (P.mulVec w) = w := by
+  rw [Matrix.mulVec_mulVec, h, Matrix.one_mulVec]
+
+/-- If the cardiac source stays in one plane, nonzero changes normal to the
+plane in chest lead fields leave the full twelve-lead time series unchanged.
+Lead fields are coefficients, not anatomical coordinates. -/
+theorem planar_ambiguity (p : ℝ → Fin 3 → ℝ) (hp : ∀ t, p t 2 = 0)
+    (R L F : ℝ → ℝ) (w : Fin 6 → Fin 3 → ℝ) (d : Fin 6 → ℝ)
+    (hd : ∃ i, d i ≠ 0) :
+    let w' := fun i => w i + Pi.single 2 (d i)
+    w' ≠ w ∧ ∀ t,
+      leads (R t) (L t) (F t) (fun i => dotProduct (p t) (w' i)) =
+      leads (R t) (L t) (F t) (fun i => dotProduct (p t) (w i)) := by
+  constructor
+  · intro h
+    obtain ⟨i, hi⟩ := hd
+    have hz := congrFun (congrFun h i) 2
+    simp only [Pi.add_apply, Pi.single_eq_same] at hz
+    exact hi (by linarith)
+  · intro t
+    simp only [dotProduct_add, dotProduct_single, hp t, zero_mul, add_zero]
+
+end ElectrodeProjection

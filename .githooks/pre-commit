@@ -10,6 +10,14 @@ if [[ "${1:-}" == "--reuse" ]]; then
   lake env python3 scripts/review_proofs.py "$2"
   exit
 fi
+# Rebuild only the requested pair of source-bound reports, then test their
+# joint import. Useful on a clean checkout without the local audit cache.
+if [[ "${1:-}" == "--proof-pair" ]]; then
+    [[ $# == 3 && "$2" =~ ^[A-Za-z][A-Za-z0-9_]*$ &&
+       "$3" =~ ^[A-Za-z][A-Za-z0-9_]*$ && "$2" != "$3" ]] || exit 2
+    lake env python3 scripts/check_proofs.py "$2" "$3"
+    exec lake env python3 scripts/selected_imports.py "$2" "$3"
+fi
 git diff --cached --check
 files=$(git diff --cached --name-only --diff-filter=ACMR)
 changed() { grep -Eq "$1" <<<"$files"; }
