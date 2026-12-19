@@ -122,3 +122,5 @@ batch	topic	anonymous_examples	path	sha256
 121	心電圖九個測量接點的重接與歧義 · ECG wiring	0	docs/physiology/121.md	e1cb1367c67ac68e4935589161274f4a4efbdd21634baf2dcfca99c617f7bcef
 122	心電圖貼片校準路徑的誤差與辨識界限 · ECG path	0	docs/physiology/122.md	336df3be71329425f7be7f7b46c0dd8209bf0c43246d45708f8bdbc1bda74b37
 123	校驗點兩側的單調區間判準 · ECG path order	0	docs/physiology/123.md	817ad46f675f0420ea8cf0cee663084e9c16475680ff7290a9f33b3ac88aaa84
+124	心電偶極的電導與幾何尺度歧義 · ECG torso scaling	0	docs/physiology/124.md	e83518332a1a8db64557118405c7cb101f2d792a3375f52c66b6113bdb321631
+125	下一筆數值量測最壞會留下幾種機制 · interval overlap	0	docs/physiology/125.md	77992e504777177cfc613ff320118f2101b5c17150b37d318917f3f64b2736b9

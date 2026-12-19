@@ -360,3 +360,118 @@ theorem monotone_iff {ι α β : Type*} [Finite ι] [Preorder α] [LinearOrder �
           exact h i j (Finset.mem_filter.mp hi).2
 
 end IntervalSelection
+
+/-! ## Common conductivity and geometry scales in a diagonal volume conductor -/
+namespace ElectrodeProjection
+
+/-- Algebraic law for one electrode. The dimensional constant is left explicit.
+Assume a homogeneous unbounded medium and a point source away from the electrode. -/
+noncomputable def dipole (c : ℝ) (p r σ : Fin 3 → ℝ) : ℝ :=
+  let d := ∑ i, r i ^ 2 / σ i
+  c * (∑ i, p i * r i / σ i) / (Real.sqrt (σ 0 * σ 1 * σ 2) * d * Real.sqrt d)
+
+/-- Simultaneous scale ambiguity. The same positive factors must be applied
+to all electrodes and every time sample. No claim about boundaries or a PDE. -/
+theorem torso_scaling (c : ℝ) (p r σ : Fin 3 → ℝ) {h k : ℝ}
+    (hs : ∀ i, 0 < σ i) (hr : 0 < ∑ i, r i ^ 2 / σ i) (hh : 0 < h) (hk : 0 < k) :
+    dipole c (fun i => k * h ^ 2 * p i) (fun i => h * r i) (fun i => k * σ i) =
+      dipole c p r σ := by
+  let d := ∑ i, r i ^ 2 / σ i
+  let det := σ 0 * σ 1 * σ 2
+  have hd : 0 < d := hr
+  have ht : 0 < det := mul_pos (mul_pos (hs 0) (hs 1)) (hs 2)
+  have num :
+      (∑ i, k * h ^ 2 * p i * (h * r i) / (k * σ i)) =
+      h ^ 3 * ∑ i, p i * r i / σ i := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [show k * h ^ 2 * p i * (h * r i) = k * (h ^ 3 * (p i * r i)) by ring,
+      mul_div_mul_left _ _ hk.ne', mul_div_assoc]
+  have norm : (∑ i, (h * r i) ^ 2 / (k * σ i)) = h ^ 2 / k * d := by
+    unfold d
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [mul_pow, div_mul_div_comm]
+  have root (a b : ℝ) (ha : 0 < a) :
+      Real.sqrt a * b * Real.sqrt b = b * Real.sqrt (a * b) := by
+    rw [Real.sqrt_mul ha.le]; ring
+  have den :
+      Real.sqrt (k ^ 3 * det) * (h ^ 2 / k * d) * Real.sqrt (h ^ 2 / k * d) =
+      h ^ 3 * (Real.sqrt det * d * Real.sqrt d) := by
+    rw [root _ _ (by positivity), root _ _ ht,
+      show k ^ 3 * det * (h ^ 2 / k * d) = (k * h) ^ 2 * (det * d) by field_simp,
+      Real.sqrt_mul (sq_nonneg (k * h)), Real.sqrt_sq (mul_pos hk hh).le]
+    field_simp
+  have nonsingular : 0 < Real.sqrt det * d * Real.sqrt d := by positivity
+  refine (div_eq_iff (show _ ≠ 0 from ?_)).mpr ?_
+  · simp only [norm, show k * σ 0 * (k * σ 1) * (k * σ 2) = k ^ 3 * det by unfold det; ring, den]
+    exact (mul_pos (pow_pos hh 3) nonsingular).ne'
+  · simp only [dipole, norm, num,
+      show k * σ 0 * (k * σ 1) * (k * σ 2) = k ^ 3 * det by unfold det; ring, den]
+    change c * (h ^ 3 * _) =
+      c * _ / (Real.sqrt det * d * Real.sqrt d) * (h ^ 3 * (Real.sqrt det * d * Real.sqrt d))
+    rw [mul_left_comm (_ / _) (h ^ 3), div_mul_cancel₀ _ nonsingular.ne', mul_left_comm]
+
+end ElectrodeProjection
+
+/-! ## Worst remaining labels after one bounded scalar measurement -/
+namespace IntervalSelection
+
+/-- Each retained row contributes one closed interval. Different rows may
+represent the same mechanism. Always apply deduplication after filtering. -/
+def labels {ι α γ : Type*} [LinearOrder α] [DecidableEq γ] (s : Finset ι)
+    (lo hi : ι → α) (label : ι → γ) (x : α) : Finset γ :=
+  (s.filter fun i => lo i ≤ x ∧ x ≤ hi i).image label
+
+/-- The exact maximum over the whole measurement line occurs at some lower
+endpoint for nonempty s. Zero is also attained for an empty s. -/
+theorem worst_labels {ι α γ : Type*} [LinearOrder α] [Nonempty α] [DecidableEq γ]
+    (s : Finset ι) (lo hi : ι → α) (label : ι → γ) :
+    IsGreatest (Set.range fun x => (labels s lo hi label x).card)
+      (s.sup fun i => (labels s lo hi label (lo i)).card) := by
+  constructor
+  · rcases s.eq_empty_or_nonempty with rfl | hs
+    · obtain ⟨x⟩ := ‹Nonempty α›
+      exact ⟨x, by simp [labels]⟩
+    · obtain ⟨i, _, h⟩ := Finset.sup_mem_of_nonempty
+        (f := fun i => (labels s lo hi label (lo i)).card) hs
+      exact ⟨lo i, h⟩
+  · rintro _ ⟨x, rfl⟩
+    let active := s.filter fun i => lo i ≤ x ∧ x ≤ hi i
+    change (active.image label).card ≤ _
+    rcases active.eq_empty_or_nonempty with h | hs
+    · simp [h]
+    obtain ⟨j, hj, latest⟩ := active.exists_max_image lo hs
+    obtain ⟨hjs, hjx, _⟩ := Finset.mem_filter.mp hj
+    refine Finset.le_sup_of_le hjs (Finset.card_le_card (Finset.image_subset_image ?_))
+    intro i hi'
+    obtain ⟨his, _, hxi⟩ := Finset.mem_filter.mp hi'
+    exact Finset.mem_filter.mpr ⟨his, latest i hi', hjx.trans hxi⟩
+
+
+/-- Some labels have at least one unbounded row. Keep them for every
+numeric reading and remove their bounded rows before maximizing. -/
+theorem worst_with_unknown {ι α γ : Type*} [LinearOrder α] [Nonempty α] [DecidableEq γ]
+    (s : Finset ι) (lo hi : ι → α) (label : ι → γ) (unknown : Finset γ) :
+    let known := s.filter fun i => label i ∉ unknown
+    IsGreatest (Set.range fun x => (unknown ∪ labels s lo hi label x).card)
+      (unknown.card + known.sup fun i => (labels known lo hi label (lo i)).card) := by
+  intro known
+  have count (x : α) : (unknown ∪ labels s lo hi label x).card =
+      unknown.card + (labels known lo hi label x).card := by
+    have keep : labels known lo hi label x = labels s lo hi label x \ unknown := by
+      ext a
+      simp only [known, labels, Finset.mem_image, Finset.mem_filter, Finset.mem_sdiff]
+      constructor
+      · rintro ⟨i, ⟨⟨his, hne⟩, hx⟩, rfl⟩
+        exact ⟨⟨i, ⟨his, hx⟩, rfl⟩, hne⟩
+      · rintro ⟨⟨i, ⟨his, hx⟩, rfl⟩, hne⟩
+        exact ⟨i, ⟨⟨his, hne⟩, hx⟩, rfl⟩
+    rw [keep, ← Finset.union_sdiff_self_eq_union, Finset.card_union_of_disjoint
+      Finset.disjoint_sdiff]
+  obtain ⟨⟨x, hx⟩, bound⟩ := worst_labels known lo hi label
+  constructor
+  · exact ⟨x, (count x).trans (congrArg (unknown.card + ·) hx)⟩
+  · rintro _ ⟨y, rfl⟩
+    exact (count y).le.trans (add_le_add le_rfl (bound ⟨y, rfl⟩))
+end IntervalSelection

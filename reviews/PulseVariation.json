@@ -1,37 +1,32 @@
 {
-  "base": "f11171a3dd4e9eff5bc31d6d43d21d64170044ff",
-  "source_sha256": "db730f7258c3f35b501c5dcea2996f1669e232e223bcd1a6b595f130b7c28e4a",
+  "base": "4cfb1334581d319d3b745aac90117072175db18a",
+  "source_sha256": "20e1c1e7dd0e6e5ca51ab236fd08b0222a1862e404b41eed28446deaf0623460",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "monotone_intervals_iff",
-      "monotone_selection",
-      "paired_pressure_iff",
-      "endpoint_ambiguity",
-      "exists_monotone_extension",
-      "monovaryOn_iff_exists_monotoneOn",
-      "monotone_filter_right",
-      "exists_ge",
+      "max_interval_overlap",
+      "monotone_iff",
+      "exists_max_image",
+      "sup_mem_of_nonempty",
+      "card_le_card",
+      "le_sup_of_le",
       "image_subset_image",
-      "isGreatest_max",
-      "le_max",
-      "insert_subset_insert"
+      "dipole",
+      "scale_ambiguity",
+      "sqrt_mul_self",
+      "card_union_eq_card_add_card",
+      "mul_div_mul_left"
     ],
     "limit": 50
   },
-  "input_digest": "d7a5a93e7dbb31e26a33d0f9696f6d7e0c2f196310e0604d373c98810853799c",
+  "input_digest": "ae1d1d5f9ebe5df5c210f48edc9014fdf384fb7f0e7e5fa5bb1da8e216e84d4e",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "3fcb12ff20afa55f32af6bcaddd1a54317468a7ff2a7100bc0cab7ec4d2e1474",
+      "coverage_sha256": "6cc8af9a4725f840bd9f72b6c0562c45818a8352f2483f02f5c25318729b959a",
       "skipped": 0,
       "hits": [
-        "67 circadianCL_le_max",
-        "115 apparentCL_le_maxCL",
-        "172 tmddElimRate_le_max",
-        "84 autoinduction_le_max",
-        "112 clamped_le_max",
-        "312 ElectrodeProjection.endpoint_ambiguity",
-        "26 CRB.paired_pressure_iff"
+        "48 PulseExport.scale_ambiguity",
+        "333 IntervalSelection.monotone_iff"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -39,52 +34,26 @@
       "skipped": 0,
       "hits": []
     },
-    ".lake/packages/mathlib/Mathlib/Order/Monotone/Extension.lean": {
-      "coverage_sha256": "ca1906967e5ff4583255cceaa9175b89febf01ecd9bbf2bb262c87618e33cad0",
-      "skipped": 0,
-      "hits": [
-        "31 MonotoneOn.exists_monotone_extension"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Order/Monotone/MonovaryOrder.lean": {
-      "coverage_sha256": "417c62117757947da8535534ed113a50fdffec09be820f1e4e6023eb2208702b",
-      "skipped": 0,
-      "hits": [
-        "47 monovaryOn_iff_exists_monotoneOn"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Data/Finset/Filter.lean": {
-      "coverage_sha256": "551d6d315655170f3667840d6b3b1dcd1f6d44e7cbebd33b9d4b36b2d87971d1",
-      "skipped": 0,
-      "hits": [
-        "191 monotone_filter_right"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Data/Fintype/Order.lean": {
-      "coverage_sha256": "1211926d2cb23fe5c16d5ed36a6097f33eb765a30b515dccffb0094c28f88b6e",
-      "skipped": 0,
-      "hits": [
-        "201 Finite.exists_ge",
-        "208 Set.Finite.exists_ge"
-      ]
-    },
     ".lake/packages/mathlib/Mathlib/Data/Finset/Max.lean": {
       "coverage_sha256": "3747df7b0a80fa1057567663a435ea10e97257641534bdfd8af20e923b2b676e",
       "skipped": 0,
       "hits": [
-        "92 le_max",
-        "100 le_max_of_eq",
-        "144 le_max'",
-        "152 isGreatest_max'",
-        "174 min'_le_max'"
+        "386 exists_max_image",
+        "413 Multiset.exists_max_image"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Data/Finset/Insert.lean": {
-      "coverage_sha256": "78be8b7193da3b91ca1264b5f0f162e12974eca9bf0a7a743938703aeddf7883",
-      "skipped": 1,
+    ".lake/packages/mathlib/Mathlib/Data/Finset/Card.lean": {
+      "coverage_sha256": "42ccc417acd1f26a0d4706ebe8a8644bf3585aab942ae63301c09e3e8898ea22",
+      "skipped": 0,
       "hits": [
-        "453 insert_subset_insert",
-        "456 insert_subset_insert_iff"
+        "66 card_le_card",
+        "165 pred_card_le_card_erase",
+        "430 card_le_card_of_injOn",
+        "437 card_le_card_of_injective",
+        "452 card_le_card_of_surjOn",
+        "455 card_le_card_of_surjective",
+        "592 card_union_eq_card_add_card",
+        "619 card_le_card_sdiff_add_card"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Data/Finset/Image.lean": {
@@ -96,15 +65,56 @@
         "443 image_subset_image_iff_of_injOn",
         "491 erase_image_subset_image_erase"
       ]
+    },
+    ".lake/packages/mathlib/Mathlib/Data/Finset/Lattice/Fold.lean": {
+      "coverage_sha256": "c1c17d1976821c427eb9ee73a16b20261b38f24991cde3ab7b5256910cda0b42",
+      "skipped": 0,
+      "hits": [
+        "130 le_sup_of_le",
+        "493 sup_mem_of_nonempty"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean": {
+      "coverage_sha256": "f5bbe93ffa89a6822836845723ddeb5561528a5273d74e2118975ce487cf0597",
+      "skipped": 0,
+      "hits": [
+        "54 sqrt_mul_self",
+        "152 sqrt_mul_self",
+        "185 sqrt_mul_self_eq_abs"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
+      "hits": [
+        "465 mul_div_mul_left"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean": {
+      "coverage_sha256": "19156f9e80a8e96e95814e2c305bf3ee02bda3715ea923bfc259f45575248f7d",
+      "skipped": 0,
+      "hits": []
     }
   },
-  "limitations": "在 Bridge 前一版清冊 2,251 筆、上游 14 筆和 Mathlib 七個單檔查詢，保留 23 筆命中。另查閱 Insert 第 471 行 cons_induction 及 Image 第 642 行 mem_subtype 的未解析標頭，並直接核對 Max 第 213 行 max'_subset。文字檢索可能遺漏異名、未索引來源與含撇號的片段。未執行上游程式。校準路徑的前一批審查見 f11171a3dd4e9eff5bc31d6d43d21d64170044ff。",
+  "limitations": "Terms over the previous local and upstream catalogs plus seven Mathlib files can miss equivalent statements. Three unparsed headers, mem_subtype, IsUnit.ringInverse and zpow_ne_zero, were inspected separately. The search covers scalar observations and the specified algebraic dipole kernel only.",
   "decisions": {
-    "IntervalSelection.monotone_iff": {
+    "ElectrodeProjection.torso_scaling": {
       "action": "extend",
-      "candidate": ".lake/packages/mathlib/Mathlib/Order/Monotone/Extension.lean#31 MonotoneOn.exists_monotone_extension",
-      "comparison": "Mathlib 的延伸定理要求已知取值並在指定集合上單調。MonovaryOrder 可改變索引的次序。此處固定位置次序，僅給各點的區間，允許多次讀值位於同一座標。配對壓力定理處理四個讀值的代數差，不提供單調選值條件。",
-      "gap": "由每對位置的界限比較建構整個前序域上的單調函數。以 Finite.exists_ge 補空前綴，沿用 Finset.monotone_filter_right、image_subset_image 和 max'_subset 證明前綴最大下界滿足所有約束。反方向直接用單調性，遞減沿用對偶序。"
+      "candidate": "docs/proofs.tsv#48 PulseExport.scale_ambiguity",
+      "comparison": "The earlier scale invariance concerns a normalized pulse pressure at positive lower pressure, not the powers of length and conductivity in a diagonal volume conductor.",
+      "gap": "Factor joint geometry and conductivity changes through both finite sums, the determinant and the square root. Assume a nonzero relative distance and positive axis conductivities."
+    },
+    "IntervalSelection.worst_labels": {
+      "action": "extend",
+      "candidate": ".lake/packages/mathlib/Mathlib/Data/Finset/Max.lean#386 exists_max_image",
+      "comparison": "A largest image in a nonempty finite set exists, but the possible next reading ranges over a possibly infinite order and distinct row IDs can share a mechanism.",
+      "gap": "Dominate every nonempty set of hit labels by those at an active lower endpoint and prove that the resulting finite maximum is attained, including for no rows."
+    },
+    "IntervalSelection.worst_with_unknown": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Data/Finset/Card.lean#592 card_union_eq_card_add_card",
+      "comparison": "A union has additive cardinalities for disjoint finite sets. Unrestricted and bounded predictions can carry the same mechanism.",
+      "gap": "Show that removing all restricted rows of an unrestricted label leaves precisely the set difference at every reading, and preserve the exact worst case."
     }
   }
 }
