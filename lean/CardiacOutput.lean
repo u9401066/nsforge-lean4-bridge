@@ -404,3 +404,95 @@ theorem storage_gap (Q P : ℝ → ℝ) (stored : ℝ → ℝ) {a b : ℝ} (hab 
   simp [rate, div_eq_zero_iff, hden, sub_eq_zero]
 
 end BeatWindow
+
+/-! One beat, an available volume H − V₀ and two affine pressure laws.
+The slope E of the ventricular law and the load slope k have the same dimensions.
+The pressure P is fixed for this solve. No claim about a controller or the subsequent beat. -/
+namespace FillingLimit
+
+noncomputable def stroke (E k P H V₀ : ℝ) : ℝ := max (E * (H - V₀) - P) 0 / (E + k)
+
+/-- A closed valve permits a nonpositive opening head. Positive ejection
+requires pressure equality. These conditions determine a unique target volume. -/
+theorem solve_iff {E k P H V₀ x : ℝ} (hE : 0 < E) (hk : 0 ≤ k) :
+    (0 ≤ x ∧ E * (H - V₀ - x) ≤ P + k * x ∧
+      x * (P + k * x - E * (H - V₀ - x)) = 0) ↔ x = stroke E k P H V₀ := by
+  have hd := add_pos_of_pos_of_nonneg hE hk
+  rw [stroke, eq_div_iff hd.ne']
+  constructor
+  · rintro ⟨hx, hle, hz⟩
+    rcases mul_eq_zero.mp hz with hz | hz
+    · subst x
+      rw [max_eq_right (by linarith only [hle]), zero_mul]
+    · have h : x * (E + k) = E * (H - V₀) - P := by linarith only [hz]
+      rw [h, max_eq_left (h ▸ mul_nonneg hx hd.le)]
+  · intro h
+    have hx : 0 ≤ x := nonneg_of_mul_nonneg_left (h.symm ▸ le_max_right _ _) hd
+    have hm := le_max_left (E * (H - V₀) - P) (0 : ℝ)
+    refine ⟨hx, by linarith only [h, hm], ?_⟩
+    rcases le_total (E * (H - V₀) - P) 0 with h₀ | h₀
+    · rw [max_eq_right h₀] at h
+      rw [(mul_eq_zero.mp h).resolve_right hd.ne', zero_mul]
+    · rw [max_eq_left h₀] at h
+      exact mul_eq_zero.mpr (Or.inr (by linarith only [h]))
+
+/-- A nonnegative load and an initially feasible volume bound the target.
+The equality case in the opening threshold gives zero ejection. -/
+theorem finite_source {E k P H V₀ : ℝ} (hE : 0 < E) (hk : 0 ≤ k)
+    (hP : 0 ≤ P) (hH : V₀ ≤ H) :
+    stroke E k P H V₀ ∈ Set.Icc 0 (H - V₀) ∧
+    (0 < stroke E k P H V₀ ↔ P < E * (H - V₀)) := by
+  have hd := add_pos_of_pos_of_nonneg hE hk
+  have hv := sub_nonneg.mpr hH
+  unfold stroke
+  refine ⟨⟨div_nonneg (le_max_right _ _) hd.le, (div_le_iff₀ hd).mpr ?_⟩, ?_⟩
+  · exact max_le (by linarith only [hP, mul_nonneg hv hk]) (mul_nonneg hv hd.le)
+  · simp [div_pos_iff_of_pos_right hd, lt_max_iff, sub_pos]
+
+/-- A positive observed target does not separate filling volume from elastance.
+For every positive elastance exactly one feasible volume gives that target.
+Larger elastance requires strictly less volume. -/
+theorem preload_family {k P V₀ x : ℝ} (hk : 0 ≤ k) (hx : 0 < x) (hp : 0 < P + k * x) :
+    let volume (E : ℝ) := V₀ + x + (P + k * x) / E
+    StrictAntiOn volume (Set.Ioi 0) ∧
+    ∀ E : ℝ, 0 < E → V₀ < volume E ∧ ∀ H, (stroke E k P H V₀ = x ↔ H = volume E) := by
+  intro volume
+  constructor
+  · intro E₁ h₁ E₂ _ hlt
+    exact add_lt_add_right (div_lt_div_of_pos_left hp h₁ hlt) _
+  · intro E hE
+    refine ⟨lt_trans (lt_add_of_pos_right V₀ hx) (lt_add_of_pos_right _ (div_pos hp hE)), ?_⟩
+    intro H
+    rw [eq_comm, ← solve_iff hE hk]
+    constructor
+    · rintro ⟨_, _, h⟩
+      dsimp only [volume]
+      rw [← sub_eq_iff_eq_add', eq_div_iff hE.ne']
+      linarith only [(mul_eq_zero.mp h).resolve_left hx.ne']
+    · intro h
+      dsimp only [volume] at h
+      rw [← sub_eq_iff_eq_add', eq_div_iff hE.ne'] at h
+      refine ⟨hx.le, by linarith only [h], ?_⟩
+      exact mul_eq_zero.mpr (Or.inr (by linarith only [h]))
+
+end FillingLimit
+
+namespace HydraulicArea
+
+/-- Even fixing the positive flow rate Q and multiplier c, every positive
+area admits a unique matching positive pressure drop. No coefficient is fitted. -/
+theorem free_area {Q c : ℝ} (hQ : 0 < Q) (hc : 0 < c) (A : ℝ) :
+    (∃! d : ℝ, 0 < d ∧ Q = A * c * Real.sqrt d) ↔ 0 < A := by
+  constructor
+  · rintro ⟨d, ⟨hd, h⟩, _⟩
+    rw [h, mul_assoc] at hQ
+    exact pos_of_mul_pos_left hQ (by positivity)
+  · intro hA
+    have hden := mul_pos hA hc
+    have hv := div_pos hQ hden
+    refine ⟨(Q / (A * c)) ^ 2, ⟨pow_pos hv 2, ?_⟩, ?_⟩
+    · rw [Real.sqrt_sq hv.le, mul_div_cancel₀ _ hden.ne']
+    · rintro d ⟨hd, h⟩
+      rw [← Real.sqrt_eq_iff_eq_sq hd.le hv.le, eq_div_iff hden.ne', mul_comm, ← h]
+
+end HydraulicArea

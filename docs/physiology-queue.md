@@ -156,3 +156,6 @@ flowchart LR
 | <a name="第-123-批的問題"></a><a name="第-123-批的五種候選位置"></a><a name="第-123-批的查重與驗收"></a>123 | [校驗點兩側的單調區間判準 · ECG path order](physiology/123.md) | 0 | 見原文 |
 | <a name="第-124-批的問題"></a><a name="第-124-批的條件定理"></a><a name="第-124-批的辨識邊界"></a><a name="第-124-批的查重範圍"></a>124 | [心電偶極的電導與幾何尺度歧義 · ECG torso scaling](physiology/124.md) | 0 | 見原文 |
 | <a name="第-125-批的問題"></a><a name="第-125-批的精確最大值"></a><a name="第-125-批的未知列與缺測"></a><a name="第-125-批的查重與驗收"></a>125 | [下一筆數值量測最壞會留下幾種機制 · interval overlap](physiology/125.md) | 0 | 見原文 |
+| <a name="第-126-批的問題"></a><a name="第-126-批的開瓣條件與唯一性"></a><a name="第-126-批的逆問題"></a><a name="第-126-批的收支界"></a><a name="第-126-批的查重與驗收"></a>126 | [單搏射血、前負荷歧義與閉環收支 · Closed-loop ejection](physiology/126.md) | 0 | 見原文 |
+| <a name="第-127-批的問題"></a><a name="第-127-批的可行集合"></a><a name="第-127-批的查重與驗收"></a>127 | [固定流量後的瓣口面積歧義 · Hydraulic area](physiology/127.md) | 0 | 見原文 |
+| <a name="第-128-批的問題"></a><a name="第-128-批的條件定理"></a><a name="第-128-批的實給邊界"></a><a name="第-128-批的查重與驗收"></a>128 | [逐袋實給量與兩種載體混合 · Delivered phase mixture](physiology/128.md) | 0 | 見原文 |

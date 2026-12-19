@@ -1,82 +1,110 @@
 {
-  "base": "21c90016ad65ddcac75d0e2ad2b0022c02690628",
-  "source_sha256": "13b72a472ad88bd768ea6cda40fbd227dace7fd3e199db53f4028e87a176587f",
+  "base": "f6668503a6461521559250a034615950b5c5b694",
+  "source_sha256": "49405051f558494d778c9bd31258f42f64ea73db6c4c0c01d60d023b8c896fab",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "MixedLevel",
-      "shared_plasma",
-      "implicit_step",
-      "DivalentSites",
-      "single_ligand",
-      "occupancy_monotone",
-      "mass_balance_twoComp",
-      "mem_Icc_of_mem_stdSimplex",
-      "sum_eq_one",
-      "competitive_binding",
-      "ligand",
-      "fixed_iff"
+      "phase_mix",
+      "carrier_share",
+      "source_bounds",
+      "capped_step",
+      "DeliveryOffset",
+      "sequence_balance",
+      "phase_volumes",
+      "abs_sum_le_sum_abs",
+      "prod_eq_one_iff_of_one_le",
+      "sum_div",
+      "mul_div_cancel₀",
+      "insert_eq_of_mem"
     ],
     "limit": 50
   },
-  "input_digest": "2fbe40f50abafb2ba0d6d2b83933f4860880d33664476f2cd8badfaf236f2469",
+  "input_digest": "76302dd38f776f566f6a5108c7c660477a6f0147e7f569e809acd55ca6e429d4",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "dfe66e53c2546c8303ee810e305bb6c6259fe116c8cebd8b48dc65e79e2a294f",
+      "coverage_sha256": "930b57f9e99d92d7406e1156512b89db1774dcc2ef71053f9014cbdca5a2cf94",
       "skipped": 0,
       "hits": [
-        "118 occupancy_monotone",
-        "244 JunctionState.implicit_step",
-        "311 LungRecruitment.implicit_step",
-        "78 occupancy_monotone",
-        "729 MixedLevel.balance",
+        "149 MixingReservoir.capped_step",
         "740 MixedLevel.source_bounds",
-        "761 MixedLevel.stock_bounds",
-        "1069 MixedLevel.shared_plasma",
-        "1185 MixedLevel.competing_exits",
-        "1241 ReceptorReserve.single_ligand",
-        "3245 DivalentSites.sites",
-        "3314 DivalentSites.one_pool_secant",
-        "3349 DivalentSites.two_pool_secant",
-        "3375 DivalentSites.residual_bound",
-        "3396 DivalentSites.unique_solution"
+        "2075 CarrierShare.withdrawal",
+        "2486 ErythrocyteTransit.phase_volumes",
+        "2606 VenousCohorts.sequence_balance",
+        "4091 DeliveryOffset.exact_step",
+        "4126 DeliveryOffset.capped_balance",
+        "4140 DeliveryOffset.window"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
-      "hits": [
-        "264 mass_balance_twoComp"
-      ]
+      "hits": []
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Convex/StdSimplex.lean": {
-      "coverage_sha256": "c8792c66610c22903db100352eafec7c054bcb2941ca60f550767713e83ede9a",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/BigOperators/Group/Finset.lean": {
+      "coverage_sha256": "fe5a6e59ea4bba2439e32ac0dee1d73d8ffd31fda981565c3de2743a4d6307d3",
       "skipped": 0,
       "hits": [
-        "78 mem_Icc_of_mem_stdSimplex",
-        "334 sum_eq_one"
+        "240 prod_eq_one_iff_of_one_le",
+        "374 abs_sum_le_sum_abs",
+        "762 prod_eq_one_iff_of_one_le"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Field.lean": {
+      "coverage_sha256": "4f870fb3edb7a45406513b28ee8f2808ef45a874b13384435fb4c35e25fe8d1d",
+      "skipped": 0,
+      "hits": [
+        "25 Finset.sum_div"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean": {
+      "coverage_sha256": "19156f9e80a8e96e95814e2c305bf3ee02bda3715ea923bfc259f45575248f7d",
+      "skipped": 0,
+      "hits": [
+        "319 sum_div",
+        "358 sum_div"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean": {
+      "coverage_sha256": "54ca4b75946bf893c51f08859b50df97218fe413c6e475e1aa15823d333e6a48",
+      "skipped": 1,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
+      "hits": [
+        "377 div_mul_div_cancel₀",
+        "462 mul_div_cancel₀",
+        "510 div_mul_div_cancel₀'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Data/Finset/Insert.lean": {
+      "coverage_sha256": "78be8b7193da3b91ca1264b5f0f162e12974eca9bf0a7a743938703aeddf7883",
+      "skipped": 1,
+      "hits": [
+        "403 insert_eq_of_mem"
       ]
     }
   },
-  "limitations": "固定清冊、上游索引及 Mathlib StdSimplex 單檔共 18 個名稱候選，均已解析。上游兩室守恆沒有多配體固定點命題。ReceptorBinding 與 TMDD 的單調性仍待核證。僅審查已索引範圍，未執行外部候選。第五十八批審查保存在 1bf104f723ba7ab400573a0d083f4c66372dd1b7。",
+  "limitations": "Term matching in both catalogs and six Mathlib files may miss differently named results. Four skipped headers, prod_range_succ', IsUnit.ringInverse, zpow_ne_zero and cons_induction, were inspected separately. Delivery identities assume reconciled unique keys and matched units.",
   "decisions": {
-    "BindingVacancy.scalar": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#729 MixedLevel.balance",
-      "comparison": "將空位與釋出合計，基準值為一，額外權重非負。與既有量綱及參數順序不同。",
-      "gap": "核對匯出的分母順序、原式與有效域，給出上界、零權重退化和純量解唯一性。"
-    },
-    "BindingVacancy.competition_step": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#1069 MixedLevel.shared_plasma",
-      "comparison": "有限局部庫與單一共同末態可直接代入，以解離接觸量和濃度比乘積作反向參數。",
-      "gap": "從歸一化推得空位與釋出和的限制，接回匯出式並對齊每個配體的淨值，核零暴露和零濃度。"
-    },
-    "BindingVacancy.fixed_iff": {
+    "ClosedLoop.volume_bound": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#3245 DivalentSites.sites",
-      "comparison": "雙配體平衡只有兩個靜態占有與同一空位，不含時間步。共用庫命題已核對有限配體守恆及非負。",
-      "gap": "全正解離接觸量下，證有限配體動態固定點等價於靜態競爭平衡。"
+      "candidate": "docs/proofs.tsv#4140 DeliveryOffset.window",
+      "comparison": "The exact one-store window ledger telescopes scalar inputs and outputs. The three stores here have separate bounded step residuals.",
+      "gap": "Cancel ejection, runoff and filling within each step, reuse the window on the combined stock, and bound cumulative drift including external loss."
+    },
+    "InfusionLedger.carrier_amount": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#462 mul_div_cancel₀",
+      "comparison": "Cancellation requires a nonzero denominator. Individual delivered volumes can vanish and the set of receipts can be empty.",
+      "gap": "Use nonnegativity to show that a zero total carrier forces all delivered amounts to vanish. The equation concerns amounts and assigns no observable level when the carrier is absent."
+    },
+    "InfusionLedger.phase_mix": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#2486 ErythrocyteTransit.phase_volumes",
+      "comparison": "The earlier two-phase transfer follows a common water exchange with conserved total volume. It does not align separate weighted means on arbitrary deliveries.",
+      "gap": "Under a common positive cell concentration, reconcile the supernatant inferred from mixed hemoglobin with the sum of per-delivery carriers and recover both independent amount sums."
     }
   }
 }

@@ -180,6 +180,10 @@ flowchart LR
 | 監測 · ECG path order | 只有誤差區間且允許同位觀測時，能否排除校驗點某一側？ | [`IntervalSelection.monotone_iff`](../lean/PulseVariation.lean#L333) | 有限區間能共同選成非遞減訊號，等價於每個較早下界不超過較晚上界。同位雙向檢查，遞減使用對偶序。逐導程成立無法保證共同心源。 |
 | 監測 · ECG torso | 已知所有電極電位時，心源強度、距離與電導率能否同時識別？ | [`ElectrodeProjection.torso_scaling`](../lean/PulseVariation.lean#L375) | 均勻無界介質、正對角電導率及離源電極。相對位置乘 h、電導率乘 k、心源乘 k h² 後電位不變。不推到解剖邊界或任意單點位移。 |
 | 辨識 · Next reading | 同一機制有多列參數或部分無界預測時，哪個讀值保留最多機制？ | [`IntervalSelection.worst_labels`](../lean/PulseVariation.lean#L428) · [`IntervalSelection.worst_with_unknown`](../lean/PulseVariation.lean#L454) | 每列為單一數值閉區間。下界足以找出最大去重機制數，無界機制另計一次。未涵蓋無讀值、同期多路約束、因果與選擇成本。 |
+| 循環 · Single-beat ejection | 有限容積何時能開瓣，單一正搏量能識別彈性與充盈量嗎？ | [`FillingLimit.solve_iff`](../lean/CardiacOutput.lean#L417) · [`FillingLimit.finite_source`](../lean/CardiacOutput.lean#L441) · [`FillingLimit.preload_family`](../lean/CardiacOutput.lean#L455) | 固定兩條仿射壓力關係，負荷非負與可用體積非負才給出容積界。正射血及正末壓下仍有多組參數。沒有驗證閉環穩定或射血時窗。 |
+| 循環 · Closed-loop inventory | 已知逐步收支殘差時整段容積能偏離多少？ | [`ClosedLoop.volume_bound`](../lean/FluidKinetics.lean#L5982) | 內部轉移要對齊、在途量不重計且僅移除量離開。累積差受逐步誤差總和限制，未提供實作誤差數值。 |
+| 循環 · Hydraulic area | 已知正流量，缺少跨瓣壓差能推估面積嗎？ | [`HydraulicArea.free_area`](../lean/CardiacOutput.lean#L484) · [`CRB.windkessel_scaling`](../lean/Windkessel.lean#L6) | 固定正流量與正係數，沒有其他壓差限制時所有正面積可行。周邊壓無法直接代替同步跨瓣壓差，未核定經驗係數。 |
+| 輸注 · Delivered mixture | 每袋流入量不同時，能否以同一組權重合併紅血球和上清溶質？ | [`InfusionLedger.carrier_amount`](../lean/FluidKinetics.lean#L6018) · [`InfusionLedger.phase_mix`](../lean/FluidKinetics.lean#L6029) | 按實給分別加權。若 MCHC 相同且每筆 Hb 在零與 MCHC 之間，混合後上清量等於逐袋上清量總和。缺載體不報均值。另驗時序、事件去重與安全性。 |
 
 ## 尚未採用的外部來源
 

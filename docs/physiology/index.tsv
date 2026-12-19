@@ -124,3 +124,6 @@ batch	topic	anonymous_examples	path	sha256
 123	校驗點兩側的單調區間判準 · ECG path order	0	docs/physiology/123.md	817ad46f675f0420ea8cf0cee663084e9c16475680ff7290a9f33b3ac88aaa84
 124	心電偶極的電導與幾何尺度歧義 · ECG torso scaling	0	docs/physiology/124.md	e83518332a1a8db64557118405c7cb101f2d792a3375f52c66b6113bdb321631
 125	下一筆數值量測最壞會留下幾種機制 · interval overlap	0	docs/physiology/125.md	77992e504777177cfc613ff320118f2101b5c17150b37d318917f3f64b2736b9
+126	單搏射血、前負荷歧義與閉環收支 · Closed-loop ejection	0	docs/physiology/126.md	0b1efaedab0d02120b1a8584e0f227aae03deefef1535be4587d30cb182c54ba
+127	固定流量後的瓣口面積歧義 · Hydraulic area	0	docs/physiology/127.md	3bea8eb9c45d5112db1f29320fad4aa002f3315bac76228417fce37435e74e67
+128	逐袋實給量與兩種載體混合 · Delivered phase mixture	0	docs/physiology/128.md	b4cef72d0d62eaeecd837b85a75e75fb785490eba3ded46aa19e0dc74b8cd50a

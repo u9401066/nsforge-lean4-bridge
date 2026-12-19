@@ -1,111 +1,110 @@
 {
-  "base": "d5415c1df7367f410a2116afa0cde3278d85245b",
-  "source_sha256": "07bfa80f49140766865898b0d4d5a9acc38650ab22e9c467f34913588a03a51e",
+  "base": "f6668503a6461521559250a034615950b5c5b694",
+  "source_sha256": "31dc26db29eae80129a9e11a8bb3494d87410923451743c5479b12d18faae2ff",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "CO_pos",
-      "strokeVolume",
-      "FlowAllocation",
-      "HeatLedger",
-      "mass_balance_twoComp",
-      "prod_range_div",
-      "sum_integral_adjacent_intervals",
-      "integral_finsetSum",
-      "integral_sub",
-      "integral_add_adjacent_intervals",
-      "RR_interval",
-      "cardiac_output"
+      "positiveGradient",
+      "valveFlow",
+      "unique_solution",
+      "windkessel_scaling",
+      "sqrt_eq_iff_eq_sq",
+      "sqrt_sq",
+      "Gorlin",
+      "div_le_iff₀",
+      "eq_div_iff",
+      "div_lt_div_of_pos_left",
+      "sqrt_div",
+      "mul_div_cancel₀"
     ],
     "limit": 50
   },
-  "input_digest": "789c8893349228a44976507f1d288d2856d4ad447e3bd7f32b457edf86c2d831",
+  "input_digest": "bf22e0b51f353c01e2a9f99958c7123187e94b0aab30c4dd17e5cab8af4b56ad",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "0d16cd824680ed376f4b675db194ae4005846d616cc785ab71f5d20b85b9aed5",
+      "coverage_sha256": "930b57f9e99d92d7406e1156512b89db1774dcc2ef71053f9014cbdca5a2cf94",
       "skipped": 0,
       "hits": [
-        "66 cardiac_output_balance_holds",
-        "67 cardiacOutput_pos",
-        "76 cardiacOutput_mono",
-        "152 strokeVolume_eq",
-        "193 cardiacOutput_double",
-        "204 log_cardiacOutput",
-        "149 FlowAllocation.split_residual",
-        "154 FlowAllocation.exact_split",
-        "60 CO_pos",
-        "133 HeatLedger.balance",
-        "139 HeatLedger.hidden_exchange",
-        "146 HeatLedger.shiver_bounds"
+        "1609 ValveFlow.capped",
+        "1626 ValveFlow.residual_strict",
+        "2366 AnionExchange.unique_solution",
+        "3396 DivalentSites.unique_solution",
+        "3892 HemeCompetition.unique_solution",
+        "4572 SourceCapacity.unique_solution",
+        "6 CRB.windkessel_scaling"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
       "hits": [
-        "264 mass_balance_twoComp"
+        "8 positiveGradient"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean": {
-      "coverage_sha256": "94104539dafa6c116905032b06e859ca623ccb70a51b052ff3ccff4c81dcad4a",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
+      "hits": [
+        "1149 div_le_iff₀",
+        "1291 div_lt_div_of_pos_left",
+        "1448 div_le_iff₀'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
+      "hits": [
+        "352 eq_div_iff",
+        "357 eq_div_iff_mul_eq",
+        "377 div_mul_div_cancel₀",
+        "462 mul_div_cancel₀",
+        "472 div_eq_div_iff",
+        "484 div_eq_div_iff_div_eq_div'",
+        "510 div_mul_div_cancel₀'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean": {
+      "coverage_sha256": "f5bbe93ffa89a6822836845723ddeb5561528a5273d74e2118975ce487cf0597",
       "skipped": 0,
       "hits": [
-        "785 integral_finsetSum",
-        "796 integral_sub",
-        "1087 integral_add_adjacent_intervals_cancel",
-        "1099 integral_add_adjacent_intervals",
-        "1104 sum_integral_adjacent_intervals_Ico",
-        "1119 sum_integral_adjacent_intervals"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean": {
-      "coverage_sha256": "54ca4b75946bf893c51f08859b50df97218fe413c6e475e1aa15823d333e6a48",
-      "skipped": 1,
-      "hits": [
-        "928 prod_range_div",
-        "935 prod_range_div'",
-        "942 eq_prod_range_div",
-        "946 eq_prod_range_div'"
+        "50 sqrt_sq",
+        "60 sqrt_eq_iff_eq_sq",
+        "90 sqrt_div",
+        "180 sqrt_sq",
+        "182 sqrt_eq_iff_eq_sq",
+        "188 sqrt_sq_eq_abs",
+        "377 sqrt_div",
+        "381 sqrt_div'",
+        "390 sqrt_div_self'",
+        "392 sqrt_div_self"
       ]
     }
   },
-  "limitations": "查詢舊清冊、外部文字索引及 Mathlib 的 IntervalIntegral/Basic 與 Group/Finset/Basic。23 筆均保留，後者略過 1 個標頭。命名查詢無法涵蓋全部生成引理，另核對 prod_range_div 生成的加法版本 Finset.sum_range_sub。上游 mass_balance_twoComp 是兩室藥量在無限區間的清除，沒有逐搏配對或有限窗邊界。未查到同名命題不代表首證。",
+  "limitations": "Names in the local and upstream inventories and three Mathlib files may miss other formulations. The 14 skipped headers were inspected separately. They concern powers, inverses and nonnegativity. The single-beat and square-root relations are conditional equations only.",
   "decisions": {
-    "BeatWindow.integral_partition": {
+    "FillingLimit.solve_iff": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#4572 SourceCapacity.unique_solution",
+      "comparison": "The earlier quadratic balance requires a nonnegative driving head. Setting its quadratic term to zero can solve an already open linear valve.",
+      "gap": "Derive a unique volume from unilateral pressure and complementarity, including a negative or zero opening head, without presupposing the open branch."
+    },
+    "FillingLimit.finite_source": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#1609 ValveFlow.capped",
+      "comparison": "A flow capped by a declared source bound already satisfies that bound. Here the upper bound must follow from the pressure equations.",
+      "gap": "For a nonnegative load prove a feasible target no greater than the available opening volume, with a strict pressure threshold for positive ejection."
+    },
+    "FillingLimit.preload_family": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#1119 sum_integral_adjacent_intervals",
-      "comparison": "Mathlib 已有一般區間的積分加總。此處每搏量綁定正長度時段和同一流量定義。",
-      "gap": "重用積分拼接與 Finset.sum_range_sub，得到非空總時長為正及 mL/s 換算 L/min 的逐搏恆等式。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1291 div_lt_div_of_pos_left",
+      "comparison": "Reciprocal order at a positive numerator determines a slope comparison once the post-ejection pressure is known.",
+      "gap": "Characterize all filling volumes giving one positive target with a positive closing pressure and show strict tradeoff with elastance."
     },
-    "BeatWindow.irregular": {
+    "HydraulicArea.free_area": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#60 CO_pos",
-      "comparison": "舊命題只給正心率、正搏量的乘積正性，沒有週期索引或加權平均。",
-      "gap": "各 RR 正，搏量可為零或負，導出計數心率乘平均搏量與按時間加權的相等式。"
-    },
-    "BeatWindow.two_beat_bias": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#152 strokeVolume_eq",
-      "comparison": "舊命題從體重冪次縮放律推搏量。此處兩段時長皆正，容許搏量與時長同時變化。",
-      "gap": "證明先平均瞬時率再乘平均搏量及先算逐搏輸出再等權平均，兩種偏差各有不同因式。"
-    },
-    "BeatWindow.numerical_counterexamples": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#60 CO_pos",
-      "comparison": "乘積為正無法區分多種都為正的平均方式。兩組時間與搏量皆為合成常數。",
-      "gap": "以精確實數檢查固定搏量的偏差，及間隔與搏量同時改變時 4.8、5.4 和 4.5 L/min。"
-    },
-    "BeatWindow.carry_balance": {
-      "action": "adapt",
-      "candidate": ".lake/packages/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#785 integral_finsetSum",
-      "comparison": "有限和可移入積分，但仍須處理窗前開始或越過窗尾的脈衝。",
-      "gap": "將互斥的舊事件和新事件分組，合用 integral_add_adjacent_intervals 逐項扣掉窗後尾量，避免誤將整搏塞入短窗。"
-    },
-    "BeatWindow.storage_gap": {
-      "action": "adapt",
-      "candidate": ".lake/packages/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#796 integral_sub",
-      "comparison": "積分可對兩個可積流量相減。FlowAllocation.exact_split 只描述同刻靜態分流。",
-      "gap": "以單一控制體積的有號儲量收支為前提，推導輸入與總灌流均值的差量及兩者相等的充要條件。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean#182 sqrt_eq_iff_eq_sq",
+      "comparison": "A single positive square-root equation can be squared. A pressure trace or a fixed flow alone supplies no independent transvalvular drop.",
+      "gap": "Under a given positive flow and coefficient identify the full feasible area set and show that each positive area admits exactly one positive pressure drop."
     }
   }
 }

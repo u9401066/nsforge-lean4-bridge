@@ -5972,3 +5972,79 @@ theorem fixed_iff {F : ℝ} (hf : 0 ≤ F) (hb : ∀ i, 0 ≤ B i)
     exact (div_eq_iff (add_pos zero_lt_one (hz i)).ne').mpr (by ring)
 
 end BindingVacancy
+
+namespace ClosedLoop
+
+/-- A counts all arterial, transit and terminal volumes exactly once,
+V is the venous store and H is an effective ventricular volume.
+The three transfers are internal amounts over a step. Only loss leaves.
+Per-step bounds are assumptions, including any conversion or rounding error. -/
+theorem volume_bound (n : ℕ) (A V H e q f loss εA εV εH : ℕ → ℝ)
+    (ha : ∀ i < n, |A (i+1) - (A i + e i - q i)| ≤ εA i)
+    (hv : ∀ i < n, |V (i+1) - (V i - loss i + q i - f i)| ≤ εV i)
+    (hh : ∀ i < n, |H (i+1) - (H i + f i - e i)| ≤ εH i) :
+    |A n + V n + H n + (∑ i ∈ Finset.range n, loss i) - (A 0 + V 0 + H 0)| ≤
+      ∑ i ∈ Finset.range n, (εA i + εV i + εH i) := by
+  let a i := A (i+1) - (A i + e i - q i)
+  let v i := V (i+1) - (V i - loss i + q i - f i)
+  let h i := H (i+1) - (H i + f i - e i)
+  have balance := DeliveryOffset.window n (fun i => A i + V i + H i)
+    (fun i => a i + v i + h i) loss (fun _ => 0) (by
+      intro i _
+      dsimp only [a, v, h]
+      ring)
+  simp only [add_zero] at balance
+  rw [show A n + V n + H n + (∑ i ∈ Finset.range n, loss i) - (A 0 + V 0 + H 0) =
+    ∑ i ∈ Finset.range n, (a i + v i + h i) by linarith only [balance]]
+  refine le_trans (Finset.abs_sum_le_sum_abs _ _) (Finset.sum_le_sum ?_)
+  intro i hi
+  have lt := Finset.mem_range.mp hi
+  exact (abs_add_le _ _).trans (add_le_add
+    ((abs_add_le _ _).trans (add_le_add (ha i lt) (hv i lt))) (hh i lt))
+
+end ClosedLoop
+
+namespace InfusionLedger
+
+variable {ι : Type*}
+
+-- Each key identifies an actual delivery, after rejecting conflicts.
+-- A zero total is a zero amount, with no measurable concentration.
+noncomputable def level (s : Finset ι) (v c : ι → ℝ) : ℝ :=
+  (∑ i ∈ s, v i * c i) / ∑ i ∈ s, v i
+
+/-- Recover a delivered amount from its carrier-weighted mean, including
+an empty receipt set and the case of a carrier absent from every receipt. -/
+theorem carrier_amount (s : Finset ι) (v c : ι → ℝ) (hv : ∀ i ∈ s, 0 ≤ v i) :
+    (∑ i ∈ s, v i) * level s v c = ∑ i ∈ s, v i * c i := by
+  by_cases h : (∑ i ∈ s, v i) = 0
+  · rw [h, zero_mul]
+    exact (Finset.sum_eq_zero fun i hi => by
+      rw [(Finset.sum_eq_zero_iff_of_nonneg hv).mp h i hi, zero_mul]).symm
+  · exact mul_div_cancel₀ _ h
+
+/-- With a common positive cell concentration M, subtracting the cell volume
+after mixing gives the sum of individual supernatant volumes. Use this second
+carrier for solutes confined to that phase and the full volume for bulk inputs. -/
+theorem phase_mix (s : Finset ι) (v hb bulk solute : ι → ℝ) {M : ℝ}
+    (hm : 0 < M) (hv : ∀ i ∈ s, 0 ≤ v i) (hbounds : ∀ i ∈ s, hb i ∈ Set.Icc 0 M) :
+    let p i := v i * (1 - hb i / M)
+    let V := ∑ i ∈ s, v i
+    let P := V * (1 - level s v hb / M)
+    (∀ i ∈ s, p i ∈ Set.Icc 0 (v i)) ∧ P = ∑ i ∈ s, p i ∧
+    V * level s v bulk = ∑ i ∈ s, v i * bulk i ∧
+    P * level s p solute = ∑ i ∈ s, p i * solute i := by
+  intro p V P
+  have hp (i) (hi : i ∈ s) : p i ∈ Set.Icc 0 (v i) := by
+    obtain ⟨h₀, h₁⟩ := hbounds i hi
+    exact ⟨mul_nonneg (hv i hi) (sub_nonneg.mpr ((div_le_one hm).mpr h₁)),
+      mul_le_of_le_one_right (hv i hi) (sub_le_self _ (div_nonneg h₀ hm.le))⟩
+  have heq : P = ∑ i ∈ s, p i := by
+    dsimp only [P, V, p]
+    simp_rw [mul_sub, mul_one, ← mul_div_assoc]
+    rw [carrier_amount s v hb hv, Finset.sum_sub_distrib, ← Finset.sum_div]
+  refine ⟨hp, heq, carrier_amount s v bulk hv, ?_⟩
+  rw [heq]
+  exact carrier_amount s p solute fun i hi => (hp i hi).1
+
+end InfusionLedger
