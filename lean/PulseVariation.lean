@@ -253,3 +253,72 @@ theorem rewire_eq_iff (x : Socket → ℝ) (σ τ : Equiv.Perm Socket) :
     exact congrArg recordNine (funext h)
 
 end ElectrodeProjection
+
+/-! ## Calibrated paths through synchronized signals
+
+Coordinates are dimensionless fractions. None of the identities establishes
+that a physical displacement produces an affine change in body potentials. -/
+namespace ElectrodeProjection
+
+/-- Interpolation in signal space, with a shared coordinate for every lead. -/
+noncomputable def leadPath (a b : Tracing) (x : ℝ) : Tracing :=
+  let f (u v : ℝ) := AffineMap.lineMap u v x
+  ⟨f a.I b.I, f a.II b.II, f a.III b.III, f a.aVR b.aVR, f a.aVL b.aVL,
+    f a.aVF b.aVF, fun i => f (a.V i) (b.V i)⟩
+
+/-- The Wilson reference and all twelve leads respect the same interpolation
+of nine potentials, even if several of the potentials change together. -/
+theorem record_path (a b : Socket → ℝ) (x : ℝ) :
+    recordNine (fun i => (1 - x) * a i + x * b i) =
+      leadPath (recordNine a) (recordNine b) x := by
+  simp only [recordNine, leads, wilson, leadPath, AffineMap.lineMap_apply_ring, Tracing.mk.injEq]
+  refine ⟨by ring, by ring, by ring, by ring, by ring, by ring, ?_⟩
+  funext i
+  ring
+
+/-- A necessary residual bound for one synchronized channel at one instant.
+Lowercase a, b, y are the true signals. A, B, Y are their observations.
+The interpolation error m is separate from all three observation errors. -/
+theorem path_residual (x A B Y a b y m eA eB eY eM : ℝ)
+    (hx : x ∈ Set.Icc (0 : ℝ) 1) (hmodel : y = (1 - x) * a + x * b + m)
+    (ha : |A - a| ≤ eA) (hb : |B - b| ≤ eB) (hy : |Y - y| ≤ eY) (hm : |m| ≤ eM) :
+    |Y - ((1 - x) * A + x * B)| ≤ eY + eM + (1 - x) * eA + x * eB := by
+  have add {u v c d : ℝ} (hu : |u| ≤ c) (hv : |v| ≤ d) : |u + v| ≤ c + d :=
+    (abs_add_le u v).trans (add_le_add hu hv)
+  have scale {w u c : ℝ} (hw : 0 ≤ w) (hu : |u| ≤ c) : |w * u| ≤ w * c := by
+    rw [abs_mul, abs_of_nonneg hw]
+    exact mul_le_mul_of_nonneg_left hu hw
+  rw [abs_sub_comm] at ha hb
+  rw [show Y - ((1 - x) * A + x * B) =
+    (Y - y) + m + (1 - x) * (a - A) + x * (b - B) by rw [hmodel]; ring]
+  exact add (add (add hy hm) (scale (sub_nonneg.mpr hx.2) ha)) (scale hx.1 hb)
+
+/-- Two coordinates fitting the same reading cannot be farther apart than
+their combined budgets divided by the measured endpoint contrast. -/
+theorem path_diameter (x z A B Y dx dz : ℝ) (h : B ≠ A)
+    (hx : |Y - ((1 - x) * A + x * B)| ≤ dx)
+    (hz : |Y - ((1 - z) * A + z * B)| ≤ dz) :
+    |x - z| ≤ (dx + dz) / |B - A| := by
+  rw [le_div_iff₀ (abs_pos.mpr (sub_ne_zero.mpr h)), ← abs_mul,
+    show (x - z) * (B - A) =
+      -(Y - ((1 - x) * A + x * B)) + (Y - ((1 - z) * A + z * B)) by ring]
+  apply (abs_add_le _ _).trans
+  rw [abs_neg]
+  exact add_le_add hx hz
+
+/-- Even strict monotonicity of the path parameter is insufficient.
+The identity and the square agree at both ends. An interior reading at
+one quarter on the affine path occurs at one half on the squared path. -/
+theorem endpoint_ambiguity (A B : ℝ) (h : A ≠ B) :
+    let f : ℝ → ℝ := AffineMap.lineMap A B
+    let s : ℝ → ℝ := fun x => x ^ 2
+    StrictMonoOn s (Set.Icc 0 1) ∧ f (s 0) = f 0 ∧ f (s 1) = f 1 ∧
+      f (s (1/2)) = f (1/4) ∧ f (s (1/2)) ≠ f (1/2) := by
+  dsimp only
+  refine ⟨?_, by norm_num, by norm_num, by norm_num, ?_⟩
+  · intro x hx z hz hxz
+    exact sq_lt_sq.mpr (by rwa [abs_of_nonneg hx.1, abs_of_nonneg hz.1])
+  · rw [Ne, AffineMap.lineMap_eq_lineMap_iff]
+    norm_num [h]
+
+end ElectrodeProjection

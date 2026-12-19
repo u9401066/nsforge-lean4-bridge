@@ -174,6 +174,9 @@ flowchart LR
 | 循環 · AF carry and perfusion | 射血跨越窗界，怎樣從總流入估算總灌流？ | [`BeatWindow.carry_balance`](../lean/CardiacOutput.lean#L374) · [`BeatWindow.storage_gap`](../lean/CardiacOutput.lean#L392) | 有限互斥脈衝組按同一終點計算尾量。動脈儲血需滿足控制體積收支，未推論區域灌流、壓力波形或 SpO₂。 |
 | 監測 · ECG wiring | 任意交換九個訊號電極後，能從十二導程逆接還原嗎？ | [`ElectrodeProjection.rewire_inverse`](../lean/PulseVariation.lean#L207) | 輸入為理想同步九電位生成的導程。可跨肢體與胸部排列，每個來源僅用一次，排除 RL 及接觸改變。不可保證任意十二讀值都可逆。 |
 | 監測 · ECG wiring ambiguity | 同一組電位在兩個不同接法下何時產生相同的波形？ | [`ElectrodeProjection.rewire_eq_iff`](../lean/PulseVariation.lean#L234) | 固定來源與兩個雙射時，逐點各插座電位相等為充要條件。整段等價須各時刻成立。單一瞬間或稀疏取樣無法定位貼片。 |
+| 監測 · ECG path interpolation | 相同權重的九電位插值如何投影到十二導程？ | [`ElectrodeProjection.record_path`](../lean/PulseVariation.lean#L271) | 理想同步電位的仿射組合保留到所有導程。人體位移是否符合插值仍須獨立校準。 |
+| 監測 · ECG path uncertainty | 端點和當次讀值都有誤差，能排除哪些路徑比例？ | [`ElectrodeProjection.path_residual`](../lean/PulseVariation.lean#L282) · [`ElectrodeProjection.path_diameter`](../lean/PulseVariation.lean#L298) | 單位區間內分別計入端點、當次和模型偏差。僅端點有差異時可除以其差估算寬度，逐點通過無法保證多通道共同可行。 |
+| 監測 · ECG path ambiguity | 兩端與訊號方向已知，能否直接換算移動距離？ | [`ElectrodeProjection.endpoint_ambiguity`](../lean/PulseVariation.lean#L312) | 同端點的仿射與平方路徑可在不同比例給出相同讀值。缺少中間位置校準及人體距離映射時不能推論公分。 |
 
 ## 尚未採用的外部來源
 

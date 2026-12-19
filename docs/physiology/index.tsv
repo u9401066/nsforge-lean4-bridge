@@ -119,4 +119,5 @@ batch	topic	anonymous_examples	path	sha256
 118	液態汗顯焓與熱容量 · runoff-enthalpy	12	docs/physiology/118.md	586f484fd3c536e709ece0748ec82a12683831b19ba268db1a245b040424acc8
 119	十二導程心電圖的正反向推導與貼片交換 · ECG lead placement	0	docs/physiology/119.md	620ad2c061ecf012c92b3c316379d09d12415d199c1504e3f6d74043c4cc1e33
 120	不等心搏間隔的心輸出與灌流 · AF cardiac output	0	docs/physiology/120.md	e6d5820f0987de0339c93eb04cefd8e816ac8f120bd033a2c0786314c6172289
-121	心電圖九個測量接點的重接與歧義 · ECG wiring	0	docs/physiology/121.md	ec7cd01ed356ebc66f880f6ebefc8778f1bbf04ace2940ac09eaa5717e04dda1
+121	心電圖九個測量接點的重接與歧義 · ECG wiring	0	docs/physiology/121.md	e1cb1367c67ac68e4935589161274f4a4efbdd21634baf2dcfca99c617f7bcef
+122	心電圖貼片校準路徑的誤差與辨識界限 · ECG path	0	docs/physiology/122.md	11eabe551fd554542980c0d88fc81508e30711fd78d890b0aaee01930447a4e2

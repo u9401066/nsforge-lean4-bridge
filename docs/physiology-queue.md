@@ -152,3 +152,4 @@ flowchart LR
 | <a name="第-119-批的電位與向量"></a><a name="第-119-批的反推與判讀"></a><a name="第-119-批的來源與重播"></a>119 | [十二導程心電圖的正反向推導與貼片交換 · ECG lead placement](physiology/119.md) | 0 | [判讀](physiology/119.md#第-119-批的反推與判讀) · [重播](physiology/119.md#第-119-批的來源與重播) |
 | <a name="第-120-批的連續流量與逐搏配對"></a><a name="第-120-批的偏差與判讀"></a><a name="第-120-批的來源與重播"></a>120 | [不等心搏間隔的心輸出與灌流 · AF cardiac output](physiology/120.md) | 0 | [判讀](physiology/120.md#第-120-批的偏差與判讀) · [重播](physiology/120.md#第-120-批的來源與重播) |
 | <a name="第-121-批的訊號邊界"></a><a name="第-121-批的逐點與整段判讀"></a><a name="第-121-批的查重與重播"></a>121 | [心電圖九個測量接點的重接與歧義 · ECG wiring](physiology/121.md) | 0 | [判讀](physiology/121.md#第-121-批的逐點與整段判讀) · [重播](physiology/121.md#第-121-批的查重與重播) |
+| <a name="第-122-批的插值前提"></a><a name="第-122-批的單一讀值與區間"></a><a name="第-122-批的同端點反例"></a><a name="第-122-批的查重與驗收"></a>122 | [心電圖貼片校準路徑的誤差與辨識界限 · ECG path](physiology/122.md) | 0 | 見原文 |

@@ -1,37 +1,40 @@
 {
-  "base": "661c1be15f6e16ded5ab007b5c0854ad58383a81",
-  "source_sha256": "531d203bff1a7ddaa2ed02e53d73ce51b83796c850181a505f96ef7ce90fe9bc",
+  "base": "45ee40d5feec2d057ea97100adcffff1b852dabe",
+  "source_sha256": "747cd247ddaffb574b6352dae0006f0d985a4f37d3c393b38eb6f096707b47dc",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "rewire",
-      "wiring",
-      "ECG",
       "ElectrodeProjection",
-      "from_basis",
-      "reconstruct",
-      "same_iff_common_shift",
-      "swap_arms",
-      "apply_symm_apply",
-      "prod_comp",
-      "prod_equiv",
-      "sum_comp"
+      "path_residual",
+      "endpoint_ambiguity",
+      "hysteresis_triangle",
+      "mabs_mul_le",
+      "mabs_div_le",
+      "abs_mul",
+      "lineMap_apply_ring",
+      "lineMap_eq_lineMap_iff",
+      "dist_lineMap_lineMap",
+      "lineMap_vsub_lineMap",
+      "sq_lt_sq"
     ],
     "limit": 50
   },
-  "input_digest": "798d8461419a0b4d81ac66b6ad13f885d47631b8d073e048495f599ca768e47a",
+  "input_digest": "bfb289ae278d47168c90e4b503770992109ca9551fd306befe8f59af86af9a35",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "d23b4d7ab7875d3993ca7c5f3d40ee5fdf20a1b9924eeabb8e9d2c9bee258f06",
+      "coverage_sha256": "f67b94f87be714aa26afbca93bb36937dc8f35e21ee981c43ad19ea22a309b0c",
       "skipped": 0,
       "hits": [
+        "140 hysteresis_triangle",
         "87 ElectrodeProjection.from_basis",
         "96 ElectrodeProjection.reconstruct",
         "109 ElectrodeProjection.same_iff_common_shift",
         "131 ElectrodeProjection.swap_arms",
         "142 ElectrodeProjection.perturbation",
         "154 ElectrodeProjection.calibrated_recovery",
-        "163 ElectrodeProjection.planar_ambiguity"
+        "163 ElectrodeProjection.planar_ambiguity",
+        "207 ElectrodeProjection.rewire_inverse",
+        "234 ElectrodeProjection.rewire_eq_iff"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -39,40 +42,91 @@
       "skipped": 0,
       "hits": []
     },
-    ".lake/packages/mathlib/Mathlib/Logic/Equiv/Defs.lean": {
-      "coverage_sha256": "7ccaa3188ea200914defa3c96b8bf6525c39fcd5c67430d86ed6f7efeea19563",
+    ".lake/packages/mathlib/Mathlib/LinearAlgebra/AffineSpace/AffineMap.lean": {
+      "coverage_sha256": "d754f2f66e6420cfcf44d20fd90a35ea341ff13b9510dba9abcb3e4adacda927",
       "skipped": 0,
       "hits": [
-        "247 apply_symm_apply",
-        "830 ofBijective_apply_symm_apply"
+        "540 lineMap_apply_ring'",
+        "543 lineMap_apply_ring",
+        "570 lineMap_eq_lineMap_iff",
+        "638 lineMap_vsub_lineMap"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/Finset/Defs.lean": {
-      "coverage_sha256": "5743ce697034544e12fd148abf70f516d1c4cbc6003db914ac0fc1a55e71fa8b",
+    ".lake/packages/mathlib/Mathlib/Analysis/Normed/Affine/AddTorsor.lean": {
+      "coverage_sha256": "b027b63a6177325d43919032c949c32aab0c2fe63f8d43bafc818c86406311f7",
       "skipped": 0,
       "hits": [
-        "419 _root_.Equiv.Perm.prod_comp",
-        "425 _root_.Equiv.Perm.prod_comp'",
-        "537 prod_equiv",
-        "735 prod_equiv",
-        "739 _root_.Function.Bijective.prod_comp",
-        "743 _root_.Equiv.prod_comp"
+        "74 dist_lineMap_lineMap",
+        "81 nndist_lineMap_lineMap"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Abs.lean": {
+      "coverage_sha256": "169052fd3b9460462d47aa5eb0327b84ce3aa4549e737914d3c8c1aee23ec6d0",
+      "skipped": 0,
+      "hits": [
+        "52 abs_mul",
+        "78 abs_mul_abs_self",
+        "81 abs_mul_self",
+        "116 sq_lt_sq",
+        "119 sq_lt_sq'",
+        "128 abs_lt_of_sq_lt_sq",
+        "131 abs_lt_of_sq_lt_sq'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Abs.lean": {
+      "coverage_sha256": "112dfa5ad042ece9ac698938ad308c9fc0becc600d3723b28097a1055c0e20fa",
+      "skipped": 0,
+      "hits": [
+        "37 mabs_mul_eq_mul_mabs_le",
+        "55 mabs_mul_eq_mul_mabs_iff",
+        "76 mabs_mul'",
+        "84 mabs_div_le_iff",
+        "92 div_le_of_mabs_div_le_left",
+        "96 div_le_of_mabs_div_le_right",
+        "115 mabs_div_mabs_le_mabs_mul",
+        "125 mabs_div_le_of_one_le_of_le",
+        "177 mabs_div_le",
+        "183 mabs_div_le_max_div",
+        "192 mabs_mul_three",
+        "196 mabs_div_le_of_le_of_le",
+        "201 eq_of_mabs_div_le_one",
+        "209 eq_of_mabs_div_le_all",
+        "213 mabs_div_le_one"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean": {
+      "coverage_sha256": "7d8ddd12b5b5dee34ccee733da3fa9130a5c6ec5358d7624afb3fd754a3cb489",
+      "skipped": 0,
+      "hits": [
+        "123 mabs_mul_le"
       ]
     }
   },
-  "limitations": "以固定版 Bridge 2,245 筆清冊、14 筆上游候選、Mathlib 的 Logic/Equiv/Defs 和 Algebra/BigOperators/Group/Finset/Defs 做字面查詢。15 筆均保留，未執行上游程式。另對照 prod_comp 的加法版本 Equiv.sum_comp，產生的名稱未必直接出現在原始碼。沒有涵蓋未索引庫或所有等價表述。舊版七條 ECG 審查在 661c1be15f6e16ded5ab007b5c0854ad58383a81。",
+  "limitations": "在 Bridge 舊清冊 2,247 筆、14 筆上游候選與鎖定版 Mathlib 的仿射映射、距離、絕對值共五檔做離線字面查詢，保留全部 39 筆結果。沒有執行上游程式。從 mabs_mul_le 核對加法版 abs_add_le，不能排除未索引、異名或自動生成的等價定理。前一批接線覆核留在 45ee40d5feec2d057ea97100adcffff1b852dabe。",
   "decisions": {
-    "ElectrodeProjection.rewire_inverse": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#96 ElectrodeProjection.reconstruct",
-      "comparison": "既有構造固定任意 Wilson 基準。swap_arms 只交換雙臂，Wilson 端不變。跨肢、胸的排列會改變參考端，不能假定九個電位可絕對還原。",
-      "gap": "用 from_basis 和 reconstruct 證明 W=0 仍重建同一個同步記錄，再用 same_iff_common_shift 證明任意排列保留共模等價，最後套 Equiv.apply_symm_apply 還原全部導程。"
+    "ElectrodeProjection.record_path": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#87 ElectrodeProjection.from_basis",
+      "comparison": "原有九電位導程映射用兩個肢導程和六個胸導程生成其餘讀值，未表達同一條路徑上兩端訊號的插值。Mathlib 的 lineMap_apply_ring 提供仿射組合。",
+      "gap": "以同一比例混合所有測量電位，逐項展開既有 recordNine 和 Wilson 端，證明對十二導程投影等價。未假設人體空間中的位移符合這個混合。"
     },
-    "ElectrodeProjection.rewire_eq_iff": {
+    "ElectrodeProjection.path_residual": {
+      "action": "extend",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean#123 mabs_mul_le",
+      "comparison": "三角不等式的加法版本 abs_add_le 可直接限制兩項和，尚需將兩端誤差、當次讀值偏差與模型誤差分離。既有 hysteresis_triangle 只作三點距離比較。",
+      "gap": "由 x 屬於閉單位區間證明權重非負，將四項誤差依確切係數分解，套用 abs_mul、abs_add_le 得到逐點必要界。"
+    },
+    "ElectrodeProjection.path_diameter": {
       "action": "adapt",
-      "candidate": "docs/proofs.tsv#109 ElectrodeProjection.same_iff_common_shift",
-      "comparison": "一般兩個輸入只可辨識到共同偏移。若兩者僅是同一九電位向量的排列，則總和不變。單一時刻的等值不能推出兩個完整來源訊號等同。",
-      "gap": "沿用前向重接與共模充要條件，再用 Equiv.sum_comp 及九個非空接點消去共同偏移，得到各插座實收電位相同的充要條件。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Normed/Affine/AddTorsor.lean#74 dist_lineMap_lineMap",
+      "comparison": "既有距離公式處理精確的仿射映射。此處起點是兩個讀值殘差都相容於同一個 Y，各有自己的容許誤差，必須保留這兩個預算。",
+      "gap": "直接將兩個有號殘差相減，用三角不等式和 abs_mul 推出比例差的界。只有觀測端點相異才除以其差的絕對值。"
+    },
+    "ElectrodeProjection.endpoint_ambiguity": {
+      "action": "extend",
+      "candidate": ".lake/packages/mathlib/Mathlib/LinearAlgebra/AffineSpace/AffineMap.lean#570 lineMap_eq_lineMap_iff",
+      "comparison": "Mathlib 已證同一非退化仿射路徑的讀值可唯一決定參數，但未允許未知的非線性參數化。舊有 planar_ambiguity 只討論共平面心源。",
+      "gap": "用 sq_lt_sq 證明平方在單位區間嚴格遞增，構造兩端相同且中間觀測一致的不同位置。套用仿射路徑的相等判準排除相同位置重合。"
     }
   }
 }
