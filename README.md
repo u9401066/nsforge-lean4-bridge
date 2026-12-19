@@ -45,6 +45,7 @@ A local catalog query separates checked and pending declarations and lists the t
 | Does pressure determine resistance and compliance? | [Windkessel scaling](lean/Windkessel.lean) |
 | Can two exact concentrations identify clearance and volume? | [One-compartment bolus](lean/Convolution.lean#L199) |
 | Can conductivity and electrode distance be recovered from voltage alone? | [Joint scale ambiguity](docs/physiology/124.md) |
+| Can other leads predict a held-out lead as the heart vector changes? | [Simultaneous prediction, field mismatch and control-only bounds](docs/physiology/129.md) |
 | How many mechanisms could survive a scalar reading? | [Worst overlap with repeated labels and unbounded predictions](docs/physiology/125.md) |
 | Can one stroke identify elastance and filling volume? | [Unilateral ejection, inverse ambiguity and an inventory error bound](docs/physiology/126.md) |
 | Can a fixed flow determine valve area without a pressure drop? | [Feasible areas for a square-root flow relation](docs/physiology/127.md) |

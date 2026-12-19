@@ -2229,6 +2229,9 @@ topic	module	line	name	status	axioms
 監測與血流動力學	PulseVariation	375	ElectrodeProjection.torso_scaling	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	PulseVariation	428	IntervalSelection.worst_labels	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	PulseVariation	454	IntervalSelection.worst_with_unknown	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	PulseVariation	486	ElectrodeProjection.transfer_residual	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	PulseVariation	507	ElectrodeProjection.source_uniform_iff	checked	Classical.choice,Quot.sound,propext
+監測與血流動力學	PulseVariation	537	ElectrodeProjection.controls_source_bound	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	Windkessel	6	CRB.windkessel_scaling	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	Windkessel	26	CRB.paired_pressure_iff	checked	Classical.choice,Quot.sound,propext
 監測與血流動力學	Windkessel	43	CRB.paired_pressure_common_shift	checked	Classical.choice,Quot.sound,propext

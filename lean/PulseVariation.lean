@@ -1,5 +1,5 @@
 import Mathlib.Tactic
-
+import Mathlib.Analysis.Matrix.Normed
 namespace CRB
 
 noncomputable def pulseVariation (hi lo : ℝ) : ℝ := 200 * (hi - lo) / (hi + lo)
@@ -475,3 +475,86 @@ theorem worst_with_unknown {ι α γ : Type*} [LinearOrder α] [Nonempty α] [De
   · rintro _ ⟨y, rfl⟩
     exact (count y).le.trans (add_le_add le_rfl (bound ⟨y, rfl⟩))
 end IntervalSelection
+
+/-! ## A target lead held out of a simultaneous linear projection -/
+namespace ElectrodeProjection
+
+variable {ι κ : Type*} [Fintype ι] [Fintype κ]
+
+/-- One instant, one common source s. Rows of A feed a signed prediction with weights w.
+The target has field b. Keep the field mismatch explicit, including for approximate inverses. -/
+theorem transfer_residual (A : Matrix ι κ ℝ) (b : κ → ℝ) (w : ι → ℝ)
+    (s : κ → ℝ) (x eX : ι → ℝ) (y eY : ℝ)
+    (hx : ∀ i, |x i - A.mulVec s i| ≤ eX i) (hy : |y - dotProduct b s| ≤ eY) :
+    |y - dotProduct w x| ≤ eY + (∑ i, |w i| * eX i) +
+      |dotProduct (b - Matrix.vecMul w A) s| := by
+  have inputs : |dotProduct w (x - A.mulVec s)| ≤ ∑ i, |w i| * eX i := by
+    unfold dotProduct
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum ?_)
+    intro i _
+    rw [abs_mul, Pi.sub_apply]
+    exact mul_le_mul_of_nonneg_left (hx i) (abs_nonneg _)
+  rw [show y - dotProduct w x =
+      (y - dotProduct b s - dotProduct w (x - A.mulVec s)) +
+        dotProduct (b - Matrix.vecMul w A) s by
+    rw [dotProduct_sub, Matrix.dotProduct_mulVec, sub_dotProduct]
+    ring]
+  exact (abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add hy inputs)) le_rfl)
+
+/-- Exactly when w A = b, measurement errors alone bound the prediction error
+for every unrestricted source. No rank assumption or constancy across time is required.
+The converse uses unbounded scaling and need not hold on a restricted source set. -/
+theorem source_uniform_iff (A : Matrix ι κ ℝ) (b : κ → ℝ) (w eX : ι → ℝ) (eY : ℝ)
+    (hx0 : ∀ i, 0 ≤ eX i) (hy0 : 0 ≤ eY) :
+    (∀ (s : κ → ℝ) (x : ι → ℝ) (y : ℝ),
+      (∀ i, |x i - A.mulVec s i| ≤ eX i) → |y - dotProduct b s| ≤ eY →
+        |y - dotProduct w x| ≤ eY + ∑ i, |w i| * eX i) ↔
+      Matrix.vecMul w A = b := by
+  constructor
+  · intro h
+    let budget := eY + ∑ i, |w i| * eX i
+    have bound (t : κ → ℝ) :
+        dotProduct b t - dotProduct (Matrix.vecMul w A) t ≤ budget := by
+      rw [← Matrix.dotProduct_mulVec]
+      exact (le_abs_self _).trans (h t (A.mulVec t) (dotProduct b t)
+        (fun i => by simpa using hx0 i) (by simpa using hy0))
+    apply dotProduct_eq
+    intro s
+    by_contra hne
+    have hd := sub_ne_zero.mpr (Ne.symm hne)
+    let c := (budget + 1) / (dotProduct b s - dotProduct (Matrix.vecMul w A) s)
+    have scaled := bound (c • s)
+    rw [dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul, ← mul_sub] at scaled
+    dsimp only [c] at scaled
+    rw [div_mul_cancel₀ _ hd] at scaled
+    exact (lt_add_one budget).not_ge scaled
+  · intro h s x y hx hy
+    simpa [h] using transfer_residual A b w s x eX y eY hx hy
+
+open scoped Matrix.Norms.Operator in
+/-- Bound the source using only the trusted channels and an approximate left inverse.
+Matrix norms are maximum absolute row sums. Certified upper bounds r and ρ suffice. -/
+theorem controls_source_bound [DecidableEq κ] (A : Matrix ι κ ℝ) (R : Matrix κ ι ℝ)
+    (s : κ → ℝ) (x : ι → ℝ) (e r ρ : ℝ)
+    (hx : ‖x - A.mulVec s‖ ≤ e) (hr : ‖R‖ ≤ r)
+    (hρ : ‖1 - R * A‖ ≤ ρ) (hρ1 : ρ < 1) :
+    ‖s‖ ≤ r * (‖x‖ + e) / (1 - ρ) := by
+  have rev (u v : ι → ℝ) (h : ‖u - v‖ ≤ e) : ‖v‖ ≤ ‖u‖ + e := by
+    have h1 := norm_sub_le u (u - v)
+    rw [sub_sub_cancel] at h1
+    exact h1.trans (add_le_add le_rfl h)
+  have solve (u v : κ → ℝ) (hs : u + v = s) (hu : ‖u‖ ≤ ρ * ‖s‖)
+      (hv : ‖v‖ ≤ r * (‖x‖ + e)) : ‖s‖ ≤ r * (‖x‖ + e) / (1 - ρ) := by
+    have h := (norm_add_le u v).trans (add_le_add hu hv)
+    rw [hs] at h
+    apply (le_div_iff₀ (sub_pos.mpr hρ1)).2
+    rw [mul_sub, mul_one, mul_comm _ ρ]
+    exact sub_le_iff_le_add'.mpr h
+  refine solve ((1 - R * A).mulVec s) (R.mulVec (A.mulVec s)) ?_ ?_ ?_
+  · rw [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.mulVec_mulVec, sub_add_cancel]
+  · exact (Matrix.linfty_opNorm_mulVec (1 - R * A) s).trans
+      (mul_le_mul_of_nonneg_right hρ (norm_nonneg s))
+  · exact (Matrix.linfty_opNorm_mulVec R (A.mulVec s)).trans (mul_le_mul hr
+      (rev x (A.mulVec s) hx) (norm_nonneg (A.mulVec s)) ((norm_nonneg R).trans hr))
+
+end ElectrodeProjection

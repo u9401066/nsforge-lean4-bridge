@@ -159,3 +159,4 @@ flowchart LR
 | <a name="第-126-批的問題"></a><a name="第-126-批的開瓣條件與唯一性"></a><a name="第-126-批的逆問題"></a><a name="第-126-批的收支界"></a><a name="第-126-批的查重與驗收"></a>126 | [單搏射血、前負荷歧義與閉環收支 · Closed-loop ejection](physiology/126.md) | 0 | 見原文 |
 | <a name="第-127-批的問題"></a><a name="第-127-批的可行集合"></a><a name="第-127-批的查重與驗收"></a>127 | [固定流量後的瓣口面積歧義 · Hydraulic area](physiology/127.md) | 0 | 見原文 |
 | <a name="第-128-批的問題"></a><a name="第-128-批的條件定理"></a><a name="第-128-批的實給邊界"></a><a name="第-128-批的查重與驗收"></a>128 | [逐袋實給量與兩種載體混合 · Delivered phase mixture](physiology/128.md) | 0 | 見原文 |
+| <a name="第-129-批的問題"></a><a name="第-129-批的同步誤差界"></a><a name="第-129-批的近似逆與停止條件"></a><a name="第-129-批的查重與驗收"></a>129 | [以同步訊號預測留出的導程 · Held-out lead](physiology/129.md) | 0 | 見原文 |

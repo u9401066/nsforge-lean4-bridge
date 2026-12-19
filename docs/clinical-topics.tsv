@@ -154,3 +154,4 @@ topic	question	theorems	boundary
 循環 · Closed-loop inventory	已知逐步收支殘差時整段容積能偏離多少？	ClosedLoop.volume_bound	內部轉移要對齊、在途量不重計且僅移除量離開。累積差受逐步誤差總和限制，未提供實作誤差數值。
 循環 · Hydraulic area	已知正流量，缺少跨瓣壓差能推估面積嗎？	HydraulicArea.free_area,CRB.windkessel_scaling	固定正流量與正係數，沒有其他壓差限制時所有正面積可行。周邊壓無法直接代替同步跨瓣壓差，未核定經驗係數。
 輸注 · Delivered mixture	每袋流入量不同時，能否以同一組權重合併紅血球和上清溶質？	InfusionLedger.carrier_amount,InfusionLedger.phase_mix	按實給分別加權。若 MCHC 相同且每筆 Hb 在零與 MCHC 之間，混合後上清量等於逐袋上清量總和。缺載體不報均值。另驗時序、事件去重與安全性。
+心電圖 · Held-out lead	心源每一刻都能轉動，還能用其餘導程排除某個目標導程模型嗎？	ElectrodeProjection.transfer_residual,ElectrodeProjection.source_uniform_iff,ElectrodeProjection.controls_source_bound	使用同步、同源且逐導程有界的誤差。精確重建目標場可消去任意心源。近似逆殘差範數上界小於一時，可用控制組限制場不匹配的影響。另驗浮點與校準。越界無法單獨確認貼錯。
