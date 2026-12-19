@@ -339,7 +339,7 @@ theorem monotone_iff {ι α β : Type*} [Finite ι] [Preorder α] [LinearOrder �
     exact (h i).1.trans ((hf hij).trans (h j).2)
   · intro h
     classical
-    letI := Fintype.ofFinite ι
+    let := Fintype.ofFinite ι
     -- A bottom for this data alone makes every prefix nonempty.
     obtain ⟨base, hbase⟩ := Finite.exists_ge lo
     let earlier (x : α) := insert base ((Finset.univ.filter (fun i => pos i ≤ x)).image lo)
