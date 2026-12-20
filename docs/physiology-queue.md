@@ -162,3 +162,4 @@ flowchart LR
 | <a name="第-129-批的問題"></a><a name="第-129-批的同步誤差界"></a><a name="第-129-批的近似逆與停止條件"></a><a name="第-129-批的查重與驗收"></a>129 | [以同步訊號預測留出的導程 · Held-out lead](physiology/129.md) | 0 | 見原文 |
 | <a name="第-130-批的問題"></a><a name="第-130-批的壓差與量測"></a><a name="第-130-批的雙窗辨識"></a>130 | [肺循環短窗與阻力辨識 · Pulmonary window](physiology/130.md) | 0 | 見原文 |
 | <a name="第-131-批的排除條件"></a><a name="第-131-批的直接重用"></a>131 | [兩個預測能否同時解釋同一讀值 · Closed intervals](physiology/131.md) | 2 | 見原文 |
+| <a name="第-132-批的計數單位"></a><a name="第-132-批的剩餘額度"></a><a name="第-132-批的查重範圍"></a><a name="第-132-批的匿名例"></a>132 | [一個來源失真時，哪些量測仍能排除兩列同時相容？ · Source faults](physiology/132.md) | 3 | 見原文 |

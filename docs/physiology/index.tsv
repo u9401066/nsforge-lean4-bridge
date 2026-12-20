@@ -130,3 +130,4 @@ batch	topic	anonymous_examples	path	sha256
 129	以同步訊號預測留出的導程 · Held-out lead	0	docs/physiology/129.md	12e17f715e7fe25c46b77bd156aecf114d8b047eb5ec23b93d179cafa094b492
 130	肺循環短窗與阻力辨識 · Pulmonary window	0	docs/physiology/130.md	f86b87fb0848420008a6319f235010191d2d9adc35cb34192af7c4684799b62b
 131	兩個預測能否同時解釋同一讀值 · Closed intervals	2	docs/physiology/131.md	4e4d43f2900d22276c13f16800acf515758de9b73a18ebccd1ea9d01fa80017c
+132	一個來源失真時，哪些量測仍能排除兩列同時相容？ · Source faults	3	docs/physiology/132.md	40d4cba60949401427f11a28592f80860bccba9103a0ecc716f700b3819bb9a5
