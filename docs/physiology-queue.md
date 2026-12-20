@@ -160,3 +160,5 @@ flowchart LR
 | <a name="第-127-批的問題"></a><a name="第-127-批的可行集合"></a><a name="第-127-批的查重與驗收"></a>127 | [固定流量後的瓣口面積歧義 · Hydraulic area](physiology/127.md) | 0 | 見原文 |
 | <a name="第-128-批的問題"></a><a name="第-128-批的條件定理"></a><a name="第-128-批的實給邊界"></a><a name="第-128-批的查重與驗收"></a>128 | [逐袋實給量與兩種載體混合 · Delivered phase mixture](physiology/128.md) | 0 | 見原文 |
 | <a name="第-129-批的問題"></a><a name="第-129-批的同步誤差界"></a><a name="第-129-批的近似逆與停止條件"></a><a name="第-129-批的查重與驗收"></a>129 | [以同步訊號預測留出的導程 · Held-out lead](physiology/129.md) | 0 | 見原文 |
+| <a name="第-130-批的問題"></a><a name="第-130-批的壓差與量測"></a><a name="第-130-批的雙窗辨識"></a>130 | [肺循環短窗與阻力辨識 · Pulmonary window](physiology/130.md) | 0 | 見原文 |
+| <a name="第-131-批的排除條件"></a><a name="第-131-批的直接重用"></a>131 | [兩個預測能否同時解釋同一讀值 · Closed intervals](physiology/131.md) | 2 | 見原文 |

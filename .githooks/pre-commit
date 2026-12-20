@@ -10,6 +10,21 @@ if [[ "${1:-}" == "--reuse" ]]; then
   lake env python3 scripts/review_proofs.py "$2"
   exit
 fi
+# Explicit opt-in only. Review the note first, as Lean examples are executable.
+if [[ "${1:-}" == "--note" ]]; then
+    [[ $# == 2 && "$2" =~ ^[0-9]{3}$ ]] || exit 2
+    python3 - "$2" <<'PYTHON' | lake env lean -DautoImplicit=false -DwarningAsError=true --stdin
+from pathlib import Path
+import re, sys
+note = Path(f"docs/physiology/{sys.argv[1]}.md").read_text(encoding="utf-8")
+blocks = re.findall(r"^```lean\n(.*?)^```$", note, re.M | re.S)
+if len(blocks) != 1 or not re.search(r"^example\b", blocks[0], re.M):
+    raise SystemExit("Expected one self-contained Lean block with anonymous examples")
+print(blocks[0])
+PYTHON
+    echo "Checked anonymous examples in docs/physiology/$2.md"
+    exit
+fi
 # Rebuild only the requested pair of source-bound reports, then test their
 # joint import. Useful on a clean checkout without the local audit cache.
 if [[ "${1:-}" == "--proof-pair" ]]; then

@@ -1381,6 +1381,15 @@ topic	module	line	name	status	axioms
 生理系統	CardiacOutput	441	FillingLimit.finite_source	checked	Classical.choice,Quot.sound,propext
 生理系統	CardiacOutput	455	FillingLimit.preload_family	checked	Classical.choice,Quot.sound,propext
 生理系統	CardiacOutput	484	HydraulicArea.free_area	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	507	PulmonaryWindow.serial_window	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	535	PulmonaryWindow.driver_eq	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	548	PulmonaryWindow.proxy_bias	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	561	PulmonaryWindow.driver_error	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	581	PulmonaryWindow.volume_error	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	599	PulmonaryWindow.ratio_band	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	633	PulmonaryWindow.independent_windows	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	650	PulmonaryWindow.dependent_windows	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	678	PulmonaryWindow.determinant_bound	checked	Classical.choice,Quot.sound,propext
 生理系統	Coagulation	57	more_heparin_higher_act	pending	""
 生理系統	Coagulation	67	no_heparin_baseline	pending	""
 生理系統	Coagulation	75	dilution_reduces_factor	pending	""

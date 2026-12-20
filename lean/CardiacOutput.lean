@@ -496,3 +496,208 @@ theorem free_area {Q c : ℝ} (hQ : 0 < Q) (hc : 0 < c) (A : ℝ) :
       rw [← Real.sqrt_eq_iff_eq_sq hd.le hv.le, eq_div_iff hden.ne', mul_comm, ← h]
 
 end HydraulicArea
+
+/-! Finite windows through a pulmonary bed. Each sample i is a transfer over
+a left-closed time step. The two ventricular outputs, bed transfer and filling
+volume have different sections. No steady state is imposed at either end. -/
+namespace PulmonaryWindow
+
+/-- P, W and L are volumes at the PA, PV and left ventricular reservoirs.
+u, b, f and y are transferred amounts, never instantaneous rates. -/
+theorem serial_window (n : ℕ) (P W L u b f y : ℕ → ℝ)
+    (hP : ∀ i < n, P (i + 1) - P i = u i - b i)
+    (hW : ∀ i < n, W (i + 1) - W i = b i - f i)
+    (hL : ∀ i < n, L (i + 1) - L i = f i - y i) :
+    let total (z : ℕ → ℝ) := ∑ i ∈ Finset.range n, z i
+    let change (z : ℕ → ℝ) := z n - z 0
+    total b = total u - change P ∧
+    total b = total y + change W + change L ∧
+    total u - total f = change P + change W ∧
+    total u - total y = change P + change W + change L := by
+  intro total change
+  have store (z incoming outgoing : ℕ → ℝ)
+      (h : ∀ i < n, z (i + 1) - z i = incoming i - outgoing i) :
+      change z = total incoming - total outgoing := by
+    dsimp only [change, total]
+    rw [← Finset.sum_range_sub z n, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun i hi => h i (Finset.mem_range.mp hi)
+  rw [store P u b hP, store W b f hW, store L f y hL]
+  exact ⟨by ring, by ring, by ring, by ring⟩
+
+/-- Positive synchronised pressure drop in mmHg times seconds, scaled so
+division by Wood units gives mL. Negative gradients contribute zero. -/
+noncomputable def driver (n : ℕ) (h p q : ℕ → ℝ) : ℝ :=
+  (1000 / 60) * ∑ i ∈ Finset.range n, h i * max (p i - q i) 0
+
+/-- A common thoracic pressure X cancels at the same instant for the same
+state. The transfer law assumes a constant positive resistance and no clipping
+of the forward transfer by a finite donor or other downstream constraint. -/
+theorem driver_eq (n : ℕ) (h p q X b : ℕ → ℝ) {R : ℝ} (hr : 0 < R)
+    (law : ∀ i < n, b i =
+      1000 / 60 * h i * max ((p i + X i) - (q i + X i)) 0 / R) :
+    driver n h p q = R * ∑ i ∈ Finset.range n, b i := by
+  unfold driver
+  rw [Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [law i (Finset.mem_range.mp hi), add_sub_add_right_eq_sub, mul_div_cancel₀ _ hr.ne',
+    mul_assoc]
+
+/-- Signed bias using a right (d = ΔP) or left (d = −ΔW − ΔL)
+ventricular transfer V in place of bed transfer B. A zero driver and
+positive V are allowed, but a zero V cannot serve as a denominator. -/
+theorem proxy_bias {A R B V d : ℝ} (hr : 0 < R) (hv : 0 < V)
+    (law : A = R * B) (storage : d = V - B) :
+    A / V - R = -(R * d) / V ∧ (A / V = R ↔ d = 0) := by
+  have bias : A / V - R = -(R * d) / V := by
+    rw [law, storage]
+    field_simp
+    ring
+  refine ⟨bias, ?_⟩
+  rw [← sub_eq_zero, bias]
+  simp [div_eq_zero_iff, hr.ne', hv.ne']
+
+/-- A fixed clock allows a uniform error in each pressure channel. The
+bound holds at a reversal of the measured gradient as well. -/
+theorem driver_error (n : ℕ) (h p q a v : ℕ → ℝ) {ep eq : ℝ}
+    (hh : ∀ i < n, 0 ≤ h i)
+    (ha : ∀ i < n, |a i - p i| ≤ ep) (hv : ∀ i < n, |v i - q i| ≤ eq) :
+    |driver n h a v - driver n h p q| ≤
+      (1000 / 60) * (∑ i ∈ Finset.range n, h i) * (ep + eq) := by
+  unfold driver
+  rw [← mul_sub, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1000 / 60),
+    mul_assoc, ← Finset.sum_sub_distrib, Finset.sum_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum ?_)
+  intro i hi
+  have hlt := Finset.mem_range.mp hi
+  rw [← mul_sub, abs_mul, abs_of_nonneg (hh i hlt)]
+  refine mul_le_mul_of_nonneg_left ((abs_max_sub_max_le_abs _ _ _).trans ?_) (hh i hlt)
+  rw [sub_sub_sub_comm]
+  exact (abs_sub _ _).trans (add_le_add (ha i hlt) (hv i hlt))
+
+/-- At both endpoints, subtract PA storage from the cumulative right
+ejection counter. The same nonnegative compliance C is used throughout.
+The unknown constant unstressed volume drops out of the difference. -/
+theorem volume_error (u p x a v z : Bool → ℝ) {C eu ep ex : ℝ} (hc : 0 ≤ C)
+    (hu : ∀ t, |a t - u t| ≤ eu) (hp : ∀ t, |v t - p t| ≤ ep)
+    (hx : ∀ t, |z t - x t| ≤ ex) :
+    let bed (r s c : Bool → ℝ) :=
+      (r true - r false) - C * ((s true - c true) - (s false - c false))
+    |bed a v z - bed u p x| ≤ 2 * eu + 2 * C * (ep + ex) := by
+  intro bed
+  let err t := (a t - u t) - C * ((v t - p t) - (z t - x t))
+  have bound (t : Bool) : |err t| ≤ eu + C * (ep + ex) := by
+    refine (abs_sub _ _).trans (add_le_add (hu t) ?_)
+    rw [abs_mul, abs_of_nonneg hc]
+    exact mul_le_mul_of_nonneg_left ((abs_sub _ _).trans (add_le_add (hp t) (hx t))) hc
+  rw [show bed a v z - bed u p x = err true - err false by dsimp [bed, err]; ring]
+  exact (abs_sub _ _).trans ((add_le_add (bound true) (bound false)).trans_eq (by ring))
+
+/-- The exact set of positive resistances represented by one independent
+rectangular enclosure of driver and transferred volume. If the measurement
+errors share a source, the rectangle can overstate what the data allow. -/
+theorem ratio_band {a b ea eb R : ℝ} (ha : 0 ≤ ea) (hb : 0 ≤ eb)
+    (pa : ea < a) (pb : eb < b) (hr : 0 < R) :
+    (∃ A B : ℝ, 0 < A ∧ 0 < B ∧ |A - a| ≤ ea ∧ |B - b| ≤ eb ∧ A = R * B) ↔
+      R ∈ Set.Icc ((a - ea) / (b + eb)) ((a + ea) / (b - eb)) := by
+  have bl := sub_pos.mpr pb
+  have bu : 0 < b + eb := by linarith only [pb, hb]
+  rw [Set.mem_Icc, div_le_iff₀ bu, le_div_iff₀ bl]
+  constructor
+  · rintro ⟨A, B, _, _, hA, hB, rfl⟩
+    rcases abs_le.mp hA with ⟨loA, hiA⟩
+    rcases abs_le.mp hB with ⟨loB, hiB⟩
+    exact ⟨le_trans (by linarith only [loA] : a - ea ≤ R * B)
+              (mul_le_mul_of_nonneg_left (by linarith only [hiB]) hr.le),
+           le_trans (mul_le_mul_of_nonneg_left (by linarith only [loB] : b - eb ≤ B) hr.le)
+              (by linarith only [hiA])⟩
+  · rintro ⟨lo, hi⟩
+    let B := max (b - eb) ((a - ea) / R)
+    have lowerB : b - eb ≤ B := le_max_left _ _
+    have upperB : B ≤ b + eb := max_le (by linarith only [hb])
+      ((div_le_iff₀ hr).mpr (by rw [mul_comm]; exact lo))
+    have lowerA : a - ea ≤ R * B := by
+      rw [mul_comm, ← div_le_iff₀ hr]
+      exact le_max_right _ _
+    have upperA : R * B ≤ a + ea := by
+      rw [mul_comm, ← le_div_iff₀ hr]
+      exact max_le ((le_div_iff₀ hr).mpr (by rw [mul_comm]; exact hi))
+        (div_le_div_of_nonneg_right (by linarith only [ha]) hr.le)
+    exact ⟨R * B, B, (sub_pos.mpr pa).trans_le lowerA, bl.trans_le lowerB,
+      abs_le.mpr ⟨by linarith only [lowerA], by linarith only [upperA]⟩,
+      abs_le.mpr ⟨by linarith only [lowerB], by linarith only [upperB]⟩, rfl⟩
+
+/-- Two simultaneous window summaries. u and v are right ventricular
+volumes, x and y are the respective changes in PA transmural pressure.
+At nonzero determinant, both R and C are fixed by the summaries. -/
+theorem independent_windows {a b x y u v R C : ℝ}
+    (first : a = R * (u - C * x)) (second : b = R * (v - C * y))
+    (independent : a * y - b * x ≠ 0) :
+    u * y - v * x ≠ 0 ∧
+    R = (a * y - b * x) / (u * y - v * x) ∧
+    C = (a * v - b * u) / (a * y - b * x) := by
+  have det : a * y - b * x = R * (u * y - v * x) := by rw [first, second]; ring
+  have den : u * y - v * x ≠ 0 :=
+    fun h => independent (by rw [det, h, mul_zero])
+  refine ⟨den, (eq_div_iff den).mpr det.symm, (eq_div_iff independent).mpr ?_⟩
+  rw [first, second]
+  ring
+
+/-- At zero determinant, even restricting both unknowns to be positive
+does not ensure uniqueness. Halving the compliance always works under
+the stated premises. It changes resistance exactly when x ≠ 0. If x = 0
+the first window alone already determines R, but not compliance. -/
+theorem dependent_windows {a b x y u v R C : ℝ}
+    (first : a = R * (u - C * x)) (second : b = R * (v - C * y))
+    (hr : 0 < R) (hc : 0 < C) (ha : 0 < a) (hu : 0 ≤ u)
+    (dependent : a * y = b * x) :
+    let c := C / 2
+    let r := a / (u - c * x)
+    0 < c ∧ c < C ∧ 0 < r ∧
+      a = r * (u - c * x) ∧ b = r * (v - c * y) ∧ (r = R ↔ x = 0) := by
+  have old : 0 < u - C * x := pos_of_mul_pos_right (first ▸ ha) hr.le
+  have pos : 0 < u - C / 2 * x := by linarith only [old, hu]
+  have identity : a * v - b * u = C * (a * y - b * x) := by rw [first, second]; ring
+  rw [dependent, sub_self, mul_zero] at identity
+  dsimp only
+  refine ⟨half_pos hc, half_lt_self hc, div_pos ha pos,
+    (div_mul_cancel₀ _ pos.ne').symm, ?_, ?_⟩
+  · rw [div_mul_eq_mul_div, eq_div_iff pos.ne']
+    linear_combination -identity + C / 2 * dependent
+  · rw [div_eq_iff pos.ne']
+    constructor
+    · intro other
+      have h : R * C * x = 0 := by linear_combination 2 * first - 2 * other
+      exact (mul_eq_zero.mp h).resolve_left (mul_pos hr hc).ne'
+    · intro hx
+      simpa only [hx, mul_zero] using first
+
+/-- A strict margin suffices for nonzero rank determinant under uncertainty
+in *both* columns. Unprimed entries are observed. Use a common upper bound
+for each column across the two windows. No converse or stability claim. -/
+theorem determinant_bound {a b x y a' b' x' y' ea ep : ℝ}
+    (ha : |a' - a| ≤ ea) (hb : |b' - b| ≤ ea)
+    (hx : |x' - x| ≤ ep) (hy : |y' - y| ≤ ep) :
+    let budget := ea * (|x| + |y|) + ep * (|a| + |b|) + 2 * ea * ep
+    |(a' * y' - b' * x') - (a * y - b * x)| ≤ budget ∧
+      (budget < |a * y - b * x| → a' * y' - b' * x' ≠ 0) := by
+  intro budget
+  have prod (m n u v : ℝ) (hm : |u - m| ≤ ea) (hn : |v - n| ≤ ep) :
+      |u * v - m * n| ≤ ea * |n| + ep * |m| + ea * ep := by
+    rw [show u * v - m * n = (u - m) * n + (v - n) * m + (u - m) * (v - n) by ring]
+    refine (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans ?_) ?_)
+    · rw [abs_mul, abs_mul]
+      exact add_le_add (mul_le_mul_of_nonneg_right hm (abs_nonneg _))
+        (mul_le_mul_of_nonneg_right hn (abs_nonneg _))
+    · rw [abs_mul]
+      exact mul_le_mul hm hn (abs_nonneg _) ((abs_nonneg _).trans hm)
+  have h : |(a' * y' - b' * x') - (a * y - b * x)| ≤ budget := by
+    rw [sub_sub_sub_comm]
+    refine (abs_sub _ _).trans ((add_le_add (prod _ _ _ _ ha hy) (prod _ _ _ _ hb hx)).trans_eq ?_)
+    dsimp only [budget]
+    ring
+  refine ⟨h, fun gap hz => ?_⟩
+  rw [hz, zero_sub, abs_neg] at h
+  exact (not_le.mpr gap) h
+
+end PulmonaryWindow

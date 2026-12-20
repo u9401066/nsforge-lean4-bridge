@@ -1,110 +1,145 @@
 {
-  "base": "f6668503a6461521559250a034615950b5c5b694",
-  "source_sha256": "31dc26db29eae80129a9e11a8bb3494d87410923451743c5479b12d18faae2ff",
+  "base": "8ef82e3ed20e7356125f5432b8bdb718399c5680",
+  "source_sha256": "a254ae1163981639bb928f9a3b69f271145c42c8b79cabfa97662f3df95ddb5d",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "positiveGradient",
-      "valveFlow",
-      "unique_solution",
+      "pulmonary",
+      "storage_gap",
+      "volume_bound",
+      "oxygen_four_stores",
       "windkessel_scaling",
-      "sqrt_eq_iff_eq_sq",
-      "sqrt_sq",
-      "Gorlin",
-      "div_le_iff₀",
-      "eq_div_iff",
-      "div_lt_div_of_pos_left",
-      "sqrt_div",
-      "mul_div_cancel₀"
+      "abs_mul",
+      "mul_sum",
+      "abs_sum_le_sum_abs",
+      "abs_max_sub_max_le_abs",
+      "div_le_div₀",
+      "div_mul_cancel₀",
+      "transfer_residual"
     ],
     "limit": 50
   },
-  "input_digest": "bf22e0b51f353c01e2a9f99958c7123187e94b0aab30c4dd17e5cab8af4b56ad",
+  "input_digest": "4d146d3472b7d454cc1d462b800728b79058fdec0e72cd6537967f0f356796a3",
   "sources": {
     "docs/proofs.tsv": {
-      "coverage_sha256": "930b57f9e99d92d7406e1156512b89db1774dcc2ef71053f9014cbdca5a2cf94",
+      "coverage_sha256": "53fe7d90ab4491601f9dde62c6732368a77a05537fec0a7bdb726830c10b0e6e",
       "skipped": 0,
       "hits": [
-        "1609 ValveFlow.capped",
-        "1626 ValveFlow.residual_strict",
-        "2366 AnionExchange.unique_solution",
-        "3396 DivalentSites.unique_solution",
-        "3892 HemeCompetition.unique_solution",
-        "4572 SourceCapacity.unique_solution",
+        "142 GasLedger.oxygen_four_stores",
+        "392 BeatWindow.storage_gap",
+        "5982 ClosedLoop.volume_bound",
+        "486 ElectrodeProjection.transfer_residual",
         "6 CRB.windkessel_scaling"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean": {
+      "coverage_sha256": "19156f9e80a8e96e95814e2c305bf3ee02bda3715ea923bfc259f45575248f7d",
+      "skipped": 0,
       "hits": [
-        "8 positiveGradient"
+        "62 mul_sum",
+        "65 sum_mul_sum",
+        "69 _root_.Fintype.sum_mul_sum",
+        "83 sum_range_succ_mul_sum_range_succ"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/BigOperators/Group/Finset.lean": {
+      "coverage_sha256": "fe5a6e59ea4bba2439e32ac0dee1d73d8ffd31fda981565c3de2743a4d6307d3",
+      "skipped": 0,
+      "hits": [
+        "374 abs_sum_le_sum_abs"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/MinMax.lean": {
+      "coverage_sha256": "0cc82a04999a7feadaa593308fce6cec898088083c8bf4214df2aae063a56d86",
+      "skipped": 0,
+      "hits": [
+        "97 abs_max_sub_max_le_abs"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
       "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
       "skipped": 12,
       "hits": [
-        "1149 div_le_iff₀",
-        "1291 div_lt_div_of_pos_left",
-        "1448 div_le_iff₀'"
+        "1295 div_le_div₀"
       ]
     },
     ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
       "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
-        "352 eq_div_iff",
-        "357 eq_div_iff_mul_eq",
-        "377 div_mul_div_cancel₀",
-        "462 mul_div_cancel₀",
-        "472 div_eq_div_iff",
-        "484 div_eq_div_iff_div_eq_div'",
-        "510 div_mul_div_cancel₀'"
+        "339 div_mul_cancel₀"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean": {
-      "coverage_sha256": "f5bbe93ffa89a6822836845723ddeb5561528a5273d74e2118975ce487cf0597",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Abs.lean": {
+      "coverage_sha256": "169052fd3b9460462d47aa5eb0327b84ce3aa4549e737914d3c8c1aee23ec6d0",
       "skipped": 0,
       "hits": [
-        "50 sqrt_sq",
-        "60 sqrt_eq_iff_eq_sq",
-        "90 sqrt_div",
-        "180 sqrt_sq",
-        "182 sqrt_eq_iff_eq_sq",
-        "188 sqrt_sq_eq_abs",
-        "377 sqrt_div",
-        "381 sqrt_div'",
-        "390 sqrt_div_self'",
-        "392 sqrt_div_self"
+        "52 abs_mul",
+        "78 abs_mul_abs_self",
+        "81 abs_mul_self"
       ]
     }
   },
-  "limitations": "Names in the local and upstream inventories and three Mathlib files may miss other formulations. The 14 skipped headers were inspected separately. They concern powers, inverses and nonnegativity. The single-beat and square-root relations are conditional equations only.",
+  "limitations": "A name search of both inventories and six Mathlib sources can miss equivalent results under other names. The 14 unparsed headers were inspected separately and involve inverses and powers. The pressure and flow laws, clock, sensor bounds and compliant reservoir are hypotheses. Rank and interval statements concern idealized summaries over the reals.",
   "decisions": {
-    "FillingLimit.solve_iff": {
+    "PulmonaryWindow.serial_window": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#4572 SourceCapacity.unique_solution",
-      "comparison": "The earlier quadratic balance requires a nonnegative driving head. Setting its quadratic term to zero can solve an already open linear valve.",
-      "gap": "Derive a unique volume from unilateral pressure and complementarity, including a negative or zero opening head, without presupposing the open branch."
+      "candidate": "docs/proofs.tsv#392 BeatWindow.storage_gap",
+      "comparison": "A single reservoir relates boundary transfers to a storage change over an interval. A total drift bound in ClosedLoop.volume_bound does not resolve internal sections.",
+      "gap": "Telescope three serial stores over the same finite steps and recover bed transfer from either side, retaining the left ventricular endpoint difference."
     },
-    "FillingLimit.finite_source": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#1609 ValveFlow.capped",
-      "comparison": "A flow capped by a declared source bound already satisfies that bound. Here the upper bound must follow from the pressure equations.",
-      "gap": "For a nonnegative load prove a feasible target no greater than the available opening volume, with a strict pressure threshold for positive ejection."
-    },
-    "FillingLimit.preload_family": {
+    "PulmonaryWindow.driver_eq": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1291 div_lt_div_of_pos_left",
-      "comparison": "Reciprocal order at a positive numerator determines a slope comparison once the post-ejection pressure is known.",
-      "gap": "Characterize all filling volumes giving one positive target with a positive closing pressure and show strict tradeoff with elastance."
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean#62 mul_sum",
+      "comparison": "A scalar can be distributed over a finite sum. The pressure driver additionally uses a common coordinate shift at each sample and a one-sided gradient.",
+      "gap": "Show that constant positive resistance times the total unclipped transfers equals a scaled integral of the positive gradient, including closed samples."
     },
-    "HydraulicArea.free_area": {
+    "PulmonaryWindow.proxy_bias": {
+      "action": "adapt",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#339 div_mul_cancel₀",
+      "comparison": "Cancellation permits a positive volume in the denominator, but does not relate a proxy volume to a different section of the circuit.",
+      "gap": "Express the signed bias of the proxy resistance and characterize precisely when it vanishes even if the driver is zero."
+    },
+    "PulmonaryWindow.driver_error": {
       "action": "extend",
-      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Real/Sqrt.lean#182 sqrt_eq_iff_eq_sq",
-      "comparison": "A single positive square-root equation can be squared. A pressure trace or a fixed flow alone supplies no independent transvalvular drop.",
-      "gap": "Under a given positive flow and coefficient identify the full feasible area set and show that each positive area admits exactly one positive pressure drop."
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/MinMax.lean#97 abs_max_sub_max_le_abs",
+      "comparison": "Taking the maximum with zero is nonexpansive for a single value. Finset.abs_sum_le_sum_abs then controls a finite sum.",
+      "gap": "Bound the positive pressure integral over all samples with two independent absolute channel budgets, allowing gradient sign changes and unequal nonnegative steps."
+    },
+    "PulmonaryWindow.volume_error": {
+      "action": "adapt",
+      "candidate": "docs/proofs.tsv#486 ElectrodeProjection.transfer_residual",
+      "comparison": "A weighted linear projection propagates component errors at one instant. The reservoir estimate uses two endpoints of a cumulative counter and two gauge readings at each endpoint.",
+      "gap": "Include errors at both boundaries with the same nonnegative compliance and the changing common external pressure subtracted before differencing."
+    },
+    "PulmonaryWindow.ratio_band": {
+      "action": "extend",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1295 div_le_div₀",
+      "comparison": "Order of positive quotients gives outer bounds on a ratio. This alone does not show that the endpoints and every intermediate resistance are attainable.",
+      "gap": "Construct a positive transfer witnessing every allowed value inside the closed band under a rectangular summary error model."
+    },
+    "PulmonaryWindow.independent_windows": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#6 CRB.windkessel_scaling",
+      "comparison": "Scaling compliance and input together can mask resistance when the flow scale is unknown. Here the two integrated inputs are independently observed and held fixed.",
+      "gap": "Recover both resistance and compliance from two compatible fixed summaries with nonzero design determinant and justify both divisions."
+    },
+    "PulmonaryWindow.dependent_windows": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#6 CRB.windkessel_scaling",
+      "comparison": "The common scaling transformation changes observed flow. It cannot certify ambiguity at fixed right ejections, including zero storage displacement.",
+      "gap": "Construct an alternative positive compliance and resistance at fixed observations for proportional rows, proving exactly when the resistance changes."
+    },
+    "PulmonaryWindow.determinant_bound": {
+      "action": "extend",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/Ring/Abs.lean#52 abs_mul",
+      "comparison": "Absolute values factor through multiplication. The linear transfer residual for fixed weights does not include uncertainty in both factors.",
+      "gap": "Bound the determinant perturbation with both mixed error products and certify nonzero rank determinant only beyond a strict margin."
     }
   }
 }

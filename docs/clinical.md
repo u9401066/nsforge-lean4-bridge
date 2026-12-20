@@ -185,6 +185,9 @@ flowchart LR
 | 循環 · Hydraulic area | 已知正流量，缺少跨瓣壓差能推估面積嗎？ | [`HydraulicArea.free_area`](../lean/CardiacOutput.lean#L484) · [`CRB.windkessel_scaling`](../lean/Windkessel.lean#L6) | 固定正流量與正係數，沒有其他壓差限制時所有正面積可行。周邊壓無法直接代替同步跨瓣壓差，未核定經驗係數。 |
 | 輸注 · Delivered mixture | 每袋流入量不同時，能否以同一組權重合併紅血球和上清溶質？ | [`InfusionLedger.carrier_amount`](../lean/FluidKinetics.lean#L6018) · [`InfusionLedger.phase_mix`](../lean/FluidKinetics.lean#L6029) | 按實給分別加權。若 MCHC 相同且每筆 Hb 在零與 MCHC 之間，混合後上清量等於逐袋上清量總和。缺載體不報均值。另驗時序、事件去重與安全性。 |
 | 心電圖 · Held-out lead | 心源每一刻都能轉動，還能用其餘導程排除某個目標導程模型嗎？ | [`ElectrodeProjection.transfer_residual`](../lean/PulseVariation.lean#L486) · [`ElectrodeProjection.source_uniform_iff`](../lean/PulseVariation.lean#L507) · [`ElectrodeProjection.controls_source_bound`](../lean/PulseVariation.lean#L537) | 使用同步、同源且逐導程有界的誤差。精確重建目標場可消去任意心源。近似逆殘差範數上界小於一時，可用控制組限制場不匹配的影響。另驗浮點與校準。越界無法單獨確認貼錯。 |
+| 循環 · Pulmonary storage | 短窗內左右心的射出量不同，何時可以代替經肺血管床的轉移量？ | [`PulmonaryWindow.serial_window`](../lean/CardiacOutput.lean#L507) · [`PulmonaryWindow.driver_eq`](../lean/CardiacOutput.lean#L535) · [`PulmonaryWindow.proxy_bias`](../lean/CardiacOutput.lean#L548) | 同窗對齊、三庫逐步收支、恆定正阻力與未額外截流。代理量必須為正，並且對應的端點儲量差為零。 |
+| 循環 · Pulmonary error | 壓差可能反轉，還能限制肺血管阻力範圍嗎？ | [`PulmonaryWindow.driver_error`](../lean/CardiacOutput.lean#L561) · [`PulmonaryWindow.volume_error`](../lean/CardiacOutput.lean#L581) · [`PulmonaryWindow.ratio_band`](../lean/CardiacOutput.lean#L599) | 逐點壓力量測與兩端累積輸出有界，時鐘對齊且順應性已知。正下界的摘要矩形給出完整比值區間，共享誤差時只作外界。 |
+| 循環 · Pulmonary rank | 兩窗足以分辨肺血管阻力與肺動脈順應性嗎？ | [`PulmonaryWindow.independent_windows`](../lean/CardiacOutput.lean#L633) · [`PulmonaryWindow.dependent_windows`](../lean/CardiacOutput.lean#L650) · [`PulmonaryWindow.determinant_bound`](../lean/CardiacOutput.lean#L678) · [`CRB.windkessel_scaling`](../lean/Windkessel.lean#L6) | 同一組正參數、獨立校準流量與相容摘要。非零行列式才可同時識別，退化反例要求首窗正驅動及右心淨射出非負。誤差下非零不保證穩定。 |
 
 ## 尚未採用的外部來源
 
