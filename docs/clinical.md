@@ -188,6 +188,7 @@ flowchart LR
 | 循環 · Pulmonary storage | 短窗內左右心的射出量不同，何時可以代替經肺血管床的轉移量？ | [`PulmonaryWindow.serial_window`](../lean/CardiacOutput.lean#L507) · [`PulmonaryWindow.driver_eq`](../lean/CardiacOutput.lean#L535) · [`PulmonaryWindow.proxy_bias`](../lean/CardiacOutput.lean#L548) | 同窗對齊、三庫逐步收支、恆定正阻力與未額外截流。代理量必須為正，並且對應的端點儲量差為零。 |
 | 循環 · Pulmonary error | 壓差可能反轉，還能限制肺血管阻力範圍嗎？ | [`PulmonaryWindow.driver_error`](../lean/CardiacOutput.lean#L561) · [`PulmonaryWindow.volume_error`](../lean/CardiacOutput.lean#L581) · [`PulmonaryWindow.ratio_band`](../lean/CardiacOutput.lean#L599) | 逐點壓力量測與兩端累積輸出有界，時鐘對齊且順應性已知。正下界的摘要矩形給出完整比值區間，共享誤差時只作外界。 |
 | 循環 · Pulmonary rank | 兩窗足以分辨肺血管阻力與肺動脈順應性嗎？ | [`PulmonaryWindow.independent_windows`](../lean/CardiacOutput.lean#L633) · [`PulmonaryWindow.dependent_windows`](../lean/CardiacOutput.lean#L650) · [`PulmonaryWindow.determinant_bound`](../lean/CardiacOutput.lean#L678) · [`CRB.windkessel_scaling`](../lean/Windkessel.lean#L6) | 同一組正參數、獨立校準流量與相容摘要。非零行列式才可同時識別，退化反例要求首窗正驅動及右心淨射出非負。誤差下非零不保證穩定。 |
+| 監測 · Thermal flow | 流率改變時，熱稀釋商何時等於時均流率？ | [`ThermalWindow.weighted_flow_bias`](../lean/CardiacOutput.lean#L712) · [`MixingReservoir.window_area`](../lean/FluidKinetics.lean#L168) · [`ThermalBias.corrected_window`](../lean/FluidKinetics.lean#L376) | 等時窗、固定體積熱容量、非負溫降及正面積，並已知同步截面熱收支。兩者相等恰需共變為零。感測面積修正未涵蓋熱散失、滯留或介質差異。 |
 
 ## 尚未採用的外部來源
 

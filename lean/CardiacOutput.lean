@@ -701,3 +701,74 @@ theorem determinant_bound {a b x y a' b' x' y' ea ep : ℝ}
   exact (not_le.mpr gap) h
 
 end PulmonaryWindow
+
+namespace ThermalWindow
+
+/-- In uniform steps of length `dt` seconds, `u i` is transferred mL and
+`θ i` is the simultaneous bulk temperature decrement (K). The balance uses
+net heat crossing the section, with constant volumetric heat capacity `Cb`.
+The indicator quotient is a weighted flow in L/min. Its difference from
+time-mean flow uses population covariance over all steps, including zeros. -/
+theorem weighted_flow_bias {n : ℕ} (u θ : ℕ → ℝ) {dt Cb H : ℝ}
+    (hn : 0 < n) (hd : 0 < dt) (hc : 0 < Cb)
+    (ht : ∀ i < n, 0 ≤ θ i) (hp : 0 < ∑ i ∈ Finset.range n, θ i)
+    (balance : H = Cb * ∑ i ∈ Finset.range n, u i * θ i) :
+    let s := Finset.range n
+    let q (i : ℕ) := BeatWindow.rate (u i) dt
+    let qbar := (∑ i ∈ s, q i) / n
+    let tbar := (∑ i ∈ s, θ i) / n
+    let cov := (∑ i ∈ s, (q i - qbar) * (θ i - tbar)) / n
+    let est := 60 * H / (1000 * Cb * dt * ∑ i ∈ s, θ i)
+    qbar = BeatWindow.rate (∑ i ∈ s, u i) (n * dt) ∧
+      est = (∑ i ∈ s, q i * θ i) / (∑ i ∈ s, θ i) ∧
+      est - qbar = cov / tbar ∧
+      (est = qbar ↔ cov = 0) ∧
+      ∀ lo hi : ℝ, (∀ i < n, q i ∈ Set.Icc lo hi) → est ∈ Set.Icc lo hi := by
+  intro s q qbar tbar cov est
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have pos : 0 < ∑ i ∈ s, θ i := hp
+  have pt : 0 < tbar := div_pos pos hn'
+  have avg : qbar = BeatWindow.rate (∑ i ∈ s, u i) (n * dt) := by
+    have eq := (BeatWindow.irregular hn (fun _ => dt) u (fun _ _ => hd)).2.2
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← Finset.mul_sum] at eq
+    dsimp only [qbar, q, s]
+    rw [eq]
+    field_simp
+  have hw : est = (∑ i ∈ s, q i * θ i) / (∑ i ∈ s, θ i) := by
+    have mix : (∑ i ∈ s, q i * θ i) = 60 / (1000 * dt) * ∑ i ∈ s, u i * θ i := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i _
+      dsimp only [q, BeatWindow.rate]
+      ring
+    dsimp only [est]
+    change H = Cb * ∑ i ∈ s, u i * θ i at balance
+    rw [balance, mix]
+    field_simp
+  have center : (∑ i ∈ s, (q i - qbar)) = 0 := by
+    rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
+    have hcard : s.card = n := Finset.card_range n
+    rw [hcard]
+    dsimp only [qbar]
+    rw [mul_div_cancel₀ _ hn'.ne', sub_self]
+  have hcov : cov = (∑ i ∈ s, q i * θ i) / n - qbar * tbar := by
+    dsimp only [cov, tbar]
+    simp_rw [mul_sub]
+    rw [Finset.sum_sub_distrib, ← Finset.sum_mul, center, zero_mul, sub_zero]
+    simp_rw [sub_mul]
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, sub_div, mul_div_assoc]
+  have bias : est - qbar = cov / tbar := by
+    rw [hw, hcov]
+    dsimp only [tbar]
+    field_simp
+  refine ⟨avg, hw, bias, ?_, ?_⟩
+  · rw [← sub_eq_zero, bias, div_eq_zero_iff]
+    simp [pt.ne']
+  · intro lo hi hq
+    rw [hw, Set.mem_Icc, le_div_iff₀ pos, div_le_iff₀ pos, Finset.mul_sum, Finset.mul_sum]
+    exact ⟨Finset.sum_le_sum fun i h => mul_le_mul_of_nonneg_right
+              (hq i (Finset.mem_range.mp h)).1 (ht i (Finset.mem_range.mp h)),
+           Finset.sum_le_sum fun i h => mul_le_mul_of_nonneg_right
+              (hq i (Finset.mem_range.mp h)).2 (ht i (Finset.mem_range.mp h))⟩
+
+end ThermalWindow

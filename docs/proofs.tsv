@@ -1390,6 +1390,7 @@ topic	module	line	name	status	axioms
 生理系統	CardiacOutput	633	PulmonaryWindow.independent_windows	checked	Classical.choice,Quot.sound,propext
 生理系統	CardiacOutput	650	PulmonaryWindow.dependent_windows	checked	Classical.choice,Quot.sound,propext
 生理系統	CardiacOutput	678	PulmonaryWindow.determinant_bound	checked	Classical.choice,Quot.sound,propext
+生理系統	CardiacOutput	712	ThermalWindow.weighted_flow_bias	checked	Classical.choice,Quot.sound,propext
 生理系統	Coagulation	57	more_heparin_higher_act	pending	""
 生理系統	Coagulation	67	no_heparin_baseline	pending	""
 生理系統	Coagulation	75	dilution_reduces_factor	pending	""
