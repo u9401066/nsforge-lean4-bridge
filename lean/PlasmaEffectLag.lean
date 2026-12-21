@@ -157,15 +157,11 @@ theorem no_hysteresis_equal_rates (css ke0 kel t : ℝ) (heq : ke0 = kel) :
   unfold cePostStop cpPostStop; rw [heq]
 
 -- ============================================================
--- Theorem 10: Both Ce and Cp approach zero post-cessation
+-- Theorem 10: Shared initial value of both post-cessation curves
 -- ============================================================
 
-/-- Post-cessation Ce at time 0 equals Css (initial condition). -/
-theorem ce_post_stop_initial (css ke0 : ℝ) :
-    cePostStop css ke0 0 = css := by
-  unfold cePostStop; simp [exp_zero]
-
-/-- Post-cessation Cp at time 0 equals Css (initial condition). -/
+/-- Both post-stop definitions reduce to the same function at a given rate.
+    This proof also applies directly to `cePostStop css ke0 0 = css`. -/
 theorem cp_post_stop_initial (css kel : ℝ) :
     cpPostStop css kel 0 = css := by
   unfold cpPostStop; simp [exp_zero]

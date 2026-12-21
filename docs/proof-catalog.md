@@ -1,6 +1,6 @@
 # Lean 證明清冊
 
-Lean 4.36.0。19 / 166 個模組有當前報告，502 項已驗，1779 項待驗。
+Lean 4.36.0。19 / 166 個模組有當前報告，501 項已驗，1779 項待驗。
 
 pending 僅列原始碼短名，未取得當前工具鏈的證明報告。重名分析只包含已有報告的模組。
 
@@ -62,7 +62,7 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 | [PKSuperposition](../lean/PKSuperposition.lean) | pending / 12 | `c3dda7f575d1e3ca565d8974e4ccee0fdb87425c4cbf066f5eaba0d130e5ec8c` |
 | [PerioperativePK](../lean/PerioperativePK.lean) | pending / 12 | `f10b9952b57a1ad0e3cbde4036decb64d7372b92327b20fc35942b5fcb4ef779` |
 | [PhysiologicalPK](../lean/PhysiologicalPK.lean) | pending / 18 | `db9ca6461b91a1bfe24de8c2898be17e077d47da040533ae10eada1e3d4516fa` |
-| [PlasmaEffectLag](../lean/PlasmaEffectLag.lean) | 13 / 13 | `4adf00b7d41fc6540397edfad28f5fcefbb7d8c1cf5b291c505bb423b9589c27` |
+| [PlasmaEffectLag](../lean/PlasmaEffectLag.lean) | 12 / 12 | `5b44f380ae3703e95fe7b69979ada99c94fcc272e2ac5e8aa64ce5ceb8692c95` |
 | [Redistribution](../lean/Redistribution.lean) | pending / 12 | `7379493da7ccb42eb7d5736e69624046e776538728399340b9dac8932749fdf6` |
 | [SteadyState](../lean/SteadyState.lean) | pending / 12 | `bcde5ccf84383e49cf4803bf41f382fec14f36c02686378aade1a6ca1b69fb00` |
 | [ThreeCompartment](../lean/ThreeCompartment.lean) | pending / 29 | `0310e7c341cfb31de0d1ac37c1663ef3452398a3bf2103e37eceeca13651270e` |

@@ -235,10 +235,9 @@ topic	module	line	name	status	axioms
 藥動學基礎與房室	PlasmaEffectLag	127	ce_infusion_lt_css	checked	Classical.choice,Quot.sound,propext
 藥動學基礎與房室	PlasmaEffectLag	142	hysteresis_reversal	checked	Classical.choice,Quot.sound,propext
 藥動學基礎與房室	PlasmaEffectLag	155	no_hysteresis_equal_rates	checked	Classical.choice,Quot.sound,propext
-藥動學基礎與房室	PlasmaEffectLag	164	ce_post_stop_initial	checked	Classical.choice,Quot.sound,propext
-藥動學基礎與房室	PlasmaEffectLag	169	cp_post_stop_initial	checked	Classical.choice,Quot.sound,propext
-藥動學基礎與房室	PlasmaEffectLag	180	fracGap_eq_ratio	checked	Classical.choice,Quot.sound,propext
-藥動學基礎與房室	PlasmaEffectLag	192	fracGap_at_zero	checked	Classical.choice,Quot.sound,propext
+藥動學基礎與房室	PlasmaEffectLag	165	cp_post_stop_initial	checked	Classical.choice,Quot.sound,propext
+藥動學基礎與房室	PlasmaEffectLag	176	fracGap_eq_ratio	checked	Classical.choice,Quot.sound,propext
+藥動學基礎與房室	PlasmaEffectLag	188	fracGap_at_zero	checked	Classical.choice,Quot.sound,propext
 藥動學基礎與房室	Redistribution	43	transfer_antisymmetric	pending	""
 藥動學基礎與房室	Redistribution	51	transfer_conserves_mass	pending	""
 藥動學基礎與房室	Redistribution	59	equilibrium_ratio	pending	""
