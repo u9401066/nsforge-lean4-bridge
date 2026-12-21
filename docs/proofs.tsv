@@ -320,6 +320,13 @@ topic	module	line	name	status	axioms
 藥動學基礎與房室	TwoCompAnalytical	257	BiexpExport.peripheral_initial	checked	Classical.choice,Quot.sound,propext
 藥動學基礎與房室	TwoCompAnalytical	265	BiexpExport.exchange_ode	checked	Classical.choice,Quot.sound,propext
 藥動學基礎與房室	TwoCompAnalytical	288	BiexpExport.samples	checked	Classical.choice,Quot.sound,propext
+藥動學基礎與房室	TwoCompAnalytical	318	CascadeOrder.asMixture	checked	Classical.choice,Quot.sound,propext
+藥動學基礎與房室	TwoCompAnalytical	333	CascadeOrder.recover	checked	Classical.choice,Quot.sound,propext
+藥動學基礎與房室	TwoCompAnalytical	339	CascadeOrder.sign	checked	Classical.choice,Quot.sound,propext
+藥動學基礎與房室	TwoCompAnalytical	365	CascadeOrder.boxIff	checked	Classical.choice,Quot.sound,propext
+藥動學基礎與房室	TwoCompAnalytical	429	CascadeOrder.pulseThreshold	checked	Classical.choice,Quot.sound,propext
+藥動學基礎與房室	TwoCompAnalytical	461	CascadeOrder.Order.eliminate	checked	Classical.choice,Quot.sound,propext
+藥動學基礎與房室	TwoCompAnalytical	473	CascadeOrder.Order.swap	checked	Classical.choice,Quot.sound,propext
 藥動學基礎與房室	TwoCompartment	77	initial_central_amount	pending	""
 藥動學基礎與房室	TwoCompartment	81	initial_peripheral_amount	pending	""
 藥動學基礎與房室	TwoCompartment	91	mass_conservation	pending	""

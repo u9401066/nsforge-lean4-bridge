@@ -1,107 +1,150 @@
 {
-  "base": "bd11fcae7b0b1458b58e6bbe95155279dc9ef73e",
-  "source_sha256": "2bf1fc3e1bf24da16fa0aaf4e07526a79ff14a9b1189d1b3b9ac2a477da0ca2a",
+  "base": "e8413cd5774a8a04e7ffd1ee6a25f1dc48f55e8f",
+  "source_sha256": "e9fce9e53d51414d5ba28c583c8f5f4551643221e3b0d281b979a3df0d4d26c2",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "兩室",
-      "alpha_add_beta",
-      "alpha_mul_beta",
-      "hasDerivAt_exp",
-      "prony"
+      "BiexpExport",
+      "recurrence",
+      "sensor_area",
+      "window_area",
+      "Prony",
+      "Hankel",
+      "cascade",
+      "geometric_response",
+      "interval_product",
+      "intermediate_value_Icc",
+      "geom_sum_mul",
+      "solutionModule"
     ],
     "limit": 50
   },
-  "input_digest": "e14c5e87c66916ba3e24a2b5f7d7619bbd320079f7a1d3efa90907959249a2c3",
+  "input_digest": "1e07e4e8b1cbd40b772f5fb557ec6049dbd9fdf89c455c9e7278cccd7d397d4e",
   "sources": {
-    "docs/proofs.tsv": {
-      "coverage_sha256": "e3011263121386a1900864cb60421bfb41d0104f020107bf17bf28c1ffcb46bd",
+    ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean": {
+      "coverage_sha256": "76f795517eed0fd631275bb8c6f6b508dab6dfd161648a57c62dfad04323eaef",
       "skipped": 0,
       "hits": [
-        "81 biexpUIR_at_zero",
-        "92 biexpUIR_reduces_to_mono",
-        "102 biexpUIR_positive",
-        "204 biexpUIR_swap",
-        "235 BiexpExport.as_curve",
-        "239 BiexpExport.solves_curve",
-        "250 BiexpExport.contrast",
-        "265 BiexpExport.recurrence",
-        "277 BiexpExport.peripheral_initial",
-        "285 BiexpExport.exchange_ode",
-        "308 BiexpExport.samples",
-        "51 biexp_term1_pos",
-        "59 biexp_conc_pos",
-        "75 two_component_is_mixture",
-        "99 mgf_two_comp_at_zero",
-        "184 two_comp_discriminant_nonneg"
+        "586 intermediate_value_Icc",
+        "592 intermediate_value_Icc'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/LinearRecurrence.lean": {
+      "coverage_sha256": "66eeef390dc99472af871e034e3f5f9de09a279ae0dece00c2a462a6c8fb28ac",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Ring/GeomSum.lean": {
+      "coverage_sha256": "f91e6ca46cd0697f5fc66d9d3d600470626b411498a843be5a13f4d7b2443701",
+      "skipped": 1,
+      "hits": [
+        "110 geom_sum_mul_add",
+        "162 geom_sum_mul_of_one_le",
+        "165 geom_sum_mul_of_le_one",
+        "233 geom_sum_mul",
+        "241 geom_sum_mul_neg"
+      ]
+    },
+    "docs/proofs.tsv": {
+      "coverage_sha256": "68a4877f2daa6fb078653c5678a13706a5c10d81cc722e0e6c3894952c24637b",
+      "skipped": 0,
+      "hits": [
+        "215 BiexpExport.as_curve",
+        "219 BiexpExport.solves_curve",
+        "230 BiexpExport.contrast",
+        "245 BiexpExport.recurrence",
+        "257 BiexpExport.peripheral_initial",
+        "265 BiexpExport.exchange_ode",
+        "288 BiexpExport.samples",
+        "158 MixingReservoir.sensor_area",
+        "168 MixingReservoir.window_area",
+        "174 data_processing_cascade"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
-      "hits": [
-        "98 alpha_add_beta",
-        "103 alpha_mul_beta",
-        "134 biexp_hasDerivAt",
-        "153 twoComp_solves",
-        "224 conc_biexp",
-        "177 twoComp_unique",
-        "258 auc_twoComp",
-        "264 mass_balance_twoComp"
-      ]
+      "hits": []
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/ExpDeriv.lean": {
-      "coverage_sha256": "fc904b8c6dbe5f4520d5872b8781cef267f363b4aa0ad98e021c51a94360ad40",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
+      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
-      "hits": [
-        "87 hasDerivAt_exp",
-        "267 hasDerivAt_exp"
-      ]
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "e53f6a3b1735ff6a065517e913003f5c07c1f3549025b944c79c2b0350a5895e",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Group/Commute/Defs.lean": {
+      "coverage_sha256": "3a55d3090e1aadd07e491848b44b60552231aaf8829e07e0a1c23e1c956baf22",
+      "skipped": 4,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Order/Interval/Set/Basic.lean": {
+      "coverage_sha256": "9756f88181976900e62b74bf4a267861db73651dcf7c77cb99bc4bc6a655df29",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Normed/Module/Ball/Pointwise.lean": {
+      "coverage_sha256": "0d7756fe162091a53e308312958b65658b95a8594dfeda2753daa76e9612f468",
+      "skipped": 0,
+      "hits": []
     }
   },
-  "limitations": "回顧性審查。Mathlib 的 ExpDeriv 有兩個標頭未解析。第 267 行是實數版本，第 87 行是複數。僅審讀上游原始碼，沒有匯入或重編上游，也未查遍所有套件。移除 trace_identity 及 det_identity 兩條前提重述。",
+  "limitations": "Name fragments on the prior local and external catalogs plus selected Mathlib files. Headers may be skipped. This is not exhaustive semantic search. Signed serial impulse coefficients need not be positive compartment fractions. Results concern exact real samples, specified sample order, initial state, and rectangular uncertainty, not patient identification.",
   "decisions": {
-    "BiexpExport.exchange_ode": {
-      "action": "retain",
-      "candidate": "docs/external-proofs.tsv#153 twoComp_solves",
-      "comparison": "上游固定微觀速率和起始量，證明兩室總量的初值與導數。本庫保留自由振幅並以中央容積正規化。",
-      "gap": "需證明巨觀參數與上游係數、狀態的映射。保留條件式導數結論，避免再證解析解。"
+    "CascadeOrder.asMixture": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#245 BiexpExport.recurrence",
+      "comparison": "Four-sample algebra expects a full signed mixture formula. A serial impulse is instead specified by an initial value and a forced recurrence.",
+      "gap": "Derive the signed weights of the two modes from the serial update for distinct retention factors."
     },
-    "BiexpExport.as_curve": {
-      "action": "retain",
-      "candidate": "docs/external-proofs.tsv#224 conc_biexp",
-      "comparison": "上游振幅由劑量、容積和速率決定，匯出式的兩個振幅為自由輸入。",
-      "gap": "保留輸出樹與本地濃度的等式，未證上游定義映射。"
+    "CascadeOrder.recover": {
+      "action": "adapt",
+      "candidate": "docs/proofs.tsv#245 BiexpExport.recurrence",
+      "comparison": "Use the existing recurrence directly once the serial pulse is expressed as two signed geometric modes.",
+      "gap": "Specialize the four-sample identity without assuming positive mixture weights or an identifiable order."
     },
-    "BiexpExport.solves_curve": {
-      "action": "retain",
-      "candidate": "docs/external-proofs.tsv#224 conc_biexp",
-      "comparison": "上游給濃度閉式，本庫驗的是推導輸入、定義域與正值的合取。",
-      "gap": "需維持特定輸入方程與匯出式的對應。"
+    "CascadeOrder.sign": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#230 BiexpExport.contrast",
+      "comparison": "The published compartment argument uses two positive weights and a positive contrast. A serial readout has a negative contrast, even with equal poles.",
+      "gap": "Check the generated NSForge expression against the first three samples of the forced recurrence, including coincident poles."
     },
-    "BiexpExport.peripheral_initial": {
-      "action": "retain",
-      "candidate": "docs/external-proofs.tsv#153 twoComp_solves",
-      "comparison": "上游預先固定周邊起點，本庫需用初始斜率條件連接自由振幅。",
-      "gap": "缺從任意擬合解判定此斜率條件成立的證據。"
+    "CascadeOrder.boxIff": {
+      "action": "extend",
+      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean#586 intermediate_value_Icc",
+      "comparison": "The interval image theorem supplies a root for a continuous scalar function. It does not characterize feasibility of three independent bounds on an ordered geometric sequence.",
+      "gap": "Interpolate ordered endpoint products and the opposite middle endpoints, then explicitly recover a nonnegative ratio at most one."
     },
-    "BiexpExport.contrast": {
-      "action": "retain",
-      "candidate": "docs/external-proofs.tsv#177 twoComp_unique",
-      "comparison": "微觀參數已知時軌跡唯一，未回答稀疏採樣能否分離兩個分量。",
-      "gap": "保留等距採樣行列式正值，無測量誤差保證。"
+    "CascadeOrder.pulseThreshold": {
+      "action": "adapt",
+      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean#586 intermediate_value_Icc",
+      "comparison": "Existence by interpolation leaves the numerical boundary and its attainability unknown for this pulse.",
+      "gap": "Apply the box test to the normalized first three samples and exhibit a feasible single decay at equality."
     },
-    "BiexpExport.recurrence": {
-      "action": "retain",
-      "candidate": "docs/external-proofs.tsv#177 twoComp_unique",
-      "comparison": "正向解唯一與反向恢復根和、根積的交叉乘式不同。",
-      "gap": "四個精確樣本仍需與具誤差的反解區別。"
+    "CascadeOrder.Order.eliminate": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#168 MixingReservoir.window_area",
+      "comparison": "A single sensor balance retains the crossing signal and computes an area. Here the first hidden state is removed from a two-stage update.",
+      "gap": "Derive the reviewed input-output equation with the correct current-stage timing."
     },
-    "BiexpExport.samples": {
-      "action": "retain",
-      "candidate": "docs/external-proofs.tsv#224 conc_biexp",
-      "comparison": "閉式濃度沒有直接表達等距取樣的幾何序列。",
-      "gap": "維持與反解遞推式的銜接。"
+    "CascadeOrder.Order.swap": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#245 BiexpExport.recurrence",
+      "comparison": "A symmetric homogeneous recurrence for geometric samples alone does not establish equality for arbitrary forced inputs.",
+      "gap": "Use the eliminated equation and both initial conditions to show equality at every sample, without identifying the intermediate series."
     }
   }
 }

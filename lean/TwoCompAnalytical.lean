@@ -292,3 +292,199 @@ theorem samples (m : MacroParams) (h : ℝ) (n : ℕ) :
     Real.exp_nat_mul, Real.exp_nat_mul]
 
 end BiexpExport
+
+/-! ## Serial filters and the observable response
+These facts concern uniformly indexed linear readouts. They do not attribute a
+filter to a specific drug, tissue or instrument. The signed coefficients below
+need not be positive compartment weights. -/
+
+namespace CascadeOrder
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 : ℝ) : ℝ := ((((0 : ℝ) - x0) * x1) * (x2 ^ (2 : ℕ)))
+def admissible (x0 x1 x2 : ℝ) : Prop := (x0 > (0 : ℝ)) ∧ (x0 < (1 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x1 < (1 : ℝ)) ∧ (x2 > (0 : ℝ))
+def satisfies (x0 x1 x2 : ℝ) : Prop := ((value x0 x1 x2) = (((x2 * x2) * (((x0 ^ (2 : ℕ)) + (x0 * x1)) + (x1 ^ (2 : ℕ)))) - ((x2 * (x0 + x1)) ^ (2 : ℕ))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Pulse response after the first observation. Both stages start at zero, the first
+    decays geometrically and the second consumes the current first stage.
+    g = (1-a)*(1-b) for the normalized cascade; a common output scale is allowed. -/
+def Pulse (s : ℕ → ℝ) (a b g : ℝ) : Prop :=
+  s 0 = g ∧ ∀ n, s (n+1) = b * s n + g * a^(n+1)
+
+/-- No positivity assumption on the mixture weights. Distinct poles only. -/
+theorem asMixture (s : ℕ → ℝ) (a b g : ℝ) (hab : a ≠ b) (hp : Pulse s a b g) :
+    ∀ n, s n = (g*a/(a-b))*a^n + (-g*b/(a-b))*b^n := by
+  have hn : a-b ≠ 0 := sub_ne_zero.mpr hab
+  intro n
+  induction n with
+  | zero =>
+    rw [hp.1, pow_zero, pow_zero]
+    field_simp
+    ring
+  | succ n ih =>
+    rw [hp.2, ih, pow_succ, pow_succ]
+    field_simp
+    ring
+
+/-- Specialize the existing four-sample recurrence to the signed cascade. -/
+theorem recover (s : ℕ → ℝ) (a b g : ℝ) (hab : a ≠ b) (hp : Pulse s a b g) :
+    s 0*s 3 - s 1*s 2 = (s 0*s 2 - (s 1)^2)*(a+b) ∧
+    s 1*s 3 - (s 2)^2 = (s 0*s 2 - (s 1)^2)*(a*b) :=
+  BiexpExport.recurrence _ _ _ _ s (asMixture s a b g hab hp)
+
+/-- Sign even for repeated poles. Valid for the specified timing convention. -/
+theorem sign (s : ℕ → ℝ) (a b g : ℝ) (hs : Pulse s a b g)
+    (h : admissible a b g) :
+    satisfies a b g ∧ s 0*s 2 - (s 1)^2 = value a b g ∧ s 0*s 2 - (s 1)^2 < 0 := by
+  have h0 := hs.1
+  have h1 : s 1 = b * s 0 + g * a := by simpa using hs.2 0
+  have h2 : s 2 = b * s 1 + g * a^2 := hs.2 1
+  have eq : s 0*s 2 - (s 1)^2 = value a b g := by
+    rw [h2,h1,h0]
+    unfold value
+    ring
+  refine ⟨?_, eq, ?_⟩
+  · unfold satisfies value
+    ring
+  · rw [eq]
+    unfold value
+    exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (sub_neg.mpr h.1) h.2.2.1)
+      (pow_pos h.2.2.2.2 2)
+
+/-- Three uncertain readings, equally spaced. The scale is free and the
+    nonnegative ratio may be one. The box is Cartesian, without correlations. -/
+def Fits (pl pu ql qu rl ru : ℝ) : Prop :=
+  ∃ c t : ℝ, t ∈ Set.Icc (0 : ℝ) 1 ∧ c ∈ Set.Icc pl pu ∧
+    c*t ∈ Set.Icc ql qu ∧ c*t^2 ∈ Set.Icc rl ru
+
+/-- Necessary and sufficient even with unequal errors. Interpolate between
+    the smallest and largest ordered endpoint products on the feasible box. -/
+theorem boxIff {pl pu ql qu rl ru : ℝ} (hp : pl ≤ pu) (hq : ql ≤ qu) (hr : rl ≤ ru)
+    (hp0 : 0 < pl) (hq0 : 0 ≤ ql) (hr0 : 0 ≤ rl) :
+    Fits pl pu ql qu rl ru ↔
+      rl ≤ pu ∧ max pl rl * rl ≤ qu^2 ∧ ql^2 ≤ pu * min ru pu := by
+  constructor
+  · rintro ⟨p, t, ⟨ht, ht'⟩, ⟨hpl, hpu⟩, ⟨hql, hqu⟩, ⟨hrl, hru⟩⟩
+    have p0 := hp0.le.trans hpl
+    have rt : p*t^2 ≤ p := by
+      exact mul_le_of_le_one_right p0 (by nlinarith)
+    have eq : p*(p*t^2) = (p*t)^2 := by ring
+    refine ⟨hrl.trans (rt.trans hpu), ?_, ?_⟩
+    · calc
+        _ ≤ p*(p*t^2) := mul_le_mul (max_le hpl (hrl.trans rt)) hrl hr0 p0
+        _ = (p*t)^2 := eq
+        _ ≤ _ := pow_le_pow_left₀ (hq0.trans hql) hqu 2
+    · calc
+        _ ≤ (p*t)^2 := pow_le_pow_left₀ hq0 hql 2
+        _ = p*(p*t^2) := eq.symm
+        _ ≤ _ := mul_le_mul hpu (le_min hru (rt.trans hpu)) (hr0.trans hrl) (p0.trans hpu)
+  · rintro ⟨hc, hmin, hmax⟩
+    let a := max pl rl
+    let b := min ru pu
+    have ha : a ≤ pu := max_le hp hc
+    have hb : rl ≤ b := le_min hr hc
+    let f := fun x : ℝ =>
+      (a+x*(pu-a))*(rl+x*(b-rl)) - (qu-x*(qu-ql))^2
+    have hf : ContinuousOn f (Set.Icc 0 1) := by unfold f; fun_prop
+    have h0 : f 0 ≤ 0 := by simpa [f, a] using sub_nonpos.mpr hmin
+    have h1 : 0 ≤ f 1 := by
+      dsimp [f]
+      rw [one_mul, one_mul, one_mul, add_sub_cancel, add_sub_cancel, sub_sub_cancel]
+      exact sub_nonneg.mpr hmax
+    obtain ⟨x, ⟨hx, hx'⟩, he⟩ := intermediate_value_Icc zero_le_one hf ⟨h0, h1⟩
+    let p := a+x*(pu-a)
+    let r := rl+x*(b-rl)
+    let q := qu-x*(qu-ql)
+    have pp : p ∈ Set.Icc a pu := by
+      dsimp [p]
+      constructor <;> nlinarith
+    have rr : r ∈ Set.Icc rl b := by
+      dsimp [r]
+      constructor <;> nlinarith
+    have qq : q ∈ Set.Icc ql qu := by
+      dsimp [q]
+      constructor <;> nlinarith
+    have cross : r ≤ p := by
+      have hleft : rl ≤ a := le_max_right _ _
+      have hright : b ≤ pu := min_le_right _ _
+      dsimp [p, r]
+      nlinarith [mul_nonneg (sub_nonneg.mpr hx') (sub_nonneg.mpr hleft),
+        mul_nonneg hx (sub_nonneg.mpr hright)]
+    have hpr : p*r = q^2 := sub_eq_zero.mp he
+    have hpl : pl ≤ p := (le_max_left _ _).trans pp.1
+    have p0 := hp0.trans_le hpl
+    have q0 := hq0.trans qq.1
+    have hqp : q ≤ p := by nlinarith [mul_le_mul_of_nonneg_left cross p0.le]
+    refine ⟨p, q/p, ⟨div_nonneg q0 p0.le, (div_le_one p0).mpr hqp⟩, ⟨hpl, pp.2⟩, ?_, ?_⟩
+    · rwa [mul_div_cancel₀ _ p0.ne']
+    · have identity : p*(q/p)^2 = r := by field_simp; nlinarith
+      rw [identity]
+      exact ⟨rr.1, rr.2.trans (min_le_left _ _)⟩
+
+/-- Sharp common absolute error on the first three samples for the normalized
+    poles 1/4 and 3/4. No claim about later readings or a correlated error set. -/
+theorem pulseThreshold {e : ℝ} (he : 0 ≤ e) :
+    Fits (3/16-e) (3/16+e) (3/16-e) (3/16+e) (39/256-e) (39/256+e) ↔ 9/976 ≤ e := by
+  constructor
+  · intro h
+    by_contra! he'
+    have bound := (boxIff (by linarith) (by linarith) (by linarith)
+      (by linarith) (by linarith) (by linarith) |>.mp h).2.2
+    rw [min_eq_left (by linarith)] at bound
+    nlinarith
+  · intro h
+    exact ⟨12/61, 29/32, ⟨by norm_num, by norm_num⟩, ⟨by linarith, by linarith⟩,
+      ⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+
+
+namespace Order
+
+/- Argument order for the second NSForge export is a, b, previous output,
+   output before that, current input. The two hidden memories start at zero. -/
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := (((((0 : ℝ) - x0) * ((x1 * x3) - x2)) + (x1 * x2)) + ((x4 * (x0 - (1 : ℝ))) * (x1 - (1 : ℝ))))
+def admissible (x0 x1 _x2 _x3 _x4 : ℝ) : Prop := (x0 > (0 : ℝ)) ∧ (x0 < (1 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x1 < (1 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := ((value x0 x1 x2 x3 x4) = (((x1 * x2) + (x0 * (x2 - (x1 * x3)))) + ((((1 : ℝ) - x1) * ((1 : ℝ) - x0)) * x4)))
+end NSForgeExport
+
+open NSForgeExport
+
+def Chain (a b : ℝ) (u x y : ℕ → ℝ) : Prop :=
+  x 0 = 0 ∧ y 0 = 0 ∧ (∀ n, x (n+1) = a * x n + (1-a) * u n) ∧
+    ∀ n, y (n+1) = b * y n + (1-b) * x (n+1)
+
+/-- The two-stage chain satisfies the emitted equation when the middle
+    state is eliminated. No observation of that state is needed. -/
+theorem eliminate {a b : ℝ} {u x y : ℕ → ℝ} (h : Chain a b u x y) (n : ℕ) :
+    satisfies a b (y (n+1)) (y n) (u (n+1)) ∧
+    y (n+2) = value a b (y (n+1)) (y n) (u (n+1)) := by
+  constructor
+  · unfold CascadeOrder.Order.NSForgeExport.satisfies CascadeOrder.Order.NSForgeExport.value
+    ring
+  · rw [h.2.2.2 (n+1), h.2.2.1 (n+1), h.2.2.2 n]
+    unfold CascadeOrder.Order.NSForgeExport.value
+    ring
+
+/-- Every input sequence has identical observable output when the two
+    normalized stages are exchanged. The hidden intermediate may differ. -/
+theorem swap {a b : ℝ} {u x y w z : ℕ → ℝ}
+    (h : Chain a b u x y) (k : Chain b a u w z) : y = z := by
+  have pair : ∀ n, y n = z n ∧ y (n+1) = z (n+1) := by
+    intro n
+    induction n with
+    | zero =>
+      refine ⟨h.2.1.trans k.2.1.symm, ?_⟩
+      rw [h.2.2.2, k.2.2.2, h.2.2.1, k.2.2.1, h.1, k.1, h.2.1, k.2.1]
+      ring
+    | succ n ih =>
+      refine ⟨ih.2, ?_⟩
+      rw [(eliminate h n).2, (eliminate k n).2, ih.1, ih.2]
+      unfold CascadeOrder.Order.NSForgeExport.value
+      ring
+  exact funext fun n => (pair n).1
+
+end Order
+end CascadeOrder
