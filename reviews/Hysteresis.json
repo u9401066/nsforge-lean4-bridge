@@ -1,0 +1,142 @@
+{
+  "base": "41be675f20f26b59414302175eeef2283a888ffe",
+  "source_sha256": "07d50950ea5371d1a4f4e80c07b4c1291d9feed87a3452801d1033913a47e8f8",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "query": {
+    "terms": [
+      "hysteresis",
+      "falling_plasma",
+      "sensor_area",
+      "effectlag",
+      "div_mul_cancel₀",
+      "mul_div_cancel₀",
+      "Icc_subset_Icc",
+      "div_lt_iff₀",
+      "eq_div_iff",
+      "disjoint_closedBall_closedBall_iff",
+      "delay_ambiguity",
+      "timing_error"
+    ],
+    "limit": 50
+  },
+  "input_digest": "173521401b87b7b5aa6ac553205bde961a7e7f7486a07cd087d187a5fdc92e57",
+  "sources": {
+    "docs/proofs.tsv": {
+      "coverage_sha256": "6201cd29493bc80d64e42229436d767ef2018a523270af95d61c49bf34b65ab8",
+      "skipped": 0,
+      "hits": [
+        "153 hysteresis_reversal",
+        "166 no_hysteresis_equal_rates",
+        "282 effectsite_hysteresis_3",
+        "291 effectsite_hysteresis",
+        "155 effect_lag",
+        "180 EffectLag.rk4_gap",
+        "187 EffectLag.falling_plasma_witness",
+        "75 no_hysteresis_at_equilibrium",
+        "83 hysteresis_symmetric",
+        "91 hysteresis_nonneg",
+        "140 hysteresis_triangle",
+        "267 schnider_effectsite_hysteresis",
+        "158 MixingReservoir.sensor_area",
+        "135 hysteresis_prevents_rearm"
+      ]
+    },
+    "docs/external-proofs.tsv": {
+      "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
+      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
+      "hits": [
+        "339 div_mul_cancel₀",
+        "352 eq_div_iff",
+        "357 eq_div_iff_mul_eq",
+        "377 div_mul_div_cancel₀",
+        "462 mul_div_cancel₀",
+        "472 div_eq_div_iff",
+        "484 div_eq_div_iff_div_eq_div'",
+        "510 div_mul_div_cancel₀'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
+      "hits": [
+        "1157 div_lt_iff₀",
+        "1481 div_lt_iff₀'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "e53f6a3b1735ff6a065517e913003f5c07c1f3549025b944c79c2b0350a5895e",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Group/Commute/Defs.lean": {
+      "coverage_sha256": "3a55d3090e1aadd07e491848b44b60552231aaf8829e07e0a1c23e1c956baf22",
+      "skipped": 4,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Order/Interval/Set/Basic.lean": {
+      "coverage_sha256": "9756f88181976900e62b74bf4a267861db73651dcf7c77cb99bc4bc6a655df29",
+      "skipped": 0,
+      "hits": [
+        "292 Icc_subset_Icc",
+        "296 Icc_subset_Icc_left",
+        "337 Icc_subset_Icc_iff"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Normed/Module/Ball/Pointwise.lean": {
+      "coverage_sha256": "0d7756fe162091a53e308312958b65658b95a8594dfeda2753daa76e9612f468",
+      "skipped": 0,
+      "hits": [
+        "219 disjoint_closedBall_closedBall_iff"
+      ]
+    }
+  },
+  "limitations": "NSForge a4d816821422a55976da62fcc48c27099e9ae557 searched the old local inventory, upstream index and seven Mathlib files. 28 lexical matches, no truncation. Some headers were not parsed. No global equivalence or novelty claim. Notes 125 and 131 already handle scalar interval overlap. This review concerns translated binary windows and a real-valued contrast with specified timing assumptions.",
+  "decisions": {
+    "ObservationLag.solvesContrast": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#153 hysteresis_reversal",
+      "comparison": "The old statement compares two given exponential curves. The export has one signed observed contrast, a known slope and two measured waits.",
+      "gap": "Substitute the reviewed exported expression into the affine observation equation in the given argument order."
+    },
+    "ObservationLag.recoverShared": {
+      "action": "map",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#352 eq_div_iff",
+      "comparison": "Use the field identity with divisor equal to a nonzero rate difference. No direct observations of waiting time are assumed.",
+      "gap": "Eliminate a shared coefficient from two exact observation equations and isolate the unknown gap."
+    },
+    "ObservationLag.variableWait": {
+      "action": "adapt",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#462 mul_div_cancel₀",
+      "comparison": "For a positive rate, use direct cancellation. The wait here can be different for every rate.",
+      "gap": "Construct nonnegative waits for a nonnegative gap and state the quantifiers in the correct order."
+    },
+    "ObservationLag.contrastError": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#140 hysteresis_triangle",
+      "comparison": "An absolute triangle bound by itself has neither a two-speed measurement map nor a bound on wait drift.",
+      "gap": "Bound the error of the two-to-one rate contrast under three independent deterministic inequalities."
+    },
+    "ObservationLag.sameTrace": {
+      "action": "adapt",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1157 div_lt_iff₀",
+      "comparison": "Positive limb length permits clearing both normalized inequalities, including the descending limb.",
+      "gap": "Identify both strict thresholds with a single translated binary window for all real query times."
+    },
+    "ObservationLag.separatesIff": {
+      "action": "extend",
+      "candidate": ".lake/packages/mathlib/Mathlib/Analysis/Normed/Module/Ball/Pointwise.lean#219 disjoint_closedBall_closedBall_iff",
+      "comparison": "A single scalar calibration reading with closed error balls is covered by note 131. The readout here is binary and the unknown query times can differ between explanations.",
+      "gap": "Use an admissible common response as a witness at equality and construct an in-range midpoint under strict separation."
+    }
+  }
+}

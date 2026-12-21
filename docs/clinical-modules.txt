@@ -15,3 +15,5 @@ Convolution
 TwoCompAnalytical
 CYPInhibition
 AcidBase
+Hysteresis
+PlasmaEffectLag

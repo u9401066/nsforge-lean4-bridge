@@ -1,6 +1,6 @@
 # Lean 證明清冊
 
-Lean 4.36.0。17 / 166 個模組有當前報告，471 項已驗，1804 項待驗。
+Lean 4.36.0。19 / 166 個模組有當前報告，502 項已驗，1779 項待驗。
 
 pending 僅列原始碼短名，未取得當前工具鏈的證明報告。重名分析只包含已有報告的模組。
 
@@ -62,7 +62,7 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 | [PKSuperposition](../lean/PKSuperposition.lean) | pending / 12 | `c3dda7f575d1e3ca565d8974e4ccee0fdb87425c4cbf066f5eaba0d130e5ec8c` |
 | [PerioperativePK](../lean/PerioperativePK.lean) | pending / 12 | `f10b9952b57a1ad0e3cbde4036decb64d7372b92327b20fc35942b5fcb4ef779` |
 | [PhysiologicalPK](../lean/PhysiologicalPK.lean) | pending / 18 | `db9ca6461b91a1bfe24de8c2898be17e077d47da040533ae10eada1e3d4516fa` |
-| [PlasmaEffectLag](../lean/PlasmaEffectLag.lean) | pending / 13 | `41a9a77771d97729da214ef672dd417443486225e828272cf8a3d401e73856bb` |
+| [PlasmaEffectLag](../lean/PlasmaEffectLag.lean) | 13 / 13 | `4adf00b7d41fc6540397edfad28f5fcefbb7d8c1cf5b291c505bb423b9589c27` |
 | [Redistribution](../lean/Redistribution.lean) | pending / 12 | `7379493da7ccb42eb7d5736e69624046e776538728399340b9dac8932749fdf6` |
 | [SteadyState](../lean/SteadyState.lean) | pending / 12 | `bcde5ccf84383e49cf4803bf41f382fec14f36c02686378aade1a6ca1b69fb00` |
 | [ThreeCompartment](../lean/ThreeCompartment.lean) | pending / 29 | `0310e7c341cfb31de0d1ac37c1663ef3452398a3bf2103e37eceeca13651270e` |
@@ -154,7 +154,7 @@ Audit context SHA-256: 1501858275ab4a700a479230ab50b65efe05d70617639878c5341297a
 | [Eleveld](../lean/Eleveld.lean) | pending / 16 | `e5ddca361823e5441f6a9333ccd6f71bdf52bc6dd4700a580f0ab6bbadbb2b7a` |
 | [EleveldPD](../lean/EleveldPD.lean) | pending / 21 | `5ebb5b4352638ed461336fee687ec48a4654f199dbfd1ccf1c924ceada1fe598` |
 | [Emergence](../lean/Emergence.lean) | pending / 10 | `787bfe0d1b67312bc80b5b64e2bfe9ab1e4afade06e073d8e8e6288c76340015` |
-| [Hysteresis](../lean/Hysteresis.lean) | pending / 12 | `b71ff0729fc5cf706a0c3a577ba79b2f6df3c93918b484524e34e204c4975795` |
+| [Hysteresis](../lean/Hysteresis.lean) | 18 / 18 | `07d50950ea5371d1a4f4e80c07b4c1291d9feed87a3452801d1033913a47e8f8` |
 | [IndirectResponse](../lean/IndirectResponse.lean) | pending / 15 | `d27e5e08aebb3708b2ad082251cd970abc9fe88c9c3348e7c2f8fb4642c006e9` |
 | [LocalAnesthetic](../lean/LocalAnesthetic.lean) | pending / 11 | `7e196929d1d6295d1c073cf70dcafdecb1d19268788ed32233a1b2336393a530` |
 | [MH](../lean/MH.lean) | pending / 10 | `0c4a45069e13bfb2ea2eca487e97579fc5c6aa8ed1f4c3b915b637d323b03e13` |

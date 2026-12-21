@@ -49,7 +49,7 @@ theorem filter_zero_at_start (xss k : ℝ) :
 -- Theorem 2: Filter output approaches steady state
 -- ============================================================
 
-theorem filter_lt_ss (xss k t : ℝ) (hxss : xss > 0) (hk : k > 0) (ht : t > 0) :
+theorem filter_lt_ss (xss k t : ℝ) (hxss : xss > 0) (_hk : k > 0) (_ht : t > 0) :
     firstOrderFilter xss k t < xss := by
   unfold firstOrderFilter
   have : exp (-k * t) > 0 := exp_pos _
@@ -112,7 +112,7 @@ theorem ce_is_filter (cpss ke0 t : ℝ) :
 -- ============================================================
 
 theorem higher_ke0_less_lag (cpss ke0₁ ke0₂ t : ℝ) (hcpss : cpss > 0)
-    (hke0₁ : ke0₁ > 0) (hke0₂ : ke0₂ > ke0₁) (ht : t > 0) :
+    (_hke0₁ : ke0₁ > 0) (hke0₂ : ke0₂ > ke0₁) (ht : t > 0) :
     ceFromCpStep cpss ke0₁ t < ceFromCpStep cpss ke0₂ t := by
   unfold ceFromCpStep
   apply mul_lt_mul_of_pos_left _ hcpss
@@ -150,3 +150,96 @@ theorem hysteresis_triangle (e₁ e₂ e₃ : ℝ) :
 theorem zero_step_zero_ce (ke0 t : ℝ) :
     ceFromCpStep 0 ke0 t = 0 := by
   unfold ceFromCpStep; ring
+
+
+/- A separate timing model. Both limbs are linear in the same normalized input.
+   The real-valued contrast and the binary sampling experiment have different data.
+   No compartment, biological state, or error distribution is inferred here. -/
+namespace ObservationLag
+
+/- Reviewed NSForge export. Arguments in order: downwait, observed, speed, upwait.
+   See docs/physiology/134.md for the fixed code, model digest and mapping. -/
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((((0 : ℝ) - x0) * x2) + x1) - (x2 * x3))
+def admissible (x0 _x1 x2 x3 : ℝ) : Prop := (x2 > (0 : ℝ)) ∧ (x3 ≥ (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (x1 = (((value x0 x1 x2 x3) + (x2 * x3)) + (x2 * x0)))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Substitution with explicitly measured waits. Does not infer those waits. -/
+theorem solvesContrast (downwait observed speed upwait : ℝ)
+    (_h : admissible downwait observed speed upwait) :
+    satisfies downwait observed speed upwait := by
+  unfold satisfies value
+  ring
+
+/-- Two exact contrasts with a common total wait. Rates and signs are known. -/
+theorem recoverShared (a b fast slow gap wait : ℝ) (hab : a ≠ b)
+    (hf : fast = gap + a * wait) (hs : slow = gap + b * wait) :
+    gap = (a * slow - b * fast) / (a - b) := by
+  rw [eq_div_iff (sub_ne_zero.mpr hab), hf, hs]
+  ring
+
+/-- Without the shared-wait premise, a nonnegative gap can be hidden entirely
+    by separate nonnegative waits at every strictly positive rate. -/
+theorem variableWait (gap : ℝ) (hg : 0 ≤ gap) :
+    ∀ rate : ℝ, 0 < rate → ∃ wait : ℝ, 0 ≤ wait ∧ gap = rate * wait := by
+  intro rate hr
+  exact ⟨gap / rate, div_nonneg hg hr.le, (mul_div_cancel₀ gap hr.ne').symm⟩
+
+/-- At a 2:1 speed ratio, wait drift is measured in units of the fast rate
+    times total waiting time. Errors are absolute bounds, not standard errors. -/
+theorem contrastError (fast slow gap w₁ w₂ e₁ e₂ drift : ℝ)
+    (hf : |fast - (gap + w₁)| ≤ e₁) (hs : |slow - (gap + w₂/2)| ≤ e₂)
+    (hw : |w₂ - w₁| ≤ drift) :
+    |(2*slow - fast) - gap| ≤ 2*e₂ + e₁ + drift := by
+  rw [abs_le] at hf hs hw ⊢
+  constructor <;> linarith
+
+/-- A low-input response on a triangle of limb length R, translated by k.
+    At equality on either limb it is absent. -/
+def responds (R k t : ℝ) : Prop := t < R/2 + k ∨ 3*R/2 + k < t
+
+/-- Moving the two normalized thresholds apart by h on each side produces
+    the same binary trace as delaying a fixed threshold by R*h seconds. -/
+theorem sameTrace (R h t : ℝ) (hR : 0 < R) :
+    (t/R < 1/2+h ∨ (2*R-t)/R < 1/2-h) ↔ responds R (R*h) t := by
+  rw [responds, div_lt_iff₀ hR, div_lt_iff₀ hR]
+  constructor <;> rintro (h₁ | h₂)
+  · left; nlinarith
+  · right; nlinarith
+  · left; nlinarith
+  · right; nlinarith
+
+/-- One real centre c is robust when ALL admissible query times give
+    disjoint outputs. Compare the two possible times independently. -/
+def separates (R a b e c : ℝ) : Prop :=
+  0 ≤ c-e ∧ c+e ≤ 2*R ∧
+    ∀ u ∈ Set.Icc (c-e) (c+e), ∀ v ∈ Set.Icc (c-e) (c+e),
+      (responds R a u ↔ ¬ responds R b v)
+
+/-- Touching at equality is ambiguous. The midpoint witnesses sufficiency
+    for a real centre. Integer schedules still require a grid check. -/
+theorem separatesIff (R a b e : ℝ) (ha : 0 ≤ a) (hab : a ≤ b)
+    (hb : b ≤ R/2) (he : 0 ≤ e) :
+    (∃ c, separates R a b e c) ↔ 2*e < b-a := by
+  constructor
+  · rintro ⟨c, _, _, different⟩
+    by_contra! close
+    have h := different (c-e) ⟨le_rfl, by linarith⟩
+      (c-e+(b-a)) ⟨by linarith, by linarith⟩
+    have same : responds R a (c-e) ↔ responds R b (c-e+(b-a)) := by
+      unfold responds
+      exact or_congr ⟨fun _ => by linarith, fun _ => by linarith⟩
+        ⟨fun _ => by linarith, fun _ => by linarith⟩
+    exact iff_not_self (same.symm.trans h)
+  · intro far
+    refine ⟨R/2+(a+b)/2, by linarith, by linarith, ?_⟩
+    rintro u ⟨ulo, uhi⟩ v ⟨vlo, vhi⟩
+    have yes : responds R b v := Or.inl (by linarith)
+    have no : ¬ responds R a u := by
+      rintro (early | late) <;> linarith
+    exact iff_of_false no (not_not_intro yes)
+
+end ObservationLag

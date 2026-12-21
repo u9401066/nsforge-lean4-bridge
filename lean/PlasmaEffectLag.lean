@@ -1,20 +1,11 @@
 /-
   Experiment 080: Plasma–Effect Site Disequilibrium
 
-  Quantifies the dynamic gap between plasma (Cp) and effect-site (Ce)
-  concentrations. Complements EffectSite.lean (basic ke0 theorems) and
-  EffectSiteBoundedness.lean (comparison principle) by focusing on:
-
-  - The disequilibrium measure Δ(t) = Css − Ce(t) = Css·exp(−ke0·t)
-  - Bolus Ce cannot overshoot Cp_max (Ce ≤ Cp_max)
-  - Ce asymptotically approaches Cp during constant infusion
-  - Post-cessation hysteresis reversal: Ce > Cp when ke0 < kel
-  - Time-constant 1/ke0 interpretation
-  - Peak Ce delay relative to peak Cp
-
-  Clinical significance: these properties underpin TCI pump safety
-  and the pharmacodynamic lag observed with propofol, remifentanil,
-  and other IV anaesthetics.
+  Assumed curves only. The input for ceInf is a constant target step.
+  The two post-stop curves decay independently from the same level.
+  In particular cePostStop is NOT the solution of the driven equation
+  dCe/dt = ke0 * (cpPostStop - Ce). No bolus peak, pump performance,
+  state transition, or clinical equilibration time is certified here.
 -/
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -26,7 +17,7 @@ open Real
 -- Definitions
 -- ============================================================
 
-/-- Effect-site concentration during constant infusion to Css.
+/-- Response to a fixed plasma level Css, starting at zero.
     Ce(t) = Css × (1 − exp(−ke0×t)) -/
 noncomputable def ceInf (css ke0 t : ℝ) : ℝ :=
   css * (1 - exp (-ke0 * t))
@@ -41,7 +32,7 @@ noncomputable def infusionGap (css ke0 t : ℝ) : ℝ :=
 noncomputable def cpPostStop (css kel t : ℝ) : ℝ :=
   css * exp (-kel * t)
 
-/-- Effect-site concentration post-cessation from steady state.
+/-- Unforced decay of the second curve, with zero subsequent input.
     Ce(t) = Css × exp(−ke0×t) -/
 noncomputable def cePostStop (css ke0 t : ℝ) : ℝ :=
   css * exp (-ke0 * t)
@@ -101,7 +92,7 @@ theorem gap_decreasing (css ke0 t₁ t₂ : ℝ) (hcss : css > 0)
 -- Theorem 5: Faster ke0 → smaller gap (faster equilibration)
 -- ============================================================
 
-/-- A drug with larger ke0 (e.g. remifentanil vs propofol)
+/-- At identical step height a larger first-order rate
     produces a smaller disequilibrium gap at every time point. -/
 theorem faster_ke0_smaller_gap (css ke0₁ ke0₂ t : ℝ) (hcss : css > 0)
     (_hke0₁ : ke0₁ > 0) (hke0₂ : ke0₂ > ke0₁) (ht : t > 0) :
@@ -147,9 +138,7 @@ theorem ce_infusion_lt_css (css ke0 t : ℝ) (hcss : css > 0)
 
 /-- After stopping infusion from steady state, if the effect-site
     elimination rate ke0 is smaller than the plasma elimination
-    rate kel, then Ce > Cp for all t > 0. This is the classical
-    hysteresis reversal: the effect outlasts the plasma concentration,
-    creating the descending limb of the counter-clockwise loop. -/
+    rate kel, then Ce > Cp for all t > 0. The inequality compares the two chosen exponentials only. -/
 theorem hysteresis_reversal (css ke0 kel t : ℝ) (hcss : css > 0)
     (_hke0 : ke0 > 0) (hkel_gt : kel > ke0) (ht : t > 0) :
     cePostStop css ke0 t > cpPostStop css kel t := by
@@ -162,7 +151,7 @@ theorem hysteresis_reversal (css ke0 kel t : ℝ) (hcss : css > 0)
 -- ============================================================
 
 /-- If effect-site and plasma elimination rates are equal,
-    Ce = Cp at all times during washout — no hysteresis. -/
+    the two prescribed exponentials coincide. -/
 theorem no_hysteresis_equal_rates (css ke0 kel t : ℝ) (heq : ke0 = kel) :
     cePostStop css ke0 t = cpPostStop css kel t := by
   unfold cePostStop cpPostStop; rw [heq]
