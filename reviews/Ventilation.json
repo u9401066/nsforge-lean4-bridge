@@ -1,38 +1,46 @@
 {
-  "base": "0e91eb87e84025f1f6477f3d6c3b8b4f5f9af461",
-  "source_sha256": "9b7fac51b999cf6094f5ff029d672e29b1cf9062a6bf1df9eaa3bf77125d33e5",
+  "base": "47b9df8616b6ee1107e2152621c5f194834be52b",
+  "source_sha256": "c0ded045db91cdefb5b3dfedee57b8d3f2570d8d170a35e08395f0a581af5ddc",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "BreathRate",
-      "JunctionState",
-      "phase_next",
-      "event_window",
-      "refractory",
-      "window_area",
+      "pressure_increases",
+      "lower_compliance",
+      "transpulmonary",
+      "chest_wall",
+      "elastance",
+      "airway",
       "twoComp_unique",
-      "prod_range_div",
-      "lt_ceil",
-      "encard_le_packingNumber",
-      "spacing",
-      "event_count"
+      "mul_left_cancel₀",
+      "sub_add_cancel",
+      "eq_div_iff",
+      "esophageal"
     ],
     "limit": 50
   },
-  "input_digest": "ca76268025e553726118a4904232b23c1f12c1a7358c0318f0c7ebf932f79f06",
+  "input_digest": "2f9292f35e5b56cdfe43a283ade833baf51aeb3f6cb99eddc2e5ec81dd9de804",
   "sources": {
+    ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean": {
+      "coverage_sha256": "76f795517eed0fd631275bb8c6f6b508dab6dfd161648a57c62dfad04323eaef",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/LinearRecurrence.lean": {
+      "coverage_sha256": "66eeef390dc99472af871e034e3f5f9de09a279ae0dece00c2a462a6c8fb28ac",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Ring/GeomSum.lean": {
+      "coverage_sha256": "f91e6ca46cd0697f5fc66d9d3d600470626b411498a843be5a13f4d7b2443701",
+      "skipped": 1,
+      "hits": []
+    },
     "docs/proofs.tsv": {
-      "coverage_sha256": "6977fd13a769ffd650f38bd4345831cc2e2e2f11f1cbe0ade163842c10ca7fa5",
+      "coverage_sha256": "6c91b4c369f4c6e6ede68f0fbd36c205a015110b1a31b1cced27b3953d27b4a6",
       "skipped": 0,
       "hits": [
-        "244 JunctionState.implicit_step",
-        "277 JunctionState.recovery_only",
-        "289 JunctionState.fast_product",
-        "168 MixingReservoir.window_area",
-        "174 BreathTiming.phase_next",
-        "210 BreathRate.command",
-        "217 BreathRate.capped",
-        "233 BreathRate.dead_space"
+        "131 peak_pressure_increases_with_VT",
+        "143 lower_compliance_higher_pressure"
       ]
     },
     "docs/external-proofs.tsv": {
@@ -42,39 +50,74 @@
         "177 twoComp_unique"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean": {
-      "coverage_sha256": "54ca4b75946bf893c51f08859b50df97218fe413c6e475e1aa15823d333e6a48",
-      "skipped": 1,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
+      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
       "hits": [
-        "928 prod_range_div",
-        "935 prod_range_div'",
-        "942 eq_prod_range_div",
-        "946 eq_prod_range_div'"
+        "352 eq_div_iff",
+        "357 eq_div_iff_mul_eq",
+        "472 div_eq_div_iff",
+        "484 div_eq_div_iff_div_eq_div'"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Floor/Defs.lean": {
-      "coverage_sha256": "6085b2429dc1da2c9ee3c796ec1dbef7a101d9151f76f2883feca1b680967b15",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "e53f6a3b1735ff6a065517e913003f5c07c1f3549025b944c79c2b0350a5895e",
       "skipped": 0,
       "hits": [
-        "165 lt_ceil",
-        "326 lt_ceil"
+        "56 mul_left_cancel₀"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Topology/MetricSpace/CoveringNumbers.lean": {
-      "coverage_sha256": "923b300e1998b38303e3fc5dc2c1ca21810f484faf00a5e3c8200b340d339ce4",
+    ".lake/packages/mathlib/Mathlib/Algebra/Group/Commute/Defs.lean": {
+      "coverage_sha256": "3a55d3090e1aadd07e491848b44b60552231aaf8829e07e0a1c23e1c956baf22",
+      "skipped": 4,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Order/Interval/Set/Basic.lean": {
+      "coverage_sha256": "9756f88181976900e62b74bf4a267861db73651dcf7c77cb99bc4bc6a655df29",
       "skipped": 0,
-      "hits": [
-        "135 IsSeparated.encard_le_packingNumber"
-      ]
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Normed/Module/Ball/Pointwise.lean": {
+      "coverage_sha256": "0d7756fe162091a53e308312958b65658b95a8594dfeda2753daa76e9612f468",
+      "skipped": 0,
+      "hits": []
     }
   },
-  "limitations": "固定兩個索引及 Mathlib 三個單檔。求和檔有一個標頭未解析，Finset.sum_range_sub 是 prod_range_div 的加法版，已實際引用。上游兩室唯一性與事件間隔無關。BreathTiming.phase_next 只推進時鐘，BreathRate.dead_space 另要求呼吸參數。M1、P1 原樣重用 JunctionState。V1 審查保存於 45171ca8eeee334e9c8b539cedfed84bbff4de4a。",
+  "limitations": "以基準版兩個索引及十個 Mathlib 單檔搜尋，19 個標頭未解析。另以全文及型別人工複核相關結果。名稱片段不能排除別名或未收錄的先前工作。此處只驗實數關係，沒有驗證量測、肺力學適用性或人體交換速率。",
   "decisions": {
-    "BreathRate.event_window_bound": {
+    "PassiveBreath.peak_match": {
+      "action": "map",
+      "candidate": "docs/proofs.tsv#131 peak_pressure_increases_with_VT",
+      "comparison": "既有 peakPressure 使用 mL 與整體順應性。新匯出以 L 和肺、胸壁各自的彈性係數為變數。",
+      "gap": "保留阻力項的每秒公升單位，使用一千倍的容積映射，核對既有峰壓定義和匯出等式。"
+    },
+    "PassiveBreath.same_airway": {
       "action": "extend",
-      "candidate": ".lake/packages/mathlib/Mathlib/Topology/MetricSpace/CoveringNumbers.lean#135 IsSeparated.encard_le_packingNumber",
-      "comparison": "一般的分離集基數上界以 packing number 表示，未給出實數半開窗內相鄰間隔至少 r 時的整數上限。BreathRate.command 已核對非負計數除以正窗長的匯出式。",
-      "gap": "用相鄰間隔和與半開窗左端的嚴格不等式，再以 Nat.lt_ceil 取整，接到 command 得出頻率上界。涵蓋空窗，未假設計數有上限。"
+      "candidate": "docs/proofs.tsv#143 lower_compliance_higher_pressure",
+      "comparison": "既有命題比較不同總順應性。即使肺的順應性改變，胸壁可能剛好抵銷它。",
+      "gap": "給出正容積下的一口氣如何推出所有流量的同壓，以及加上壁壓差後可分辨兩個係數的充要條件。"
+    },
+    "PassiveBreath.split": {
+      "action": "adapt",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean#56 mul_left_cancel₀",
+      "comparison": "消去非零因子可證唯一性，沒有指出從哪個觀測取得額外的獨立方程。",
+      "gap": "把正的病人端容積、代表性食道壓差與被動平台壓放入同一觀測模型，構造唯一肺彈性係數並驗非負。"
+    },
+    "PassiveBreath.driving_band": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#143 lower_compliance_higher_pressure",
+      "comparison": "順應性的單調性只描述同一流量同一基線下的峰壓，未處理三個量測的誤差。",
+      "gap": "用 split 匯出的平衡式限制跨肺驅動壓，對三個閉區間給出外界。端點可否同時達成另由聯合限制決定。"
     }
   }
 }

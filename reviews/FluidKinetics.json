@@ -1,110 +1,151 @@
 {
-  "base": "f6668503a6461521559250a034615950b5c5b694",
-  "source_sha256": "49405051f558494d778c9bd31258f42f64ea73db6c4c0c01d60d023b8c896fab",
+  "base": "47b9df8616b6ee1107e2152621c5f194834be52b",
+  "source_sha256": "5a9a0a432a2a9dc3d4e7597010eba97e2d5fdb3233733d1bc4b830e2091395c0",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "phase_mix",
-      "carrier_share",
-      "source_bounds",
-      "capped_step",
-      "DeliveryOffset",
-      "sequence_balance",
-      "phase_volumes",
-      "abs_sum_le_sum_abs",
-      "prod_eq_one_iff_of_one_le",
-      "sum_div",
+      "TissueWater",
+      "SeriesCapacity",
+      "HemePerfusion",
+      "uptake_zero",
+      "PerfusedExchange",
+      "membrane",
+      "twoComp_unique",
+      "div_le_one",
       "mul_div_cancel₀",
-      "insert_eq_of_mem"
+      "div_mul_cancel₀",
+      "partial_pressure"
     ],
     "limit": 50
   },
-  "input_digest": "76302dd38f776f566f6a5108c7c660477a6f0147e7f569e809acd55ca6e429d4",
+  "input_digest": "f9fc8843976990ae2cb22194d6a0ddadafc606c7cf1f7c8af2e5118a403c188e",
   "sources": {
+    ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean": {
+      "coverage_sha256": "76f795517eed0fd631275bb8c6f6b508dab6dfd161648a57c62dfad04323eaef",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/LinearRecurrence.lean": {
+      "coverage_sha256": "66eeef390dc99472af871e034e3f5f9de09a279ae0dece00c2a462a6c8fb28ac",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Ring/GeomSum.lean": {
+      "coverage_sha256": "f91e6ca46cd0697f5fc66d9d3d600470626b411498a843be5a13f4d7b2443701",
+      "skipped": 1,
+      "hits": []
+    },
     "docs/proofs.tsv": {
-      "coverage_sha256": "930b57f9e99d92d7406e1156512b89db1774dcc2ef71053f9014cbdca5a2cf94",
+      "coverage_sha256": "6c91b4c369f4c6e6ede68f0fbd36c205a015110b1a31b1cced27b3953d27b4a6",
       "skipped": 0,
       "hits": [
-        "149 MixingReservoir.capped_step",
-        "740 MixedLevel.source_bounds",
-        "2075 CarrierShare.withdrawal",
-        "2486 ErythrocyteTransit.phase_volumes",
-        "2606 VenousCohorts.sequence_balance",
-        "4091 DeliveryOffset.exact_step",
-        "4126 DeliveryOffset.capped_balance",
-        "4140 DeliveryOffset.window"
+        "50 uptake_zero_at_equilibrium",
+        "78 leaky_membrane_no_oncotic",
+        "86 perfect_membrane_full_oncotic",
+        "205 TissueWater.relaxation_fraction",
+        "220 TissueWater.step_admissible",
+        "226 TissueWater.solves_transfer",
+        "234 TissueWater.water_conserved",
+        "241 TissueWater.positive_volumes",
+        "257 TissueWater.transfer_direction",
+        "276 TissueWater.residual",
+        "284 TissueWater.zero_fraction",
+        "288 TissueWater.full_equilibrium",
+        "859 WetVolume.partial_pressures",
+        "948 PerfusedExchange.donor_bounds",
+        "985 PerfusedExchange.regional_balance",
+        "1004 PerfusedExchange.no_flow",
+        "4016 SeriesCapacity.bounds",
+        "4040 SeriesCapacity.common_scale",
+        "4060 SeriesCapacity.resistance",
+        "4068 SeriesCapacity.floor_bias",
+        "5213 HemePerfusion.parcel",
+        "5245 HemePerfusion.finite_contact",
+        "5289 HemePerfusion.membrane",
+        "5317 HemePerfusion.counterexample"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
-      "hits": []
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/BigOperators/Group/Finset.lean": {
-      "coverage_sha256": "fe5a6e59ea4bba2439e32ac0dee1d73d8ffd31fda981565c3de2743a4d6307d3",
-      "skipped": 0,
       "hits": [
-        "240 prod_eq_one_iff_of_one_le",
-        "374 abs_sum_le_sum_abs",
-        "762 prod_eq_one_iff_of_one_le"
+        "177 twoComp_unique"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Field.lean": {
-      "coverage_sha256": "4f870fb3edb7a45406513b28ee8f2808ef45a874b13384435fb4c35e25fe8d1d",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
+      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
       "skipped": 0,
       "hits": [
-        "25 Finset.sum_div"
+        "43 div_le_one",
+        "69 one_div_le_one_div_of_le",
+        "75 le_of_one_div_le_one_div",
+        "93 one_div_le_one_div",
+        "377 div_le_one_of_ge",
+        "470 div_le_one_of_neg",
+        "491 one_div_le_one_div_of_neg_of_le",
+        "497 le_of_neg_of_one_div_le_one_div",
+        "505 one_div_le_one_div_of_neg",
+        "606 div_le_one_iff"
       ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Ring/Finset.lean": {
-      "coverage_sha256": "19156f9e80a8e96e95814e2c305bf3ee02bda3715ea923bfc259f45575248f7d",
-      "skipped": 0,
-      "hits": [
-        "319 sum_div",
-        "358 sum_div"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean": {
-      "coverage_sha256": "54ca4b75946bf893c51f08859b50df97218fe413c6e475e1aa15823d333e6a48",
-      "skipped": 1,
-      "hits": []
     },
     ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
       "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
       "skipped": 2,
       "hits": [
+        "339 div_mul_cancel₀",
         "377 div_mul_div_cancel₀",
         "462 mul_div_cancel₀",
         "510 div_mul_div_cancel₀'"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Data/Finset/Insert.lean": {
-      "coverage_sha256": "78be8b7193da3b91ca1264b5f0f162e12974eca9bf0a7a743938703aeddf7883",
-      "skipped": 1,
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
+      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
+      "skipped": 12,
       "hits": [
-        "403 insert_eq_of_mem"
+        "1176 div_le_one₀",
+        "1206 div_le_one_of_le₀"
       ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "e53f6a3b1735ff6a065517e913003f5c07c1f3549025b944c79c2b0350a5895e",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Group/Commute/Defs.lean": {
+      "coverage_sha256": "3a55d3090e1aadd07e491848b44b60552231aaf8829e07e0a1c23e1c956baf22",
+      "skipped": 4,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Order/Interval/Set/Basic.lean": {
+      "coverage_sha256": "9756f88181976900e62b74bf4a267861db73651dcf7c77cb99bc4bc6a655df29",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Normed/Module/Ball/Pointwise.lean": {
+      "coverage_sha256": "0d7756fe162091a53e308312958b65658b95a8594dfeda2753daa76e9612f468",
+      "skipped": 0,
+      "hits": []
     }
   },
-  "limitations": "Term matching in both catalogs and six Mathlib files may miss differently named results. Four skipped headers, prod_range_succ', IsUnit.ringInverse, zpow_ne_zero and cons_induction, were inspected separately. Delivery identities assume reconciled unique keys and matched units.",
+  "limitations": "以基準版兩個索引及十個 Mathlib 單檔搜尋，19 個標頭未解析。另以全文及型別人工複核相關結果。名稱片段不能排除別名或未收錄的先前工作。此處只驗實數關係，沒有驗證量測、肺力學適用性或人體交換速率。",
   "decisions": {
-    "ClosedLoop.volume_bound": {
-      "action": "extend",
-      "candidate": "docs/proofs.tsv#4140 DeliveryOffset.window",
-      "comparison": "The exact one-store window ledger telescopes scalar inputs and outputs. The three stores here have separate bounded step residuals.",
-      "gap": "Cancel ejection, runoff and filling within each step, reuse the window on the combined stock, and bound cumulative drift including external loss."
+    "LungContact.circuit": {
+      "action": "adapt",
+      "candidate": "docs/proofs.tsv#205 TissueWater.relaxation_fraction",
+      "comparison": "原分率只要求非負分子與正時間常數，沒有把兩側有限壓力容量綁定到隱式膜交換。",
+      "gap": "以導度時間積和調和容量帶入分率，證明通量方程、殘餘梯度及不越過平衡，允許任一側的庫存為零。"
     },
-    "InfusionLedger.carrier_amount": {
+    "LungContact.safe_exchange": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean#462 mul_div_cancel₀",
-      "comparison": "Cancellation requires a nonzero denominator. Individual delivered volumes can vanish and the set of receipts can be empty.",
-      "gap": "Use nonnegativity to show that a zero total carrier forces all delivered amounts to vanish. The equation concerns amounts and assigns no observable level when the carrier is absent."
+      "candidate": "docs/proofs.tsv#948 PerfusedExchange.donor_bounds",
+      "comparison": "原來的接觸參數不是肺泡交換進度。互換兩側容量會得到不同的接觸參數。",
+      "gap": "得出由肺泡側容量 k 決定的 d/(d+k)，再沿用供體界及守恆，並由各自分壓的大小證明雙向通量符號。"
     },
-    "InfusionLedger.phase_mix": {
+    "LungContact.zero_transfer": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#2486 ErythrocyteTransit.phase_volumes",
-      "comparison": "The earlier two-phase transfer follows a common water exchange with conserved total volume. It does not align separate weighted means on arbitrary deliveries.",
-      "gap": "Under a common positive cell concentration, reconcile the supernatant inferred from mixed hemoglobin with the sum of per-delivery carriers and recover both independent amount sums."
+      "candidate": "docs/proofs.tsv#1004 PerfusedExchange.no_flow",
+      "comparison": "舊命題的血液量和接觸參數以另一種順序進入方程。沒有動用零血液側容量的分支。",
+      "gap": "先分出容量和流經量皆零的閉床，再比較有流但無溶質的血液。在正壓差和正導度下後者可攝取。"
     }
   }
 }

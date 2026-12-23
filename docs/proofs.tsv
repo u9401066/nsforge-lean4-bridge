@@ -1656,6 +1656,9 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	5982	ClosedLoop.volume_bound	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	6018	InfusionLedger.carrier_amount	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	6029	InfusionLedger.phase_mix	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	6068	LungContact.circuit	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	6101	LungContact.safe_exchange	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	6139	LungContact.zero_transfer	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""
@@ -1731,6 +1734,10 @@ topic	module	line	name	status	axioms
 生理系統	Ventilation	217	BreathRate.capped	checked	Classical.choice,Quot.sound,propext
 生理系統	Ventilation	233	BreathRate.dead_space	checked	Classical.choice,Quot.sound,propext
 生理系統	Ventilation	251	BreathRate.event_window_bound	checked	Classical.choice,Quot.sound,propext
+生理系統	Ventilation	307	PassiveBreath.peak_match	checked	Classical.choice,Quot.sound,propext
+生理系統	Ventilation	323	PassiveBreath.same_airway	checked	Classical.choice,Quot.sound,propext
+生理系統	Ventilation	343	PassiveBreath.split	checked	Classical.choice,Quot.sound,propext
+生理系統	Ventilation	366	PassiveBreath.driving_band	checked	Classical.choice,Quot.sound,propext
 監測、控制與條件限制	AlarmLogic	66	in_range_no_alarm	pending	""
 監測、控制與條件限制	AlarmLogic	77	below_lower_alarms	pending	""
 監測、控制與條件限制	AlarmLogic	86	above_upper_alarms	pending	""

@@ -192,6 +192,8 @@ flowchart LR
 | 麻醉與量測 · 反應時鐘 | 改變斜率能否消去延遲？ | [`ObservationLag.solvesContrast`](../lean/Hysteresis.lean#L171) · [`ObservationLag.recoverShared`](../lean/Hysteresis.lean#L178) · [`ObservationLag.variableWait`](../lean/Hysteresis.lean#L186) · [`ObservationLag.contrastError`](../lean/Hysteresis.lean#L193) | 兩個精確對比需不同斜率和相同合計等待時間。2 比 1 的誤差界另要兩筆讀值界和等待差界。二元反應不等於精確對比。 |
 | 麻醉與量測 · 方向效應 | 何時可以用一次查問分辨兩個時間窗？ | [`ObservationLag.sameTrace`](../lean/Hysteresis.lean#L206) · [`ObservationLag.separatesIff`](../lean/Hysteresis.lean#L224) | 固定三角輸入和嚴格反應判準。兩個平移量都在半程內。實數中心的充分必要條件不保證整秒格點可用，沒有判定意識狀態。 |
 | 藥動學 · 效應延遲 | 兩條指定指數曲線的交叉差異能否說明機制？ | [`hysteresis_reversal`](../lean/PlasmaEffectLag.lean#L142) · [`no_hysteresis_equal_rates`](../lean/PlasmaEffectLag.lean#L155) · [`ce_is_filter`](../lean/Hysteresis.lean#L107) | 固定階躍或兩條各自衰減的曲線。未解聯立血漿和效應室方程，不能推出神經慣性或給藥安全。 |
+| 呼吸 · Lung and chest wall | 相同氣道壓能區分肺與胸壁嗎？ | [`PassiveBreath.peak_match`](../lean/Ventilation.lean#L307) · [`PassiveBreath.same_airway`](../lean/Ventilation.lean#L323) · [`PassiveBreath.split`](../lean/Ventilation.lean#L343) · [`PassiveBreath.driving_band`](../lean/Ventilation.lean#L366) | 同基線與阻力的被動單室，正容積及可靠的配對食道壓差。區間界未保證聯合端點可達。 |
+| 氣體 · Lung contact | 有限的肺泡與流經血液如何限制吸入藥的攝取與洗出？ | [`LungContact.circuit`](../lean/FluidKinetics.lean#L6068) · [`LungContact.safe_exchange`](../lean/FluidKinetics.lean#L6101) · [`LungContact.zero_transfer`](../lean/FluidKinetics.lean#L6139) | 非負庫存和接觸導度時間積，正壓力容量或明列無流分支。單物種隱式步，不適用非線性血紅素結合。 |
 
 ## 尚未採用的外部來源
 

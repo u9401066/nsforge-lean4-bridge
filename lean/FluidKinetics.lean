@@ -6048,3 +6048,107 @@ theorem phase_mix (s : Finset ι) (v hb bulk solute : ι → ℝ) {M : ℝ}
   exact carrier_amount s p solute fun i hi => (hp i hi).1
 
 end InfusionLedger
+
+
+/-! Single-species lung contact. A and B are dry gas equivalents in the
+alveolus and passing blood parcel. K and L are positive capacities per mmHg.
+D is conductance integrated over this one contact, in the same units. -/
+namespace LungContact
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := ((x4 * ((x0 * x3) - (x1 * x2))) / (((x2 * x3) + (x2 * x4)) + (x3 * x4)))
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ (0 : ℝ)) ∧ (x2 > (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (x4 ≥ (0 : ℝ)) ∧ ((((x2 * x3) + (x2 * x4)) + (x3 * x4)) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := ((((value x0 x1 x2 x3 x4) * x2) * x3) = (x4 * (((x0 - (value x0 x1 x2 x3 x4)) * x3) - ((x1 + (value x0 x1 x2 x3 x4)) * x2))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- The implicit transfer is a strict fraction of the signed equilibrium
+transfer for finite D. The amount may be zero in either store. -/
+theorem circuit {a b k l d : ℝ} (h : admissible a b k l d) :
+    let j := value a b k l d
+    let u := k * l / (k + l)
+    let t := TissueWater.Alpha.NSForgeExport.value d u
+    satisfies a b k l d ∧
+    t ∈ Set.Ico 0 1 ∧ j = (a * l - b * k) / (k + l) * t ∧
+    (a - j) * l - (b + j) * k = (1 - t) * (a * l - b * k) ∧
+    (j = 0 ↔ d = 0 ∨ a * l = b * k) := by
+  obtain ⟨_, _, hk, hl, hd, hn⟩ := h
+  intro j u t
+  have hs := add_pos hk hl
+  have hu : 0 < u := div_pos (mul_pos hk hl) hs
+  obtain ⟨_, _, ht, hz⟩ := TissueWater.relaxation_fraction hd hu
+  have key : j * (k * l + k * d + l * d) = d * (a * l - b * k) :=
+    div_mul_cancel₀ _ hn
+  have factor : j = (a * l - b * k) / (k + l) * t := by
+    change j = _ * (d / (d + u))
+    rw [← mul_div_assoc, eq_div_iff (add_pos_of_nonneg_of_pos hd hu).ne']
+    unfold u
+    field_simp
+    linarith only [key]
+  refine ⟨?_, ht, factor, ?_, ?_⟩
+  · unfold satisfies
+    change j * k * l = d * ((a - j) * l - (b + j) * k)
+    linarith only [key]
+  · have cross : j * (k + l) = (a * l - b * k) * t := by
+      rw [factor, mul_right_comm, div_mul_cancel₀ _ hs.ne']
+    linarith only [cross]
+  · rw [factor, mul_eq_zero, div_eq_zero_iff, or_iff_left hs.ne', sub_eq_zero, or_comm]
+    exact or_congr hz Iff.rfl
+
+/-- Reuse the finite-parcel donor bounds by rewriting the contact
+parameter. The pressure capacities are positive even for empty stocks. -/
+theorem safe_exchange {a b k l d : ℝ} (h : admissible a b k l d) :
+    let j := value a b k l d
+    j ∈ Set.Icc (-b) a ∧ (b + j) + (a - j) = b + a ∧
+    (0 < d → (0 < j ↔ b / l < a / k) ∧ (j < 0 ↔ a / k < b / l)) := by
+  obtain ⟨ha, hb, hk, hl, hd, hn⟩ := h
+  let c := d / (d + k)
+  have hs := add_pos_of_nonneg_of_pos hd hk
+  obtain ⟨_, _, hc, _⟩ := TissueWater.relaxation_fraction hd hk
+  have hc0 : 0 ≤ c := hc.1
+  have den := add_pos_of_pos_of_nonneg hl (mul_nonneg hc0 hk.le)
+  obtain ⟨_, bounds, _, he, _⟩ := PerfusedExchange.donor_bounds
+    (show PerfusedExchange.NSForgeExport.admissible a l c k b from
+      ⟨ha, hb, hk.le, hl, hc0, hc.2.le, den.ne'⟩)
+  have map : value a b k l d = PerfusedExchange.NSForgeExport.value a l c k b := by
+    unfold PerfusedExchange.NSForgeExport.value
+    rw [eq_div_iff den.ne']
+    unfold value c
+    field_simp
+    ring
+  intro j
+  refine ⟨by rw [show j = _ from map]; exact bounds, ?_, ?_⟩
+  · rw [show j = _ from map, he]
+    exact TissueWater.water_conserved _ _ _ _ _
+  · intro hd'
+    have hpos : 0 < k * l + k * d + l * d := by positivity
+    unfold j value
+    rw [div_lt_div_iff₀ hl hk, div_lt_div_iff₀ hk hl, lt_div_iff₀ hpos,
+        div_lt_iff₀ hpos, zero_mul, ← mul_zero d, mul_lt_mul_iff_right₀ hd',
+        mul_lt_mul_iff_right₀ hd', sub_pos, sub_neg]
+    exact ⟨Iff.rfl, Iff.rfl⟩
+
+/-- A closed bed carries no gas and no capacity. This branch must be
+tested before dividing by the blood capacity. -/
+noncomputable def posted (a b k l d : ℝ) : ℝ :=
+  if l = 0 then 0 else value a b k l d
+
+/-- With no volume there must be no incoming stock. With positive volume
+an empty incoming stock can still take up gas. -/
+theorem zero_transfer {a b k l d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hk : 0 < k)
+    (hl : 0 ≤ l) (hd : 0 ≤ d) (hempty : l = 0 → b = 0) :
+    (posted a b k l d = 0 ↔ d = 0 ∨ a * l = b * k) ∧
+    (l = 0 → posted a b k l d = 0) ∧
+    (0 < l → 0 < d → 0 < a → b = 0 → 0 < posted a b k l d) := by
+  rcases hl.eq_or_lt with hz | hp
+  · simp [← hz, hempty hz.symm, posted]
+  · have h : admissible a b k l d := ⟨ha, hb, hk, hp, hd, by positivity⟩
+    rw [posted, ite_eq_right hp.ne']
+    refine ⟨(circuit h).2.2.2.2, fun hzero => (hp.ne' hzero).elim, ?_⟩
+    intro _ hd' ha' hb'
+    apply ((safe_exchange h).2.2 hd').1.mpr
+    rw [hb', zero_div]
+    exact div_pos ha' hk
+
+end LungContact
