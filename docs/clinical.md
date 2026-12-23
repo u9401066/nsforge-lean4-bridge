@@ -194,6 +194,8 @@ flowchart LR
 | 藥動學 · 效應延遲 | 兩條指定指數曲線的交叉差異能否說明機制？ | [`hysteresis_reversal`](../lean/PlasmaEffectLag.lean#L142) · [`no_hysteresis_equal_rates`](../lean/PlasmaEffectLag.lean#L155) · [`ce_is_filter`](../lean/Hysteresis.lean#L107) | 固定階躍或兩條各自衰減的曲線。未解聯立血漿和效應室方程，不能推出神經慣性或給藥安全。 |
 | 呼吸 · Lung and chest wall | 相同氣道壓能區分肺與胸壁嗎？ | [`PassiveBreath.peak_match`](../lean/Ventilation.lean#L307) · [`PassiveBreath.same_airway`](../lean/Ventilation.lean#L323) · [`PassiveBreath.split`](../lean/Ventilation.lean#L343) · [`PassiveBreath.driving_band`](../lean/Ventilation.lean#L366) | 同基線與阻力的被動單室，正容積及可靠的配對食道壓差。區間界未保證聯合端點可達。 |
 | 氣體 · Lung contact | 有限的肺泡與流經血液如何限制吸入藥的攝取與洗出？ | [`LungContact.circuit`](../lean/FluidKinetics.lean#L6068) · [`LungContact.safe_exchange`](../lean/FluidKinetics.lean#L6101) · [`LungContact.zero_transfer`](../lean/FluidKinetics.lean#L6139) | 非負庫存和接觸導度時間積，正壓力容量或明列無流分支。單物種隱式步，不適用非線性血紅素結合。 |
+| 耗氧 · Resting oxygen | 能量需求和實際耗氧在何時不能互推？ | [`RestingOxygen.budget`](../lean/BloodGas.lean#L340) · [`RestingOxygen.censored`](../lean/BloodGas.lean#L358) | 已知固定呼吸商的非蛋白能量式。實際攝取等於需求與可用供應兩者較小值，供應區間與需求獨立。未校準個體。 |
+| 增重 · Tissue gain | 額外水量不確定，能識別增加了多少肌肉嗎？ | [`TissueGain.recover`](../lean/BloodGas.lean#L387) · [`TissueGain.projection`](../lean/BloodGas.lean#L406) | 只增不減，固定兩種組織代謝率及其他器官，額外水量不直接耗氧。功率增量與水量的閉區間須可聯合取值。 |
 
 ## 尚未採用的外部來源
 

@@ -1,100 +1,133 @@
 {
-  "base": "d6e1f679c4f6b1d12ba094a81ec758b71cfb1e6e",
-  "source_sha256": "a7ffae13da3d8016403f0a21d6afe9fb0460fd70dc1be9e45fe3e8cdf3dffdf4",
+  "base": "982da6aaeff72cea77fa1630eeaf5ca13fd711bc",
+  "source_sha256": "87134834ba6732b2669fe43875780a2e3cd74935dfe1c07a723cd6015d1609d2",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "ion_ratio_acid",
-      "base_excess",
-      "VanSlyke",
-      "hemoglobin",
-      "higher_Hb",
-      "mass_balance_twoComp",
-      "mul_right_inj",
-      "mul_left_inj",
-      "mul_le_of_le_one",
+      "metabolic_mass",
+      "Weir",
+      "identify_weights",
+      "singular_ambiguity",
+      "mixture_fraction",
+      "fick_principle",
+      "extraction_nonneg",
+      "min_eq_right_iff",
       "div_le_iff₀",
-      "mul_sub_left_distrib",
-      "sq_sub_sq"
+      "le_div_iff₀",
+      "driving_band",
+      "energy_balance"
     ],
     "limit": 50
   },
-  "input_digest": "1eb1621f7505b13c1b9faa32f5d8b37362960433fbf27d26d8bae60d62a3143c",
+  "input_digest": "8edefa827e994e987c63de0012b89d6a4d55462463dfaf453336f433aa64eb4f",
   "sources": {
-    "docs/proofs.tsv": {
-      "coverage_sha256": "a88aa728d81a25e03e3c8fa1d9065852726e0d0cb67f57585d4da107e63e4518",
+    ".lake/packages/mathlib/Mathlib/Order/MinMax.lean": {
+      "coverage_sha256": "b017fe022ddaaa805d13223357b2510dcbd9dc849b8adac3df48e07e4f4f45f5",
       "skipped": 0,
       "hits": [
-        "58 ion_ratio_acid_pos",
-        "44 higher_Hb_higher_CaO₂"
+        "82 min_eq_right_iff"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean": {
+      "coverage_sha256": "76f795517eed0fd631275bb8c6f6b508dab6dfd161648a57c62dfad04323eaef",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/LinearRecurrence.lean": {
+      "coverage_sha256": "66eeef390dc99472af871e034e3f5f9de09a279ae0dece00c2a462a6c8fb28ac",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Ring/GeomSum.lean": {
+      "coverage_sha256": "f91e6ca46cd0697f5fc66d9d3d600470626b411498a843be5a13f4d7b2443701",
+      "skipped": 1,
+      "hits": []
+    },
+    "docs/proofs.tsv": {
+      "coverage_sha256": "3e5b80a1fe53ee217532b42b224813d0cea7805ad5d28e1157f027ed9f564ce9",
+      "skipped": 0,
+      "hits": [
+        "41 extraction_nonneg",
+        "62 fick_principle",
+        "83 extraction_nonneg",
+        "2219 CoreCapacity.energy_balance",
+        "3775 HemeWeight.identify_weights",
+        "3798 HemeWeight.singular_ambiguity",
+        "366 PassiveBreath.driving_band"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
-      "hits": [
-        "264 mass_balance_twoComp"
-      ]
+      "hits": []
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean": {
-      "coverage_sha256": "e53f6a3b1735ff6a065517e913003f5c07c1f3549025b944c79c2b0350a5895e",
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
+      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
       "skipped": 0,
-      "hits": [
-        "59 mul_right_injective₀",
-        "62 mul_right_inj'",
-        "85 mul_left_injective₀",
-        "88 mul_left_inj'"
-      ]
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
+      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
+      "skipped": 2,
+      "hits": []
     },
     ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
       "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
       "skipped": 12,
       "hits": [
-        "364 mul_le_of_le_one_left",
-        "370 mul_le_of_le_one_right",
+        "1145 le_div_iff₀",
         "1149 div_le_iff₀",
+        "1440 div_le_div_iff₀",
+        "1444 le_div_iff₀'",
         "1448 div_le_iff₀'"
       ]
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean": {
-      "coverage_sha256": "72ed6571c95926da5a687c4c7a9113c29c4bd58a25e63fc8963cdbe1d74ad4eb",
+    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "e53f6a3b1735ff6a065517e913003f5c07c1f3549025b944c79c2b0350a5895e",
       "skipped": 0,
-      "hits": [
-        "345 mul_sub_left_distrib"
-      ]
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Group/Commute/Defs.lean": {
+      "coverage_sha256": "3a55d3090e1aadd07e491848b44b60552231aaf8829e07e0a1c23e1c956baf22",
+      "skipped": 4,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Order/Interval/Set/Basic.lean": {
+      "coverage_sha256": "9756f88181976900e62b74bf4a267861db73651dcf7c77cb99bc4bc6a655df29",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Normed/Module/Ball/Pointwise.lean": {
+      "coverage_sha256": "0d7756fe162091a53e308312958b65658b95a8594dfeda2753daa76e9612f468",
+      "skipped": 0,
+      "hits": []
     }
   },
-  "limitations": "固定雙索引與 Mathlib 三個單檔共 12 個文字候選，Order/GroupWithZero/Basic 有十二個未解析標頭。上游兩室質量守恆及既有酸解離比值不提供本題的報告公式。第二十三批審查保存在 b3064dcaaeff080aa152e7e64ae7e87d1a6e392f。",
+  "limitations": "只搜尋本版索引、上游摘錄及列出的 Mathlib 原始檔。13 筆結果未截斷，仍有未解析標頭。關鍵字查詢無法排除同義命題。固定係數與急性增水的處理為模型假設，未驗證臨床準確度、量測獨立性或組織比率。",
   "decisions": {
-    "BaseExcess.unique_value": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean#88 mul_left_inj'",
-      "comparison": "已知右乘非零純量可消去，仍須核對匯出值與原式及兩處稀釋。",
-      "gap": "用正細胞濃度的消去律核對唯一性及因式分解，兩處都使用同一個稀釋後總鐵位點濃度。"
+    "RestingOxygen.budget": {
+      "action": "adapt",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#1145 le_div_iff₀",
+      "comparison": "正分母的序關係可透過移項處理。匯出要求能量平衡的等式及指定值。",
+      "gap": "以同族 eq_div_iff 及匯出前提消去分母，核對公升每日與毫升每分鐘的換算、非負與唯一性。"
     },
-    "BaseExcess.factor_bounds": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#364 mul_le_of_le_one_left",
-      "comparison": "酸解離比值正性無法給出鹼剩餘的血漿碳酸氫鹽係數界。",
-      "gap": "先用稀釋比例至多為一限制有效代入量，再以正分母比較得到係數介於 ratio 和一之間。"
-    },
-    "BaseExcess.reference_response": {
-      "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean#345 mul_sub_left_distrib",
-      "comparison": "線性差可用分配律，尚須確認固定 pH 和其他輸入時匯出公式的斜率。",
-      "gap": "重用因式分解，核對參考點歸零及固定 pH 下任意碳酸氫鹽增量的精確響應。"
-    },
-    "BaseExcess.dilution_difference": {
+    "RestingOxygen.censored": {
       "action": "extend",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Ring/Defs.lean#345 mul_sub_left_distrib",
-      "comparison": "血紅素同時影響兩個因子，直接對最終輸出乘稀釋比例會漏掉二次項。",
-      "gap": "將兩個報告值都化為已驗的因式分解，核對任意兩稀釋的差值，保留兩個稀釋量之和。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Order/MinMax.lean#82 min_eq_right_iff",
+      "comparison": "兩個數取較小值時可判斷供應上限是否生效。可用供應和已觀察攝取量各只有一個閉區間。",
+      "gap": "消去未知供應，證明需求的相容條件並構造達成相容性的供應見證，含端點重合。"
     },
-    "BaseExcess.oxygenation_bounds": {
+    "TissueGain.recover": {
       "action": "map",
-      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean#370 mul_le_of_le_one_right",
-      "comparison": "原氧含量隨 Hb 增加的命題不含有效鐵位點與去氧比例的減項。",
-      "gap": "以去氧比例介於零與一為前提，核對全血修正後的界與零修正的充要條件。"
+      "candidate": "docs/proofs.tsv#3775 HemeWeight.identify_weights",
+      "comparison": "兩重混合的獨立線性量測可解出權重。此處總增重扣除額外水量後對應兩種增量組織的質量。",
+      "gap": "把兩率差和功率可行條件帶回原始匯出，核對每個分量非負及肌肉解的唯一性。"
+    },
+    "TissueGain.projection": {
+      "action": "extend",
+      "candidate": "docs/proofs.tsv#366 PassiveBreath.driving_band",
+      "comparison": "壓差可由各自的閉區間推得界限。此處未觀察的額外水量亦受非負脂肪量約束，不能任選區間角點。",
+      "gap": "求肌肉增量的必要且充分區間，反向構造同一個水量同時滿足能量與質量限制，容許空集合。"
     }
   }
 }

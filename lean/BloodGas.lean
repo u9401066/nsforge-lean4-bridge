@@ -317,3 +317,124 @@ theorem oxygenation_bounds {effective sat : ℝ}
   norm_num
 
 end BaseExcess
+
+/-!
+# Conditional oxygen demand and mass-partition inference
+
+The exported definitions are real identities. The rates, respiratory quotient,
+source independence and the use of a stationary oxygen balance are hypotheses.
+-/
+
+namespace RestingOxygen
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 : ℝ) : ℝ := (((25 : ℝ) * x0) / ((36 : ℝ) * (x1 + (x2 * x3))))
+def admissible (x0 x1 x2 x3 : ℝ) : Prop := (x0 ≥ (0 : ℝ)) ∧ (x2 > (0 : ℝ)) ∧ (x1 > (0 : ℝ)) ∧ (x3 > (0 : ℝ)) ∧ (((36 : ℝ) * (x1 + (x2 * x3))) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 : ℝ) : Prop := (((1000 : ℝ) * x0) = ((1440 : ℝ) * ((x1 * (value x0 x1 x2 x3)) + ((x3 * x2) * (value x0 x1 x2 x3)))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Energy is kcal/day, caloric equivalents are kcal/L, oxygen is mL/min.
+    The intercept and slope refer to a nonprotein energy model. -/
+theorem budget {heat intercept rq slope : ℝ} (ha : admissible heat intercept rq slope) :
+    satisfies heat intercept rq slope ∧
+    0 ≤ value heat intercept rq slope ∧
+    ∀ o : ℝ, 1000 * heat = 1440 * (intercept * o + slope * rq * o) ↔
+      o = value heat intercept rq slope := by
+  obtain ⟨hh, hq, hi, hs, hn⟩ := ha
+  have eqn (o : ℝ) : 1000 * heat = 1440 * (intercept * o + slope * rq * o) ↔
+      o = value heat intercept rq slope := by
+    unfold value
+    rw [eq_div_iff hn]
+    constructor <;> intro h
+    · linear_combination -h / 40
+    · linear_combination -40 * h
+  exact ⟨(eqn _).mpr rfl, by unfold value; positivity, eqn⟩
+
+/-- When actual uptake is the smaller of demand and usable delivery, an
+    independent supply interval reaching the observed band removes the upper
+    bound on demand. Availability and timing of either interval are external. -/
+theorem censored {a b lo hi : ℝ} (hs : a ≤ b) (ho : lo ≤ hi) (need : ℝ) :
+    (∃ c ∈ Set.Icc a b, min need c ∈ Set.Icc lo hi) ↔
+    lo ≤ need ∧ lo ≤ b ∧ (need ≤ hi ∨ a ≤ hi) := by
+  constructor
+  · rintro ⟨c, ⟨hac, hcb⟩, h₁, h₂⟩
+    refine ⟨h₁.trans (min_le_left _ _), (h₁.trans (min_le_right _ _)).trans hcb, ?_⟩
+    by_cases hn : need ≤ hi
+    · exact Or.inl hn
+    · exact Or.inr (le_of_not_gt fun hc =>
+        (not_lt.mpr h₂) (lt_min (lt_of_not_ge hn) (hc.trans_le hac)))
+  · rintro ⟨hn, hb, h⟩
+    refine ⟨max a lo, ⟨le_max_left _ _, max_le hs hb⟩, le_min hn (le_max_right _ _), ?_⟩
+    exact h.elim (fun hn' => (min_le_left _ _).trans hn')
+      (fun ha => (min_le_right _ _).trans (max_le ha ho))
+
+end RestingOxygen
+
+namespace TissueGain
+
+namespace NSForgeExport
+noncomputable def value (x0 x1 x2 x3 x4 : ℝ) : ℝ := ((((x0 * x3) - (x1 * x3)) + x4) / (x2 - x3))
+def admissible (x0 x1 x2 x3 x4 : ℝ) : Prop := (x2 > x3) ∧ (x3 > (0 : ℝ)) ∧ (x0 ≥ (0 : ℝ)) ∧ (x1 ≥ x0) ∧ (x4 ≥ (x3 * (x1 - x0))) ∧ (x4 ≤ (x2 * (x1 - x0))) ∧ ((x2 - x3) ≠ (0 : ℝ))
+def satisfies (x0 x1 x2 x3 x4 : ℝ) : Prop := (x4 = ((x2 * (value x0 x1 x2 x3 x4)) + (x3 * ((x1 - (value x0 x1 x2 x3 x4)) - x0))))
+end NSForgeExport
+
+open NSForgeExport
+
+/-- Of g kg added, f is extra fluid with no direct cost. The slow and fast
+    tissues have rates a and b. The measured incremental power is e. -/
+theorem recover {f g b a e : ℝ} (ha : admissible f g b a e) :
+    satisfies f g b a e ∧
+    value f g b a e ∈ Set.Icc (0 : ℝ) (g - f) ∧
+    ∀ m : ℝ, e = b * m + a * (g - m - f) ↔ m = value f g b a e := by
+  obtain ⟨h, _, _, _, hl, hu, hn⟩ := ha
+  have hd : 0 < b - a := sub_pos.mpr h
+  have inv (m : ℝ) : e = b * m + a * (g - m - f) ↔ m = value f g b a e := by
+    unfold value
+    rw [eq_div_iff hn]
+    constructor <;> intro h'
+    · linear_combination -h'
+    · linear_combination -h'
+  refine ⟨(inv _).mpr rfl, ⟨?_, ?_⟩, inv⟩
+  · exact div_nonneg (by linarith only [hl]) hd.le
+  · exact (div_le_iff₀ hd).mpr (by linarith only [hu])
+
+/-- Sharp continuous projection for the fast tissue mass m. Adipose-equivalent
+    mass is g-m-f. The two observation bands are closed, independent constraints.
+    A crossed output interval means that the assumptions are inconsistent. -/
+theorem projection {a b g l u lo hi : ℝ} (ha : 0 < a) (hab : a < b)
+    (hl : 0 ≤ l) (hu : u ≤ g) (hw : l ≤ u) (hp : lo ≤ hi) (m : ℝ) :
+    (0 ≤ m ∧ ∃ f ∈ Set.Icc l u, f ∈ Set.Icc (0 : ℝ) g ∧ 0 ≤ g - m - f ∧
+      b * m + a * (g - m - f) ∈ Set.Icc lo hi) ↔
+    m ∈ Set.Icc (max 0 ((lo - a * (g - l)) / (b - a)))
+      (min (g - l) (min (hi / b) ((hi - a * (g - u)) / (b - a)))) := by
+  have hb := ha.trans hab
+  have hd := sub_pos.mpr hab
+  simp only [Set.mem_Icc, max_le_iff, le_min_iff, div_le_iff₀ hd, le_div_iff₀ hd, le_div_iff₀ hb]
+  constructor
+  · rintro ⟨hm, f, ⟨h₁, h₂⟩, _, hf, h₃, h₄⟩
+    refine ⟨⟨hm, ?_⟩, ?_, ?_, ?_⟩
+    · linarith only [h₃, mul_le_mul_of_nonneg_left h₁ ha.le]
+    · linarith only [hf, h₁]
+    · linarith only [h₄, mul_nonneg ha.le hf]
+    · linarith only [h₄, mul_le_mul_of_nonneg_left h₂ ha.le]
+  · rintro ⟨⟨hm, h₁⟩, h₂, h₃, h₄⟩
+    let p := a * g + (b - a) * m
+    let f := max l ((p - hi) / a)
+    have hfu : f ≤ u := max_le hw ((div_le_iff₀ ha).mpr (by unfold p; linarith only [h₄]))
+    have hfg : f ≤ g - m := max_le (by linarith only [h₂])
+      ((div_le_iff₀ ha).mpr (by unfold p; linarith only [h₃]))
+    have hfl : f ≤ (p - lo) / a := max_le
+      ((le_div_iff₀ ha).mpr (by unfold p; linarith only [h₁]))
+      (div_le_div_of_nonneg_right (by linarith only [hp]) ha.le)
+    have hfh : (p - hi) / a ≤ f := le_max_right _ _
+    refine ⟨hm, f, ⟨le_max_left _ _, hfu⟩, ⟨hl.trans (le_max_left _ _), hfu.trans hu⟩, sub_nonneg.mpr hfg, ?_, ?_⟩
+    · have h := (le_div_iff₀ ha).mp hfl
+      unfold p at h
+      linarith only [h]
+    · have h := (div_le_iff₀ ha).mp hfh
+      unfold p at h
+      linarith only [h]
+
+end TissueGain

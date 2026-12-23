@@ -135,3 +135,4 @@ batch	topic	anonymous_examples	path	sha256
 134	方向閾值、讀出延遲與查問精度	0	docs/physiology/134.md	450bfdba17fb6dfb1083243bd2226c52f147352181050172df7a95e8fbf0f90c
 135	單一衰減的誤差界與串聯順序	0	docs/physiology/135.md	a8133423c5e46a829459726b650660ed34665d79bdb9c1773a77407461d00645
 136	同壓不同肺與有限氣體交換	0	docs/physiology/136.md	3794cf4b7e3c7cbb1c7872966b922c6f22e862e1c98cdcc276fdf5d81bcc8ef9
+137	增重、代謝需求與受限的實際耗氧	0	docs/physiology/137.md	7d12da78c407f18ba59bbaa24e2fffd7b1ee5e110bd90a6da85c215e73890f9a
