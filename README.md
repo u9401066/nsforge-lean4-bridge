@@ -4,7 +4,7 @@
 
 Searchable Lean 4 proofs for clinical mathematics. Each entry links to a formal statement, its assumptions, a source revision and the limits of the claim.
 
-[Proof reuse · 查重與重播](docs/reuse-review.md) · [Clinical questions · 臨床問題](docs/clinical.md) · [Proof inventory](docs/proof-catalog.md) · [Physiology replays · 生理重播](docs/physiology-queue.md) · [Pressure and gas exchange](docs/physiology/136.md) · [Oxygen demand and tissue gain](docs/physiology/137.md) · [Upstream sources](docs/external-reuse.md) · [Open questions](docs/proof-gaps.md) · [Agent contract](agent-contract.json)
+[Proof reuse · 查重與重播](docs/reuse-review.md) · [Clinical questions · 臨床問題](docs/clinical.md) · [Proof inventory](docs/proof-catalog.md) · [Physiology replays · 生理重播](docs/physiology-queue.md) · [Pressure and gas exchange](docs/physiology/136.md) · [Oxygen demand and tissue gain](docs/physiology/137.md) · [Delayed collection](docs/physiology/138.md) · [Upstream sources](docs/external-reuse.md) · [Open questions](docs/proof-gaps.md) · [Agent contract](agent-contract.json)
 
 ## Architecture and workflow
 
