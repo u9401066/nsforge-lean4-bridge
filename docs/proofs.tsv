@@ -1663,6 +1663,9 @@ topic	module	line	name	status	axioms
 生理系統	FluidKinetics	6068	LungContact.circuit	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	6101	LungContact.safe_exchange	checked	Classical.choice,Quot.sound,propext
 生理系統	FluidKinetics	6139	LungContact.zero_transfer	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	6170	RegionalShortfall.box	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	6186	RegionalShortfall.pooled	checked	Classical.choice,Quot.sound,propext
+生理系統	FluidKinetics	6218	RegionalShortfall.envelope	checked	Classical.choice,Quot.sound,propext
 生理系統	HemoConservation	27	hb_dilution	pending	""
 生理系統	HemoConservation	37	hb_conc_nonneg	pending	""
 生理系統	HemoConservation	43	blood_vol_floor	pending	""

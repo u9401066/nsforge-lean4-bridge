@@ -138,3 +138,4 @@ batch	topic	anonymous_examples	path	sha256
 137	增重、代謝需求與受限的實際耗氧	0	docs/physiology/137.md	7d12da78c407f18ba59bbaa24e2fffd7b1ee5e110bd90a6da85c215e73890f9a
 138	延遲收集的尿量與兩次模擬的可辨性	6	docs/physiology/138.md	bfbb2743356ebe7a4dc3477f78eff417ab49e49100b33bbc8be0b72b10d30966
 139	指尖光學比例與腎臟水回收中的多對一關係	6	docs/physiology/139.md	e15bf46f099f50757099ad76412a4eb6d057bbf2c9102a530da08152beca1526
+140	共享萃取上限、區域缺氧量與回饋時的保守界	2	docs/physiology/140.md	a90be2f426c9b51f4b131040977c2c2d55c38f0e3ffc2f9e1aa39a059ade1b4c

@@ -6152,3 +6152,80 @@ theorem zero_transfer {a b k l d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hk : 0 < 
     exact div_pos ha' hk
 
 end LungContact
+
+/-! ## Fixed regional oxygen histories
+
+Each entry is an amount in one time window. For rates, multiply both
+demand and delivery by the same nonnegative duration before summing.
+Each region has one ceiling shared over all windows. -/
+namespace RegionalShortfall
+
+variable {m n : ℕ} (d s : Fin m → Fin n → ℝ)
+
+noncomputable def total (e : Fin n → ℝ) : ℝ :=
+  ∑ t, ∑ i, max (d t i - e i * s t i) 0
+
+/-- The exact image of the full closed box, including every intermediate
+value. A trajectory that changes with the ceiling is outside this statement. -/
+theorem box (hs : ∀ t i, 0 ≤ s t i) {l u : Fin n → ℝ} (hlu : l ≤ u) :
+    total d s '' Set.Icc l u = Set.Icc (total d s u) (total d s l) := by
+  have mono : Antitone (total d s) := by
+    intro a b hab
+    exact Finset.sum_le_sum fun t _ => Finset.sum_le_sum fun i _ =>
+      max_le_max (sub_le_sub_left (mul_le_mul_of_nonneg_right (hab i) (hs t i)) _) le_rfl
+  refine Set.Subset.antisymm ?_ ?_
+  · rintro _ ⟨x, hx, rfl⟩
+    exact ⟨mono hx.2, mono hx.1⟩
+  · have hc : Continuous (total d s) := by unfold total; fun_prop
+    exact (convex_Icc (𝕜 := ℝ) l u).isPreconnected.intermediate_value
+      (Set.right_mem_Icc.mpr hlu) (Set.left_mem_Icc.mpr hlu) hc.continuousOn
+
+/-- Pool capacity across regions *within* each window. The sum of
+pooled shortages is strictly smaller precisely when shortage and
+unused capacity coexist in at least one window. -/
+theorem pooled (hd : ∀ t i, 0 ≤ d t i) (hs : ∀ t i, 0 ≤ s t i)
+    (e : Fin n → ℝ) (he : ∀ i, 0 ≤ e i) :
+    let p := ∑ t, max ((∑ i, d t i) - (∑ i, e i * s t i)) 0
+    p ≤ total d s e ∧ (p < total d s e ↔
+      ∃ t, (∃ i, e i * s t i < d t i) ∧ (∃ j, d t j < e j * s t j)) := by
+  intro p
+  let c (t : Fin m) (i : Fin n) := e i * s t i
+  let bias (t : Fin m) := PoolingBias.NSForgeExport.value
+    (∑ i, min (d t i) (c t i)) (min (∑ i, d t i) (∑ i, c t i))
+  have step (t : Fin m) := PoolingBias.identity (d t) (c t) (hd t)
+    (fun i => mul_nonneg (he i) (hs t i))
+  have hn (t : Fin m) : 0 ≤ bias t := (step t).2.2.1
+  have gap (a b : ℝ) : max (a - b) 0 = a - min a b := by
+    simpa only [sub_self, max_comm] using max_sub_sub_left a a b
+  have diff : total d s e - p = ∑ t, bias t := by
+    unfold total p
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun t _ => ?_
+    simp_rw [gap]
+    rw [Finset.sum_sub_distrib]
+    change _ = PoolingBias.NSForgeExport.value _ _
+    unfold PoolingBias.NSForgeExport.value c
+    ring
+  rw [← sub_nonneg, ← sub_pos, diff]
+  refine ⟨Finset.sum_nonneg (fun t _ => hn t), ?_⟩
+  rw [Finset.sum_pos_iff_of_nonneg (fun t _ => hn t)]
+  simp only [Finset.mem_univ, true_and]
+  exact exists_congr fun t => (step t).2.2.2.2
+
+/-- Unlike the exact image above, this inclusion also allows feedback,
+correlation, and time-varying ceilings. The caller has to justify the
+history envelopes over *all* allowed trajectories. -/
+theorem envelope {d₀ d₁ s₀ s₁ : Fin m → Fin n → ℝ}
+    {l u : Fin n → ℝ} (e : Fin m → Fin n → ℝ)
+    (hd : d ∈ Set.Icc d₀ d₁) (hs : s ∈ Set.Icc s₀ s₁)
+    (he : ∀ t, e t ∈ Set.Icc l u) (hs₀ : 0 ≤ s₀) (hl : 0 ≤ l) :
+    (∑ t, ∑ i, max (d t i - e t i * s t i) 0) ∈ Set.Icc (total d₀ s₁ u) (total d₁ s₀ l) := by
+  constructor
+  · exact Finset.sum_le_sum fun t _ => Finset.sum_le_sum fun i _ =>
+      max_le_max (sub_le_sub (hd.1 t i) (mul_le_mul_of_nonneg
+        ((he t).2 i) (hs.2 t i) ((hl.trans (he t).1) i) ((hs₀.trans (hs.1.trans hs.2)) t i))) le_rfl
+  · exact Finset.sum_le_sum fun t _ => Finset.sum_le_sum fun i _ =>
+      max_le_max (sub_le_sub (hd.2 t i) (mul_le_mul_of_nonneg
+        ((he t).1 i) (hs.1 t i) (hl i) ((hs₀.trans hs.1) t i))) le_rfl
+
+end RegionalShortfall

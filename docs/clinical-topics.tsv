@@ -166,3 +166,4 @@ topic	question	theorems	boundary
 氣體 · Lung contact	有限的肺泡與流經血液如何限制吸入藥的攝取與洗出？	LungContact.circuit,LungContact.safe_exchange,LungContact.zero_transfer	非負庫存和接觸導度時間積，正壓力容量或明列無流分支。單物種隱式步，不適用非線性血紅素結合。
 耗氧 · Resting oxygen	能量需求和實際耗氧在何時不能互推？	RestingOxygen.budget,RestingOxygen.censored	已知固定呼吸商的非蛋白能量式。實際攝取等於需求與可用供應兩者較小值，供應區間與需求獨立。未校準個體。
 增重 · Tissue gain	額外水量不確定，能識別增加了多少肌肉嗎？	TissueGain.recover,TissueGain.projection	只增不減，固定兩種組織代謝率及其他器官，額外水量不直接耗氧。功率增量與水量的閉區間須可聯合取值。
+供氧 · Regional shortfall	萃取上限跨期共用時，累計不足可在哪個範圍？何時單池低估？	RegionalShortfall.box,RegionalShortfall.pooled,RegionalShortfall.envelope	固定各期每床需求和非負輸送量。萃取上限取完整閉盒。合併對照用同一期、同一組非負需求和容量。回饋後須提供全程包絡才有保守包含。

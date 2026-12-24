@@ -1,119 +1,85 @@
 {
-  "base": "47b9df8616b6ee1107e2152621c5f194834be52b",
-  "source_sha256": "5a9a0a432a2a9dc3d4e7597010eba97e2d5fdb3233733d1bc4b830e2091395c0",
+  "base": "7f81282ce1baeccc37ac182c4e03e23e6549e0bc",
+  "source_sha256": "b91dd48b4ea0276709ecdede0f169e3e437cd0cf0f2cf64e9564d2ce542d74fb",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "query": {
     "terms": [
-      "TissueWater",
-      "SeriesCapacity",
-      "HemePerfusion",
-      "uptake_zero",
-      "PerfusedExchange",
-      "membrane",
-      "twoComp_unique",
-      "div_le_one",
-      "mul_div_cancel₀",
-      "div_mul_cancel₀",
-      "partial_pressure"
+      "BedUptake.minimum",
+      "PoolingBias.identity",
+      "RestingOxygen.censored",
+      "regional_shortfall",
+      "max_le_max",
+      "mul_le_mul",
+      "sum_le_sum",
+      "max_div_div_left",
+      "deficit",
+      "IsPreconnected.intermediate_value",
+      "convex_Icc",
+      "Convex.isPreconnected"
     ],
     "limit": 50
   },
-  "input_digest": "f9fc8843976990ae2cb22194d6a0ddadafc606c7cf1f7c8af2e5118a403c188e",
+  "input_digest": "2b6226441f74ca8c19c403a15e0ef552aa5e74ecf513354fe7959f502d6b72c8",
   "sources": {
-    ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean": {
-      "coverage_sha256": "76f795517eed0fd631275bb8c6f6b508dab6dfd161648a57c62dfad04323eaef",
-      "skipped": 0,
-      "hits": []
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/LinearRecurrence.lean": {
-      "coverage_sha256": "66eeef390dc99472af871e034e3f5f9de09a279ae0dece00c2a462a6c8fb28ac",
-      "skipped": 0,
-      "hits": []
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Ring/GeomSum.lean": {
-      "coverage_sha256": "f91e6ca46cd0697f5fc66d9d3d600470626b411498a843be5a13f4d7b2443701",
-      "skipped": 1,
-      "hits": []
-    },
     "docs/proofs.tsv": {
-      "coverage_sha256": "6c91b4c369f4c6e6ede68f0fbd36c205a015110b1a31b1cced27b3953d27b4a6",
+      "coverage_sha256": "81b515c0a2f64128e585f14741be1d6102f271c52c557176669f76bafd4b2af4",
       "skipped": 0,
       "hits": [
-        "50 uptake_zero_at_equilibrium",
-        "78 leaky_membrane_no_oncotic",
-        "86 perfect_membrane_full_oncotic",
-        "205 TissueWater.relaxation_fraction",
-        "220 TissueWater.step_admissible",
-        "226 TissueWater.solves_transfer",
-        "234 TissueWater.water_conserved",
-        "241 TissueWater.positive_volumes",
-        "257 TissueWater.transfer_direction",
-        "276 TissueWater.residual",
-        "284 TissueWater.zero_fraction",
-        "288 TissueWater.full_equilibrium",
-        "859 WetVolume.partial_pressures",
-        "948 PerfusedExchange.donor_bounds",
-        "985 PerfusedExchange.regional_balance",
-        "1004 PerfusedExchange.no_flow",
-        "4016 SeriesCapacity.bounds",
-        "4040 SeriesCapacity.common_scale",
-        "4060 SeriesCapacity.resistance",
-        "4068 SeriesCapacity.floor_bias",
-        "5213 HemePerfusion.parcel",
-        "5245 HemePerfusion.finite_contact",
-        "5289 HemePerfusion.membrane",
-        "5317 HemePerfusion.counterexample"
+        "358 RestingOxygen.censored",
+        "1796 BedUptake.minimum",
+        "1834 PoolingBias.identity",
+        "2015 BedRecovery.fresh_deficit",
+        "153 no_comp_zero_deficit",
+        "111 inWindow_deficit_zero"
       ]
     },
     "docs/external-proofs.tsv": {
       "coverage_sha256": "4add5e6d00e20581f9059f7944b601595c7f420e79fe8dcac9e88bb0ebcac549",
       "skipped": 0,
-      "hits": [
-        "177 twoComp_unique"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/Field/Basic.lean": {
-      "coverage_sha256": "fc43af9de5e7836b6c7c68954958a196c69eb61023ea0b664e9b5c039c6cecd6",
-      "skipped": 0,
-      "hits": [
-        "43 div_le_one",
-        "69 one_div_le_one_div_of_le",
-        "75 le_of_one_div_le_one_div",
-        "93 one_div_le_one_div",
-        "377 div_le_one_of_ge",
-        "470 div_le_one_of_neg",
-        "491 one_div_le_one_div_of_neg_of_le",
-        "497 le_of_neg_of_one_div_le_one_div",
-        "505 one_div_le_one_div_of_neg",
-        "606 div_le_one_iff"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Units/Basic.lean": {
-      "coverage_sha256": "c7863035b74060e26ef05d94ae7d1ce72a6a2758d82079a076fc783f6c5dfc79",
-      "skipped": 2,
-      "hits": [
-        "339 div_mul_cancel₀",
-        "377 div_mul_div_cancel₀",
-        "462 mul_div_cancel₀",
-        "510 div_mul_div_cancel₀'"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Basic.lean": {
-      "coverage_sha256": "4e6a5f320e06d6df8d2e449f10e95763413780b8d14a3bdf78b3cb59a4b86b1b",
-      "skipped": 12,
-      "hits": [
-        "1176 div_le_one₀",
-        "1206 div_le_one_of_le₀"
-      ]
-    },
-    ".lake/packages/mathlib/Mathlib/Algebra/GroupWithZero/Defs.lean": {
-      "coverage_sha256": "e53f6a3b1735ff6a065517e913003f5c07c1f3549025b944c79c2b0350a5895e",
-      "skipped": 0,
       "hits": []
     },
-    ".lake/packages/mathlib/Mathlib/Algebra/Group/Commute/Defs.lean": {
-      "coverage_sha256": "3a55d3090e1aadd07e491848b44b60552231aaf8829e07e0a1c23e1c956baf22",
-      "skipped": 4,
+    ".lake/packages/mathlib/Mathlib/Order/MinMax.lean": {
+      "coverage_sha256": "b017fe022ddaaa805d13223357b2510dcbd9dc849b8adac3df48e07e4f4f45f5",
+      "skipped": 0,
+      "hits": [
+        "41 max_le_max",
+        "45 max_le_max_left",
+        "48 max_le_max_right"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/MinMax.lean": {
+      "coverage_sha256": "0cc82a04999a7feadaa593308fce6cec898088083c8bf4214df2aae063a56d86",
+      "skipped": 0,
+      "hits": [
+        "75 max_div_div_left'",
+        "84 max_sub_max_le_max",
+        "87 abs_max_sub_max_le_max"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean": {
+      "coverage_sha256": "15e02ed061b1edfee17a0bfacc425ce9d642b5f10cac4be5f64742219c1ef535",
+      "skipped": 0,
+      "hits": [
+        "225 mul_le_mul_of_nonneg_left",
+        "229 mul_le_mul_of_nonneg_right",
+        "246 le_of_mul_le_mul_left",
+        "249 le_of_mul_le_mul_right",
+        "297 mul_le_mul_iff_right₀",
+        "302 mul_le_mul_iff_left₀",
+        "311 mul_le_mul_of_nonneg",
+        "315 mul_le_mul_of_nonneg'"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/BigOperators/Group/Finset.lean": {
+      "coverage_sha256": "fe5a6e59ea4bba2439e32ac0dee1d73d8ffd31fda981565c3de2743a4d6307d3",
+      "skipped": 0,
+      "hits": [
+        "374 abs_sum_le_sum_abs"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Algebra/Order/Group/PosPart.lean": {
+      "coverage_sha256": "80acf1e22de5146c88230e3b6da57cf9a48997b00eb0f06a702ed9340cbefd02",
+      "skipped": 0,
       "hits": []
     },
     ".lake/packages/mathlib/Mathlib/Order/Interval/Set/Basic.lean": {
@@ -121,31 +87,57 @@
       "skipped": 0,
       "hits": []
     },
-    ".lake/packages/mathlib/Mathlib/Analysis/Normed/Module/Ball/Pointwise.lean": {
-      "coverage_sha256": "0d7756fe162091a53e308312958b65658b95a8594dfeda2753daa76e9612f468",
+    ".lake/packages/mathlib/Mathlib/Order/ConditionallyCompleteLattice/Basic.lean": {
+      "coverage_sha256": "79e5fa3bdf11c5415ee553d56589c46edd207d0c2e9a76bf5a9b4affc474ac32",
       "skipped": 0,
       "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean": {
+      "coverage_sha256": "76f795517eed0fd631275bb8c6f6b508dab6dfd161648a57c62dfad04323eaef",
+      "skipped": 0,
+      "hits": [
+        "126 IsPreconnected.intermediate_value"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Convex/Function.lean": {
+      "coverage_sha256": "913ea048454fe3a28739bf91c5fa95296ba7ccc715156bf56a747ff807c57336",
+      "skipped": 0,
+      "hits": []
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Convex/PathConnected.lean": {
+      "coverage_sha256": "d510e088c8c7ada6c5bda12345c3ba4415b451e4708e0976251b7c4b7bec2a66",
+      "skipped": 0,
+      "hits": [
+        "97 Convex.isPreconnected"
+      ]
+    },
+    ".lake/packages/mathlib/Mathlib/Analysis/Convex/Basic.lean": {
+      "coverage_sha256": "aab91b3ebb1720b736d6fdaa9c8a68951d7d158f8f66982b7a351d99da6cc00b",
+      "skipped": 0,
+      "hits": [
+        "257 convex_Icc"
+      ]
     }
   },
-  "limitations": "以基準版兩個索引及十個 Mathlib 單檔搜尋，19 個標頭未解析。另以全文及型別人工複核相關結果。名稱片段不能排除別名或未收錄的先前工作。此處只驗實數關係，沒有驗證量測、肺力學適用性或人體交換速率。",
+  "limitations": "依名稱與選定標頭查閱本庫、上游 TSV 及 11 個 Mathlib 單檔。未窮搜所有同義命題，不把無命中當成新穎性證明。精確像集限固定歷史，保守包含須先證明全時窗界限。未證明血壓預測、浮點精度或器官傷害。",
   "decisions": {
-    "LungContact.circuit": {
+    "RegionalShortfall.box": {
       "action": "adapt",
-      "candidate": "docs/proofs.tsv#205 TissueWater.relaxation_fraction",
-      "comparison": "原分率只要求非負分子與正時間常數，沒有把兩側有限壓力容量綁定到隱式膜交換。",
-      "gap": "以導度時間積和調和容量帶入分率，證明通量方程、殘餘梯度及不越過平衡，允許任一側的庫存為零。"
+      "candidate": ".lake/packages/mathlib/Mathlib/Topology/Order/IntermediateValue.lean#126 IsPreconnected.intermediate_value",
+      "comparison": "中間值定理提供連通域上兩端值之間的像集包含關係。BedUptake.minimum 只處理單格攝取上限，BedRecovery.fresh_deficit 另有償還項。這裡每區共用一個上限，整段需求與供應歷史固定。",
+      "gap": "證明跨期合計的正部函數連續，依非負供應對每個上限反單調，用實數閉盒的連通性和上下端見證得出雙向包含。"
     },
-    "LungContact.safe_exchange": {
-      "action": "map",
-      "candidate": "docs/proofs.tsv#948 PerfusedExchange.donor_bounds",
-      "comparison": "原來的接觸參數不是肺泡交換進度。互換兩側容量會得到不同的接觸參數。",
-      "gap": "得出由肺泡側容量 k 決定的 d/(d+k)，再沿用供體界及守恆，並由各自分壓的大小證明雙向通量符號。"
-    },
-    "LungContact.zero_transfer": {
+    "RegionalShortfall.pooled": {
       "action": "extend",
-      "candidate": "docs/proofs.tsv#1004 PerfusedExchange.no_flow",
-      "comparison": "舊命題的血液量和接觸參數以另一種順序進入方程。沒有動用零血液側容量的分支。",
-      "gap": "先分出容量和流經量皆零的閉床，再比較有流但無溶質的血液。在正壓差和正導度下後者可攝取。"
+      "candidate": "docs/proofs.tsv#1834 PoolingBias.identity",
+      "comparison": "已證明單一時間格的合併攝取偏差與嚴格正條件。此處要比較跨期累計未滿足量，且兩邊必須使用相同的需求和容量歷史。",
+      "gap": "將每格未滿足量差改寫成合併攝取偏差。利用逐格非負性證明嚴格低估恰在某格內同時存在缺額和餘裕，禁止把不同格的供需混合。"
+    },
+    "RegionalShortfall.envelope": {
+      "action": "adapt",
+      "candidate": ".lake/packages/mathlib/Mathlib/Algebra/Order/GroupWithZero/Defs.lean#311 mul_le_mul_of_nonneg",
+      "comparison": "候選是兩個非負因子的乘積界。單格 BedUptake.minimum 只描述給定輸入的攝取，固定歷史的精確像集不能推論耦合歷史。",
+      "gap": "在需求、輸送與逐格萃取可相依變動時，逐項配對極端量，以乘積界與正部單調性推得跨區跨期總量保守包含。不宣稱端點聯合可達。"
     }
   }
 }
